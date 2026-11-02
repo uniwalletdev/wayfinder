@@ -1,12 +1,12 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-11-02T10:43:42.124Z",
+ "generatedAt": "2026-11-02T11:38:37.458Z",
  "summary": {
   "ok": 2,
   "pins-off": 28,
-  "plan-off": 8,
-  "unchecked": 24
+  "plan-off": 9,
+  "unchecked": 27
  },
  "venues": [
   {
@@ -89,48 +89,13 @@
   {
    "slug": "bishop-auckland-floor-plan-2023",
    "name": "Bishop Auckland Hospital",
-   "considered": 52,
-   "features": 52,
-   "matches": [
-    {
-     "waypoint": "physiotherapy-f0",
-     "name": "Physiotherapy",
-     "type": "department",
-     "floor": 0,
-     "at": [
-      54.656544,
-      -1.680812
-     ],
-     "osm": {
-      "id": "n3815802265",
-      "name": "Auckland Physiotherapy Centre",
-      "kind": "point",
-      "exact": false
-     },
-     "distanceM": 305,
-     "bearing": 127,
-     "nearest": [
-      54.654881,
-      -1.677047
-     ],
-     "target": [
-      54.654881,
-      -1.677047
-     ],
-     "flagged": true,
-     "geometry": [
-      [
-       [
-        54.654881,
-        -1.677047
-       ]
-      ]
-     ]
-    }
-   ],
+   "considered": 51,
+   "features": 9,
+   "matches": [],
    "fit": null,
-   "verdict": "pins-off",
-   "checkedAt": "2026-11-02T09:04:44.534Z"
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T11:04:24.338Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -226,47 +191,12 @@
    "slug": "cannery-trails",
    "name": "Cannery Trails Wayfinder",
    "considered": 30,
-   "features": 39,
-   "matches": [
-    {
-     "waypoint": "community-room-f2",
-     "name": "Community Room",
-     "type": "canteen",
-     "floor": 2,
-     "at": [
-      43.084394,
-      -89.366586
-     ],
-     "osm": {
-      "id": "n12366597501",
-      "name": "Social Justice Center Community Closet",
-      "kind": "point",
-      "exact": false
-     },
-     "distanceM": 199.1,
-     "bearing": 125,
-     "nearest": [
-      43.083365,
-      -89.364583
-     ],
-     "target": [
-      43.083365,
-      -89.364583
-     ],
-     "flagged": true,
-     "geometry": [
-      [
-       [
-        43.083365,
-        -89.364583
-       ]
-      ]
-     ]
-    }
-   ],
+   "features": 3,
+   "matches": [],
    "fit": null,
-   "verdict": "pins-off",
-   "checkedAt": "2026-11-02T09:06:54.610Z"
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T11:05:18.371Z"
   },
   {
    "slug": "ch-hospital-sitemap",
@@ -4879,12 +4809,12 @@
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
    "name": "Diana, Princess of Wales Hospital",
    "considered": 43,
-   "features": 21,
+   "features": 5,
    "matches": [],
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T09:12:10.361Z"
+   "checkedAt": "2026-11-02T11:10:08.777Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -4912,18 +4842,18 @@
    "slug": "fordcombe-hospital-mappdf",
    "name": "Fordcombe Hospital",
    "considered": 9,
-   "features": 2,
+   "features": 0,
    "matches": [],
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T09:13:58.518Z"
+   "checkedAt": "2026-11-02T11:10:42.248Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
    "name": "Friarage Hospital",
    "considered": 27,
-   "features": 133,
+   "features": 29,
    "matches": [
     {
      "waypoint": "caf-bar-f0",
@@ -5178,7 +5108,908 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T09:14:33.326Z"
+   "checkedAt": "2026-11-02T11:11:33.355Z"
+  },
+  {
+   "slug": "gosh",
+   "name": "Great Ormond Street Hospital",
+   "considered": 130,
+   "features": 288,
+   "matches": [
+    {
+     "waypoint": "weston-house",
+     "name": "Weston House",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.521493,
+      -0.121213
+     ],
+     "osm": {
+      "id": "w548547984",
+      "name": "Weston House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 4.5,
+     "bearing": 223,
+     "nearest": [
+      51.521463,
+      -0.121257
+     ],
+     "target": [
+      51.521385,
+      -0.121281
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "lullaby-factory",
+     "name": "Lullaby Factory",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.52272,
+      -0.120557
+     ],
+     "osm": {
+      "id": "n7717850286",
+      "name": "Lullaby Factory",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 20.3,
+     "bearing": 45,
+     "nearest": [
+      51.522848,
+      -0.120348
+     ],
+     "target": [
+      51.522848,
+      -0.120348
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "octav-botnar-entrance",
+     "name": "Octav Botnar Wing Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.522555,
+      -0.118988
+     ],
+     "osm": {
+      "id": "w34019120",
+      "name": "Octav Botnar Wing",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 1.1,
+     "bearing": 250,
+     "nearest": [
+      51.522552,
+      -0.119002
+     ],
+     "target": [
+      51.522561,
+      -0.119443
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "school",
+     "name": "School",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.522516,
+      -0.121703
+     ],
+     "osm": {
+      "id": "w1357546323",
+      "name": "Children's Hospital School at Gt Ormond Street",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.522516,
+      -0.121703
+     ],
+     "target": [
+      51.522531,
+      -0.121665
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "boiler-house",
+     "name": "Boiler House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.522709,
+      -0.121132
+     ],
+     "osm": {
+      "id": "w548533118",
+      "name": "Boiler House & Orangery",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 6.3,
+     "bearing": 330,
+     "nearest": [
+      51.522758,
+      -0.121177
+     ],
+     "target": [
+      51.522766,
+      -0.121396
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "zayed-centre",
+     "name": "The Zayed Centre for Research",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523375,
+      -0.119341
+     ],
+     "osm": {
+      "id": "w81405890",
+      "name": "Zayed Centre for Research into Rare Disease in Children",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 16.7,
+     "bearing": 70,
+     "nearest": [
+      51.523425,
+      -0.119115
+     ],
+     "target": [
+      51.523481,
+      -0.118718
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "rlhim",
+     "name": "Royal London Hospital for Integrated Medicine",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.521753,
+      -0.12147
+     ],
+     "osm": {
+      "id": "w1390491266",
+      "name": "Royal London Hospital for Integrated Medicine",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.521753,
+      -0.12147
+     ],
+     "target": [
+      51.52171,
+      -0.121574
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "barclay-house",
+     "name": "Barclay House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.521233,
+      -0.121231
+     ],
+     "osm": {
+      "id": "w548547983",
+      "name": "Barclay House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.521233,
+      -0.121231
+     ],
+     "target": [
+      51.521267,
+      -0.121261
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "patient-hotel",
+     "name": "Patient Hotel",
+     "type": "other",
+     "floor": 1,
+     "at": [
+      51.521493,
+      -0.121213
+     ],
+     "osm": {
+      "id": "n948642310",
+      "name": "Paul O'Gorman Patient Hotel",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 5.6,
+     "bearing": 151,
+     "nearest": [
+      51.521449,
+      -0.121174
+     ],
+     "target": [
+      51.521449,
+      -0.121174
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 9,
+    "onAsPlaced": 9,
+    "onAfterFit": 7,
+    "shiftM": 7.1,
+    "shiftBearing": 79,
+    "turnDeg": 4.6,
+    "scale": 1.144,
+    "rmsBeforeM": 19.7,
+    "rmsAfterM": 8.7,
+    "agreeing": [
+     "weston-house",
+     "lullaby-factory",
+     "school",
+     "zayed-centre",
+     "rlhim",
+     "barclay-house",
+     "patient-hotel"
+    ]
+   },
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "w548547984",
+     "tags": {
+      "name": "Weston House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.521463,
+        -0.121257
+       ],
+       [
+        51.52138,
+        -0.121186
+       ],
+       [
+        51.521366,
+        -0.121174
+       ],
+       [
+        51.521321,
+        -0.121318
+       ],
+       [
+        51.521365,
+        -0.121354
+       ],
+       [
+        51.521418,
+        -0.121398
+       ],
+       [
+        51.521463,
+        -0.121257
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n7717850286",
+     "tags": {
+      "name": "Lullaby Factory"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522848,
+        -0.120348
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w34019120",
+     "tags": {
+      "name": "Octav Botnar Wing"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522425,
+        -0.118927
+       ],
+       [
+        51.522281,
+        -0.11936
+       ],
+       [
+        51.52242,
+        -0.119479
+       ],
+       [
+        51.522445,
+        -0.119415
+       ],
+       [
+        51.522553,
+        -0.119511
+       ],
+       [
+        51.522537,
+        -0.119599
+       ],
+       [
+        51.522586,
+        -0.11962
+       ],
+       [
+        51.522612,
+        -0.119558
+       ],
+       [
+        51.522662,
+        -0.119591
+       ],
+       [
+        51.522683,
+        -0.119541
+       ],
+       [
+        51.522713,
+        -0.119556
+       ],
+       [
+        51.522813,
+        -0.119158
+       ],
+       [
+        51.522425,
+        -0.118927
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n9702462629",
+     "tags": {
+      "name": "The Children's Hospital School at Great Ormond Street Hospital (GOSH)",
+      "official_name": "Children's Hospital School at Gt Ormond Street and UCH"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521997,
+        -0.120538
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w28270162",
+     "tags": {
+      "name": "UCL School of Pharmacy",
+      "old_name": "London School of Pharmacy"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.525081,
+        -0.12198
+       ],
+       [
+        51.524973,
+        -0.122425
+       ],
+       [
+        51.524889,
+        -0.122785
+       ],
+       [
+        51.524929,
+        -0.12281
+       ],
+       [
+        51.524909,
+        -0.122891
+       ],
+       [
+        51.525191,
+        -0.123059
+       ],
+       [
+        51.525223,
+        -0.122925
+       ],
+       [
+        51.525242,
+        -0.122842
+       ],
+       [
+        51.525204,
+        -0.12282
+       ],
+       [
+        51.525332,
+        -0.122289
+       ],
+       [
+        51.52531,
+        -0.122274
+       ],
+       [
+        51.52536,
+        -0.12206
+       ],
+       [
+        51.525151,
+        -0.121932
+       ],
+       [
+        51.525135,
+        -0.121925
+       ],
+       [
+        51.525117,
+        -0.122006
+       ],
+       [
+        51.525081,
+        -0.12198
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w800176340",
+     "tags": {
+      "name": "Ecole Jeannine Manuel UK (Upper School)"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.520953,
+        -0.125
+       ],
+       [
+        51.520771,
+        -0.124798
+       ],
+       [
+        51.520841,
+        -0.124629
+       ],
+       [
+        51.520857,
+        -0.124589
+       ],
+       [
+        51.520867,
+        -0.124601
+       ],
+       [
+        51.520908,
+        -0.124648
+       ],
+       [
+        51.520899,
+        -0.124683
+       ],
+       [
+        51.520938,
+        -0.124724
+       ],
+       [
+        51.520951,
+        -0.124693
+       ],
+       [
+        51.521044,
+        -0.124789
+       ],
+       [
+        51.520953,
+        -0.125
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1357546323",
+     "tags": {
+      "name": "Children's Hospital School at Gt Ormond Street"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522614,
+        -0.121664
+       ],
+       [
+        51.522552,
+        -0.121834
+       ],
+       [
+        51.522422,
+        -0.121724
+       ],
+       [
+        51.52248,
+        -0.121559
+       ],
+       [
+        51.522541,
+        -0.121588
+       ],
+       [
+        51.522574,
+        -0.12162
+       ],
+       [
+        51.522614,
+        -0.121664
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w548533118",
+     "tags": {
+      "name": "Boiler House & Orangery"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522762,
+        -0.121607
+       ],
+       [
+        51.522902,
+        -0.121044
+       ],
+       [
+        51.522831,
+        -0.120974
+       ],
+       [
+        51.52267,
+        -0.121422
+       ],
+       [
+        51.522747,
+        -0.121489
+       ],
+       [
+        51.522737,
+        -0.121519
+       ],
+       [
+        51.522749,
+        -0.121529
+       ],
+       [
+        51.522732,
+        -0.121581
+       ],
+       [
+        51.522762,
+        -0.121607
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w81405890",
+     "tags": {
+      "name": "Zayed Centre for Research into Rare Disease in Children"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.523527,
+        -0.119173
+       ],
+       [
+        51.52338,
+        -0.119088
+       ],
+       [
+        51.523409,
+        -0.118949
+       ],
+       [
+        51.523247,
+        -0.118852
+       ],
+       [
+        51.523426,
+        -0.118059
+       ],
+       [
+        51.523737,
+        -0.118247
+       ],
+       [
+        51.523642,
+        -0.118658
+       ],
+       [
+        51.523527,
+        -0.119173
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1390491266",
+     "tags": {
+      "name": "Royal London Hospital for Integrated Medicine",
+      "old_name": "Royal Homeopathic Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522075,
+        -0.12131
+       ],
+       [
+        51.522065,
+        -0.121339
+       ],
+       [
+        51.522022,
+        -0.121467
+       ],
+       [
+        51.521831,
+        -0.121676
+       ],
+       [
+        51.52174,
+        -0.121953
+       ],
+       [
+        51.521734,
+        -0.121969
+       ],
+       [
+        51.521508,
+        -0.121768
+       ],
+       [
+        51.521482,
+        -0.121744
+       ],
+       [
+        51.521464,
+        -0.121727
+       ],
+       [
+        51.521489,
+        -0.121651
+       ],
+       [
+        51.521511,
+        -0.121583
+       ],
+       [
+        51.521604,
+        -0.121301
+       ],
+       [
+        51.521709,
+        -0.120981
+       ],
+       [
+        51.522075,
+        -0.12131
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w548547983",
+     "tags": {
+      "name": "Barclay House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.521418,
+        -0.121398
+       ],
+       [
+        51.521342,
+        -0.121624
+       ],
+       [
+        51.521291,
+        -0.121576
+       ],
+       [
+        51.521305,
+        -0.121539
+       ],
+       [
+        51.521188,
+        -0.121429
+       ],
+       [
+        51.521177,
+        -0.12146
+       ],
+       [
+        51.521153,
+        -0.121439
+       ],
+       [
+        51.521138,
+        -0.121483
+       ],
+       [
+        51.521028,
+        -0.121392
+       ],
+       [
+        51.521075,
+        -0.121247
+       ],
+       [
+        51.521089,
+        -0.121259
+       ],
+       [
+        51.521126,
+        -0.121141
+       ],
+       [
+        51.521111,
+        -0.121128
+       ],
+       [
+        51.521156,
+        -0.120983
+       ],
+       [
+        51.521244,
+        -0.121058
+       ],
+       [
+        51.521311,
+        -0.120851
+       ],
+       [
+        51.521373,
+        -0.120908
+       ],
+       [
+        51.52138,
+        -0.120915
+       ],
+       [
+        51.52139,
+        -0.120887
+       ],
+       [
+        51.521457,
+        -0.120949
+       ],
+       [
+        51.521391,
+        -0.121145
+       ],
+       [
+        51.521326,
+        -0.121096
+       ],
+       [
+        51.521266,
+        -0.121289
+       ],
+       [
+        51.521289,
+        -0.121309
+       ],
+       [
+        51.521285,
+        -0.121322
+       ],
+       [
+        51.521312,
+        -0.121346
+       ],
+       [
+        51.521296,
+        -0.121395
+       ],
+       [
+        51.521319,
+        -0.121414
+       ],
+       [
+        51.521329,
+        -0.121374
+       ],
+       [
+        51.521351,
+        -0.121393
+       ],
+       [
+        51.521365,
+        -0.121354
+       ],
+       [
+        51.521418,
+        -0.121398
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n948642310",
+     "tags": {
+      "name": "Paul O'Gorman Patient Hotel"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521449,
+        -0.121174
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T10:58:48.451Z"
+  },
+  {
+   "slug": "grantham-and-district-hospital-map",
+   "name": "Grantham & District Hospital",
+   "considered": 34,
+   "features": 10,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T10:59:24.453Z"
   },
   {
    "slug": "hammersmith",
@@ -7144,8 +7975,35 @@
    "slug": "internal-site-map-hartlepool-2018",
    "name": "University Hospital of Hartlepool",
    "considered": 55,
-   "features": 26,
+   "features": 32,
    "matches": [
+    {
+     "waypoint": "easington-f0",
+     "name": "Easington",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      54.703277,
+      -1.228091
+     ],
+     "osm": {
+      "id": "w1053836430",
+      "name": "Easington Road",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 237.8,
+     "bearing": 237,
+     "nearest": [
+      54.702121,
+      -1.231199
+     ],
+     "target": [
+      54.702121,
+      -1.231199
+     ],
+     "flagged": true
+    },
     {
      "waypoint": "university-f0",
      "name": "University",
@@ -7172,11 +8030,154 @@
       -1.228512
      ],
      "flagged": false
+    },
+    {
+     "waypoint": "holdforth-f0",
+     "name": "Holdforth",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      54.703102,
+      -1.226352
+     ],
+     "osm": {
+      "id": "w4488325",
+      "name": "Holdforth Road",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 181.4,
+     "bearing": 154,
+     "nearest": [
+      54.701642,
+      -1.2251
+     ],
+     "target": [
+      54.701642,
+      -1.2251
+     ],
+     "flagged": true
     }
    ],
    "fit": null,
-   "verdict": "ok",
+   "verdict": "pins-off",
    "candidates": [
+    {
+     "id": "w4449631",
+     "tags": {
+      "name": "Easington Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        54.705013,
+        -1.234376
+       ],
+       [
+        54.703626,
+        -1.232855
+       ],
+       [
+        54.702872,
+        -1.23203
+       ],
+       [
+        54.702603,
+        -1.231736
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4449632",
+     "tags": {
+      "name": "Easington Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        54.700645,
+        -1.229762
+       ],
+       [
+        54.70091,
+        -1.230051
+       ],
+       [
+        54.70096,
+        -1.230103
+       ],
+       [
+        54.702884,
+        -1.232236
+       ],
+       [
+        54.702998,
+        -1.232363
+       ],
+       [
+        54.704164,
+        -1.233636
+       ],
+       [
+        54.704818,
+        -1.234352
+       ],
+       [
+        54.705996,
+        -1.235661
+       ],
+       [
+        54.706238,
+        -1.235954
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1053836430",
+     "tags": {
+      "name": "Easington Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        54.702603,
+        -1.231736
+       ],
+       [
+        54.700701,
+        -1.229616
+       ],
+       [
+        54.700544,
+        -1.229401
+       ],
+       [
+        54.700514,
+        -1.229343
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12219002086",
+     "tags": {
+      "name": "University Hospital of Hartlepool"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.701026,
+        -1.226969
+       ]
+      ]
+     ]
+    },
     {
      "id": "w42348205",
      "tags": {
@@ -7276,9 +8277,140 @@
        ]
       ]
      ]
+    },
+    {
+     "id": "n11251509171",
+     "tags": {
+      "name": "Holdforth Road East End"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.702602,
+        -1.222719
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n11251551352",
+     "tags": {
+      "name": "Holdforth Road East End"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.701779,
+        -1.222696
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n11387597985",
+     "tags": {
+      "name": "Holdforth Road East End"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.701979,
+        -1.224138
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4488325",
+     "tags": {
+      "name": "Holdforth Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        54.702239,
+        -1.222694
+       ],
+       [
+        54.702225,
+        -1.222827
+       ],
+       [
+        54.702077,
+        -1.22363
+       ],
+       [
+        54.70194,
+        -1.224133
+       ],
+       [
+        54.70174,
+        -1.224761
+       ],
+       [
+        54.701638,
+        -1.225113
+       ],
+       [
+        54.70127,
+        -1.226345
+       ],
+       [
+        54.701083,
+        -1.22697
+       ],
+       [
+        54.700929,
+        -1.22745
+       ],
+       [
+        54.700898,
+        -1.227555
+       ],
+       [
+        54.700764,
+        -1.228005
+       ],
+       [
+        54.700474,
+        -1.228963
+       ],
+       [
+        54.70044,
+        -1.229076
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w218862593",
+     "tags": {
+      "name": "Holdforth Close"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        54.701392,
+        -1.227367
+       ],
+       [
+        54.701431,
+        -1.227126
+       ],
+       [
+        54.701083,
+        -1.22697
+       ]
+      ]
+     ]
     }
    ],
-   "checkedAt": "2026-11-02T09:26:44.815Z"
+   "checkedAt": "2026-11-02T11:16:30.089Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -7295,7 +8427,7 @@
    "slug": "james-cook-campus-map-jul25",
    "name": "The James Cook University Hospital",
    "considered": 141,
-   "features": 23,
+   "features": 27,
    "matches": [
     {
      "waypoint": "bridge-entrance-f0",
@@ -7350,6 +8482,33 @@
       -1.214993
      ],
      "flagged": true
+    },
+    {
+     "waypoint": "helipad-f0",
+     "name": "Helipad",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      54.550684,
+      -1.214588
+     ],
+     "osm": {
+      "id": "w437952513",
+      "name": "James Cook University Hospital Helipad",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 197.1,
+     "bearing": 279,
+     "nearest": [
+      54.550961,
+      -1.217603
+     ],
+     "target": [
+      54.551018,
+      -1.217924
+     ],
+     "flagged": true
     }
    ],
    "fit": null,
@@ -7384,16 +8543,109 @@
        ]
       ]
      ]
+    },
+    {
+     "id": "w437952513",
+     "tags": {
+      "name": "James Cook University Hospital Helipad"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        54.55123,
+        -1.217683
+       ],
+       [
+        54.551177,
+        -1.218166
+       ],
+       [
+        54.550909,
+        -1.218079
+       ],
+       [
+        54.550914,
+        -1.21803
+       ],
+       [
+        54.550919,
+        -1.217986
+       ],
+       [
+        54.550961,
+        -1.217603
+       ],
+       [
+        54.55123,
+        -1.217683
+       ]
+      ]
+     ]
     }
    ],
-   "checkedAt": "2026-11-02T09:30:31.666Z"
+   "checkedAt": "2026-11-02T11:19:51.434Z"
   },
   {
    "slug": "jr-hospital-sitemap",
    "name": "John Radcliffe Hospital",
    "considered": 54,
-   "features": 302,
+   "features": 153,
    "matches": [
+    {
+     "waypoint": "osler-lodge-f0",
+     "name": "Osler Lodge",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.766894,
+      -1.213606
+     ],
+     "osm": {
+      "id": "w900752763",
+      "name": "Osler Lodge",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 333.4,
+     "bearing": 189,
+     "nearest": [
+      51.763935,
+      -1.214348
+     ],
+     "target": [
+      51.763853,
+      -1.214428
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "osler-house-f0",
+     "name": "Osler House",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.76554,
+      -1.21291
+     ],
+     "osm": {
+      "id": "w294807820",
+      "name": "Osler House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 321.3,
+     "bearing": 206,
+     "nearest": [
+      51.76294,
+      -1.214935
+     ],
+     "target": [
+      51.762752,
+      -1.215107
+     ],
+     "flagged": true
+    },
     {
      "waypoint": "trauma-f0",
      "name": "Trauma",
@@ -7418,6 +8670,33 @@
      "target": [
       51.764868,
       -1.219569
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "eye-hospital-f0",
+     "name": "Eye Hospital",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.764337,
+      -1.223167
+     ],
+     "osm": {
+      "id": "n11821926109",
+      "name": "Oxford Eye Hospital",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 129.6,
+     "bearing": 41,
+     "nearest": [
+      51.765216,
+      -1.221933
+     ],
+     "target": [
+      51.765216,
+      -1.221933
      ],
      "flagged": true
     },
@@ -7582,27 +8861,318 @@
       -1.216949
      ],
      "flagged": true
+    },
+    {
+     "waypoint": "league-of-friends-f0",
+     "name": "League of Friends",
+     "type": "canteen",
+     "floor": 0,
+     "at": [
+      51.760528,
+      -1.226269
+     ],
+     "osm": {
+      "id": "n12583076661",
+      "name": "League of Friends",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 581.8,
+     "bearing": 28,
+     "nearest": [
+      51.765141,
+      -1.222298
+     ],
+     "target": [
+      51.765141,
+      -1.222298
+     ],
+     "flagged": true
     }
    ],
    "fit": {
-    "n": 7,
+    "n": 11,
     "onAsPlaced": 0,
-    "onAfterFit": 4,
-    "shiftM": 25.9,
-    "shiftBearing": 287,
-    "turnDeg": 41.6,
-    "scale": 0.885,
-    "rmsBeforeM": 123.6,
-    "rmsAfterM": 8.1,
+    "onAfterFit": 6,
+    "shiftM": 65.9,
+    "shiftBearing": 198,
+    "turnDeg": 42.1,
+    "scale": 0.753,
+    "rmsBeforeM": 217.4,
+    "rmsAfterM": 14.7,
     "agreeing": [
+     "osler-lodge-f0",
+     "osler-house-f0",
      "trauma-f0",
-     "maternity-f0",
+     "eye-hospital-f0",
      "childrens-hospital-f0",
      "emergency-department-a-e-main-hospital-f0"
     ]
    },
    "verdict": "plan-off",
    "candidates": [
+    {
+     "id": "w900752763",
+     "tags": {
+      "name": "Osler Lodge"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.763893,
+        -1.214483
+       ],
+       [
+        51.763902,
+        -1.214597
+       ],
+       [
+        51.763808,
+        -1.214616
+       ],
+       [
+        51.763799,
+        -1.2145
+       ],
+       [
+        51.763813,
+        -1.214497
+       ],
+       [
+        51.763807,
+        -1.214417
+       ],
+       [
+        51.763798,
+        -1.214418
+       ],
+       [
+        51.76378,
+        -1.214195
+       ],
+       [
+        51.76385,
+        -1.214181
+       ],
+       [
+        51.763864,
+        -1.214362
+       ],
+       [
+        51.763935,
+        -1.214348
+       ],
+       [
+        51.763942,
+        -1.21444
+       ],
+       [
+        51.76387,
+        -1.214454
+       ],
+       [
+        51.763873,
+        -1.214487
+       ],
+       [
+        51.763893,
+        -1.214483
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w294807820",
+     "tags": {
+      "name": "Osler House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.762802,
+        -1.215374
+       ],
+       [
+        51.762875,
+        -1.215209
+       ],
+       [
+        51.762901,
+        -1.215222
+       ],
+       [
+        51.762909,
+        -1.215221
+       ],
+       [
+        51.762917,
+        -1.215216
+       ],
+       [
+        51.762921,
+        -1.215205
+       ],
+       [
+        51.762921,
+        -1.215193
+       ],
+       [
+        51.762917,
+        -1.215179
+       ],
+       [
+        51.762905,
+        -1.21517
+       ],
+       [
+        51.762892,
+        -1.215164
+       ],
+       [
+        51.762901,
+        -1.215151
+       ],
+       [
+        51.76294,
+        -1.214935
+       ],
+       [
+        51.762729,
+        -1.214837
+       ],
+       [
+        51.762718,
+        -1.214832
+       ],
+       [
+        51.762706,
+        -1.214834
+       ],
+       [
+        51.762697,
+        -1.214839
+       ],
+       [
+        51.76269,
+        -1.214847
+       ],
+       [
+        51.762683,
+        -1.214859
+       ],
+       [
+        51.762678,
+        -1.214879
+       ],
+       [
+        51.762677,
+        -1.214901
+       ],
+       [
+        51.76268,
+        -1.214919
+       ],
+       [
+        51.762686,
+        -1.214934
+       ],
+       [
+        51.762693,
+        -1.214945
+       ],
+       [
+        51.762708,
+        -1.214957
+       ],
+       [
+        51.762722,
+        -1.214964
+       ],
+       [
+        51.762771,
+        -1.214986
+       ],
+       [
+        51.762742,
+        -1.215147
+       ],
+       [
+        51.762737,
+        -1.215146
+       ],
+       [
+        51.762723,
+        -1.215141
+       ],
+       [
+        51.762712,
+        -1.215141
+       ],
+       [
+        51.762704,
+        -1.215144
+       ],
+       [
+        51.762694,
+        -1.215152
+       ],
+       [
+        51.762685,
+        -1.215162
+       ],
+       [
+        51.762677,
+        -1.215176
+       ],
+       [
+        51.76267,
+        -1.215195
+       ],
+       [
+        51.762666,
+        -1.215215
+       ],
+       [
+        51.762665,
+        -1.215234
+       ],
+       [
+        51.762665,
+        -1.215253
+       ],
+       [
+        51.762667,
+        -1.21527
+       ],
+       [
+        51.762672,
+        -1.215287
+       ],
+       [
+        51.762677,
+        -1.215302
+       ],
+       [
+        51.762685,
+        -1.215314
+       ],
+       [
+        51.762695,
+        -1.215324
+       ],
+       [
+        51.762707,
+        -1.215332
+       ],
+       [
+        51.762802,
+        -1.215374
+       ]
+      ]
+     ]
+    },
     {
      "id": "w21795280",
      "tags": {
@@ -7642,6 +9212,21 @@
        [
         51.765164,
         -1.2194
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n11821926109",
+     "tags": {
+      "name": "Oxford Eye Hospital"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.765216,
+        -1.221933
        ]
       ]
      ]
@@ -7881,20 +9466,52 @@
        ]
       ]
      ]
+    },
+    {
+     "id": "n12576887546",
+     "tags": {
+      "alt_name": "League Of Friends Cafe Level 2",
+      "name": "League of Friends"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.764233,
+        -1.220205
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12583076661",
+     "tags": {
+      "alt_name": "League Of Friends Tea Bar Women's Centre",
+      "name": "League of Friends"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.765141,
+        -1.222298
+       ]
+      ]
+     ]
     }
    ],
-   "checkedAt": "2026-11-02T09:31:22.401Z"
+   "checkedAt": "2026-11-02T11:20:28.459Z"
   },
   {
    "slug": "king-george-hospital",
    "name": "King George Hospital",
    "considered": 50,
-   "features": 9,
+   "features": 4,
    "matches": [],
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T09:32:05.760Z"
+   "checkedAt": "2026-11-02T11:21:57.340Z"
   },
   {
    "slug": "level-3-floorplan-cuh-map",
@@ -7911,8 +9528,35 @@
    "slug": "lincoln-county-hospital",
    "name": "Lincoln County Hospital",
    "considered": 69,
-   "features": 33,
+   "features": 28,
    "matches": [
+    {
+     "waypoint": "endoscopy-unit-f-1",
+     "name": "Endoscopy Unit",
+     "type": "department",
+     "floor": -1,
+     "at": [
+      53.234276,
+      -0.517238
+     ],
+     "osm": {
+      "id": "w779442813",
+      "name": "Endoscopy",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 139,
+     "bearing": 155,
+     "nearest": [
+      53.233146,
+      -0.516351
+     ],
+     "target": [
+      53.233111,
+      -0.516008
+     ],
+     "flagged": true
+    },
     {
      "waypoint": "renal-unit-f-1",
      "name": "Renal Unit",
@@ -7941,6 +9585,33 @@
      "flagged": true
     },
     {
+     "waypoint": "urgent-treatment-centre-f0",
+     "name": "Urgent Treatment Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.234307,
+      -0.519485
+     ],
+     "osm": {
+      "id": "w1465579350",
+      "name": "Urgent Treatment Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 22.1,
+     "bearing": 136,
+     "nearest": [
+      53.234165,
+      -0.519254
+     ],
+     "target": [
+      53.234128,
+      -0.519019
+     ],
+     "flagged": false
+    },
+    {
      "waypoint": "clinic-11-fracture-clinic-f0",
      "name": "Clinic 11 Fracture clinic",
      "type": "department",
@@ -7966,11 +9637,139 @@
       -0.519267
      ],
      "flagged": true
+    },
+    {
+     "waypoint": "x-ray-f0",
+     "name": "X-ray",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.233837,
+      -0.519523
+     ],
+     "osm": {
+      "id": "w779442818",
+      "name": "X-Ray",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 67.4,
+     "bearing": 112,
+     "nearest": [
+      53.233613,
+      -0.518584
+     ],
+     "target": [
+      53.233571,
+      -0.518416
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "intensive-care-unit-f0",
+     "name": "Intensive Care Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.233687,
+      -0.517268
+     ],
+     "osm": {
+      "id": "w779442811",
+      "name": "Intensive Care Unit",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 23.7,
+     "bearing": 208,
+     "nearest": [
+      53.233499,
+      -0.517435
+     ],
+     "target": [
+      53.233384,
+      -0.517629
+     ],
+     "flagged": false
     }
    ],
-   "fit": null,
+   "fit": {
+    "n": 6,
+    "onAsPlaced": 2,
+    "onAfterFit": 3,
+    "shiftM": 28.1,
+    "shiftBearing": 141,
+    "turnDeg": 16.9,
+    "scale": 0.72,
+    "rmsBeforeM": 42.2,
+    "rmsAfterM": 4.6,
+    "agreeing": [
+     "urgent-treatment-centre-f0",
+     "clinic-11-fracture-clinic-f0",
+     "intensive-care-unit-f0"
+    ]
+   },
    "verdict": "pins-off",
    "candidates": [
+    {
+     "id": "w779442813",
+     "tags": {
+      "name": "Endoscopy"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.233146,
+        -0.516351
+       ],
+       [
+        53.233147,
+        -0.516311
+       ],
+       [
+        53.233141,
+        -0.516196
+       ],
+       [
+        53.23317,
+        -0.516177
+       ],
+       [
+        53.233101,
+        -0.515616
+       ],
+       [
+        53.233136,
+        -0.5156
+       ],
+       [
+        53.233123,
+        -0.515528
+       ],
+       [
+        53.232972,
+        -0.515579
+       ],
+       [
+        53.233056,
+        -0.516217
+       ],
+       [
+        53.233109,
+        -0.516201
+       ],
+       [
+        53.233115,
+        -0.516308
+       ],
+       [
+        53.233146,
+        -0.516351
+       ]
+      ]
+     ]
+    },
     {
      "id": "w258501896",
      "tags": {
@@ -8059,6 +9858,81 @@
      ]
     },
     {
+     "id": "w1465579350",
+     "tags": {
+      "name": "Urgent Treatment Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.234165,
+        -0.519254
+       ],
+       [
+        53.234127,
+        -0.519233
+       ],
+       [
+        53.234123,
+        -0.519265
+       ],
+       [
+        53.234047,
+        -0.519229
+       ],
+       [
+        53.234044,
+        -0.519247
+       ],
+       [
+        53.234006,
+        -0.519267
+       ],
+       [
+        53.234008,
+        -0.519104
+       ],
+       [
+        53.234061,
+        -0.518794
+       ],
+       [
+        53.234106,
+        -0.518815
+       ],
+       [
+        53.234124,
+        -0.518707
+       ],
+       [
+        53.234215,
+        -0.518749
+       ],
+       [
+        53.23421,
+        -0.518783
+       ],
+       [
+        53.234254,
+        -0.518804
+       ],
+       [
+        53.234217,
+        -0.519021
+       ],
+       [
+        53.234206,
+        -0.519015
+       ],
+       [
+        53.234165,
+        -0.519254
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n7278500189",
      "tags": {
       "name": "Fracture Clinic"
@@ -8072,9 +9946,87 @@
        ]
       ]
      ]
+    },
+    {
+     "id": "w779442818",
+     "tags": {
+      "name": "X-Ray"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.233613,
+        -0.518584
+       ],
+       [
+        53.233652,
+        -0.518356
+       ],
+       [
+        53.233598,
+        -0.518331
+       ],
+       [
+        53.233516,
+        -0.518291
+       ],
+       [
+        53.233477,
+        -0.51852
+       ],
+       [
+        53.233613,
+        -0.518584
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w779442811",
+     "tags": {
+      "name": "Intensive Care Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.233572,
+        -0.517664
+       ],
+       [
+        53.233493,
+        -0.517417
+       ],
+       [
+        53.233444,
+        -0.517455
+       ],
+       [
+        53.233456,
+        -0.517503
+       ],
+       [
+        53.233256,
+        -0.517677
+       ],
+       [
+        53.233201,
+        -0.517731
+       ],
+       [
+        53.233269,
+        -0.517954
+       ],
+       [
+        53.233572,
+        -0.517664
+       ]
+      ]
+     ]
     }
    ],
-   "checkedAt": "2026-11-02T09:33:16.347Z"
+   "checkedAt": "2026-11-02T11:25:29.816Z"
   },
   {
    "slug": "lister-map-2026",
@@ -8091,29 +10043,29 @@
    "slug": "macclesfield-district-general-hospital",
    "name": "Macclesfield District General Hospital",
    "considered": 43,
-   "features": 67,
+   "features": 24,
    "matches": [],
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T09:34:25.577Z"
+   "checkedAt": "2026-11-02T11:28:58.398Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
    "name": "Maidstone Hospital",
    "considered": 14,
-   "features": 20,
+   "features": 0,
    "matches": [],
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T09:35:05.598Z"
+   "checkedAt": "2026-11-02T11:30:47.077Z"
   },
   {
    "slug": "mile-end-hospital",
    "name": "Mile End Hospital",
    "considered": 48,
-   "features": 186,
+   "features": 148,
    "matches": [
     {
      "waypoint": "the-bridge-f0",
@@ -8303,10 +10255,64 @@
       -0.041693
      ],
      "flagged": true
+    },
+    {
+     "waypoint": "laundry-f0",
+     "name": "Laundry",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.525607,
+      -0.043006
+     ],
+     "osm": {
+      "id": "n11204753367",
+      "name": "QMUL Laundry",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 246.2,
+     "bearing": 78,
+     "nearest": [
+      51.526062,
+      -0.039528
+     ],
+     "target": [
+      51.526062,
+      -0.039528
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "moody-street-entrance-f0",
+     "name": "Moody Street Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.525137,
+      -0.044322
+     ],
+     "osm": {
+      "id": "w4940946",
+      "name": "Moody Street",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 31.8,
+     "bearing": 340,
+     "nearest": [
+      51.525405,
+      -0.044478
+     ],
+     "target": [
+      51.525405,
+      -0.044478
+     ],
+     "flagged": true
     }
    ],
    "fit": {
-    "n": 7,
+    "n": 9,
     "onAsPlaced": 5,
     "onAfterFit": 6,
     "shiftM": 21.4,
@@ -8491,6 +10497,29 @@
        [
         51.52432,
         -0.042096
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4940853",
+     "tags": {
+      "name": "Alderney Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524164,
+        -0.043129
+       ],
+       [
+        51.524132,
+        -0.043195
+       ],
+       [
+        51.523836,
+        -0.043809
        ]
       ]
      ]
@@ -8899,6 +10928,77 @@
      ]
     },
     {
+     "id": "w451481120",
+     "tags": {
+      "name": "Alderney Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523836,
+        -0.043809
+       ],
+       [
+        51.523799,
+        -0.04388
+       ],
+       [
+        51.52355,
+        -0.044428
+       ],
+       [
+        51.523522,
+        -0.044504
+       ],
+       [
+        51.523493,
+        -0.044596
+       ],
+       [
+        51.523359,
+        -0.045074
+       ],
+       [
+        51.523257,
+        -0.045449
+       ],
+       [
+        51.523189,
+        -0.045705
+       ],
+       [
+        51.523068,
+        -0.046146
+       ],
+       [
+        51.523017,
+        -0.046337
+       ],
+       [
+        51.522934,
+        -0.046632
+       ],
+       [
+        51.52291,
+        -0.0467
+       ],
+       [
+        51.522869,
+        -0.046828
+       ],
+       [
+        51.522812,
+        -0.047027
+       ],
+       [
+        51.522786,
+        -0.0471
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n5808565650",
      "tags": {
       "name": "XX Place Health Centre"
@@ -9189,16 +11289,93 @@
        ]
       ]
      ]
+    },
+    {
+     "id": "n11204753367",
+     "tags": {
+      "name": "QMUL Laundry"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.526062,
+        -0.039528
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4940946",
+     "tags": {
+      "name": "Moody Street"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525405,
+        -0.044478
+       ],
+       [
+        51.525709,
+        -0.043704
+       ],
+       [
+        51.526325,
+        -0.044381
+       ],
+       [
+        51.52636,
+        -0.044382
+       ],
+       [
+        51.526363,
+        -0.044382
+       ],
+       [
+        51.526398,
+        -0.044308
+       ]
+      ]
+     ]
     }
    ],
-   "checkedAt": "2026-11-02T09:35:35.955Z"
+   "checkedAt": "2026-11-02T11:32:43.756Z"
   },
   {
    "slug": "newham-university-hospital",
    "name": "Newham Hospital",
    "considered": 102,
-   "features": 69,
+   "features": 63,
    "matches": [
+    {
+     "waypoint": "emergency-department-f0",
+     "name": "Emergency Department",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.523609,
+      0.033683
+     ],
+     "osm": {
+      "id": "n5404175509",
+      "name": "Newham University Hospital Emergency Department",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 111.9,
+     "bearing": 181,
+     "nearest": [
+      51.522604,
+      0.033663
+     ],
+     "target": [
+      51.522604,
+      0.033663
+     ],
+     "flagged": true
+    },
     {
      "waypoint": "greenway-centre-f0",
      "name": "Greenway Centre",
@@ -9209,20 +11386,20 @@
       0.03251
      ],
      "osm": {
-      "id": "w104427635",
+      "id": "w321933508",
       "name": "Greenway",
-      "kind": "area",
+      "kind": "line",
       "exact": false
      },
-     "distanceM": 194.1,
-     "bearing": 298,
+     "distanceM": 55.8,
+     "bearing": 12,
      "nearest": [
-      51.524421,
-      0.030026
+      51.524104,
+      0.032675
      ],
      "target": [
-      51.524421,
-      0.030026
+      51.524104,
+      0.032675
      ],
      "flagged": true
     },
@@ -9312,6 +11489,66 @@
    "verdict": "pins-off",
    "candidates": [
     {
+     "id": "n469769668",
+     "tags": {
+      "name": "Newham University Hospital Emergency Department"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522517,
+        0.032924
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n469787382",
+     "tags": {
+      "name": "Newham University Hospital Emergency Department"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522542,
+        0.033674
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5404175508",
+     "tags": {
+      "name": "Newham University Hospital Emergency Department"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522473,
+        0.032949
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5404175509",
+     "tags": {
+      "name": "Newham University Hospital Emergency Department"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522604,
+        0.033663
+       ]
+      ]
+     ]
+    },
+    {
      "id": "w104427635",
      "tags": {
       "name": "Greenway"
@@ -9359,6 +11596,77 @@
      ]
     },
     {
+     "id": "w321933508",
+     "tags": {
+      "name": "Greenway"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524416,
+        0.030275
+       ],
+       [
+        51.524411,
+        0.03031
+       ],
+       [
+        51.5241,
+        0.032705
+       ],
+       [
+        51.523228,
+        0.039454
+       ],
+       [
+        51.523258,
+        0.039519
+       ],
+       [
+        51.523253,
+        0.039554
+       ],
+       [
+        51.523252,
+        0.039569
+       ],
+       [
+        51.523242,
+        0.039669
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w321933509",
+     "tags": {
+      "alt_name": "The Greenway",
+      "name": "Greenway"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524792,
+        0.027549
+       ],
+       [
+        51.524453,
+        0.030028
+       ],
+       [
+        51.524446,
+        0.030072
+       ],
+       [
+        51.524438,
+        0.030126
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n13262025383",
      "tags": {
       "name": "Neonatal Unit, L1 Z2"
@@ -9384,6 +11692,36 @@
        [
         51.523304,
         0.035068
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3238692485",
+     "tags": {
+      "name": "Gateway Surgical Centre"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520768,
+        0.039672
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3238692486",
+     "tags": {
+      "name": "Gateway Surgical Centre"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520778,
+        0.039742
        ]
       ]
      ]
@@ -9420,14 +11758,41 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T09:41:42.771Z"
+   "checkedAt": "2026-11-02T11:37:59.147Z"
   },
   {
    "slug": "ngh-hospital-map",
    "name": "Northampton General Hospital",
    "considered": 91,
-   "features": 540,
+   "features": 175,
    "matches": [
+    {
+     "waypoint": "abington-ground-floor-f0",
+     "name": "Abington",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.239786,
+      -0.876067
+     ],
+     "osm": {
+      "id": "n1399688351",
+      "name": "Abington Supermarket",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 248.2,
+     "bearing": 5,
+     "nearest": [
+      52.242008,
+      -0.875769
+     ],
+     "target": [
+      52.242008,
+      -0.875769
+     ],
+     "flagged": true
+    },
     {
      "waypoint": "cliftonville-f0",
      "name": "Cliftonville",
@@ -9438,20 +11803,74 @@
       -0.879395
      ],
      "osm": {
-      "id": "n5168571315",
-      "name": "Cliftonville Care Home",
-      "kind": "point",
+      "id": "w31001115",
+      "name": "Cliftonville Road",
+      "kind": "line",
       "exact": false
      },
-     "distanceM": 131,
-     "bearing": 196,
+     "distanceM": 43.6,
+     "bearing": 257,
      "nearest": [
-      52.23648,
-      -0.87992
+      52.237525,
+      -0.880018
      ],
      "target": [
-      52.23648,
-      -0.87992
+      52.237525,
+      -0.880018
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "cliftonville-entrance-f0",
+     "name": "Cliftonville Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      52.237075,
+      -0.880546
+     ],
+     "osm": {
+      "id": "w31001114",
+      "name": "Cliftonville",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 25,
+     "bearing": 175,
+     "nearest": [
+      52.236852,
+      -0.880514
+     ],
+     "target": [
+      52.236852,
+      -0.880514
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "boots-f0",
+     "name": "Boots",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.236239,
+      -0.882953
+     ],
+     "osm": {
+      "id": "n14075584519",
+      "name": "Boots",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 69.2,
+     "bearing": 261,
+     "nearest": [
+      52.236139,
+      -0.883954
+     ],
+     "target": [
+      52.236139,
+      -0.883954
      ],
      "flagged": true
     },
@@ -9568,6 +11987,21 @@
    "verdict": "pins-off",
    "candidates": [
     {
+     "id": "n1399688351",
+     "tags": {
+      "name": "Abington Supermarket"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.242008,
+        -0.875769
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n5168571315",
      "tags": {
       "name": "Cliftonville Care Home"
@@ -9593,6 +12027,217 @@
        [
         52.235864,
         -0.876827
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8952108892",
+     "tags": {
+      "name": "Northampton General Hospital (Cliftonville)"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.237842,
+        -0.883553
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n14228504262",
+     "tags": {
+      "name": "Northampton General Hospital (Cliftonville)"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.237984,
+        -0.882431
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w31001114",
+     "tags": {
+      "name": "Cliftonville"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        52.237906,
+        -0.883078
+       ],
+       [
+        52.237874,
+        -0.883073
+       ],
+       [
+        52.237587,
+        -0.883027
+       ],
+       [
+        52.237324,
+        -0.883003
+       ],
+       [
+        52.237059,
+        -0.883034
+       ],
+       [
+        52.236899,
+        -0.883044
+       ],
+       [
+        52.236847,
+        -0.883035
+       ],
+       [
+        52.2368,
+        -0.88301
+       ],
+       [
+        52.236769,
+        -0.882975
+       ],
+       [
+        52.236746,
+        -0.882901
+       ],
+       [
+        52.236738,
+        -0.88283
+       ],
+       [
+        52.236735,
+        -0.882744
+       ],
+       [
+        52.236785,
+        -0.8817
+       ],
+       [
+        52.236806,
+        -0.881358
+       ],
+       [
+        52.236858,
+        -0.880407
+       ],
+       [
+        52.236892,
+        -0.879783
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w31001115",
+     "tags": {
+      "name": "Cliftonville Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        52.238051,
+        -0.880213
+       ],
+       [
+        52.237944,
+        -0.880174
+       ],
+       [
+        52.237909,
+        -0.880161
+       ],
+       [
+        52.237436,
+        -0.879985
+       ],
+       [
+        52.236892,
+        -0.879783
+       ],
+       [
+        52.236121,
+        -0.879447
+       ],
+       [
+        52.235712,
+        -0.879265
+       ],
+       [
+        52.23538,
+        -0.879139
+       ],
+       [
+        52.235337,
+        -0.879125
+       ],
+       [
+        52.235121,
+        -0.879026
+       ],
+       [
+        52.23507,
+        -0.879002
+       ],
+       [
+        52.235046,
+        -0.878991
+       ],
+       [
+        52.234943,
+        -0.878942
+       ],
+       [
+        52.234899,
+        -0.878923
+       ],
+       [
+        52.233906,
+        -0.878492
+       ],
+       [
+        52.233803,
+        -0.878446
+       ],
+       [
+        52.233433,
+        -0.87828
+       ],
+       [
+        52.232898,
+        -0.878049
+       ],
+       [
+        52.232757,
+        -0.877988
+       ],
+       [
+        52.232632,
+        -0.877933
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n14075584519",
+     "tags": {
+      "name": "Boots"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.236139,
+        -0.883954
        ]
       ]
      ]
@@ -10149,7 +12794,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T09:36:16.992Z"
+   "checkedAt": "2026-11-02T11:33:22.618Z"
   },
   {
    "slug": "nmgh",
@@ -11201,7 +13846,7 @@
    "slug": "ormskirk-site-map-a3",
    "name": "Ormskirk & District General Hospital",
    "considered": 22,
-   "features": 92,
+   "features": 8,
    "matches": [
     {
      "waypoint": "hilldale-f0",
@@ -11402,7 +14047,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T09:42:32.215Z"
+   "checkedAt": "2026-11-02T11:38:36.606Z"
   },
   {
    "slug": "oxford-road",
@@ -15898,6 +18543,1053 @@
    "verdict": "unchecked",
    "candidates": [],
    "checkedAt": "2026-11-02T10:12:15.127Z"
+  },
+  {
+   "slug": "royal-london-hospital",
+   "name": "The Royal London Hospital",
+   "considered": 24,
+   "features": 394,
+   "matches": [
+    {
+     "waypoint": "grahame-hayton-unit-f0",
+     "name": "Grahame Hayton Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.518137,
+      -0.057888
+     ],
+     "osm": {
+      "id": "w22883970",
+      "name": "Ambrose King Centre and Grahame Hayton Unit",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 234.6,
+     "bearing": 267,
+     "nearest": [
+      51.518009,
+      -0.061269
+     ],
+     "target": [
+      51.518009,
+      -0.061269
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "ambrose-king-centre-f0",
+     "name": "Ambrose King Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.518044,
+      -0.057888
+     ],
+     "osm": {
+      "id": "w22883970",
+      "name": "Ambrose King Centre and Grahame Hayton Unit",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 234.2,
+     "bearing": 269,
+     "nearest": [
+      51.518009,
+      -0.061269
+     ],
+     "target": [
+      51.518009,
+      -0.061269
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "museum-f0",
+     "name": "Museum",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.518995,
+      -0.058663
+     ],
+     "osm": {
+      "id": "n12557437165",
+      "name": "Royal London Hospital Museum",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 229.9,
+     "bearing": 213,
+     "nearest": [
+      51.51727,
+      -0.060486
+     ],
+     "target": [
+      51.51727,
+      -0.060486
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "dental-hospital-f0",
+     "name": "Dental Hospital",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.51891,
+      -0.057379
+     ],
+     "osm": {
+      "id": "w363971983",
+      "name": "The Royal London Dental Hospital",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 229.3,
+     "bearing": 250,
+     "nearest": [
+      51.518212,
+      -0.060493
+     ],
+     "target": [
+      51.518269,
+      -0.060924
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "health-and-wellness-centre-f0",
+     "name": "Health and Wellness Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.519497,
+      -0.058833
+     ],
+     "osm": {
+      "id": "n3986315090",
+      "name": "Health and Wellness Centre",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 318.9,
+     "bearing": 196,
+     "nearest": [
+      51.51675,
+      -0.060137
+     ],
+     "target": [
+      51.51675,
+      -0.060137
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "smokers-clinic-f0",
+     "name": "Smokers Clinic",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.51996,
+      -0.059438
+     ],
+     "osm": {
+      "id": "n3986315089",
+      "name": "Smokers Clinic",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 391.5,
+     "bearing": 180,
+     "nearest": [
+      51.516444,
+      -0.059389
+     ],
+     "target": [
+      51.516444,
+      -0.059389
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "james-hora-home-f0",
+     "name": "James Hora Home",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.519841,
+      -0.058833
+     ],
+     "osm": {
+      "id": "w395636920",
+      "name": "James Hora Home",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 367.2,
+     "bearing": 191,
+     "nearest": [
+      51.516608,
+      -0.059883
+     ],
+     "target": [
+      51.516536,
+      -0.059926
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "stepney-way-entrance-f0",
+     "name": "Stepney Way Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.518441,
+      -0.059629
+     ],
+     "osm": {
+      "id": "w1565323853",
+      "name": "Stepney Way",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 92,
+     "bearing": 165,
+     "nearest": [
+      51.517645,
+      -0.059275
+     ],
+     "target": [
+      51.517645,
+      -0.059275
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 8,
+    "onAsPlaced": 0,
+    "onAfterFit": 6,
+    "shiftM": 247.2,
+    "shiftBearing": 211,
+    "turnDeg": 170.4,
+    "scale": 0.925,
+    "rmsBeforeM": 305.2,
+    "rmsAfterM": 6.3,
+    "agreeing": [
+     "grahame-hayton-unit-f0",
+     "ambrose-king-centre-f0",
+     "museum-f0",
+     "health-and-wellness-centre-f0",
+     "smokers-clinic-f0",
+     "james-hora-home-f0"
+    ]
+   },
+   "verdict": "plan-off",
+   "candidates": [
+    {
+     "id": "w22883970",
+     "tags": {
+      "name": "Ambrose King Centre and Grahame Hayton Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.5179,
+        -0.062474
+       ],
+       [
+        51.517924,
+        -0.062363
+       ],
+       [
+        51.517946,
+        -0.062375
+       ],
+       [
+        51.517998,
+        -0.062134
+       ],
+       [
+        51.517983,
+        -0.062126
+       ],
+       [
+        51.518028,
+        -0.061915
+       ],
+       [
+        51.518009,
+        -0.061904
+       ],
+       [
+        51.518118,
+        -0.061393
+       ],
+       [
+        51.518105,
+        -0.061386
+       ],
+       [
+        51.518118,
+        -0.061329
+       ],
+       [
+        51.518009,
+        -0.061269
+       ],
+       [
+        51.517992,
+        -0.061349
+       ],
+       [
+        51.517971,
+        -0.061337
+       ],
+       [
+        51.517746,
+        -0.062389
+       ],
+       [
+        51.5179,
+        -0.062474
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12557437165",
+     "tags": {
+      "name": "Royal London Hospital Museum"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.51727,
+        -0.060486
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w363971983",
+     "tags": {
+      "name": "The Royal London Dental Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.518242,
+        -0.061263
+       ],
+       [
+        51.518435,
+        -0.061373
+       ],
+       [
+        51.518438,
+        -0.061358
+       ],
+       [
+        51.518459,
+        -0.06137
+       ],
+       [
+        51.518472,
+        -0.061312
+       ],
+       [
+        51.518535,
+        -0.061348
+       ],
+       [
+        51.51865,
+        -0.060828
+       ],
+       [
+        51.518516,
+        -0.060752
+       ],
+       [
+        51.518532,
+        -0.060678
+       ],
+       [
+        51.518446,
+        -0.060628
+       ],
+       [
+        51.518419,
+        -0.060749
+       ],
+       [
+        51.518262,
+        -0.060659
+       ],
+       [
+        51.518289,
+        -0.060538
+       ],
+       [
+        51.518184,
+        -0.060477
+       ],
+       [
+        51.518152,
+        -0.060621
+       ],
+       [
+        51.518004,
+        -0.060536
+       ],
+       [
+        51.517952,
+        -0.06077
+       ],
+       [
+        51.517981,
+        -0.060786
+       ],
+       [
+        51.517953,
+        -0.060912
+       ],
+       [
+        51.517999,
+        -0.060939
+       ],
+       [
+        51.51798,
+        -0.061023
+       ],
+       [
+        51.518148,
+        -0.061119
+       ],
+       [
+        51.51813,
+        -0.061199
+       ],
+       [
+        51.518242,
+        -0.061263
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3986315090",
+     "tags": {
+      "name": "Health and Wellness Centre"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.51675,
+        -0.060137
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3986315089",
+     "tags": {
+      "name": "Smokers Clinic"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.516444,
+        -0.059389
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w395636920",
+     "tags": {
+      "name": "James Hora Home"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.51658,
+        -0.060154
+       ],
+       [
+        51.516456,
+        -0.060121
+       ],
+       [
+        51.516484,
+        -0.059847
+       ],
+       [
+        51.516517,
+        -0.059856
+       ],
+       [
+        51.51652,
+        -0.059831
+       ],
+       [
+        51.516564,
+        -0.059843
+       ],
+       [
+        51.516561,
+        -0.059871
+       ],
+       [
+        51.516608,
+        -0.059883
+       ],
+       [
+        51.51658,
+        -0.060154
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w22992884",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517427,
+        -0.060975
+       ],
+       [
+        51.517437,
+        -0.060863
+       ],
+       [
+        51.517531,
+        -0.059855
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w177669794",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517589,
+        -0.059103
+       ],
+       [
+        51.517619,
+        -0.058679
+       ],
+       [
+        51.517641,
+        -0.058418
+       ],
+       [
+        51.517664,
+        -0.05813
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w191728655",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517711,
+        -0.057262
+       ],
+       [
+        51.517693,
+        -0.056663
+       ],
+       [
+        51.51769,
+        -0.056569
+       ],
+       [
+        51.517678,
+        -0.056265
+       ],
+       [
+        51.517666,
+        -0.055899
+       ],
+       [
+        51.517641,
+        -0.055156
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w363371967",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517685,
+        -0.057939
+       ],
+       [
+        51.517654,
+        -0.057956
+       ],
+       [
+        51.517652,
+        -0.057995
+       ],
+       [
+        51.517672,
+        -0.058049
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w363371968",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517565,
+        -0.059509
+       ],
+       [
+        51.517567,
+        -0.059408
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w363371970",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517685,
+        -0.057939
+       ],
+       [
+        51.517693,
+        -0.05785
+       ],
+       [
+        51.517715,
+        -0.057622
+       ],
+       [
+        51.517739,
+        -0.057375
+       ],
+       [
+        51.51775,
+        -0.057276
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w364445970",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517559,
+        -0.059085
+       ],
+       [
+        51.517547,
+        -0.059268
+       ],
+       [
+        51.517547,
+        -0.059346
+       ],
+       [
+        51.517567,
+        -0.059408
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w364595447",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517672,
+        -0.058049
+       ],
+       [
+        51.517685,
+        -0.057939
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w781868794",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517313,
+        -0.062215
+       ],
+       [
+        51.517338,
+        -0.061933
+       ],
+       [
+        51.517363,
+        -0.061643
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w793090523",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517567,
+        -0.059408
+       ],
+       [
+        51.517571,
+        -0.059343
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w793090524",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517664,
+        -0.05813
+       ],
+       [
+        51.51767,
+        -0.058074
+       ],
+       [
+        51.517672,
+        -0.058049
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w793090525",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517664,
+        -0.05813
+       ],
+       [
+        51.517635,
+        -0.058152
+       ],
+       [
+        51.517617,
+        -0.058404
+       ],
+       [
+        51.517596,
+        -0.058666
+       ],
+       [
+        51.517559,
+        -0.059085
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1416257207",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517531,
+        -0.059855
+       ],
+       [
+        51.517538,
+        -0.059787
+       ],
+       [
+        51.517565,
+        -0.059509
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1416257209",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517285,
+        -0.062478
+       ],
+       [
+        51.517294,
+        -0.062418
+       ],
+       [
+        51.517297,
+        -0.062385
+       ],
+       [
+        51.517298,
+        -0.062378
+       ],
+       [
+        51.517313,
+        -0.062215
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1416257210",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517363,
+        -0.061643
+       ],
+       [
+        51.517427,
+        -0.060975
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1554249460",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517538,
+        -0.05937
+       ],
+       [
+        51.517526,
+        -0.059503
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1554249462",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517571,
+        -0.059343
+       ],
+       [
+        51.517589,
+        -0.059103
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1565323853",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517606,
+        -0.059517
+       ],
+       [
+        51.517612,
+        -0.059439
+       ],
+       [
+        51.517624,
+        -0.059272
+       ],
+       [
+        51.517645,
+        -0.059275
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1565323872",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517521,
+        -0.059364
+       ],
+       [
+        51.517581,
+        -0.058613
+       ],
+       [
+        51.517632,
+        -0.057952
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1565323873",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517581,
+        -0.058613
+       ],
+       [
+        51.517533,
+        -0.058601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1565323875",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517624,
+        -0.059272
+       ],
+       [
+        51.517673,
+        -0.058681
+       ],
+       [
+        51.517728,
+        -0.058017
+       ],
+       [
+        51.517685,
+        -0.057939
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1565323876",
+     "tags": {
+      "name": "Stepney Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.517685,
+        -0.057939
+       ],
+       [
+        51.517632,
+        -0.057952
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T11:00:06.708Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -20620,6 +24312,2620 @@
     }
    ],
    "checkedAt": "2026-11-02T10:21:57.579Z"
+  },
+  {
+   "slug": "western-eye",
+   "name": "Western Eye Hospital",
+   "considered": 8,
+   "features": 190,
+   "matches": [
+    {
+     "waypoint": "marylebone-f0",
+     "name": "Marylebone",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.519973,
+      -0.1648
+     ],
+     "osm": {
+      "id": "w1329468000",
+      "name": "Old Marylebone Road",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 54.2,
+     "bearing": 298,
+     "nearest": [
+      51.520205,
+      -0.165488
+     ],
+     "target": [
+      51.520205,
+      -0.165488
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n469760407",
+     "tags": {
+      "name": "Marylebone Station"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522193,
+        -0.162709
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n469777242",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520454,
+        -0.166741
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n469789293",
+     "tags": {
+      "name": "Marylebone Station"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521385,
+        -0.162367
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1229122159",
+     "tags": {
+      "name": "Shouldham Street",
+      "official_name": "Shouldham Street, Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.518062,
+        -0.163533
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1272139014",
+     "tags": {
+      "name": "Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.52224,
+        -0.163597
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3663303022",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520516,
+        -0.166782
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n4502822080",
+     "tags": {
+      "name": "Marylebone Station"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522264,
+        -0.162768
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n4502822081",
+     "tags": {
+      "name": "Marylebone Station"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521328,
+        -0.162335
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5206785234",
+     "tags": {
+      "name": "Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522236,
+        -0.163505
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6361667146",
+     "tags": {
+      "name": "Happy Kids Dental Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.51853,
+        -0.162598
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6367783671",
+     "tags": {
+      "name": "WLMG MG Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521036,
+        -0.16253
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6387260853",
+     "tags": {
+      "name": "The Marylebone Kitchen"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.519701,
+        -0.163996
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6903983299",
+     "tags": {
+      "name": "Seymour Place",
+      "official_name": "Seymour Place, Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520323,
+        -0.163615
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6903983305",
+     "tags": {
+      "name": "Bell Street",
+      "official_name": "Bell Street, Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522008,
+        -0.165895
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8270601047",
+     "tags": {
+      "name": "Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522274,
+        -0.16358
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12718122049",
+     "tags": {
+      "name": "The Sushi Co - Marylebone"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.519265,
+        -0.162841
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w344304",
+     "tags": {
+      "name": "Marylebone Flyover"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52026,
+        -0.167919
+       ],
+       [
+        51.52018,
+        -0.168263
+       ],
+       [
+        51.520077,
+        -0.16872
+       ],
+       [
+        51.520027,
+        -0.168976
+       ],
+       [
+        51.519989,
+        -0.169247
+       ],
+       [
+        51.519952,
+        -0.169586
+       ],
+       [
+        51.519926,
+        -0.169954
+       ],
+       [
+        51.519913,
+        -0.170301
+       ],
+       [
+        51.519936,
+        -0.172236
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w2625136",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520574,
+        -0.166971
+       ],
+       [
+        51.520613,
+        -0.166791
+       ],
+       [
+        51.520651,
+        -0.16661
+       ],
+       [
+        51.520687,
+        -0.166438
+       ],
+       [
+        51.520736,
+        -0.166165
+       ],
+       [
+        51.520762,
+        -0.165993
+       ],
+       [
+        51.52078,
+        -0.165863
+       ],
+       [
+        51.520792,
+        -0.165738
+       ],
+       [
+        51.520797,
+        -0.165685
+       ],
+       [
+        51.520813,
+        -0.165472
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w14196252",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520463,
+        -0.16702
+       ],
+       [
+        51.520385,
+        -0.167227
+       ],
+       [
+        51.520264,
+        -0.1676
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w41588192",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52087,
+        -0.165016
+       ],
+       [
+        51.520954,
+        -0.164528
+       ],
+       [
+        51.520964,
+        -0.164472
+       ],
+       [
+        51.520999,
+        -0.164265
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w66789462",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519948,
+        -0.165747
+       ],
+       [
+        51.519843,
+        -0.165746
+       ],
+       [
+        51.519797,
+        -0.16576
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w95258796",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520002,
+        -0.168375
+       ],
+       [
+        51.520006,
+        -0.168352
+       ],
+       [
+        51.520006,
+        -0.16827
+       ],
+       [
+        51.520173,
+        -0.16753
+       ],
+       [
+        51.520201,
+        -0.16754
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w102145347",
+     "tags": {
+      "name": "Marylebone Flyover"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520009,
+        -0.172229
+       ],
+       [
+        51.519988,
+        -0.170711
+       ],
+       [
+        51.519989,
+        -0.170277
+       ],
+       [
+        51.520006,
+        -0.169921
+       ],
+       [
+        51.520029,
+        -0.16962
+       ],
+       [
+        51.520058,
+        -0.169308
+       ],
+       [
+        51.520134,
+        -0.168807
+       ],
+       [
+        51.520317,
+        -0.16796
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w102887675",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521345,
+        -0.162221
+       ],
+       [
+        51.521327,
+        -0.16199
+       ],
+       [
+        51.521451,
+        -0.161273
+       ],
+       [
+        51.521456,
+        -0.16122
+       ],
+       [
+        51.521457,
+        -0.161181
+       ],
+       [
+        51.521454,
+        -0.161148
+       ],
+       [
+        51.521446,
+        -0.161118
+       ],
+       [
+        51.52143,
+        -0.161093
+       ],
+       [
+        51.521411,
+        -0.161075
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w102893021",
+     "tags": {
+      "alt_name": "Marylebone Flyover",
+      "name": "Westway"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520317,
+        -0.16796
+       ],
+       [
+        51.520574,
+        -0.166971
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w131709290",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521093,
+        -0.163137
+       ],
+       [
+        51.52101,
+        -0.163586
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w131709291",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521432,
+        -0.161849
+       ],
+       [
+        51.521523,
+        -0.161306
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695595",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520738,
+        -0.1651
+       ],
+       [
+        51.520728,
+        -0.165195
+       ],
+       [
+        51.520711,
+        -0.165339
+       ],
+       [
+        51.520702,
+        -0.16543
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695596",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520702,
+        -0.16543
+       ],
+       [
+        51.520691,
+        -0.165544
+       ],
+       [
+        51.520668,
+        -0.165799
+       ],
+       [
+        51.52066,
+        -0.165866
+       ],
+       [
+        51.520633,
+        -0.166075
+       ],
+       [
+        51.520588,
+        -0.166392
+       ],
+       [
+        51.520557,
+        -0.166574
+       ],
+       [
+        51.520516,
+        -0.166782
+       ],
+       [
+        51.52049,
+        -0.1669
+       ],
+       [
+        51.520463,
+        -0.16702
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695598",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520127,
+        -0.165663
+       ],
+       [
+        51.520018,
+        -0.165718
+       ],
+       [
+        51.51999,
+        -0.165729
+       ],
+       [
+        51.519948,
+        -0.165747
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695599",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520127,
+        -0.165663
+       ],
+       [
+        51.520291,
+        -0.165574
+       ],
+       [
+        51.520411,
+        -0.1655
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695602",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520411,
+        -0.1655
+       ],
+       [
+        51.520487,
+        -0.165446
+       ],
+       [
+        51.520538,
+        -0.165424
+       ],
+       [
+        51.520558,
+        -0.16542
+       ],
+       [
+        51.520585,
+        -0.165414
+       ],
+       [
+        51.520616,
+        -0.165417
+       ],
+       [
+        51.52067,
+        -0.165422
+       ],
+       [
+        51.520702,
+        -0.16543
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695603",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520738,
+        -0.1651
+       ],
+       [
+        51.520694,
+        -0.165189
+       ],
+       [
+        51.520669,
+        -0.165227
+       ],
+       [
+        51.520652,
+        -0.165253
+       ],
+       [
+        51.520625,
+        -0.165281
+       ],
+       [
+        51.520606,
+        -0.1653
+       ],
+       [
+        51.520573,
+        -0.165333
+       ],
+       [
+        51.520411,
+        -0.1655
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w150695609",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520702,
+        -0.16543
+       ],
+       [
+        51.520763,
+        -0.165449
+       ],
+       [
+        51.520813,
+        -0.165472
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w192837791",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520052,
+        -0.168482
+       ],
+       [
+        51.519976,
+        -0.168842
+       ],
+       [
+        51.519937,
+        -0.169048
+       ],
+       [
+        51.519883,
+        -0.169554
+       ],
+       [
+        51.519879,
+        -0.169616
+       ],
+       [
+        51.519868,
+        -0.169711
+       ],
+       [
+        51.519852,
+        -0.169864
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w192837794",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520264,
+        -0.1676
+       ],
+       [
+        51.52022,
+        -0.167758
+       ],
+       [
+        51.520123,
+        -0.16817
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w193375859",
+     "tags": {
+      "name": "Marylebone station"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.52287,
+        -0.162581
+       ],
+       [
+        51.522864,
+        -0.162616
+       ],
+       [
+        51.522841,
+        -0.162751
+       ],
+       [
+        51.522824,
+        -0.162841
+       ],
+       [
+        51.522791,
+        -0.163024
+       ],
+       [
+        51.522779,
+        -0.163087
+       ],
+       [
+        51.522775,
+        -0.163112
+       ],
+       [
+        51.522769,
+        -0.163147
+       ],
+       [
+        51.522649,
+        -0.163823
+       ],
+       [
+        51.522568,
+        -0.163781
+       ],
+       [
+        51.522525,
+        -0.163758
+       ],
+       [
+        51.522506,
+        -0.163748
+       ],
+       [
+        51.522467,
+        -0.163725
+       ],
+       [
+        51.522384,
+        -0.163673
+       ],
+       [
+        51.522422,
+        -0.163448
+       ],
+       [
+        51.522429,
+        -0.163407
+       ],
+       [
+        51.522441,
+        -0.163339
+       ],
+       [
+        51.522485,
+        -0.163085
+       ],
+       [
+        51.522524,
+        -0.162862
+       ],
+       [
+        51.522561,
+        -0.162647
+       ],
+       [
+        51.522583,
+        -0.162518
+       ],
+       [
+        51.522635,
+        -0.162467
+       ],
+       [
+        51.52287,
+        -0.162581
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w201273409",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520999,
+        -0.164265
+       ],
+       [
+        51.521051,
+        -0.163982
+       ],
+       [
+        51.521071,
+        -0.163874
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w201273410",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520842,
+        -0.164516
+       ],
+       [
+        51.520754,
+        -0.165012
+       ],
+       [
+        51.520738,
+        -0.1651
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w215080701",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520139,
+        -0.169288
+       ],
+       [
+        51.520186,
+        -0.168965
+       ],
+       [
+        51.520221,
+        -0.168728
+       ],
+       [
+        51.520374,
+        -0.168047
+       ],
+       [
+        51.520461,
+        -0.167634
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w222301969",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521411,
+        -0.161075
+       ],
+       [
+        51.521335,
+        -0.161669
+       ],
+       [
+        51.521248,
+        -0.162209
+       ],
+       [
+        51.521171,
+        -0.162682
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w222302522",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521128,
+        -0.163576
+       ],
+       [
+        51.521179,
+        -0.163287
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w222302523",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520972,
+        -0.1638
+       ],
+       [
+        51.520959,
+        -0.163882
+       ],
+       [
+        51.520921,
+        -0.164102
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w222302524",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520921,
+        -0.164102
+       ],
+       [
+        51.520857,
+        -0.164439
+       ],
+       [
+        51.520842,
+        -0.164516
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w222302525",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521235,
+        -0.162943
+       ],
+       [
+        51.521279,
+        -0.162673
+       ],
+       [
+        51.521293,
+        -0.162571
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w236942748",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520461,
+        -0.167634
+       ],
+       [
+        51.520574,
+        -0.166971
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w236943604",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519085,
+        -0.166174
+       ],
+       [
+        51.518957,
+        -0.166341
+       ],
+       [
+        51.518816,
+        -0.166526
+       ],
+       [
+        51.518742,
+        -0.166616
+       ],
+       [
+        51.518486,
+        -0.166959
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w236943605",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519433,
+        -0.165918
+       ],
+       [
+        51.519344,
+        -0.165939
+       ],
+       [
+        51.519274,
+        -0.165974
+       ],
+       [
+        51.519246,
+        -0.166001
+       ],
+       [
+        51.519212,
+        -0.166034
+       ],
+       [
+        51.519149,
+        -0.166097
+       ],
+       [
+        51.519085,
+        -0.166174
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w379356926",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520813,
+        -0.165472
+       ],
+       [
+        51.520833,
+        -0.165275
+       ],
+       [
+        51.52087,
+        -0.165016
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w509350839",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518486,
+        -0.166959
+       ],
+       [
+        51.518417,
+        -0.167037
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w586114089",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520578,
+        -0.165485
+       ],
+       [
+        51.520579,
+        -0.165519
+       ],
+       [
+        51.520609,
+        -0.165657
+       ],
+       [
+        51.520594,
+        -0.165847
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w587003180",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521046,
+        -0.162814
+       ],
+       [
+        51.521068,
+        -0.162799
+       ],
+       [
+        51.521083,
+        -0.162713
+       ],
+       [
+        51.521163,
+        -0.162235
+       ],
+       [
+        51.521143,
+        -0.162195
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w609340996",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519709,
+        -0.165826
+       ],
+       [
+        51.51979,
+        -0.165824
+       ],
+       [
+        51.51983,
+        -0.165811
+       ],
+       [
+        51.519847,
+        -0.165806
+       ],
+       [
+        51.519948,
+        -0.165747
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w687277749",
+     "tags": {
+      "name": "Travelodge London Central Marylebone"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522043,
+        -0.164207
+       ],
+       [
+        51.522084,
+        -0.16407
+       ],
+       [
+        51.522103,
+        -0.163999
+       ],
+       [
+        51.522117,
+        -0.164009
+       ],
+       [
+        51.522127,
+        -0.163972
+       ],
+       [
+        51.522375,
+        -0.164147
+       ],
+       [
+        51.52233,
+        -0.164314
+       ],
+       [
+        51.522253,
+        -0.164259
+       ],
+       [
+        51.52227,
+        -0.164195
+       ],
+       [
+        51.522243,
+        -0.164175
+       ],
+       [
+        51.522225,
+        -0.16424
+       ],
+       [
+        51.522167,
+        -0.164199
+       ],
+       [
+        51.522149,
+        -0.164266
+       ],
+       [
+        51.522117,
+        -0.164244
+       ],
+       [
+        51.522113,
+        -0.164258
+       ],
+       [
+        51.522043,
+        -0.164207
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w689089617",
+     "tags": {
+      "name": "The Marylebone Project"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.52136,
+        -0.166926
+       ],
+       [
+        51.521497,
+        -0.167032
+       ],
+       [
+        51.521514,
+        -0.166978
+       ],
+       [
+        51.521446,
+        -0.166926
+       ],
+       [
+        51.521475,
+        -0.166827
+       ],
+       [
+        51.521488,
+        -0.166837
+       ],
+       [
+        51.521506,
+        -0.166778
+       ],
+       [
+        51.521423,
+        -0.166718
+       ],
+       [
+        51.52136,
+        -0.166926
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w689089618",
+     "tags": {
+      "name": "The Marylebone Project"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.521497,
+        -0.167032
+       ],
+       [
+        51.521563,
+        -0.167083
+       ],
+       [
+        51.521627,
+        -0.166872
+       ],
+       [
+        51.521562,
+        -0.16682
+       ],
+       [
+        51.521514,
+        -0.166978
+       ],
+       [
+        51.521497,
+        -0.167032
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w776740202",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520123,
+        -0.16817
+       ],
+       [
+        51.520052,
+        -0.168482
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w780719062",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521345,
+        -0.162221
+       ],
+       [
+        51.521372,
+        -0.162137
+       ],
+       [
+        51.521393,
+        -0.162036
+       ],
+       [
+        51.521432,
+        -0.161849
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w780719067",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521293,
+        -0.162571
+       ],
+       [
+        51.521328,
+        -0.162335
+       ],
+       [
+        51.521345,
+        -0.162221
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w977023893",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518417,
+        -0.167037
+       ],
+       [
+        51.518351,
+        -0.167121
+       ],
+       [
+        51.518259,
+        -0.167256
+       ],
+       [
+        51.51823,
+        -0.167298
+       ],
+       [
+        51.518213,
+        -0.167323
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328055",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521179,
+        -0.163287
+       ],
+       [
+        51.521219,
+        -0.163049
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328056",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521091,
+        -0.163769
+       ],
+       [
+        51.521101,
+        -0.163715
+       ],
+       [
+        51.521128,
+        -0.163576
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328057",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521071,
+        -0.163874
+       ],
+       [
+        51.521087,
+        -0.163788
+       ],
+       [
+        51.521091,
+        -0.163769
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328058",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52101,
+        -0.163586
+       ],
+       [
+        51.520972,
+        -0.1638
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328059",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521123,
+        -0.16296
+       ],
+       [
+        51.521118,
+        -0.162992
+       ],
+       [
+        51.521093,
+        -0.163137
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328060",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521219,
+        -0.163049
+       ],
+       [
+        51.521235,
+        -0.162943
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328061",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521171,
+        -0.162682
+       ],
+       [
+        51.52116,
+        -0.162741
+       ],
+       [
+        51.521123,
+        -0.16296
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1205328062",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521523,
+        -0.161306
+       ],
+       [
+        51.521542,
+        -0.161198
+       ],
+       [
+        51.521558,
+        -0.161107
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1210012259",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519407,
+        -0.16576
+       ],
+       [
+        51.519431,
+        -0.165793
+       ],
+       [
+        51.519461,
+        -0.165796
+       ],
+       [
+        51.519766,
+        -0.165693
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1210012263",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518167,
+        -0.16717
+       ],
+       [
+        51.518188,
+        -0.167156
+       ],
+       [
+        51.518271,
+        -0.167057
+       ],
+       [
+        51.518361,
+        -0.166912
+       ],
+       [
+        51.518413,
+        -0.166911
+       ],
+       [
+        51.518918,
+        -0.166266
+       ],
+       [
+        51.518945,
+        -0.166229
+       ],
+       [
+        51.519193,
+        -0.165974
+       ],
+       [
+        51.519217,
+        -0.165947
+       ],
+       [
+        51.519362,
+        -0.165822
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1210012265",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518269,
+        -0.167412
+       ],
+       [
+        51.518502,
+        -0.167103
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1210012266",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518818,
+        -0.166691
+       ],
+       [
+        51.518824,
+        -0.166684
+       ],
+       [
+        51.519003,
+        -0.166448
+       ],
+       [
+        51.519218,
+        -0.166165
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1210012267",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519218,
+        -0.166165
+       ],
+       [
+        51.519248,
+        -0.16614
+       ],
+       [
+        51.519336,
+        -0.166086
+       ],
+       [
+        51.519536,
+        -0.166011
+       ],
+       [
+        51.51972,
+        -0.165949
+       ],
+       [
+        51.519925,
+        -0.165883
+       ],
+       [
+        51.519949,
+        -0.165866
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1262945890",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519774,
+        -0.169638
+       ],
+       [
+        51.519785,
+        -0.169617
+       ],
+       [
+        51.519813,
+        -0.169561
+       ],
+       [
+        51.519853,
+        -0.1693
+       ],
+       [
+        51.519981,
+        -0.168478
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1280905525",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521188,
+        -0.162091
+       ],
+       [
+        51.52126,
+        -0.161664
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1280905536",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521334,
+        -0.161103
+       ],
+       [
+        51.52135,
+        -0.161157
+       ],
+       [
+        51.521273,
+        -0.161586
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1312466596",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520871,
+        -0.163915
+       ],
+       [
+        51.520874,
+        -0.163896
+       ],
+       [
+        51.520881,
+        -0.163843
+       ],
+       [
+        51.521042,
+        -0.16295
+       ],
+       [
+        51.521029,
+        -0.162915
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1324238289",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521118,
+        -0.164002
+       ],
+       [
+        51.521151,
+        -0.163821
+       ],
+       [
+        51.521251,
+        -0.163289
+       ],
+       [
+        51.521257,
+        -0.163271
+       ],
+       [
+        51.521271,
+        -0.163258
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1324238299",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521277,
+        -0.163229
+       ],
+       [
+        51.521271,
+        -0.163258
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1329468000",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520205,
+        -0.165488
+       ],
+       [
+        51.520203,
+        -0.165502
+       ],
+       [
+        51.520172,
+        -0.165537
+       ],
+       [
+        51.520103,
+        -0.16558
+       ],
+       [
+        51.519976,
+        -0.165633
+       ],
+       [
+        51.519857,
+        -0.16568
+       ],
+       [
+        51.51984,
+        -0.165677
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1330894222",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520367,
+        -0.168451
+       ],
+       [
+        51.520349,
+        -0.168532
+       ],
+       [
+        51.520305,
+        -0.168738
+       ],
+       [
+        51.520269,
+        -0.168941
+       ],
+       [
+        51.520227,
+        -0.169214
+       ],
+       [
+        51.520195,
+        -0.16946
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1330894223",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520201,
+        -0.16754
+       ],
+       [
+        51.52025,
+        -0.167464
+       ],
+       [
+        51.520336,
+        -0.167233
+       ],
+       [
+        51.520382,
+        -0.167075
+       ],
+       [
+        51.520437,
+        -0.166851
+       ],
+       [
+        51.520536,
+        -0.166338
+       ],
+       [
+        51.520594,
+        -0.165847
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1333798079",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52104,
+        -0.164475
+       ],
+       [
+        51.521027,
+        -0.164487
+       ],
+       [
+        51.521024,
+        -0.164502
+       ],
+       [
+        51.521018,
+        -0.164534
+       ],
+       [
+        51.520932,
+        -0.165031
+       ],
+       [
+        51.520909,
+        -0.165189
+       ],
+       [
+        51.520894,
+        -0.165311
+       ],
+       [
+        51.520882,
+        -0.165421
+       ],
+       [
+        51.520881,
+        -0.165439
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1334297954",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520066,
+        -0.165875
+       ],
+       [
+        51.520112,
+        -0.165795
+       ],
+       [
+        51.520166,
+        -0.165743
+       ],
+       [
+        51.52025,
+        -0.165688
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1337431972",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521243,
+        -0.161656
+       ],
+       [
+        51.521245,
+        -0.161643
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1337431973",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521257,
+        -0.161578
+       ],
+       [
+        51.521254,
+        -0.161593
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1354183536",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519709,
+        -0.165826
+       ],
+       [
+        51.519521,
+        -0.165896
+       ],
+       [
+        51.519433,
+        -0.165918
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1354633714",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.519797,
+        -0.16576
+       ],
+       [
+        51.519709,
+        -0.165826
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1420977012",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.521076,
+        -0.164272
+       ],
+       [
+        51.52107,
+        -0.164255
+       ],
+       [
+        51.521112,
+        -0.164034
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1433210178",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518502,
+        -0.167103
+       ],
+       [
+        51.518529,
+        -0.167068
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1433210179",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518529,
+        -0.167068
+       ],
+       [
+        51.518539,
+        -0.167055
+       ],
+       [
+        51.518559,
+        -0.167028
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1433210180",
+     "tags": {
+      "name": "Old Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518559,
+        -0.167028
+       ],
+       [
+        51.518578,
+        -0.167002
+       ],
+       [
+        51.518738,
+        -0.166794
+       ],
+       [
+        51.51878,
+        -0.166739
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1452749168",
+     "tags": {
+      "name": "Old Marylebone Road",
+      "old_name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.518213,
+        -0.167323
+       ],
+       [
+        51.518162,
+        -0.167399
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1568323728",
+     "tags": {
+      "name": "Marylebone Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.520848,
+        -0.164048
+       ],
+       [
+        51.520843,
+        -0.16409
+       ],
+       [
+        51.520785,
+        -0.164485
+       ],
+       [
+        51.52071,
+        -0.164943
+       ],
+       [
+        51.52068,
+        -0.165077
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T11:02:32.757Z"
   },
   {
    "slug": "whipps-cross-hospital",
