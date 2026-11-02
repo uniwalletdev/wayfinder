@@ -206,11 +206,25 @@ export function candidatePins(venue) {
 // width: a pin that far outside the outline of its namesake is on the wrong
 // block, not in the wrong corner.
 //
-// `maxM` is 300 m. A pin further than that from its namesake is far more often
+// `maxM` is 300 m. A pin further than that from its namesake is more often
 // matched to the wrong one — another hospital's "Emergency Department" in a
-// city — than misplaced by that much: the worst placement error measured on
-// the estate is 198 m (docs/map-placement.md).
+// city — than misplaced by that much. The exception is an identical name of two
+// words or more ("Chelsea Wing", "CW Medicines"), which may be as far off as the
+// plan itself reaches: a plan drawn at three times the ground's size puts such
+// a building's pin 400 m from it, and Chelsea and Westminster's did.
+export function planReachM(venue) {
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity
+  const add = (lat, lng) => { s = Math.min(s, lat); n = Math.max(n, lat); w = Math.min(w, lng); e = Math.max(e, lng) }
+  for (const p of venue.floorPlans ?? []) { add(p.bounds[0][0], p.bounds[0][1]); add(p.bounds[1][0], p.bounds[1][1]) }
+  for (const wp of venue.waypoints ?? []) if (wp.coordinates) add(wp.coordinates.lat, wp.coordinates.lng)
+  if (!Number.isFinite(s)) return 0
+  const plane = planeAbout({ lat: s, lng: w })
+  const q = plane.toXY(n, e)
+  return Math.hypot(q.x, q.y)
+}
+
 export function matchVenue(venue, elements, { maxM = 300, flagM = 25 } = {}) {
+  const wideM = Math.min(1500, Math.max(maxM, planReachM(venue)))
   const features = []
   for (const el of elements ?? []) {
     const names = namesOf(el.tags)
@@ -230,7 +244,8 @@ export function matchVenue(venue, elements, { maxM = 300, flagM = 25 } = {}) {
       const score = Math.max(...f.names.map((n) => nameScore(w.name, n)))
       if (!score) continue
       const m = measure(f.geom, w.coordinates.lat, w.coordinates.lng)
-      if (m.metres > maxM) continue
+      const exactLongName = score === 3 && meaningfulWords(w.name).length >= 2
+      if (m.metres > (exactLongName ? wideM : maxM)) continue
       candidates.set(`${f.el.type[0]}${f.el.id}`, f)
       // The nearest strong match (identical, or the pin's whole name inside the
       // feature's), and a weak one only when there is no strong one. An exact
@@ -302,9 +317,10 @@ export function placementFit(matches, { flagM = 25 } = {}) {
     for (let j = i + 1; j < from.length; j++) {
       if (dist(to[i], to[j]) < 10) continue
       const t = fitSimilarity([from[i], from[j]], [to[i], to[j]])
-      // A plan is not drawn at half or twice the ground's size; a pair that
-      // says so is a wrong match.
-      if (!t || t.scale < 0.6 || t.scale > 1.6) continue
+      // Sheets are drawn at the wrong size, sometimes badly (Chelsea and
+      // Westminster's covers about three times the ground), but not by more
+      // than four times either way; a pair that says so is a wrong match.
+      if (!t || t.scale < 0.25 || t.scale > 4) continue
       const inliers = agreeing(t)
       if (!best || inliers.length > best.inliers.length) best = { t, inliers }
     }

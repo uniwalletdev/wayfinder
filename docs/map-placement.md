@@ -396,7 +396,10 @@ Overpass and matches them to pins by name:
   are skipped.
 - **The nearest namesake wins,** within 300 m. Further than that, a match is
   more often another hospital's "Emergency Department" than a pin misplaced by
-  that much.
+  that much. The exception is an identical name of two words or more, such as
+  "Chelsea Wing", which may be as far off as the plan itself reaches.
+  Chelsea and Westminster's sheet covers about three times the ground, which
+  puts its wings' pins 380 to 450 m from the wings.
 - **Distance** is to the feature's outline, not its middle. A pin anywhere
   inside the right building is right, and one more than 25 m outside it is
   flagged.
@@ -404,8 +407,9 @@ Overpass and matches them to pins by name:
   how many pins sit on their feature as placed, and how many would after the
   best shift, turn and scale. A transform that puts clearly more pins on their
   features means the plan is misplaced (`plan-off`), and that transform is the
-  correction. If the current placement does as well, the pins that are out are
-  wrong one by one (`pins-off`). The transform is found robustly: each pair
+  correction, with a scale anywhere from a quarter to four times. If the
+  current placement does as well, the pins that are out are wrong one by one
+  (`pins-off`). The transform is found robustly: each pair
   of matches proposes one, and the proposal most other matches agree with
   wins. One wrong match, such as a pin named after a station some site maps
   label, can't drag it.

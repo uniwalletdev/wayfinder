@@ -166,6 +166,23 @@ const withStation = matchVenue({ ...misplaced, waypoints: [...misplaced.waypoint
 check("one wrong match does not hide the plan's correction", withStation.verdict === "plan-off" && near(withStation.fit.shiftM, 40, 4), JSON.stringify(withStation.fit))
 check("and is left out of the fit", !withStation.fit.agreeing.includes("stn"))
 
+group("a plan drawn far too big")
+// Chelsea and Westminster's sheet covers about three times the ground: the
+// centre is right, and every pin is pushed out from it, the wings 400 m and more.
+const bigOrigin = { lat: 51.4843, lng: -0.1816 }
+const B = planeAbout(bigOrigin)
+const wings = [["Chelsea Wing", [-40, 0]], ["Kensington Wing", [0, 45]], ["Westminster Wing", [45, -10]], ["Lift Lobby Wing", [10, -50]], ["CW Medicines", [-20, -30]]]
+const bigElements = wings.map(([name, [x, y]], i) => box(B.toLL({ x, y }).lat, B.toLL({ x, y }).lng, 8, name, 300 + i))
+const tooBig = { slug: "big", floorPlans: [{ bounds: [[B.toLL({ x: -400, y: -550 }).lat, B.toLL({ x: -400, y: -550 }).lng], [B.toLL({ x: 400, y: 550 }).lat, B.toLL({ x: 400, y: 550 }).lng]] }],
+  waypoints: wings.map(([name, [x, y]], i) => ({ id: `b${i}`, name, type: "department", floor: 0, coordinates: B.toLL({ x: x * 3.2, y: y * 3.2 }) })) }
+const big = matchVenue(tooBig, bigElements)
+check("identical two-word names match beyond 300 m when the plan reaches that far", big.matches.length === 5, big.matches.map((m) => `${m.name} ${m.distanceM}`).join("; "))
+check("the verdict is plan-off", big.verdict === "plan-off", `${big.verdict} ${JSON.stringify(big.fit)}`)
+check("and the fit shrinks the plan to about a third", big.fit && near(big.fit.scale, 1 / 3.2, 0.05), JSON.stringify(big.fit))
+const oneWord = matchVenue({ slug: "w", waypoints: [{ id: "lib", name: "Library", type: "other", floor: 0, coordinates: B.toLL({ x: 0, y: 0 }) }] },
+  [{ type: "node", id: 9, lat: B.toLL({ x: 450, y: 0 }).lat, lon: B.toLL({ x: 450, y: 0 }).lng, tags: { name: "Library" } }])
+check("a one-word name is not matched that far", oneWord.matches.length === 0)
+
 group("the stored report re-checks offline")
 const again = matchVenue(before, elementsFromReport(old))
 check("old reports, which kept each match's outline instead, still re-check",

@@ -156,8 +156,10 @@ async function main() {
     } else {
       try {
         // A venue Overpass cannot answer quickly is left for the next run rather
-        // than allowed to hold up the rest: two instances, one retry each.
-        elements = await overpass(query(bboxOf(venue)), { timeoutMs: 90_000, retries: 1, endpoints: 2 })
+        // than allowed to hold up the rest: one try at each instance. The first
+        // runs gave up after two instances twice each, and the main one was
+        // answering 502 all morning while the third was never asked.
+        elements = await overpass(query(bboxOf(venue)), { timeoutMs: 90_000, retries: 0 })
       } catch (err) {
         failed.push(venue.slug)
         console.warn(`${venue.slug}: Overpass failed — ${String(err.message ?? err).slice(0, 160)}`)
