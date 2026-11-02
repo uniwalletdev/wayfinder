@@ -39,7 +39,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { loadVenues } from "./lib/venue-source.mjs"
-import { matchVenue, elementsFromReport } from "./lib/osm-match.mjs"
+import { matchVenue, elementsFromReport, nameFilterFor } from "./lib/osm-match.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const VENUE_DIR = join(ROOT, "src", "lib", "venues")
@@ -86,19 +86,11 @@ function bboxOf(venue) {
   return [s - dLat, w - dLng, n + dLat, e + dLng].map((v) => +v.toFixed(6))
 }
 
-function query([s, w, n, e]) {
-  const b = `(${s},${w},${n},${e})`
+// Only features whose name shares a word with a pin (nameFilterFor), whatever
+// they are tagged as: a hospital's building, ward, shop or car park.
+function query([s, w, n, e], names) {
   return `[out:json][timeout:120];
-(
-  nwr["name"]["building"]${b};
-  nwr["name"]["amenity"]${b};
-  nwr["name"]["healthcare"]${b};
-  nwr["name"]["entrance"]${b};
-  nwr["name"]["tourism"]${b};
-  nwr["name"]["office"]${b};
-  nwr["name"]["indoor"]${b};
-  nwr["name"]["landuse"]${b};
-);
+nwr[~"^(name|official_name|alt_name|old_name|short_name|loc_name)$"~"${names}",i](${s},${w},${n},${e});
 out tags geom;`
 }
 
@@ -154,12 +146,15 @@ async function main() {
       if (!priorBySlug.has(venue.slug)) continue
       elements = elementsFromReport(priorBySlug.get(venue.slug))
     } else {
-      try {
+      const names = nameFilterFor(venue)
+      // No pin with a name to look for: nothing to ask, and nothing to compare.
+      if (!names) elements = []
+      else try {
         // A venue Overpass cannot answer quickly is left for the next run rather
         // than allowed to hold up the rest: one try at each instance. The first
         // runs gave up after two instances twice each, and the main one was
         // answering 502 all morning while the third was never asked.
-        elements = await overpass(query(bboxOf(venue)), { timeoutMs: 90_000, retries: 0 })
+        elements = await overpass(query(bboxOf(venue), names), { timeoutMs: 90_000, retries: 0 })
       } catch (err) {
         failed.push(venue.slug)
         console.warn(`${venue.slug}: Overpass failed — ${String(err.message ?? err).slice(0, 160)}`)

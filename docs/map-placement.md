@@ -414,6 +414,10 @@ Overpass and matches them to pins by name:
   wins. One wrong match, such as a pin named after a station some site maps
   label, can't drag it.
 
+It asks Overpass only for features whose names share a word with one of the
+venue's pins. Asking for every named building round a central-London hospital
+was what the servers kept refusing.
+
 Overpass is not reachable from a sandbox, so `.github/workflows/osm-check.yml`
 runs it. A push that changes a venue checks the venues and commits
 `data/osm-check.json` to the branch; a monthly run on main opens a pull request.

@@ -95,6 +95,24 @@ export function nameScore(pinName, osmName) {
   return 0
 }
 
+// The names worth asking OpenStreetMap about: a case-insensitive regular
+// expression matching any feature name that shares a distinctive word with one
+// of the venue's pins, or null when no pin has one. Asking for every named
+// building, shop and office round a central-London hospital, with outlines,
+// is what Overpass kept refusing (502, 504, timeouts) for GOSH and its
+// neighbours; asking only for names that could match is a fraction of that.
+//
+// The words come out of normaliseName, which drops apostrophes, so they are
+// put back as optional where names carry them: before a final s ("Women's")
+// and after a first letter ("O'Gorman"). A name that still slips through is
+// one pin left unmatched, never a wrong match: nameScore decides the matches.
+export function nameFilterFor(venue) {
+  const words = [...new Set(candidatePins(venue).flatMap((w) => distinctiveWords(w.name)))].sort()
+  if (!words.length) return null
+  const term = (w) => w.replace(/^([a-z])(?=[a-z]{3})/, "$1['’]?").replace(/(?<=[a-z]{3})s$/, "['’]?s")
+  return words.map(term).join("|")
+}
+
 // Metres on a plane about a reference point: fine over a hospital site.
 export function planeAbout(ref) {
   const mPerLng = M_PER_LAT * Math.cos((ref.lat * Math.PI) / 180)

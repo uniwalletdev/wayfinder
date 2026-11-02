@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs"
 import { group, check, report } from "../../nhs/test/harness.mjs"
 import { loadVenues } from "../lib/venue-source.mjs"
 import {
-  normaliseName, distinctiveWords, nameScore, namesOf, geometryOf, measure, candidatePins, matchVenue, placementFit, elementsFromReport, planeAbout,
+  normaliseName, distinctiveWords, nameScore, nameFilterFor, namesOf, geometryOf, measure, candidatePins, matchVenue, placementFit, elementsFromReport, planeAbout,
 } from "../lib/osm-match.mjs"
 
 const near = (a, b, tol) => Math.abs(a - b) <= tol
@@ -34,6 +34,21 @@ check("a generic name never matches", nameScore("Pharmacy", "Pharmacy") === 0)
 check("different buildings do not match", nameScore("Barclay House", "Weston House") === 0)
 check("a word inside a word does not count", nameScore("Rabbit", "Rabbitson House") === 0)
 check("every name tag is read", JSON.stringify(namesOf({ name: "Sight and Sound Centre", old_name: "Italian Hospital;Ospedale Italiano" })) === '["Sight and Sound Centre","Italian Hospital","Ospedale Italiano"]')
+
+group("what is asked of OpenStreetMap")
+const filterVenue = { waypoints: [
+  { id: "1", name: "Paul O'Gorman Patient Hotel", type: "other", floor: 0, coordinates: { lat: 1, lng: 1 } },
+  { id: "2", name: "Women's Patient Car Park", type: "other", floor: 0, coordinates: { lat: 1, lng: 1 } },
+  { id: "3", name: "Robert & Lisa Sainsbury wing", type: "department", floor: 0, coordinates: { lat: 1, lng: 1 } },
+  { id: "4", name: "Lifts", type: "lift", floor: 0, coordinates: { lat: 1, lng: 1 } },
+] }
+const rx = new RegExp(nameFilterFor(filterVenue), "i")
+check("finds a name with an apostrophe after its first letter", rx.test("Paul O'Gorman Patient Hotel"))
+check("and one before a final s", rx.test("Birmingham Women's Hospital") && rx.test("Women’s Centre"))
+check("and an ampersand spelled out", rx.test("Robert and Lisa Sainsbury Wing"))
+check("but not names that share no word", !rx.test("Weston House") && !rx.test("Main Entrance"))
+check("a venue with nothing to look for asks nothing", nameFilterFor({ waypoints: [{ id: "x", name: "Lifts", type: "lift", floor: 0, coordinates: { lat: 1, lng: 1 } }] }) === null)
+check("the filter is plain letters, digits and the apostrophe class", /^[a-z0-9|'’?\[\]]+$/.test(nameFilterFor(filterVenue)), nameFilterFor(filterVenue))
 
 group("distances are to the outline")
 // A 40 m x 40 m building about a point.
