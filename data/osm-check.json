@@ -1,10 +1,12 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-11-02T09:08:31.379Z",
+ "generatedAt": "2026-11-02T09:52:13.863Z",
  "summary": {
-  "pins-off": 9,
-  "unchecked": 1
+  "ok": 2,
+  "pins-off": 21,
+  "plan-off": 3,
+  "unchecked": 17
  },
  "venues": [
   {
@@ -749,6 +751,17 @@
    },
    "verdict": "pins-off",
    "checkedAt": "2026-11-02T08:59:19.422Z"
+  },
+  {
+   "slug": "alex-map-a4",
+   "name": "Alexandra Hospital",
+   "considered": 29,
+   "features": 28,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:09:41.343Z"
   },
   {
    "slug": "basildon-hospital",
@@ -5938,6 +5951,9245 @@
    },
    "verdict": "pins-off",
    "checkedAt": "2026-11-02T09:08:31.379Z"
+  },
+  {
+   "slug": "community-diagnostic-centre-site-map",
+   "name": "Wakefield Community Diagnostic Centre",
+   "considered": 9,
+   "features": 183,
+   "matches": [
+    {
+     "waypoint": "wickes-f0",
+     "name": "Wickes",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.679081,
+      -1.508141
+     ],
+     "osm": {
+      "id": "w97086041",
+      "name": "Wickes",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 166.4,
+     "bearing": 61,
+     "nearest": [
+      53.679802,
+      -1.505931
+     ],
+     "target": [
+      53.679802,
+      -1.505931
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "kfc-f0",
+     "name": "KFC",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.678941,
+      -1.505462
+     ],
+     "osm": {
+      "id": "w97086049",
+      "name": "KFC",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 71.7,
+     "bearing": 121,
+     "nearest": [
+      53.678607,
+      -1.504531
+     ],
+     "target": [
+      53.678482,
+      -1.504409
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "subway-f0",
+     "name": "Subway",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.678718,
+      -1.505074
+     ],
+     "osm": {
+      "id": "w97086030",
+      "name": "Subway",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 60.7,
+     "bearing": 163,
+     "nearest": [
+      53.678196,
+      -1.504807
+     ],
+     "target": [
+      53.678104,
+      -1.504651
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "currys-f0",
+     "name": "Currys",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.678613,
+      -1.506234
+     ],
+     "osm": {
+      "id": "w97086026",
+      "name": "Currys",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      53.678613,
+      -1.506234
+     ],
+     "target": [
+      53.678848,
+      -1.505937
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "jysk-f0",
+     "name": "Jysk",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.678117,
+      -1.508485
+     ],
+     "osm": {
+      "id": "w97086008",
+      "name": "JYSK",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 170.8,
+     "bearing": 5,
+     "nearest": [
+      53.679646,
+      -1.508254
+     ],
+     "target": [
+      53.679818,
+      -1.507955
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "pets-at-home-f0",
+     "name": "Pets at Home",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.678108,
+      -1.507013
+     ],
+     "osm": {
+      "id": "w97086067",
+      "name": "Pets at Home",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 58.6,
+     "bearing": 22,
+     "nearest": [
+      53.678596,
+      -1.506681
+     ],
+     "target": [
+      53.678739,
+      -1.506436
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "next-f0",
+     "name": "Next",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.678023,
+      -1.507614
+     ],
+     "osm": {
+      "id": "w97086048",
+      "name": "Next Factory Outlet",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 100.9,
+     "bearing": 357,
+     "nearest": [
+      53.678928,
+      -1.507696
+     ],
+     "target": [
+      53.679159,
+      -1.507531
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 7,
+    "onAsPlaced": 1,
+    "onAfterFit": 5,
+    "shiftM": 54.5,
+    "shiftBearing": 35,
+    "turnDeg": 57.1,
+    "scale": 1.226,
+    "rmsBeforeM": 115.8,
+    "rmsAfterM": 11.4,
+    "agreeing": [
+     "kfc-f0",
+     "subway-f0",
+     "currys-f0",
+     "jysk-f0",
+     "next-f0"
+    ]
+   },
+   "verdict": "plan-off",
+   "candidates": [
+    {
+     "id": "w97086041",
+     "tags": {
+      "name": "Wickes"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.679701,
+        -1.505836
+       ],
+       [
+        53.680243,
+        -1.50634
+       ],
+       [
+        53.680264,
+        -1.50636
+       ],
+       [
+        53.68039,
+        -1.505972
+       ],
+       [
+        53.680502,
+        -1.505629
+       ],
+       [
+        53.679939,
+        -1.505105
+       ],
+       [
+        53.679701,
+        -1.505836
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w97086049",
+     "tags": {
+      "alt_name": "Kentucky Fried Chicken",
+      "name": "KFC"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.678511,
+        -1.504374
+       ],
+       [
+        53.678502,
+        -1.504332
+       ],
+       [
+        53.678496,
+        -1.504303
+       ],
+       [
+        53.678448,
+        -1.504329
+       ],
+       [
+        53.678454,
+        -1.504361
+       ],
+       [
+        53.678463,
+        -1.504404
+       ],
+       [
+        53.678365,
+        -1.504464
+       ],
+       [
+        53.678403,
+        -1.504649
+       ],
+       [
+        53.678607,
+        -1.504531
+       ],
+       [
+        53.678568,
+        -1.50434
+       ],
+       [
+        53.678511,
+        -1.504374
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w97086030",
+     "tags": {
+      "name": "Subway"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.678088,
+        -1.504869
+       ],
+       [
+        53.678196,
+        -1.504807
+       ],
+       [
+        53.678121,
+        -1.504433
+       ],
+       [
+        53.678013,
+        -1.504495
+       ],
+       [
+        53.678088,
+        -1.504869
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w97086026",
+     "tags": {
+      "name": "Currys"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.678462,
+        -1.505715
+       ],
+       [
+        53.678601,
+        -1.506394
+       ],
+       [
+        53.678953,
+        -1.506221
+       ],
+       [
+        53.678994,
+        -1.506198
+       ],
+       [
+        53.678954,
+        -1.506012
+       ],
+       [
+        53.678991,
+        -1.50599
+       ],
+       [
+        53.67893,
+        -1.505693
+       ],
+       [
+        53.678894,
+        -1.505711
+       ],
+       [
+        53.678852,
+        -1.505501
+       ],
+       [
+        53.678462,
+        -1.505715
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w97086008",
+     "tags": {
+      "name": "JYSK"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.679998,
+        -1.507757
+       ],
+       [
+        53.679847,
+        -1.507621
+       ],
+       [
+        53.679808,
+        -1.507753
+       ],
+       [
+        53.679646,
+        -1.508254
+       ],
+       [
+        53.679793,
+        -1.508388
+       ],
+       [
+        53.679998,
+        -1.507757
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w97086067",
+     "tags": {
+      "name": "Pets at Home"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.679001,
+        -1.506457
+       ],
+       [
+        53.678953,
+        -1.506221
+       ],
+       [
+        53.678601,
+        -1.506394
+       ],
+       [
+        53.678545,
+        -1.506423
+       ],
+       [
+        53.678596,
+        -1.506681
+       ],
+       [
+        53.679001,
+        -1.506457
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w97086048",
+     "tags": {
+      "name": "Next Factory Outlet"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.679384,
+        -1.507353
+       ],
+       [
+        53.679129,
+        -1.507135
+       ],
+       [
+        53.678928,
+        -1.507696
+       ],
+       [
+        53.679194,
+        -1.507941
+       ],
+       [
+        53.679384,
+        -1.507353
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:10:28.513Z"
+  },
+  {
+   "slug": "cuh",
+   "name": "Addenbrooke's Hospital",
+   "considered": 9,
+   "features": 89,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:11:06.567Z"
+  },
+  {
+   "slug": "derriford-hospital-site-mappdf",
+   "name": "Derriford Hospital",
+   "considered": 50,
+   "features": 126,
+   "matches": [
+    {
+     "waypoint": "dartmoor-building-f0",
+     "name": "Dartmoor building",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.417087,
+      -4.1145
+     ],
+     "osm": {
+      "id": "w1426679792",
+      "name": "Dartmoor Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 254.4,
+     "bearing": 293,
+     "nearest": [
+      50.417975,
+      -4.117804
+     ],
+     "target": [
+      50.417975,
+      -4.117804
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "emergency-department-f0",
+     "name": "Emergency Department",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.4166,
+      -4.112222
+     ],
+     "osm": {
+      "id": "w1313870876",
+      "name": "Emergency Department",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 25.5,
+     "bearing": 262,
+     "nearest": [
+      50.416566,
+      -4.112577
+     ],
+     "target": [
+      50.416652,
+      -4.112766
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "boots-pharmacy-f0",
+     "name": "Boots Pharmacy",
+     "type": "pharmacy",
+     "floor": 0,
+     "at": [
+      50.416486,
+      -4.114474
+     ],
+     "osm": {
+      "id": "n12319017568",
+      "name": "Boots",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 263.6,
+     "bearing": 268,
+     "nearest": [
+      50.41642,
+      -4.118188
+     ],
+     "target": [
+      50.41642,
+      -4.118188
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "blood-donor-centre-f0",
+     "name": "Blood Donor Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.416334,
+      -4.11146
+     ],
+     "osm": {
+      "id": "w641543894",
+      "name": "Blood Donor Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 35,
+     "bearing": 177,
+     "nearest": [
+      50.41602,
+      -4.111431
+     ],
+     "target": [
+      50.415976,
+      -4.111775
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "mri-f0",
+     "name": "MRI",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      50.416339,
+      -4.113677
+     ],
+     "osm": {
+      "id": "w1331423699",
+      "name": "Temporary MRI B",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 127.1,
+     "bearing": 44,
+     "nearest": [
+      50.417155,
+      -4.112423
+     ],
+     "target": [
+      50.417229,
+      -4.112232
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "terence-lewis-building-level-3-f0",
+     "name": "Terence Lewis Building",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.416077,
+      -4.113062
+     ],
+     "osm": {
+      "id": "w1313864725",
+      "name": "Terence Lewis Building Lobby",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 103.5,
+     "bearing": 258,
+     "nearest": [
+      50.415876,
+      -4.114487
+     ],
+     "target": [
+      50.415799,
+      -4.114763
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "disablement-services-centre-f0",
+     "name": "Disablement Services Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.415966,
+      -4.114628
+     ],
+     "osm": {
+      "id": "w40266030",
+      "name": "The Thornberry Centre Disablement Services",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 298.9,
+     "bearing": 267,
+     "nearest": [
+      50.415839,
+      -4.118837
+     ],
+     "target": [
+      50.4158,
+      -4.11927
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "glenbourne-unit-f0",
+     "name": "Glenbourne Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.415966,
+      -4.11416
+     ],
+     "osm": {
+      "id": "w40266027",
+      "name": "Glenbourne Unit",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 219.3,
+     "bearing": 260,
+     "nearest": [
+      50.415636,
+      -4.117208
+     ],
+     "target": [
+      50.415636,
+      -4.117208
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "post-graduate-medical-centre-f0",
+     "name": "Post-graduate Medical Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      50.415722,
+      -4.112507
+     ],
+     "osm": {
+      "id": "w641543890",
+      "name": "Post-Graduate Medical Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 106.5,
+     "bearing": 238,
+     "nearest": [
+      50.415216,
+      -4.113782
+     ],
+     "target": [
+      50.414899,
+      -4.113769
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w1426679792",
+     "tags": {
+      "name": "Dartmoor Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.417956,
+        -4.119655
+       ],
+       [
+        50.41785,
+        -4.118922
+       ],
+       [
+        50.417843,
+        -4.118928
+       ],
+       [
+        50.417832,
+        -4.118847
+       ],
+       [
+        50.417846,
+        -4.118842
+       ],
+       [
+        50.417861,
+        -4.118837
+       ],
+       [
+        50.417975,
+        -4.117804
+       ],
+       [
+        50.418049,
+        -4.117824
+       ],
+       [
+        50.418054,
+        -4.117773
+       ],
+       [
+        50.41811,
+        -4.117789
+       ],
+       [
+        50.418105,
+        -4.117831
+       ],
+       [
+        50.418165,
+        -4.117847
+       ],
+       [
+        50.418046,
+        -4.118925
+       ],
+       [
+        50.418025,
+        -4.11892
+       ],
+       [
+        50.418032,
+        -4.118974
+       ],
+       [
+        50.418055,
+        -4.118966
+       ],
+       [
+        50.418143,
+        -4.119575
+       ],
+       [
+        50.418074,
+        -4.1196
+       ],
+       [
+        50.418079,
+        -4.119634
+       ],
+       [
+        50.418036,
+        -4.11965
+       ],
+       [
+        50.418033,
+        -4.119628
+       ],
+       [
+        50.417956,
+        -4.119655
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8151096983",
+     "tags": {
+      "name": "Emergency Department"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        50.416739,
+        -4.113336
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1313870876",
+     "tags": {
+      "name": "Emergency Department"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.41668,
+        -4.11319
+       ],
+       [
+        50.41669,
+        -4.112904
+       ],
+       [
+        50.416834,
+        -4.112917
+       ],
+       [
+        50.41684,
+        -4.112774
+       ],
+       [
+        50.416818,
+        -4.112772
+       ],
+       [
+        50.416821,
+        -4.112717
+       ],
+       [
+        50.416746,
+        -4.11271
+       ],
+       [
+        50.416744,
+        -4.11276
+       ],
+       [
+        50.416698,
+        -4.112755
+       ],
+       [
+        50.416699,
+        -4.112709
+       ],
+       [
+        50.416579,
+        -4.112697
+       ],
+       [
+        50.416583,
+        -4.112599
+       ],
+       [
+        50.416572,
+        -4.112579
+       ],
+       [
+        50.416553,
+        -4.112574
+       ],
+       [
+        50.416544,
+        -4.112599
+       ],
+       [
+        50.41654,
+        -4.112695
+       ],
+       [
+        50.416408,
+        -4.112683
+       ],
+       [
+        50.416393,
+        -4.113158
+       ],
+       [
+        50.41668,
+        -4.11319
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1313870879",
+     "tags": {
+      "name": "Emergency Department"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.416566,
+        -4.113617
+       ],
+       [
+        50.416583,
+        -4.113271
+       ],
+       [
+        50.416674,
+        -4.11328
+       ],
+       [
+        50.41668,
+        -4.11319
+       ],
+       [
+        50.416778,
+        -4.113199
+       ],
+       [
+        50.416804,
+        -4.113201
+       ],
+       [
+        50.416867,
+        -4.113207
+       ],
+       [
+        50.416851,
+        -4.113643
+       ],
+       [
+        50.416756,
+        -4.113634
+       ],
+       [
+        50.416752,
+        -4.113634
+       ],
+       [
+        50.416566,
+        -4.113617
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1313870880",
+     "tags": {
+      "name": "Emergency Department Clinic"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.416565,
+        -4.113617
+       ],
+       [
+        50.416583,
+        -4.113271
+       ],
+       [
+        50.416331,
+        -4.113244
+       ],
+       [
+        50.416316,
+        -4.113595
+       ],
+       [
+        50.416565,
+        -4.113617
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1313870884",
+     "tags": {
+      "name": "Emergency Department X-Ray"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.416561,
+        -4.114064
+       ],
+       [
+        50.416578,
+        -4.113685
+       ],
+       [
+        50.41658,
+        -4.113685
+       ],
+       [
+        50.416753,
+        -4.113701
+       ],
+       [
+        50.416736,
+        -4.114081
+       ],
+       [
+        50.416563,
+        -4.114064
+       ],
+       [
+        50.416561,
+        -4.114064
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1313870885",
+     "tags": {
+      "name": "Emergency Department - Minors"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.416561,
+        -4.114064
+       ],
+       [
+        50.41658,
+        -4.113685
+       ],
+       [
+        50.416578,
+        -4.113685
+       ],
+       [
+        50.416313,
+        -4.113658
+       ],
+       [
+        50.416298,
+        -4.114036
+       ],
+       [
+        50.416561,
+        -4.114064
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12319017568",
+     "tags": {
+      "name": "Boots"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        50.41642,
+        -4.118188
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w641543894",
+     "tags": {
+      "name": "Blood Donor Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.416035,
+        -4.112285
+       ],
+       [
+        50.415884,
+        -4.112271
+       ],
+       [
+        50.415913,
+        -4.111505
+       ],
+       [
+        50.415916,
+        -4.111418
+       ],
+       [
+        50.41602,
+        -4.111428
+       ],
+       [
+        50.416008,
+        -4.111757
+       ],
+       [
+        50.416054,
+        -4.111761
+       ],
+       [
+        50.416035,
+        -4.112285
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w978378720",
+     "tags": {
+      "name": "Temporary MRI"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.416229,
+        -4.11708
+       ],
+       [
+        50.416157,
+        -4.117075
+       ],
+       [
+        50.416172,
+        -4.11663
+       ],
+       [
+        50.416213,
+        -4.116633
+       ],
+       [
+        50.416206,
+        -4.116849
+       ],
+       [
+        50.416236,
+        -4.116851
+       ],
+       [
+        50.416229,
+        -4.11708
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1331423699",
+     "tags": {
+      "name": "Temporary MRI B"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.4171,
+        -4.112327
+       ],
+       [
+        50.417155,
+        -4.112423
+       ],
+       [
+        50.417358,
+        -4.112137
+       ],
+       [
+        50.417303,
+        -4.112042
+       ],
+       [
+        50.4171,
+        -4.112327
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1313864725",
+     "tags": {
+      "name": "Terence Lewis Building Lobby"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.415857,
+        -4.115051
+       ],
+       [
+        50.415876,
+        -4.114487
+       ],
+       [
+        50.415743,
+        -4.114475
+       ],
+       [
+        50.415721,
+        -4.115038
+       ],
+       [
+        50.415857,
+        -4.115051
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w40266030",
+     "tags": {
+      "name": "The Thornberry Centre Disablement Services"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.415839,
+        -4.118837
+       ],
+       [
+        50.415596,
+        -4.118961
+       ],
+       [
+        50.415748,
+        -4.119698
+       ],
+       [
+        50.415859,
+        -4.119641
+       ],
+       [
+        50.415817,
+        -4.119438
+       ],
+       [
+        50.415875,
+        -4.119409
+       ],
+       [
+        50.415853,
+        -4.1193
+       ],
+       [
+        50.415795,
+        -4.11933
+       ],
+       [
+        50.415742,
+        -4.119075
+       ],
+       [
+        50.415874,
+        -4.119008
+       ],
+       [
+        50.415839,
+        -4.118837
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w40266027",
+     "tags": {
+      "name": "Glenbourne Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.415585,
+        -4.118786
+       ],
+       [
+        50.415466,
+        -4.118765
+       ],
+       [
+        50.415479,
+        -4.118354
+       ],
+       [
+        50.415345,
+        -4.118335
+       ],
+       [
+        50.415351,
+        -4.118128
+       ],
+       [
+        50.415524,
+        -4.118143
+       ],
+       [
+        50.415529,
+        -4.118046
+       ],
+       [
+        50.415488,
+        -4.118041
+       ],
+       [
+        50.415492,
+        -4.117868
+       ],
+       [
+        50.415514,
+        -4.117876
+       ],
+       [
+        50.415516,
+        -4.117787
+       ],
+       [
+        50.415346,
+        -4.117758
+       ],
+       [
+        50.415354,
+        -4.117532
+       ],
+       [
+        50.415473,
+        -4.117542
+       ],
+       [
+        50.415492,
+        -4.117189
+       ],
+       [
+        50.415636,
+        -4.117208
+       ],
+       [
+        50.415614,
+        -4.117614
+       ],
+       [
+        50.415636,
+        -4.117626
+       ],
+       [
+        50.415627,
+        -4.117796
+       ],
+       [
+        50.415549,
+        -4.117793
+       ],
+       [
+        50.415546,
+        -4.117874
+       ],
+       [
+        50.415744,
+        -4.117904
+       ],
+       [
+        50.415737,
+        -4.118079
+       ],
+       [
+        50.415564,
+        -4.11805
+       ],
+       [
+        50.415561,
+        -4.118146
+       ],
+       [
+        50.415631,
+        -4.118164
+       ],
+       [
+        50.415621,
+        -4.118364
+       ],
+       [
+        50.415599,
+        -4.118366
+       ],
+       [
+        50.415585,
+        -4.118786
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w641543890",
+     "tags": {
+      "name": "Post-Graduate Medical Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        50.415216,
+        -4.113782
+       ],
+       [
+        50.415212,
+        -4.113973
+       ],
+       [
+        50.414947,
+        -4.113957
+       ],
+       [
+        50.414866,
+        -4.114026
+       ],
+       [
+        50.414765,
+        -4.113914
+       ],
+       [
+        50.414768,
+        -4.113793
+       ],
+       [
+        50.414788,
+        -4.113777
+       ],
+       [
+        50.414758,
+        -4.113684
+       ],
+       [
+        50.41479,
+        -4.113658
+       ],
+       [
+        50.414765,
+        -4.113581
+       ],
+       [
+        50.414839,
+        -4.113522
+       ],
+       [
+        50.414895,
+        -4.113694
+       ],
+       [
+        50.414912,
+        -4.113681
+       ],
+       [
+        50.414971,
+        -4.113733
+       ],
+       [
+        50.414989,
+        -4.113768
+       ],
+       [
+        50.415216,
+        -4.113782
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:11:35.116Z"
+  },
+  {
+   "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
+   "name": "Diana, Princess of Wales Hospital",
+   "considered": 43,
+   "features": 21,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:12:10.361Z"
+  },
+  {
+   "slug": "ealing-hospital-site-map",
+   "name": "Ealing Hospital",
+   "considered": 20,
+   "features": 100,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:12:54.792Z"
+  },
+  {
+   "slug": "external-site-map-north-tees-2019",
+   "name": "University Hospital of North Tees — Grounds & Car Parks",
+   "considered": 97,
+   "features": 16,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:13:21.854Z"
+  },
+  {
+   "slug": "fordcombe-hospital-mappdf",
+   "name": "Fordcombe Hospital",
+   "considered": 9,
+   "features": 2,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:13:58.518Z"
+  },
+  {
+   "slug": "friarage-site-map-july-2025",
+   "name": "Friarage Hospital",
+   "considered": 27,
+   "features": 133,
+   "matches": [
+    {
+     "waypoint": "caf-bar-f0",
+     "name": "Café Bar",
+     "type": "canteen",
+     "floor": 0,
+     "at": [
+      54.342467,
+      -1.431331
+     ],
+     "osm": {
+      "id": "n11119637867",
+      "name": "Cafe Bar Plus",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 100.8,
+     "bearing": 78,
+     "nearest": [
+      54.342651,
+      -1.42981
+     ],
+     "target": [
+      54.342651,
+      -1.42981
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "sir-robert-ogden-macmillan-centre-f0",
+     "name": "Sir Robert Ogden Macmillan Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      54.341617,
+      -1.432489
+     ],
+     "osm": {
+      "id": "w673302113",
+      "name": "The Sir Robert Ogden Macmillan Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 155.6,
+     "bearing": 32,
+     "nearest": [
+      54.342807,
+      -1.431229
+     ],
+     "target": [
+      54.342977,
+      -1.431063
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n11119637867",
+     "tags": {
+      "name": "Cafe Bar Plus"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.342651,
+        -1.42981
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w673302113",
+     "tags": {
+      "name": "The Sir Robert Ogden Macmillan Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        54.342993,
+        -1.431368
+       ],
+       [
+        54.343027,
+        -1.431357
+       ],
+       [
+        54.343062,
+        -1.431341
+       ],
+       [
+        54.343091,
+        -1.431323
+       ],
+       [
+        54.343117,
+        -1.431292
+       ],
+       [
+        54.343136,
+        -1.431249
+       ],
+       [
+        54.343156,
+        -1.431197
+       ],
+       [
+        54.343167,
+        -1.431149
+       ],
+       [
+        54.343171,
+        -1.431097
+       ],
+       [
+        54.343171,
+        -1.431052
+       ],
+       [
+        54.343167,
+        -1.430979
+       ],
+       [
+        54.343143,
+        -1.430923
+       ],
+       [
+        54.343186,
+        -1.430887
+       ],
+       [
+        54.343155,
+        -1.430824
+       ],
+       [
+        54.343135,
+        -1.430787
+       ],
+       [
+        54.343112,
+        -1.43082
+       ],
+       [
+        54.343095,
+        -1.430799
+       ],
+       [
+        54.343039,
+        -1.430746
+       ],
+       [
+        54.343005,
+        -1.430742
+       ],
+       [
+        54.342972,
+        -1.430743
+       ],
+       [
+        54.342918,
+        -1.430769
+       ],
+       [
+        54.342912,
+        -1.430735
+       ],
+       [
+        54.342879,
+        -1.430763
+       ],
+       [
+        54.342853,
+        -1.430786
+       ],
+       [
+        54.342828,
+        -1.430829
+       ],
+       [
+        54.34281,
+        -1.430867
+       ],
+       [
+        54.342792,
+        -1.43091
+       ],
+       [
+        54.342781,
+        -1.430961
+       ],
+       [
+        54.342776,
+        -1.431011
+       ],
+       [
+        54.342778,
+        -1.431063
+       ],
+       [
+        54.342824,
+        -1.431064
+       ],
+       [
+        54.34283,
+        -1.431143
+       ],
+       [
+        54.342844,
+        -1.431199
+       ],
+       [
+        54.342807,
+        -1.431229
+       ],
+       [
+        54.342824,
+        -1.431274
+       ],
+       [
+        54.342843,
+        -1.431321
+       ],
+       [
+        54.342866,
+        -1.431354
+       ],
+       [
+        54.342901,
+        -1.431396
+       ],
+       [
+        54.342928,
+        -1.431412
+       ],
+       [
+        54.34296,
+        -1.431421
+       ],
+       [
+        54.342991,
+        -1.431416
+       ],
+       [
+        54.342993,
+        -1.431368
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:14:33.326Z"
+  },
+  {
+   "slug": "hospital-map-external-2025",
+   "name": "Medway Maritime Hospital",
+   "considered": 41,
+   "features": 77,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:25:31.039Z"
+  },
+  {
+   "slug": "hull-royal-infirmary-site-map",
+   "name": "Hull Royal Infirmary",
+   "considered": 17,
+   "features": 34,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:26:13.825Z"
+  },
+  {
+   "slug": "internal-site-map-hartlepool-2018",
+   "name": "University Hospital of Hartlepool",
+   "considered": 55,
+   "features": 26,
+   "matches": [
+    {
+     "waypoint": "university-f0",
+     "name": "University",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      54.703222,
+      -1.228512
+     ],
+     "osm": {
+      "id": "w42348205",
+      "name": "University Hospital of Hartlepool",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      54.703222,
+      -1.228512
+     ],
+     "target": [
+      54.703222,
+      -1.228512
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": null,
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "w42348205",
+     "tags": {
+      "name": "University Hospital of Hartlepool",
+      "old_name": "Hartlepool General Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        54.70235,
+        -1.225133
+       ],
+       [
+        54.702384,
+        -1.224979
+       ],
+       [
+        54.702489,
+        -1.224907
+       ],
+       [
+        54.702595,
+        -1.224196
+       ],
+       [
+        54.702653,
+        -1.22402
+       ],
+       [
+        54.704115,
+        -1.22468
+       ],
+       [
+        54.704143,
+        -1.2248
+       ],
+       [
+        54.703669,
+        -1.227526
+       ],
+       [
+        54.703117,
+        -1.230596
+       ],
+       [
+        54.702832,
+        -1.230465
+       ],
+       [
+        54.702732,
+        -1.231109
+       ],
+       [
+        54.702666,
+        -1.23121
+       ],
+       [
+        54.702602,
+        -1.231565
+       ],
+       [
+        54.701867,
+        -1.230793
+       ],
+       [
+        54.700751,
+        -1.229525
+       ],
+       [
+        54.700551,
+        -1.228976
+       ],
+       [
+        54.701033,
+        -1.227354
+       ],
+       [
+        54.70167,
+        -1.227622
+       ],
+       [
+        54.701804,
+        -1.22725
+       ],
+       [
+        54.701144,
+        -1.226952
+       ],
+       [
+        54.701795,
+        -1.224844
+       ],
+       [
+        54.70235,
+        -1.225133
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:26:44.815Z"
+  },
+  {
+   "slug": "internal-site-map-north-tees-2019",
+   "name": "University Hospital of North Tees",
+   "considered": 106,
+   "features": 16,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:29:37.751Z"
+  },
+  {
+   "slug": "james-cook-campus-map-jul25",
+   "name": "The James Cook University Hospital",
+   "considered": 141,
+   "features": 23,
+   "matches": [
+    {
+     "waypoint": "bridge-entrance-f0",
+     "name": "Bridge Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      54.551735,
+      -1.213288
+     ],
+     "osm": {
+      "id": "n826038484",
+      "name": "Bridge Entrance",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 133,
+     "bearing": 182,
+     "nearest": [
+      54.55054,
+      -1.213345
+     ],
+     "target": [
+      54.55054,
+      -1.213345
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "costa-f0",
+     "name": "Costa",
+     "type": "canteen",
+     "floor": 0,
+     "at": [
+      54.551482,
+      -1.214429
+     ],
+     "osm": {
+      "id": "n10168883468",
+      "name": "Costa",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 38.8,
+     "bearing": 250,
+     "nearest": [
+      54.551361,
+      -1.214993
+     ],
+     "target": [
+      54.551361,
+      -1.214993
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n826038484",
+     "tags": {
+      "name": "Bridge Entrance"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.55054,
+        -1.213345
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n10168883468",
+     "tags": {
+      "name": "Costa"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        54.551361,
+        -1.214993
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:30:31.666Z"
+  },
+  {
+   "slug": "jr-hospital-sitemap",
+   "name": "John Radcliffe Hospital",
+   "considered": 54,
+   "features": 302,
+   "matches": [
+    {
+     "waypoint": "trauma-f0",
+     "name": "Trauma",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.764805,
+      -1.220417
+     ],
+     "osm": {
+      "id": "w21795280",
+      "name": "Trauma Unit",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 40,
+     "bearing": 79,
+     "nearest": [
+      51.764875,
+      -1.219848
+     ],
+     "target": [
+      51.764868,
+      -1.219569
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "womens-centre-f0",
+     "name": "Women’s Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.764216,
+      -1.216188
+     ],
+     "osm": {
+      "id": "n13050632309",
+      "name": "League of Friends",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 199.6,
+     "bearing": 218,
+     "nearest": [
+      51.762809,
+      -1.217982
+     ],
+     "target": [
+      51.762809,
+      -1.217982
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "maternity-f0",
+     "name": "Maternity",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.763969,
+      -1.21585
+     ],
+     "osm": {
+      "id": "n385581746",
+      "name": "Maternity",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 177.1,
+     "bearing": 215,
+     "nearest": [
+      51.762667,
+      -1.217325
+     ],
+     "target": [
+      51.762667,
+      -1.217325
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "ocmr-f0",
+     "name": "Ocmr",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.763941,
+      -1.222187
+     ],
+     "osm": {
+      "id": "w113795150",
+      "name": "OCMR",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 118.9,
+     "bearing": 42,
+     "nearest": [
+      51.764729,
+      -1.221022
+     ],
+     "target": [
+      51.764924,
+      -1.221
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "childrens-hospital-f0",
+     "name": "Children’s Hospital",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.763449,
+      -1.222509
+     ],
+     "osm": {
+      "id": "n1291107501",
+      "name": "Children's Hospital",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 143.7,
+     "bearing": 6,
+     "nearest": [
+      51.764733,
+      -1.222295
+     ],
+     "target": [
+      51.764733,
+      -1.222295
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "emergency-department-a-e-main-hospital-f0",
+     "name": "Emergency Department (A&E) Main Hospital",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.763425,
+      -1.219171
+     ],
+     "osm": {
+      "id": "n13451617394",
+      "name": "Accident and Emergency",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 75.2,
+     "bearing": 289,
+     "nearest": [
+      51.763647,
+      -1.220201
+     ],
+     "target": [
+      51.763647,
+      -1.220201
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "weatherall-institute-of-molecular-medicine-f0",
+     "name": "Weatherall Institute of Molecular Medicine",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.762039,
+      -1.220346
+     ],
+     "osm": {
+      "id": "w21774348",
+      "name": "Weatherall Institute of Molecular Medicine",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 246.9,
+     "bearing": 58,
+     "nearest": [
+      51.763227,
+      -1.21732
+     ],
+     "target": [
+      51.763398,
+      -1.216949
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 7,
+    "onAsPlaced": 0,
+    "onAfterFit": 4,
+    "shiftM": 25.9,
+    "shiftBearing": 287,
+    "turnDeg": 41.6,
+    "scale": 0.885,
+    "rmsBeforeM": 123.6,
+    "rmsAfterM": 8.1,
+    "agreeing": [
+     "trauma-f0",
+     "maternity-f0",
+     "childrens-hospital-f0",
+     "emergency-department-a-e-main-hospital-f0"
+    ]
+   },
+   "verdict": "plan-off",
+   "candidates": [
+    {
+     "id": "w21795280",
+     "tags": {
+      "name": "Trauma Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.765164,
+        -1.2194
+       ],
+       [
+        51.764875,
+        -1.219848
+       ],
+       [
+        51.764776,
+        -1.219681
+       ],
+       [
+        51.764772,
+        -1.219673
+       ],
+       [
+        51.76476,
+        -1.219653
+       ],
+       [
+        51.76472,
+        -1.219587
+       ],
+       [
+        51.765009,
+        -1.219139
+       ],
+       [
+        51.765164,
+        -1.2194
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n234676861",
+     "tags": {
+      "name": "Womens Centre"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.762593,
+        -1.21831
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13050632309",
+     "tags": {
+      "alt_name": "League Of Friends Tea Bar Women's Centre",
+      "name": "League of Friends"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.762809,
+        -1.217982
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n385581746",
+     "tags": {
+      "name": "Maternity"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.762667,
+        -1.217325
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w113795150",
+     "tags": {
+      "name": "OCMR"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.764911,
+        -1.221329
+       ],
+       [
+        51.765083,
+        -1.221062
+       ],
+       [
+        51.765044,
+        -1.220997
+       ],
+       [
+        51.765023,
+        -1.22103
+       ],
+       [
+        51.764985,
+        -1.220966
+       ],
+       [
+        51.764983,
+        -1.220969
+       ],
+       [
+        51.764953,
+        -1.221016
+       ],
+       [
+        51.764926,
+        -1.220971
+       ],
+       [
+        51.764961,
+        -1.220917
+       ],
+       [
+        51.764882,
+        -1.220784
+       ],
+       [
+        51.764784,
+        -1.220935
+       ],
+       [
+        51.764743,
+        -1.221
+       ],
+       [
+        51.764729,
+        -1.221022
+       ],
+       [
+        51.764911,
+        -1.221329
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1291107501",
+     "tags": {
+      "name": "Children's Hospital"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.764733,
+        -1.222295
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13451617394",
+     "tags": {
+      "name": "Accident and Emergency",
+      "official_name": "Emergency Department",
+      "short_name": "A&E"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.763647,
+        -1.220201
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w21774348",
+     "tags": {
+      "name": "Weatherall Institute of Molecular Medicine"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.763458,
+        -1.217393
+       ],
+       [
+        51.76374,
+        -1.21696
+       ],
+       [
+        51.763607,
+        -1.216735
+       ],
+       [
+        51.763637,
+        -1.216689
+       ],
+       [
+        51.763563,
+        -1.216563
+       ],
+       [
+        51.763558,
+        -1.216572
+       ],
+       [
+        51.763445,
+        -1.216379
+       ],
+       [
+        51.763431,
+        -1.216378
+       ],
+       [
+        51.763421,
+        -1.216364
+       ],
+       [
+        51.763398,
+        -1.216365
+       ],
+       [
+        51.763026,
+        -1.21694
+       ],
+       [
+        51.763169,
+        -1.217181
+       ],
+       [
+        51.763156,
+        -1.2172
+       ],
+       [
+        51.763227,
+        -1.21732
+       ],
+       [
+        51.763255,
+        -1.217276
+       ],
+       [
+        51.763317,
+        -1.217381
+       ],
+       [
+        51.763335,
+        -1.217412
+       ],
+       [
+        51.763388,
+        -1.2175
+       ],
+       [
+        51.763439,
+        -1.217422
+       ],
+       [
+        51.763458,
+        -1.217393
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:31:22.401Z"
+  },
+  {
+   "slug": "king-george-hospital",
+   "name": "King George Hospital",
+   "considered": 50,
+   "features": 9,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:32:05.760Z"
+  },
+  {
+   "slug": "level-3-floorplan-cuh-map",
+   "name": "Addenbrooke's Hospital — Level 3",
+   "considered": 6,
+   "features": 96,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:32:42.658Z"
+  },
+  {
+   "slug": "lincoln-county-hospital",
+   "name": "Lincoln County Hospital",
+   "considered": 69,
+   "features": 33,
+   "matches": [
+    {
+     "waypoint": "renal-unit-f-1",
+     "name": "Renal Unit",
+     "type": "department",
+     "floor": -1,
+     "at": [
+      53.233913,
+      -0.517299
+     ],
+     "osm": {
+      "id": "w258501896",
+      "name": "Renal Unit",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 238.2,
+     "bearing": 129,
+     "nearest": [
+      53.232558,
+      -0.514533
+     ],
+     "target": [
+      53.23245,
+      -0.514358
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "clinic-11-fracture-clinic-f0",
+     "name": "Clinic 11 Fracture clinic",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.23411,
+      -0.519961
+     ],
+     "osm": {
+      "id": "n7278500189",
+      "name": "Fracture Clinic",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 47.6,
+     "bearing": 104,
+     "nearest": [
+      53.234006,
+      -0.519267
+     ],
+     "target": [
+      53.234006,
+      -0.519267
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w258501896",
+     "tags": {
+      "name": "Renal Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.232459,
+        -0.514617
+       ],
+       [
+        53.232491,
+        -0.514487
+       ],
+       [
+        53.232558,
+        -0.514533
+       ],
+       [
+        53.232592,
+        -0.514395
+       ],
+       [
+        53.232529,
+        -0.514351
+       ],
+       [
+        53.232629,
+        -0.513951
+       ],
+       [
+        53.232546,
+        -0.513894
+       ],
+       [
+        53.232469,
+        -0.514206
+       ],
+       [
+        53.232446,
+        -0.51419
+       ],
+       [
+        53.232424,
+        -0.514277
+       ],
+       [
+        53.232369,
+        -0.514239
+       ],
+       [
+        53.232321,
+        -0.514435
+       ],
+       [
+        53.23233,
+        -0.514477
+       ],
+       [
+        53.232357,
+        -0.514499
+       ],
+       [
+        53.232385,
+        -0.514479
+       ],
+       [
+        53.2324,
+        -0.514417
+       ],
+       [
+        53.232411,
+        -0.514425
+       ],
+       [
+        53.232378,
+        -0.514561
+       ],
+       [
+        53.232459,
+        -0.514617
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n7278500189",
+     "tags": {
+      "name": "Fracture Clinic"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.234006,
+        -0.519267
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:33:16.347Z"
+  },
+  {
+   "slug": "lister-map-2026",
+   "name": "Lister Hospital",
+   "considered": 122,
+   "features": 13,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:33:57.114Z"
+  },
+  {
+   "slug": "macclesfield-district-general-hospital",
+   "name": "Macclesfield District General Hospital",
+   "considered": 43,
+   "features": 67,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:34:25.577Z"
+  },
+  {
+   "slug": "maidstone-hospital-mappdf",
+   "name": "Maidstone Hospital",
+   "considered": 14,
+   "features": 20,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:35:05.598Z"
+  },
+  {
+   "slug": "mile-end-hospital",
+   "name": "Mile End Hospital",
+   "considered": 48,
+   "features": 186,
+   "matches": [
+    {
+     "waypoint": "the-bridge-f0",
+     "name": "The Bridge",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.524093,
+      -0.043302
+     ],
+     "osm": {
+      "id": "w184156416",
+      "name": "The Bridge",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 23.1,
+     "bearing": 45,
+     "nearest": [
+      51.52424,
+      -0.043066
+     ],
+     "target": [
+      51.524283,
+      -0.043011
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "emily-graham-f0",
+     "name": "Emily Graham",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523991,
+      -0.042472
+     ],
+     "osm": {
+      "id": "w184158836",
+      "name": "Emily Graham Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0.4,
+     "bearing": 22,
+     "nearest": [
+      51.523994,
+      -0.04247
+     ],
+     "target": [
+      51.524134,
+      -0.042352
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "alderney-f0",
+     "name": "Alderney",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.524277,
+      -0.042924
+     ],
+     "osm": {
+      "id": "w58646511",
+      "name": "Alderney Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 14.7,
+     "bearing": 44,
+     "nearest": [
+      51.524372,
+      -0.042776
+     ],
+     "target": [
+      51.524497,
+      -0.04274
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "xx-place-health-centre-f0",
+     "name": "XX Place Health Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.524216,
+      -0.042924
+     ],
+     "osm": {
+      "id": "n5808565650",
+      "name": "XX Place Health Centre",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 29.4,
+     "bearing": 28,
+     "nearest": [
+      51.524449,
+      -0.042722
+     ],
+     "target": [
+      51.524449,
+      -0.042722
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "beaumont-house-f0",
+     "name": "Beaumont House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523909,
+      -0.041953
+     ],
+     "osm": {
+      "id": "w184155267",
+      "name": "Beaumont House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 6.6,
+     "bearing": 312,
+     "nearest": [
+      51.523949,
+      -0.042025
+     ],
+     "target": [
+      51.524135,
+      -0.041865
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "burdett-house-f0",
+     "name": "Burdett House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.525484,
+      -0.040786
+     ],
+     "osm": {
+      "id": "w184158837",
+      "name": "Burdett House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0.6,
+     "bearing": 314,
+     "nearest": [
+      51.525487,
+      -0.040792
+     ],
+     "target": [
+      51.525487,
+      -0.040792
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "post-room-f0",
+     "name": "Post Room",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.525888,
+      -0.041748
+     ],
+     "osm": {
+      "id": "n11218323101",
+      "name": "QMUL Post Room",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 236.1,
+     "bearing": 179,
+     "nearest": [
+      51.523767,
+      -0.041693
+     ],
+     "target": [
+      51.523767,
+      -0.041693
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 7,
+    "onAsPlaced": 5,
+    "onAfterFit": 6,
+    "shiftM": 21.4,
+    "shiftBearing": 28,
+    "turnDeg": 1.6,
+    "scale": 0.881,
+    "rmsBeforeM": 24.1,
+    "rmsAfterM": 4.5,
+    "agreeing": [
+     "the-bridge-f0",
+     "emily-graham-f0",
+     "alderney-f0",
+     "xx-place-health-centre-f0",
+     "beaumont-house-f0",
+     "burdett-house-f0"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n12809681189",
+     "tags": {
+      "name": "The Bridge"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.524251,
+        -0.042984
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w184156416",
+     "tags": {
+      "name": "The Bridge"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524328,
+        -0.043165
+       ],
+       [
+        51.524338,
+        -0.043142
+       ],
+       [
+        51.524368,
+        -0.043178
+       ],
+       [
+        51.52438,
+        -0.043148
+       ],
+       [
+        51.524431,
+        -0.043204
+       ],
+       [
+        51.524488,
+        -0.04308
+       ],
+       [
+        51.524226,
+        -0.042776
+       ],
+       [
+        51.524212,
+        -0.042811
+       ],
+       [
+        51.524206,
+        -0.042802
+       ],
+       [
+        51.524173,
+        -0.042867
+       ],
+       [
+        51.524166,
+        -0.042859
+       ],
+       [
+        51.524142,
+        -0.042913
+       ],
+       [
+        51.524257,
+        -0.04304
+       ],
+       [
+        51.52424,
+        -0.043066
+       ],
+       [
+        51.524284,
+        -0.043115
+       ],
+       [
+        51.524328,
+        -0.043165
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w184158836",
+     "tags": {
+      "name": "Emily Graham Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.52432,
+        -0.042096
+       ],
+       [
+        51.524279,
+        -0.042046
+       ],
+       [
+        51.524191,
+        -0.042233
+       ],
+       [
+        51.524144,
+        -0.042179
+       ],
+       [
+        51.524113,
+        -0.042241
+       ],
+       [
+        51.524132,
+        -0.042262
+       ],
+       [
+        51.524148,
+        -0.042234
+       ],
+       [
+        51.524178,
+        -0.042266
+       ],
+       [
+        51.524088,
+        -0.042459
+       ],
+       [
+        51.524037,
+        -0.042399
+       ],
+       [
+        51.523994,
+        -0.04247
+       ],
+       [
+        51.52409,
+        -0.0426
+       ],
+       [
+        51.524104,
+        -0.042566
+       ],
+       [
+        51.524091,
+        -0.042549
+       ],
+       [
+        51.524114,
+        -0.042507
+       ],
+       [
+        51.524128,
+        -0.042526
+       ],
+       [
+        51.52432,
+        -0.042096
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w29060289",
+     "tags": {
+      "alt_name": "Mile End Jewish Cemetery",
+      "name": "Alderney Road Cemetery"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.523134,
+        -0.04445
+       ],
+       [
+        51.523094,
+        -0.04462
+       ],
+       [
+        51.523072,
+        -0.044718
+       ],
+       [
+        51.523055,
+        -0.044788
+       ],
+       [
+        51.523053,
+        -0.044797
+       ],
+       [
+        51.523042,
+        -0.044846
+       ],
+       [
+        51.52303,
+        -0.044895
+       ],
+       [
+        51.523028,
+        -0.044904
+       ],
+       [
+        51.523016,
+        -0.044955
+       ],
+       [
+        51.522992,
+        -0.045056
+       ],
+       [
+        51.522966,
+        -0.045167
+       ],
+       [
+        51.522929,
+        -0.045142
+       ],
+       [
+        51.522895,
+        -0.045119
+       ],
+       [
+        51.522861,
+        -0.045096
+       ],
+       [
+        51.522828,
+        -0.045073
+       ],
+       [
+        51.522794,
+        -0.04505
+       ],
+       [
+        51.522763,
+        -0.045029
+       ],
+       [
+        51.52273,
+        -0.045007
+       ],
+       [
+        51.522699,
+        -0.044986
+       ],
+       [
+        51.522684,
+        -0.044975
+       ],
+       [
+        51.522681,
+        -0.044956
+       ],
+       [
+        51.52267,
+        -0.044949
+       ],
+       [
+        51.522637,
+        -0.044928
+       ],
+       [
+        51.52261,
+        -0.044911
+       ],
+       [
+        51.522605,
+        -0.044907
+       ],
+       [
+        51.522588,
+        -0.04489
+       ],
+       [
+        51.522559,
+        -0.045005
+       ],
+       [
+        51.522574,
+        -0.045011
+       ],
+       [
+        51.522555,
+        -0.045091
+       ],
+       [
+        51.522535,
+        -0.045185
+       ],
+       [
+        51.522527,
+        -0.045242
+       ],
+       [
+        51.522599,
+        -0.045282
+       ],
+       [
+        51.522579,
+        -0.045395
+       ],
+       [
+        51.522564,
+        -0.045463
+       ],
+       [
+        51.522518,
+        -0.045642
+       ],
+       [
+        51.522498,
+        -0.045711
+       ],
+       [
+        51.522499,
+        -0.045717
+       ],
+       [
+        51.522775,
+        -0.045854
+       ],
+       [
+        51.522782,
+        -0.045827
+       ],
+       [
+        51.522798,
+        -0.045763
+       ],
+       [
+        51.522814,
+        -0.045699
+       ],
+       [
+        51.522829,
+        -0.045639
+       ],
+       [
+        51.522845,
+        -0.045574
+       ],
+       [
+        51.52286,
+        -0.045514
+       ],
+       [
+        51.522877,
+        -0.045448
+       ],
+       [
+        51.522892,
+        -0.045388
+       ],
+       [
+        51.522908,
+        -0.045323
+       ],
+       [
+        51.522924,
+        -0.045259
+       ],
+       [
+        51.523114,
+        -0.045391
+       ],
+       [
+        51.523185,
+        -0.04544
+       ],
+       [
+        51.523197,
+        -0.045448
+       ],
+       [
+        51.523231,
+        -0.045327
+       ],
+       [
+        51.523247,
+        -0.045268
+       ],
+       [
+        51.523253,
+        -0.045245
+       ],
+       [
+        51.523379,
+        -0.04478
+       ],
+       [
+        51.523397,
+        -0.044738
+       ],
+       [
+        51.523404,
+        -0.044731
+       ],
+       [
+        51.523446,
+        -0.044587
+       ],
+       [
+        51.523393,
+        -0.044549
+       ],
+       [
+        51.52332,
+        -0.044495
+       ],
+       [
+        51.523182,
+        -0.044394
+       ],
+       [
+        51.52315,
+        -0.04437
+       ],
+       [
+        51.523134,
+        -0.04445
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w58646511",
+     "tags": {
+      "name": "Alderney Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524556,
+        -0.042957
+       ],
+       [
+        51.524576,
+        -0.042904
+       ],
+       [
+        51.524586,
+        -0.042916
+       ],
+       [
+        51.524618,
+        -0.042845
+       ],
+       [
+        51.524611,
+        -0.042828
+       ],
+       [
+        51.524636,
+        -0.042816
+       ],
+       [
+        51.524664,
+        -0.042847
+       ],
+       [
+        51.524685,
+        -0.042787
+       ],
+       [
+        51.524609,
+        -0.042714
+       ],
+       [
+        51.524596,
+        -0.042743
+       ],
+       [
+        51.524543,
+        -0.042686
+       ],
+       [
+        51.524605,
+        -0.042567
+       ],
+       [
+        51.524557,
+        -0.042508
+       ],
+       [
+        51.52457,
+        -0.042472
+       ],
+       [
+        51.524517,
+        -0.042405
+       ],
+       [
+        51.524496,
+        -0.042442
+       ],
+       [
+        51.524428,
+        -0.042577
+       ],
+       [
+        51.524342,
+        -0.042471
+       ],
+       [
+        51.524273,
+        -0.042649
+       ],
+       [
+        51.52437,
+        -0.042759
+       ],
+       [
+        51.524372,
+        -0.042776
+       ],
+       [
+        51.524383,
+        -0.042795
+       ],
+       [
+        51.524392,
+        -0.04278
+       ],
+       [
+        51.5244,
+        -0.042791
+       ],
+       [
+        51.524392,
+        -0.042816
+       ],
+       [
+        51.524416,
+        -0.042845
+       ],
+       [
+        51.524429,
+        -0.042826
+       ],
+       [
+        51.524438,
+        -0.042835
+       ],
+       [
+        51.524437,
+        -0.042854
+       ],
+       [
+        51.524449,
+        -0.042867
+       ],
+       [
+        51.524461,
+        -0.042862
+       ],
+       [
+        51.524556,
+        -0.042957
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5808565650",
+     "tags": {
+      "name": "XX Place Health Centre"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.524449,
+        -0.042722
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w184155267",
+     "tags": {
+      "name": "Beaumont House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524034,
+        -0.042327
+       ],
+       [
+        51.524346,
+        -0.041687
+       ],
+       [
+        51.524328,
+        -0.041665
+       ],
+       [
+        51.524357,
+        -0.041608
+       ],
+       [
+        51.524297,
+        -0.041528
+       ],
+       [
+        51.524248,
+        -0.041599
+       ],
+       [
+        51.524255,
+        -0.041609
+       ],
+       [
+        51.524223,
+        -0.04168
+       ],
+       [
+        51.524203,
+        -0.041658
+       ],
+       [
+        51.524132,
+        -0.041765
+       ],
+       [
+        51.524161,
+        -0.041802
+       ],
+       [
+        51.524124,
+        -0.041882
+       ],
+       [
+        51.524084,
+        -0.041835
+       ],
+       [
+        51.524008,
+        -0.041944
+       ],
+       [
+        51.524051,
+        -0.042
+       ],
+       [
+        51.524014,
+        -0.042075
+       ],
+       [
+        51.523959,
+        -0.04201
+       ],
+       [
+        51.523885,
+        -0.042115
+       ],
+       [
+        51.523967,
+        -0.04222
+       ],
+       [
+        51.524033,
+        -0.0423
+       ],
+       [
+        51.524034,
+        -0.042327
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w184158837",
+     "tags": {
+      "name": "Burdett House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.525924,
+        -0.041189
+       ],
+       [
+        51.525808,
+        -0.040995
+       ],
+       [
+        51.52575,
+        -0.041072
+       ],
+       [
+        51.525808,
+        -0.041182
+       ],
+       [
+        51.525754,
+        -0.041263
+       ],
+       [
+        51.525729,
+        -0.04122
+       ],
+       [
+        51.525722,
+        -0.041231
+       ],
+       [
+        51.525542,
+        -0.040916
+       ],
+       [
+        51.525595,
+        -0.040817
+       ],
+       [
+        51.525713,
+        -0.041019
+       ],
+       [
+        51.52575,
+        -0.040959
+       ],
+       [
+        51.52564,
+        -0.040767
+       ],
+       [
+        51.525648,
+        -0.040749
+       ],
+       [
+        51.525631,
+        -0.040727
+       ],
+       [
+        51.525632,
+        -0.040713
+       ],
+       [
+        51.525592,
+        -0.040639
+       ],
+       [
+        51.525549,
+        -0.040695
+       ],
+       [
+        51.525525,
+        -0.040732
+       ],
+       [
+        51.525477,
+        -0.040808
+       ],
+       [
+        51.525268,
+        -0.040434
+       ],
+       [
+        51.525332,
+        -0.040322
+       ],
+       [
+        51.525326,
+        -0.040312
+       ],
+       [
+        51.525362,
+        -0.040252
+       ],
+       [
+        51.525312,
+        -0.040167
+       ],
+       [
+        51.525196,
+        -0.040334
+       ],
+       [
+        51.525186,
+        -0.040314
+       ],
+       [
+        51.525159,
+        -0.040348
+       ],
+       [
+        51.525113,
+        -0.040413
+       ],
+       [
+        51.525129,
+        -0.040442
+       ],
+       [
+        51.525095,
+        -0.040484
+       ],
+       [
+        51.52515,
+        -0.040585
+       ],
+       [
+        51.525192,
+        -0.040525
+       ],
+       [
+        51.525316,
+        -0.040752
+       ],
+       [
+        51.525402,
+        -0.040889
+       ],
+       [
+        51.525453,
+        -0.040984
+       ],
+       [
+        51.525564,
+        -0.041173
+       ],
+       [
+        51.525572,
+        -0.041167
+       ],
+       [
+        51.525744,
+        -0.041456
+       ],
+       [
+        51.525924,
+        -0.041189
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n11218323101",
+     "tags": {
+      "name": "QMUL Post Room"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.523767,
+        -0.041693
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:35:35.955Z"
+  },
+  {
+   "slug": "newham-university-hospital",
+   "name": "Newham Hospital",
+   "considered": 102,
+   "features": 69,
+   "matches": [
+    {
+     "waypoint": "greenway-centre-f0",
+     "name": "Greenway Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.523613,
+      0.03251
+     ],
+     "osm": {
+      "id": "w104427635",
+      "name": "Greenway",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 194.1,
+     "bearing": 298,
+     "nearest": [
+      51.524421,
+      0.030026
+     ],
+     "target": [
+      51.524421,
+      0.030026
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "neonatal-unit-f1",
+     "name": "Neonatal Unit",
+     "type": "department",
+     "floor": 1,
+     "at": [
+      51.523418,
+      0.03507
+     ],
+     "osm": {
+      "id": "n13262025383",
+      "name": "Neonatal Unit, L1 Z2",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 126.9,
+     "bearing": 112,
+     "nearest": [
+      51.522985,
+      0.036765
+     ],
+     "target": [
+      51.522985,
+      0.036765
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "rainbow-ward-f0",
+     "name": "Rainbow Ward",
+     "type": "ward",
+     "floor": 0,
+     "at": [
+      51.523469,
+      0.033591
+     ],
+     "osm": {
+      "id": "n13262504861",
+      "name": "Rainbow Ward",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 104,
+     "bearing": 100,
+     "nearest": [
+      51.523304,
+      0.035068
+     ],
+     "target": [
+      51.523304,
+      0.035068
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "gateway-surgical-centre-entrance-f0",
+     "name": "Gateway Surgical Centre Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.521537,
+      0.036758
+     ],
+     "osm": {
+      "id": "w32612636",
+      "name": "Gateway Surgical Centre",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 201.4,
+     "bearing": 102,
+     "nearest": [
+      51.521175,
+      0.039608
+     ],
+     "target": [
+      51.520948,
+      0.039927
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w104427635",
+     "tags": {
+      "name": "Greenway"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524757,
+        0.027486
+       ],
+       [
+        51.524616,
+        0.028579
+       ],
+       [
+        51.524452,
+        0.029793
+       ],
+       [
+        51.524421,
+        0.030026
+       ],
+       [
+        51.524551,
+        0.029984
+       ],
+       [
+        51.524594,
+        0.029663
+       ],
+       [
+        51.524858,
+        0.027671
+       ],
+       [
+        51.524792,
+        0.027549
+       ],
+       [
+        51.524757,
+        0.027486
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13262025383",
+     "tags": {
+      "name": "Neonatal Unit, L1 Z2"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.522985,
+        0.036765
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13262504861",
+     "tags": {
+      "name": "Rainbow Ward"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.523304,
+        0.035068
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w32612636",
+     "tags": {
+      "name": "Gateway Surgical Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.521175,
+        0.039608
+       ],
+       [
+        51.521252,
+        0.040037
+       ],
+       [
+        51.520713,
+        0.040259
+       ],
+       [
+        51.52065,
+        0.039806
+       ],
+       [
+        51.521175,
+        0.039608
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:41:42.771Z"
+  },
+  {
+   "slug": "ngh-hospital-map",
+   "name": "Northampton General Hospital",
+   "considered": 91,
+   "features": 540,
+   "matches": [
+    {
+     "waypoint": "cliftonville-f0",
+     "name": "Cliftonville",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.237612,
+      -0.879395
+     ],
+     "osm": {
+      "id": "n5168571315",
+      "name": "Cliftonville Care Home",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 131,
+     "bearing": 196,
+     "nearest": [
+      52.23648,
+      -0.87992
+     ],
+     "target": [
+      52.23648,
+      -0.87992
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "school-of-podiatry-f0",
+     "name": "School of Podiatry",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.23611,
+      -0.878026
+     ],
+     "osm": {
+      "id": "w618555473",
+      "name": "University of Northampton - School of Podiatry",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 109.3,
+     "bearing": 248,
+     "nearest": [
+      52.235744,
+      -0.879514
+     ],
+     "target": [
+      52.235494,
+      -0.879822
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "spencer-ground-floor-f0",
+     "name": "Spencer",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.236015,
+      -0.876104
+     ],
+     "osm": {
+      "id": "n5168571314",
+      "name": "Spencer House Care Home",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 243.4,
+     "bearing": 265,
+     "nearest": [
+      52.235836,
+      -0.879663
+     ],
+     "target": [
+      52.235836,
+      -0.879663
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "highfield-clinical-care-centre-f0",
+     "name": "Highfield Clinical Care Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      52.234593,
+      -0.877826
+     ],
+     "osm": {
+      "id": "w618823841",
+      "name": "Highfield Clinical Care Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 103.5,
+     "bearing": 274,
+     "nearest": [
+      52.234658,
+      -0.879341
+     ],
+     "target": [
+      52.234852,
+      -0.879712
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "midsummer-meadow-public-car-park-f0",
+     "name": "Midsummer Meadow Public Car Park",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.233428,
+      -0.884173
+     ],
+     "osm": {
+      "id": "w416955214",
+      "name": "Midsummer Meadow Car Park",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 63.5,
+     "bearing": 189,
+     "nearest": [
+      52.232865,
+      -0.884321
+     ],
+     "target": [
+      52.232865,
+      -0.884321
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n5168571315",
+     "tags": {
+      "name": "Cliftonville Care Home"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.23648,
+        -0.87992
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n7403433147",
+     "tags": {
+      "name": "Cliftonville Dental"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.235864,
+        -0.876827
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w618555473",
+     "tags": {
+      "name": "University of Northampton - School of Podiatry"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.235713,
+        -0.88025
+       ],
+       [
+        52.235723,
+        -0.879727
+       ],
+       [
+        52.235744,
+        -0.879514
+       ],
+       [
+        52.235361,
+        -0.879355
+       ],
+       [
+        52.235327,
+        -0.879575
+       ],
+       [
+        52.235318,
+        -0.879598
+       ],
+       [
+        52.235342,
+        -0.879681
+       ],
+       [
+        52.235394,
+        -0.879864
+       ],
+       [
+        52.235447,
+        -0.879896
+       ],
+       [
+        52.23547,
+        -0.879951
+       ],
+       [
+        52.235475,
+        -0.880202
+       ],
+       [
+        52.235611,
+        -0.880245
+       ],
+       [
+        52.235713,
+        -0.88025
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5168571314",
+     "tags": {
+      "name": "Spencer House Care Home"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        52.235836,
+        -0.879663
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w618823841",
+     "tags": {
+      "name": "Highfield Clinical Care Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.235063,
+        -0.879972
+       ],
+       [
+        52.235127,
+        -0.879518
+       ],
+       [
+        52.234658,
+        -0.879341
+       ],
+       [
+        52.234585,
+        -0.879852
+       ],
+       [
+        52.2347,
+        -0.879896
+       ],
+       [
+        52.234749,
+        -0.879549
+       ],
+       [
+        52.234986,
+        -0.879639
+       ],
+       [
+        52.234945,
+        -0.879927
+       ],
+       [
+        52.235063,
+        -0.879972
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w72039461",
+     "tags": {
+      "name": "Midsummer Meadow"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.231963,
+        -0.884397
+       ],
+       [
+        52.231877,
+        -0.883937
+       ],
+       [
+        52.231855,
+        -0.883669
+       ],
+       [
+        52.231849,
+        -0.883322
+       ],
+       [
+        52.231843,
+        -0.882594
+       ],
+       [
+        52.231849,
+        -0.882462
+       ],
+       [
+        52.231878,
+        -0.882409
+       ],
+       [
+        52.231867,
+        -0.882361
+       ],
+       [
+        52.231866,
+        -0.882293
+       ],
+       [
+        52.23185,
+        -0.88218
+       ],
+       [
+        52.231805,
+        -0.88211
+       ],
+       [
+        52.231748,
+        -0.882073
+       ],
+       [
+        52.231549,
+        -0.881946
+       ],
+       [
+        52.231446,
+        -0.88189
+       ],
+       [
+        52.231297,
+        -0.881809
+       ],
+       [
+        52.231108,
+        -0.881673
+       ],
+       [
+        52.230954,
+        -0.881583
+       ],
+       [
+        52.23088,
+        -0.881511
+       ],
+       [
+        52.230815,
+        -0.881433
+       ],
+       [
+        52.230739,
+        -0.881326
+       ],
+       [
+        52.230693,
+        -0.881222
+       ],
+       [
+        52.230665,
+        -0.881099
+       ],
+       [
+        52.230629,
+        -0.88074
+       ],
+       [
+        52.230605,
+        -0.880531
+       ],
+       [
+        52.230611,
+        -0.880359
+       ],
+       [
+        52.230649,
+        -0.880215
+       ],
+       [
+        52.230715,
+        -0.880084
+       ],
+       [
+        52.230794,
+        -0.880024
+       ],
+       [
+        52.230906,
+        -0.879973
+       ],
+       [
+        52.230996,
+        -0.879938
+       ],
+       [
+        52.231045,
+        -0.879918
+       ],
+       [
+        52.231096,
+        -0.879865
+       ],
+       [
+        52.231131,
+        -0.879748
+       ],
+       [
+        52.231184,
+        -0.879624
+       ],
+       [
+        52.231237,
+        -0.879485
+       ],
+       [
+        52.231254,
+        -0.879375
+       ],
+       [
+        52.231243,
+        -0.879031
+       ],
+       [
+        52.231216,
+        -0.878636
+       ],
+       [
+        52.231195,
+        -0.878415
+       ],
+       [
+        52.23113,
+        -0.878122
+       ],
+       [
+        52.230953,
+        -0.877498
+       ],
+       [
+        52.230874,
+        -0.877174
+       ],
+       [
+        52.23084,
+        -0.876945
+       ],
+       [
+        52.230795,
+        -0.876598
+       ],
+       [
+        52.230774,
+        -0.876343
+       ],
+       [
+        52.230724,
+        -0.876084
+       ],
+       [
+        52.230657,
+        -0.875859
+       ],
+       [
+        52.230559,
+        -0.875647
+       ],
+       [
+        52.230465,
+        -0.875491
+       ],
+       [
+        52.230365,
+        -0.875333
+       ],
+       [
+        52.230356,
+        -0.875136
+       ],
+       [
+        52.230373,
+        -0.874945
+       ],
+       [
+        52.230399,
+        -0.874792
+       ],
+       [
+        52.230471,
+        -0.874659
+       ],
+       [
+        52.230599,
+        -0.87451
+       ],
+       [
+        52.230682,
+        -0.874383
+       ],
+       [
+        52.230879,
+        -0.873839
+       ],
+       [
+        52.230895,
+        -0.873756
+       ],
+       [
+        52.230853,
+        -0.873654
+       ],
+       [
+        52.23083,
+        -0.873589
+       ],
+       [
+        52.230836,
+        -0.873463
+       ],
+       [
+        52.230809,
+        -0.873374
+       ],
+       [
+        52.230807,
+        -0.873318
+       ],
+       [
+        52.230806,
+        -0.873265
+       ],
+       [
+        52.230814,
+        -0.873249
+       ],
+       [
+        52.230854,
+        -0.873169
+       ],
+       [
+        52.230872,
+        -0.873132
+       ],
+       [
+        52.230936,
+        -0.87312
+       ],
+       [
+        52.230983,
+        -0.873153
+       ],
+       [
+        52.231048,
+        -0.873097
+       ],
+       [
+        52.23109,
+        -0.87301
+       ],
+       [
+        52.231196,
+        -0.873135
+       ],
+       [
+        52.231342,
+        -0.873461
+       ],
+       [
+        52.231504,
+        -0.873935
+       ],
+       [
+        52.231541,
+        -0.874171
+       ],
+       [
+        52.231774,
+        -0.875958
+       ],
+       [
+        52.232,
+        -0.877834
+       ],
+       [
+        52.232095,
+        -0.878459
+       ],
+       [
+        52.232358,
+        -0.880178
+       ],
+       [
+        52.232588,
+        -0.881393
+       ],
+       [
+        52.232705,
+        -0.882328
+       ],
+       [
+        52.232771,
+        -0.883298
+       ],
+       [
+        52.232738,
+        -0.883509
+       ],
+       [
+        52.232284,
+        -0.884056
+       ],
+       [
+        52.231963,
+        -0.884397
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w416955214",
+     "tags": {
+      "name": "Midsummer Meadow Car Park"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.233062,
+        -0.885683
+       ],
+       [
+        52.23292,
+        -0.88488
+       ],
+       [
+        52.232854,
+        -0.884202
+       ],
+       [
+        52.232693,
+        -0.884059
+       ],
+       [
+        52.232597,
+        -0.88411
+       ],
+       [
+        52.232386,
+        -0.8843
+       ],
+       [
+        52.232511,
+        -0.884995
+       ],
+       [
+        52.232513,
+        -0.885005
+       ],
+       [
+        52.232598,
+        -0.885456
+       ],
+       [
+        52.232781,
+        -0.885628
+       ],
+       [
+        52.232765,
+        -0.88569
+       ],
+       [
+        52.232807,
+        -0.885746
+       ],
+       [
+        52.232909,
+        -0.885867
+       ],
+       [
+        52.232956,
+        -0.885824
+       ],
+       [
+        52.232989,
+        -0.885825
+       ],
+       [
+        52.233062,
+        -0.885683
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:36:16.992Z"
+  },
+  {
+   "slug": "nmgh",
+   "name": "North Manchester General Hospital",
+   "considered": 12,
+   "features": 34,
+   "matches": [
+    {
+     "waypoint": "north-manchester-house-f0",
+     "name": "North Manchester House",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.517541,
+      -2.232794
+     ],
+     "osm": {
+      "id": "w1391562774",
+      "name": "North Manchester House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 260.8,
+     "bearing": 144,
+     "nearest": [
+      53.51565,
+      -2.230468
+     ],
+     "target": [
+      53.51544,
+      -2.230456
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w1391562774",
+     "tags": {
+      "name": "North Manchester House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.515547,
+        -2.230144
+       ],
+       [
+        53.51523,
+        -2.23042
+       ],
+       [
+        53.515332,
+        -2.23079
+       ],
+       [
+        53.51565,
+        -2.230468
+       ],
+       [
+        53.515547,
+        -2.230144
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:36:54.408Z"
+  },
+  {
+   "slug": "noc-site-map",
+   "name": "Nuffield Orthopaedic Centre",
+   "considered": 41,
+   "features": 77,
+   "matches": [
+    {
+     "waypoint": "nuffield-orthopaedic-centre-f0",
+     "name": "Nuffield Orthopaedic Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.755195,
+      -1.210929
+     ],
+     "osm": {
+      "id": "w23326992",
+      "name": "Nuffield Orthopaedic Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.755195,
+      -1.210929
+     ],
+     "target": [
+      51.755195,
+      -1.210929
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "botnar-research-centre-f0",
+     "name": "Botnar Research Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.754873,
+      -1.210783
+     ],
+     "osm": {
+      "id": "w26486948",
+      "name": "The Botnar Research Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 23.9,
+     "bearing": 349,
+     "nearest": [
+      51.755083,
+      -1.210851
+     ],
+     "target": [
+      51.755083,
+      -1.210851
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "tebbit-centre-f0",
+     "name": "Tebbit Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.754334,
+      -1.208428
+     ],
+     "osm": {
+      "id": "w82204492",
+      "name": "Tebbit Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 37.4,
+     "bearing": 360,
+     "nearest": [
+      51.75467,
+      -1.20843
+     ],
+     "target": [
+      51.754795,
+      -1.208649
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "oxford-haemophilia-and-thrombosis-centre-f0",
+     "name": "Oxford Haemophilia and Thrombosis Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.753529,
+      -1.210458
+     ],
+     "osm": {
+      "id": "w82204497",
+      "name": "Oxford Haemophilia and Thrombosis Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 13.3,
+     "bearing": 269,
+     "nearest": [
+      51.753526,
+      -1.210651
+     ],
+     "target": [
+      51.753526,
+      -1.210651
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "league-of-friends-shop-f0",
+     "name": "League of Friends shop",
+     "type": "canteen",
+     "floor": 0,
+     "at": [
+      51.753394,
+      -1.211439
+     ],
+     "osm": {
+      "id": "n13050297646",
+      "name": "League Of Friends Shop",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 185.1,
+     "bearing": 66,
+     "nearest": [
+      51.754068,
+      -1.208983
+     ],
+     "target": [
+      51.754068,
+      -1.208983
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "nursery-f0",
+     "name": "Nursery",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.753342,
+      -1.21081
+     ],
+     "osm": {
+      "id": "w505279550",
+      "name": "Pippins Day Nursery",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 44.2,
+     "bearing": 285,
+     "nearest": [
+      51.753445,
+      -1.211429
+     ],
+     "target": [
+      51.753581,
+      -1.211492
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 6,
+    "onAsPlaced": 3,
+    "onAfterFit": 3,
+    "shiftM": 25.8,
+    "shiftBearing": 345,
+    "turnDeg": -11,
+    "scale": 0.847,
+    "rmsBeforeM": 33.8,
+    "rmsAfterM": 7.5,
+    "agreeing": [
+     "nuffield-orthopaedic-centre-f0",
+     "botnar-research-centre-f0",
+     "tebbit-centre-f0"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w23326992",
+     "tags": {
+      "name": "Nuffield Orthopaedic Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.755796,
+        -1.207898
+       ],
+       [
+        51.755552,
+        -1.208807
+       ],
+       [
+        51.755433,
+        -1.209236
+       ],
+       [
+        51.755418,
+        -1.209299
+       ],
+       [
+        51.755385,
+        -1.209404
+       ],
+       [
+        51.755518,
+        -1.209596
+       ],
+       [
+        51.755604,
+        -1.20973
+       ],
+       [
+        51.755587,
+        -1.209831
+       ],
+       [
+        51.755498,
+        -1.210037
+       ],
+       [
+        51.755461,
+        -1.210335
+       ],
+       [
+        51.755468,
+        -1.210379
+       ],
+       [
+        51.755517,
+        -1.210662
+       ],
+       [
+        51.755525,
+        -1.210736
+       ],
+       [
+        51.755545,
+        -1.210906
+       ],
+       [
+        51.755456,
+        -1.211851
+       ],
+       [
+        51.755123,
+        -1.211786
+       ],
+       [
+        51.754998,
+        -1.211762
+       ],
+       [
+        51.754954,
+        -1.211804
+       ],
+       [
+        51.754938,
+        -1.211821
+       ],
+       [
+        51.754808,
+        -1.211786
+       ],
+       [
+        51.754726,
+        -1.211765
+       ],
+       [
+        51.754598,
+        -1.211734
+       ],
+       [
+        51.754353,
+        -1.211674
+       ],
+       [
+        51.754332,
+        -1.211669
+       ],
+       [
+        51.754078,
+        -1.211606
+       ],
+       [
+        51.754047,
+        -1.211627
+       ],
+       [
+        51.754022,
+        -1.211688
+       ],
+       [
+        51.753988,
+        -1.211734
+       ],
+       [
+        51.75395,
+        -1.211759
+       ],
+       [
+        51.753909,
+        -1.211769
+       ],
+       [
+        51.753842,
+        -1.211779
+       ],
+       [
+        51.753772,
+        -1.211771
+       ],
+       [
+        51.75355,
+        -1.211723
+       ],
+       [
+        51.753341,
+        -1.211701
+       ],
+       [
+        51.753338,
+        -1.2117
+       ],
+       [
+        51.753331,
+        -1.2113
+       ],
+       [
+        51.753319,
+        -1.210962
+       ],
+       [
+        51.753304,
+        -1.210497
+       ],
+       [
+        51.753302,
+        -1.210008
+       ],
+       [
+        51.753292,
+        -1.206457
+       ],
+       [
+        51.753291,
+        -1.206403
+       ],
+       [
+        51.753292,
+        -1.20634
+       ],
+       [
+        51.7533,
+        -1.206314
+       ],
+       [
+        51.753314,
+        -1.206279
+       ],
+       [
+        51.753327,
+        -1.206261
+       ],
+       [
+        51.753357,
+        -1.206223
+       ],
+       [
+        51.753379,
+        -1.206198
+       ],
+       [
+        51.753394,
+        -1.206184
+       ],
+       [
+        51.753428,
+        -1.20618
+       ],
+       [
+        51.753473,
+        -1.206208
+       ],
+       [
+        51.754093,
+        -1.20666
+       ],
+       [
+        51.75427,
+        -1.206801
+       ],
+       [
+        51.754367,
+        -1.206868
+       ],
+       [
+        51.754436,
+        -1.206957
+       ],
+       [
+        51.754581,
+        -1.207065
+       ],
+       [
+        51.754631,
+        -1.207062
+       ],
+       [
+        51.754797,
+        -1.207179
+       ],
+       [
+        51.754824,
+        -1.207197
+       ],
+       [
+        51.755275,
+        -1.207523
+       ],
+       [
+        51.755294,
+        -1.207536
+       ],
+       [
+        51.755513,
+        -1.207694
+       ],
+       [
+        51.755796,
+        -1.207898
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w26486948",
+     "tags": {
+      "name": "The Botnar Research Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.75533,
+        -1.210982
+       ],
+       [
+        51.755379,
+        -1.210453
+       ],
+       [
+        51.755364,
+        -1.21045
+       ],
+       [
+        51.755301,
+        -1.210434
+       ],
+       [
+        51.755306,
+        -1.210383
+       ],
+       [
+        51.755276,
+        -1.210337
+       ],
+       [
+        51.755269,
+        -1.210327
+       ],
+       [
+        51.755261,
+        -1.210333
+       ],
+       [
+        51.755221,
+        -1.210362
+       ],
+       [
+        51.755216,
+        -1.210414
+       ],
+       [
+        51.755145,
+        -1.210397
+       ],
+       [
+        51.755102,
+        -1.210856
+       ],
+       [
+        51.755091,
+        -1.210853
+       ],
+       [
+        51.755083,
+        -1.210851
+       ],
+       [
+        51.755077,
+        -1.210917
+       ],
+       [
+        51.755073,
+        -1.210961
+       ],
+       [
+        51.75508,
+        -1.210963
+       ],
+       [
+        51.755091,
+        -1.210966
+       ],
+       [
+        51.755083,
+        -1.211052
+       ],
+       [
+        51.755157,
+        -1.21107
+       ],
+       [
+        51.755156,
+        -1.211089
+       ],
+       [
+        51.755152,
+        -1.211125
+       ],
+       [
+        51.755144,
+        -1.211214
+       ],
+       [
+        51.755199,
+        -1.211227
+       ],
+       [
+        51.755197,
+        -1.211247
+       ],
+       [
+        51.75519,
+        -1.211317
+       ],
+       [
+        51.755211,
+        -1.211322
+       ],
+       [
+        51.75518,
+        -1.211654
+       ],
+       [
+        51.755178,
+        -1.211674
+       ],
+       [
+        51.755252,
+        -1.211692
+       ],
+       [
+        51.755291,
+        -1.211716
+       ],
+       [
+        51.755332,
+        -1.211712
+       ],
+       [
+        51.75541,
+        -1.21173
+       ],
+       [
+        51.755463,
+        -1.211166
+       ],
+       [
+        51.755381,
+        -1.211146
+       ],
+       [
+        51.755395,
+        -1.210998
+       ],
+       [
+        51.75533,
+        -1.210982
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w82204492",
+     "tags": {
+      "name": "Tebbit Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.754671,
+        -1.208567
+       ],
+       [
+        51.754662,
+        -1.208567
+       ],
+       [
+        51.754663,
+        -1.208632
+       ],
+       [
+        51.754663,
+        -1.208698
+       ],
+       [
+        51.754671,
+        -1.208698
+       ],
+       [
+        51.754672,
+        -1.208842
+       ],
+       [
+        51.754821,
+        -1.20884
+       ],
+       [
+        51.754968,
+        -1.208839
+       ],
+       [
+        51.754967,
+        -1.208771
+       ],
+       [
+        51.754967,
+        -1.208715
+       ],
+       [
+        51.754987,
+        -1.208715
+       ],
+       [
+        51.754986,
+        -1.208492
+       ],
+       [
+        51.754782,
+        -1.208494
+       ],
+       [
+        51.754781,
+        -1.208429
+       ],
+       [
+        51.75467,
+        -1.20843
+       ],
+       [
+        51.754671,
+        -1.208567
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w82204497",
+     "tags": {
+      "name": "Oxford Haemophilia and Thrombosis Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.753898,
+        -1.209606
+       ],
+       [
+        51.753885,
+        -1.209605
+       ],
+       [
+        51.753832,
+        -1.209605
+       ],
+       [
+        51.753832,
+        -1.209677
+       ],
+       [
+        51.753787,
+        -1.209676
+       ],
+       [
+        51.753786,
+        -1.20979
+       ],
+       [
+        51.753772,
+        -1.209789
+       ],
+       [
+        51.753771,
+        -1.209891
+       ],
+       [
+        51.753791,
+        -1.209891
+       ],
+       [
+        51.753791,
+        -1.210033
+       ],
+       [
+        51.75379,
+        -1.210119
+       ],
+       [
+        51.753787,
+        -1.210694
+       ],
+       [
+        51.753526,
+        -1.21069
+       ],
+       [
+        51.753526,
+        -1.210651
+       ],
+       [
+        51.753509,
+        -1.210651
+       ],
+       [
+        51.753429,
+        -1.21065
+       ],
+       [
+        51.753424,
+        -1.21065
+       ],
+       [
+        51.753422,
+        -1.2109
+       ],
+       [
+        51.753497,
+        -1.210901
+       ],
+       [
+        51.753526,
+        -1.210901
+       ],
+       [
+        51.753526,
+        -1.210864
+       ],
+       [
+        51.753623,
+        -1.210865
+       ],
+       [
+        51.753622,
+        -1.210887
+       ],
+       [
+        51.753739,
+        -1.210888
+       ],
+       [
+        51.753739,
+        -1.211032
+       ],
+       [
+        51.753802,
+        -1.211033
+       ],
+       [
+        51.7538,
+        -1.21139
+       ],
+       [
+        51.753889,
+        -1.211392
+       ],
+       [
+        51.753891,
+        -1.211043
+       ],
+       [
+        51.753935,
+        -1.211044
+       ],
+       [
+        51.753936,
+        -1.210971
+       ],
+       [
+        51.753903,
+        -1.21097
+       ],
+       [
+        51.753904,
+        -1.210871
+       ],
+       [
+        51.753905,
+        -1.210576
+       ],
+       [
+        51.753906,
+        -1.210525
+       ],
+       [
+        51.753907,
+        -1.210224
+       ],
+       [
+        51.753908,
+        -1.210144
+       ],
+       [
+        51.753919,
+        -1.210144
+       ],
+       [
+        51.75392,
+        -1.210014
+       ],
+       [
+        51.753898,
+        -1.210014
+       ],
+       [
+        51.753899,
+        -1.20983
+       ],
+       [
+        51.753957,
+        -1.209831
+       ],
+       [
+        51.753986,
+        -1.209831
+       ],
+       [
+        51.753987,
+        -1.209734
+       ],
+       [
+        51.753897,
+        -1.209733
+       ],
+       [
+        51.753897,
+        -1.209674
+       ],
+       [
+        51.753898,
+        -1.209606
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13050297646",
+     "tags": {
+      "name": "League Of Friends Shop"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.754068,
+        -1.208983
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w505279550",
+     "tags": {
+      "name": "Pippins Day Nursery"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.753445,
+        -1.211429
+       ],
+       [
+        51.753444,
+        -1.21153
+       ],
+       [
+        51.753473,
+        -1.21153
+       ],
+       [
+        51.753473,
+        -1.211543
+       ],
+       [
+        51.753484,
+        -1.211543
+       ],
+       [
+        51.753588,
+        -1.211545
+       ],
+       [
+        51.753588,
+        -1.211537
+       ],
+       [
+        51.753772,
+        -1.211541
+       ],
+       [
+        51.753773,
+        -1.211445
+       ],
+       [
+        51.753713,
+        -1.211444
+       ],
+       [
+        51.753615,
+        -1.211442
+       ],
+       [
+        51.75359,
+        -1.211441
+       ],
+       [
+        51.753591,
+        -1.211432
+       ],
+       [
+        51.753445,
+        -1.211429
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:37:50.185Z"
+  },
+  {
+   "slug": "ormskirk-site-map-a3",
+   "name": "Ormskirk & District General Hospital",
+   "considered": 22,
+   "features": 92,
+   "matches": [
+    {
+     "waypoint": "hilldale-f0",
+     "name": "Hilldale",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.564519,
+      -2.876875
+     ],
+     "osm": {
+      "id": "w1246947850",
+      "name": "Hilldale Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 223.8,
+     "bearing": 63,
+     "nearest": [
+      53.565428,
+      -2.873856
+     ],
+     "target": [
+      53.565534,
+      -2.873286
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w1246947850",
+     "tags": {
+      "name": "Hilldale Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.56535,
+        -2.873441
+       ],
+       [
+        53.565343,
+        -2.873278
+       ],
+       [
+        53.565384,
+        -2.873277
+       ],
+       [
+        53.565386,
+        -2.873294
+       ],
+       [
+        53.565399,
+        -2.873291
+       ],
+       [
+        53.565391,
+        -2.873099
+       ],
+       [
+        53.565401,
+        -2.873099
+       ],
+       [
+        53.565395,
+        -2.873033
+       ],
+       [
+        53.565468,
+        -2.873021
+       ],
+       [
+        53.565471,
+        -2.873087
+       ],
+       [
+        53.565479,
+        -2.873084
+       ],
+       [
+        53.565483,
+        -2.873163
+       ],
+       [
+        53.56549,
+        -2.873258
+       ],
+       [
+        53.565538,
+        -2.87325
+       ],
+       [
+        53.565536,
+        -2.873204
+       ],
+       [
+        53.56558,
+        -2.8732
+       ],
+       [
+        53.56558,
+        -2.873205
+       ],
+       [
+        53.565597,
+        -2.873204
+       ],
+       [
+        53.565588,
+        -2.873023
+       ],
+       [
+        53.565598,
+        -2.873022
+       ],
+       [
+        53.565596,
+        -2.872957
+       ],
+       [
+        53.565669,
+        -2.872949
+       ],
+       [
+        53.565671,
+        -2.873007
+       ],
+       [
+        53.565681,
+        -2.873012
+       ],
+       [
+        53.565689,
+        -2.873208
+       ],
+       [
+        53.565726,
+        -2.873201
+       ],
+       [
+        53.565729,
+        -2.873294
+       ],
+       [
+        53.565693,
+        -2.8733
+       ],
+       [
+        53.565715,
+        -2.873721
+       ],
+       [
+        53.565628,
+        -2.87373
+       ],
+       [
+        53.565607,
+        -2.873398
+       ],
+       [
+        53.565582,
+        -2.873403
+       ],
+       [
+        53.565498,
+        -2.873414
+       ],
+       [
+        53.565513,
+        -2.873795
+       ],
+       [
+        53.565498,
+        -2.873796
+       ],
+       [
+        53.565498,
+        -2.87385
+       ],
+       [
+        53.565428,
+        -2.873856
+       ],
+       [
+        53.565407,
+        -2.873435
+       ],
+       [
+        53.56535,
+        -2.873441
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:42:32.215Z"
+  },
+  {
+   "slug": "oxford-road",
+   "name": "Manchester Royal Infirmary — Oxford Road Campus",
+   "considered": 31,
+   "features": 169,
+   "matches": [
+    {
+     "waypoint": "wellcome-f0",
+     "name": "Wellcome",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.462914,
+      -2.228197
+     ],
+     "osm": {
+      "id": "w172944652",
+      "name": "The Wellcome Trust Clinical Research Facility",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 99,
+     "bearing": 50,
+     "nearest": [
+      53.463483,
+      -2.227048
+     ],
+     "target": [
+      53.463605,
+      -2.226969
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "manchester-royal-infirmary-f0",
+     "name": "Manchester Royal Infirmary",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.462543,
+      -2.22571
+     ],
+     "osm": {
+      "id": "w172944615",
+      "name": "Manchester Royal Infirmary",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 2.4,
+     "bearing": 326,
+     "nearest": [
+      53.462561,
+      -2.22573
+     ],
+     "target": [
+      53.462561,
+      -2.22573
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "pankhurst-centre-f0",
+     "name": "Pankhurst Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.462172,
+      -2.22763
+     ],
+     "osm": {
+      "id": "w172944636",
+      "name": "Pankhurst Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 98.5,
+     "bearing": 3,
+     "nearest": [
+      53.463056,
+      -2.227553
+     ],
+     "target": [
+      53.463153,
+      -2.227469
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "nowgen-centre-f0",
+     "name": "Nowgen Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.462107,
+      -2.228109
+     ],
+     "osm": {
+      "id": "w172944647",
+      "name": "The Nowgen Centre for Genetics in Healthcare",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 114.4,
+     "bearing": 6,
+     "nearest": [
+      53.463129,
+      -2.227936
+     ],
+     "target": [
+      53.463307,
+      -2.228022
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "undergraduate-centre-f0",
+     "name": "Undergraduate Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.461945,
+      -2.226643
+     ],
+     "osm": {
+      "id": "w172944654",
+      "name": "Undergraduate Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 54.4,
+     "bearing": 310,
+     "nearest": [
+      53.462257,
+      -2.227274
+     ],
+     "target": [
+      53.462447,
+      -2.227674
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "library-f0",
+     "name": "Library",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.461607,
+      -2.225917
+     ],
+     "osm": {
+      "id": "w172944614",
+      "name": "Library",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 104.1,
+     "bearing": 270,
+     "nearest": [
+      53.461604,
+      -2.227487
+     ],
+     "target": [
+      53.461742,
+      -2.227895
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "mortuary-f0",
+     "name": "Mortuary",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.461481,
+      -2.223483
+     ],
+     "osm": {
+      "id": "w172944616",
+      "name": "Mortuary",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 234.7,
+     "bearing": 246,
+     "nearest": [
+      53.460615,
+      -2.226712
+     ],
+     "target": [
+      53.460372,
+      -2.227055
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "cobbett-house-north-f0",
+     "name": "Cobbett House North",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.461352,
+      -2.225037
+     ],
+     "osm": {
+      "id": "w172944606",
+      "name": "Cobbett House",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 133.3,
+     "bearing": 251,
+     "nearest": [
+      53.460954,
+      -2.226935
+     ],
+     "target": [
+      53.460954,
+      -2.226935
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "postgraduate-centre-f0",
+     "name": "Postgraduate Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.461262,
+      -2.225757
+     ],
+     "osm": {
+      "id": "w172944638",
+      "name": "Postgraduate Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 149.1,
+     "bearing": 279,
+     "nearest": [
+      53.461475,
+      -2.227979
+     ],
+     "target": [
+      53.461539,
+      -2.228235
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "citylabs-1-0-f0",
+     "name": "Citylabs 1.0",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.461228,
+      -2.226763
+     ],
+     "osm": {
+      "id": "n9264343691",
+      "name": "Citylabs 1.0",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 193.9,
+     "bearing": 302,
+     "nearest": [
+      53.46216,
+      -2.229234
+     ],
+     "target": [
+      53.46216,
+      -2.229234
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "cobbett-house-f0",
+     "name": "Cobbett House",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.461189,
+      -2.224243
+     ],
+     "osm": {
+      "id": "w172944606",
+      "name": "Cobbett House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 176.2,
+     "bearing": 252,
+     "nearest": [
+      53.460689,
+      -2.226766
+     ],
+     "target": [
+      53.460689,
+      -2.226766
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "old-saint-marys-f0",
+     "name": "Old Saint Mary’s",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      53.461028,
+      -2.222831
+     ],
+     "osm": {
+      "id": "w172944634",
+      "name": "Old Saint Mary’s",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 268.6,
+     "bearing": 235,
+     "nearest": [
+      53.459645,
+      -2.226152
+     ],
+     "target": [
+      53.459645,
+      -2.226152
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 12,
+    "onAsPlaced": 1,
+    "onAfterFit": 8,
+    "shiftM": 97.3,
+    "shiftBearing": 301,
+    "turnDeg": 65.6,
+    "scale": 1.064,
+    "rmsBeforeM": 159.9,
+    "rmsAfterM": 13.7,
+    "agreeing": [
+     "wellcome-f0",
+     "pankhurst-centre-f0",
+     "nowgen-centre-f0",
+     "undergraduate-centre-f0",
+     "library-f0",
+     "mortuary-f0",
+     "postgraduate-centre-f0",
+     "citylabs-1-0-f0"
+    ]
+   },
+   "verdict": "plan-off",
+   "candidates": [
+    {
+     "id": "w172944652",
+     "tags": {
+      "name": "The Wellcome Trust Clinical Research Facility"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.463524,
+        -2.227075
+       ],
+       [
+        53.463715,
+        -2.227023
+       ],
+       [
+        53.463838,
+        -2.227136
+       ],
+       [
+        53.463878,
+        -2.227005
+       ],
+       [
+        53.463976,
+        -2.22671
+       ],
+       [
+        53.463497,
+        -2.226831
+       ],
+       [
+        53.463502,
+        -2.226901
+       ],
+       [
+        53.463421,
+        -2.226926
+       ],
+       [
+        53.463427,
+        -2.226974
+       ],
+       [
+        53.463479,
+        -2.226962
+       ],
+       [
+        53.463483,
+        -2.227048
+       ],
+       [
+        53.463522,
+        -2.227038
+       ],
+       [
+        53.463524,
+        -2.227075
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1837760336",
+     "tags": {
+      "name": "Manchester Royal Infirmary Entrance 1"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.463291,
+        -2.226784
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1837760337",
+     "tags": {
+      "name": "Manchester Royal Infirmary Entrance 2"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.46178,
+        -2.225965
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944615",
+     "tags": {
+      "name": "Manchester Royal Infirmary"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.463156,
+        -2.226693
+       ],
+       [
+        53.463204,
+        -2.226685
+       ],
+       [
+        53.463291,
+        -2.226784
+       ],
+       [
+        53.463362,
+        -2.226864
+       ],
+       [
+        53.463513,
+        -2.226486
+       ],
+       [
+        53.463575,
+        -2.226556
+       ],
+       [
+        53.463659,
+        -2.226345
+       ],
+       [
+        53.463598,
+        -2.226276
+       ],
+       [
+        53.463686,
+        -2.226052
+       ],
+       [
+        53.463573,
+        -2.225925
+       ],
+       [
+        53.463605,
+        -2.225843
+       ],
+       [
+        53.463545,
+        -2.225775
+       ],
+       [
+        53.463517,
+        -2.225845
+       ],
+       [
+        53.463474,
+        -2.225797
+       ],
+       [
+        53.463432,
+        -2.225902
+       ],
+       [
+        53.463245,
+        -2.225692
+       ],
+       [
+        53.46333,
+        -2.225477
+       ],
+       [
+        53.463095,
+        -2.225215
+       ],
+       [
+        53.463112,
+        -2.225172
+       ],
+       [
+        53.463073,
+        -2.225128
+       ],
+       [
+        53.463058,
+        -2.225166
+       ],
+       [
+        53.463013,
+        -2.225116
+       ],
+       [
+        53.463026,
+        -2.225083
+       ],
+       [
+        53.462991,
+        -2.225043
+       ],
+       [
+        53.462976,
+        -2.225081
+       ],
+       [
+        53.462901,
+        -2.224997
+       ],
+       [
+        53.462858,
+        -2.225104
+       ],
+       [
+        53.462827,
+        -2.22507
+       ],
+       [
+        53.462749,
+        -2.225269
+       ],
+       [
+        53.462692,
+        -2.225205
+       ],
+       [
+        53.462606,
+        -2.22542
+       ],
+       [
+        53.46266,
+        -2.22548
+       ],
+       [
+        53.462529,
+        -2.225811
+       ],
+       [
+        53.462462,
+        -2.225735
+       ],
+       [
+        53.46244,
+        -2.225791
+       ],
+       [
+        53.462406,
+        -2.225875
+       ],
+       [
+        53.462378,
+        -2.225947
+       ],
+       [
+        53.462436,
+        -2.226013
+       ],
+       [
+        53.462357,
+        -2.226212
+       ],
+       [
+        53.462293,
+        -2.22614
+       ],
+       [
+        53.462243,
+        -2.226265
+       ],
+       [
+        53.462219,
+        -2.226326
+       ],
+       [
+        53.462208,
+        -2.226354
+       ],
+       [
+        53.462263,
+        -2.226417
+       ],
+       [
+        53.462254,
+        -2.226441
+       ],
+       [
+        53.462181,
+        -2.226624
+       ],
+       [
+        53.462208,
+        -2.226653
+       ],
+       [
+        53.462273,
+        -2.226727
+       ],
+       [
+        53.46231,
+        -2.226768
+       ],
+       [
+        53.462389,
+        -2.226568
+       ],
+       [
+        53.462457,
+        -2.226644
+       ],
+       [
+        53.462508,
+        -2.226701
+       ],
+       [
+        53.462493,
+        -2.22674
+       ],
+       [
+        53.462417,
+        -2.226932
+       ],
+       [
+        53.462543,
+        -2.227073
+       ],
+       [
+        53.462633,
+        -2.226845
+       ],
+       [
+        53.462754,
+        -2.22698
+       ],
+       [
+        53.462668,
+        -2.227196
+       ],
+       [
+        53.462796,
+        -2.227339
+       ],
+       [
+        53.462878,
+        -2.227134
+       ],
+       [
+        53.462945,
+        -2.227209
+       ],
+       [
+        53.462991,
+        -2.227092
+       ],
+       [
+        53.46303,
+        -2.226995
+       ],
+       [
+        53.462966,
+        -2.226924
+       ],
+       [
+        53.463091,
+        -2.226627
+       ],
+       [
+        53.463156,
+        -2.226693
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944636",
+     "tags": {
+      "name": "Pankhurst Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.463167,
+        -2.227651
+       ],
+       [
+        53.463056,
+        -2.227553
+       ],
+       [
+        53.463082,
+        -2.227469
+       ],
+       [
+        53.46316,
+        -2.227221
+       ],
+       [
+        53.463242,
+        -2.227293
+       ],
+       [
+        53.463167,
+        -2.227534
+       ],
+       [
+        53.463196,
+        -2.227559
+       ],
+       [
+        53.463167,
+        -2.227651
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944647",
+     "tags": {
+      "name": "The Nowgen Centre for Genetics in Healthcare"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.463261,
+        -2.227813
+       ],
+       [
+        53.463189,
+        -2.227749
+       ],
+       [
+        53.463129,
+        -2.227936
+       ],
+       [
+        53.463158,
+        -2.227962
+       ],
+       [
+        53.463145,
+        -2.228002
+       ],
+       [
+        53.46325,
+        -2.228095
+       ],
+       [
+        53.463434,
+        -2.228262
+       ],
+       [
+        53.463447,
+        -2.228221
+       ],
+       [
+        53.46347,
+        -2.228241
+       ],
+       [
+        53.46353,
+        -2.228055
+       ],
+       [
+        53.463362,
+        -2.227904
+       ],
+       [
+        53.463261,
+        -2.227813
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944654",
+     "tags": {
+      "name": "Undergraduate Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.462664,
+        -2.227573
+       ],
+       [
+        53.46264,
+        -2.227652
+       ],
+       [
+        53.462611,
+        -2.227626
+       ],
+       [
+        53.462551,
+        -2.227817
+       ],
+       [
+        53.462592,
+        -2.227853
+       ],
+       [
+        53.462537,
+        -2.228025
+       ],
+       [
+        53.46252,
+        -2.22801
+       ],
+       [
+        53.462498,
+        -2.22808
+       ],
+       [
+        53.462476,
+        -2.22806
+       ],
+       [
+        53.462468,
+        -2.228084
+       ],
+       [
+        53.462162,
+        -2.227804
+       ],
+       [
+        53.462104,
+        -2.22776
+       ],
+       [
+        53.462242,
+        -2.227322
+       ],
+       [
+        53.462257,
+        -2.227274
+       ],
+       [
+        53.462284,
+        -2.227298
+       ],
+       [
+        53.462293,
+        -2.227307
+       ],
+       [
+        53.46232,
+        -2.227221
+       ],
+       [
+        53.462639,
+        -2.227504
+       ],
+       [
+        53.462627,
+        -2.22754
+       ],
+       [
+        53.462664,
+        -2.227573
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944614",
+     "tags": {
+      "name": "Library"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.461606,
+        -2.228065
+       ],
+       [
+        53.461647,
+        -2.227887
+       ],
+       [
+        53.461528,
+        -2.227803
+       ],
+       [
+        53.461604,
+        -2.227487
+       ],
+       [
+        53.461732,
+        -2.227571
+       ],
+       [
+        53.461713,
+        -2.227634
+       ],
+       [
+        53.46181,
+        -2.227689
+       ],
+       [
+        53.461972,
+        -2.227919
+       ],
+       [
+        53.461905,
+        -2.228064
+       ],
+       [
+        53.461854,
+        -2.228022
+       ],
+       [
+        53.461833,
+        -2.228104
+       ],
+       [
+        53.4618,
+        -2.228083
+       ],
+       [
+        53.46181,
+        -2.228045
+       ],
+       [
+        53.461669,
+        -2.227957
+       ],
+       [
+        53.461642,
+        -2.228088
+       ],
+       [
+        53.461606,
+        -2.228065
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944616",
+     "tags": {
+      "name": "Mortuary"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.460449,
+        -2.227586
+       ],
+       [
+        53.460228,
+        -2.227439
+       ],
+       [
+        53.46032,
+        -2.227054
+       ],
+       [
+        53.46014,
+        -2.226934
+       ],
+       [
+        53.460171,
+        -2.226803
+       ],
+       [
+        53.46014,
+        -2.226782
+       ],
+       [
+        53.460174,
+        -2.226638
+       ],
+       [
+        53.4604,
+        -2.226788
+       ],
+       [
+        53.460445,
+        -2.226598
+       ],
+       [
+        53.460615,
+        -2.226712
+       ],
+       [
+        53.460497,
+        -2.227212
+       ],
+       [
+        53.460602,
+        -2.227282
+       ],
+       [
+        53.460552,
+        -2.227494
+       ],
+       [
+        53.460482,
+        -2.227447
+       ],
+       [
+        53.460449,
+        -2.227586
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944606",
+     "tags": {
+      "name": "Cobbett House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.460492,
+        -2.227767
+       ],
+       [
+        53.460822,
+        -2.227986
+       ],
+       [
+        53.460831,
+        -2.227949
+       ],
+       [
+        53.460885,
+        -2.227985
+       ],
+       [
+        53.460916,
+        -2.227854
+       ],
+       [
+        53.460863,
+        -2.227818
+       ],
+       [
+        53.461056,
+        -2.227002
+       ],
+       [
+        53.460954,
+        -2.226935
+       ],
+       [
+        53.460906,
+        -2.22714
+       ],
+       [
+        53.460736,
+        -2.227027
+       ],
+       [
+        53.460783,
+        -2.226828
+       ],
+       [
+        53.460689,
+        -2.226766
+       ],
+       [
+        53.460637,
+        -2.226985
+       ],
+       [
+        53.460607,
+        -2.226965
+       ],
+       [
+        53.460582,
+        -2.227072
+       ],
+       [
+        53.460613,
+        -2.227093
+       ],
+       [
+        53.460606,
+        -2.227124
+       ],
+       [
+        53.460872,
+        -2.227302
+       ],
+       [
+        53.46083,
+        -2.227479
+       ],
+       [
+        53.460811,
+        -2.227466
+       ],
+       [
+        53.460822,
+        -2.227422
+       ],
+       [
+        53.46075,
+        -2.227374
+       ],
+       [
+        53.460715,
+        -2.227526
+       ],
+       [
+        53.460784,
+        -2.227572
+       ],
+       [
+        53.460794,
+        -2.227529
+       ],
+       [
+        53.460818,
+        -2.227545
+       ],
+       [
+        53.46078,
+        -2.227706
+       ],
+       [
+        53.460552,
+        -2.227554
+       ],
+       [
+        53.460542,
+        -2.227598
+       ],
+       [
+        53.460497,
+        -2.227568
+       ],
+       [
+        53.460473,
+        -2.227666
+       ],
+       [
+        53.46051,
+        -2.22769
+       ],
+       [
+        53.460492,
+        -2.227767
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944638",
+     "tags": {
+      "name": "Postgraduate Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.461642,
+        -2.228088
+       ],
+       [
+        53.461618,
+        -2.22819
+       ],
+       [
+        53.461685,
+        -2.228235
+       ],
+       [
+        53.461666,
+        -2.228316
+       ],
+       [
+        53.461736,
+        -2.228361
+       ],
+       [
+        53.46169,
+        -2.22856
+       ],
+       [
+        53.461374,
+        -2.228352
+       ],
+       [
+        53.461381,
+        -2.22832
+       ],
+       [
+        53.461333,
+        -2.228288
+       ],
+       [
+        53.461371,
+        -2.228127
+       ],
+       [
+        53.461431,
+        -2.228167
+       ],
+       [
+        53.461475,
+        -2.227979
+       ],
+       [
+        53.461606,
+        -2.228065
+       ],
+       [
+        53.461642,
+        -2.228088
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n9264343691",
+     "tags": {
+      "name": "Citylabs 1.0"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.46216,
+        -2.229234
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w172944634",
+     "tags": {
+      "name": "Old Saint Mary’s"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.459398,
+        -2.227399
+       ],
+       [
+        53.459393,
+        -2.227149
+       ],
+       [
+        53.459347,
+        -2.227153
+       ],
+       [
+        53.459324,
+        -2.226432
+       ],
+       [
+        53.459361,
+        -2.226424
+       ],
+       [
+        53.459357,
+        -2.226258
+       ],
+       [
+        53.459617,
+        -2.226236
+       ],
+       [
+        53.459613,
+        -2.226156
+       ],
+       [
+        53.459645,
+        -2.226152
+       ],
+       [
+        53.459654,
+        -2.226314
+       ],
+       [
+        53.459721,
+        -2.226312
+       ],
+       [
+        53.459733,
+        -2.226477
+       ],
+       [
+        53.459803,
+        -2.226485
+       ],
+       [
+        53.459798,
+        -2.226628
+       ],
+       [
+        53.459867,
+        -2.226637
+       ],
+       [
+        53.459876,
+        -2.226567
+       ],
+       [
+        53.459993,
+        -2.226601
+       ],
+       [
+        53.460022,
+        -2.226622
+       ],
+       [
+        53.460013,
+        -2.22671
+       ],
+       [
+        53.460039,
+        -2.226721
+       ],
+       [
+        53.46,
+        -2.227107
+       ],
+       [
+        53.459979,
+        -2.227102
+       ],
+       [
+        53.45997,
+        -2.227184
+       ],
+       [
+        53.459934,
+        -2.227184
+       ],
+       [
+        53.459921,
+        -2.227321
+       ],
+       [
+        53.459958,
+        -2.227334
+       ],
+       [
+        53.459948,
+        -2.227444
+       ],
+       [
+        53.459906,
+        -2.227433
+       ],
+       [
+        53.459891,
+        -2.22761
+       ],
+       [
+        53.459398,
+        -2.227399
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:43:18.045Z"
+  },
+  {
+   "slug": "pilgrim-ground-floor",
+   "name": "Pilgrim Hospital, Boston",
+   "considered": 26,
+   "features": 21,
+   "matches": [
+    {
+     "waypoint": "day-nursery-f0",
+     "name": "Day Nursery",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.991967,
+      -0.008429
+     ],
+     "osm": {
+      "id": "w148011441",
+      "name": "Day Nursery",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      52.991967,
+      -0.008429
+     ],
+     "target": [
+      52.991932,
+      -0.008462
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "ear-nose-and-throat-f0",
+     "name": "Ear, Nose and Throat",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.99157,
+      -0.009724
+     ],
+     "osm": {
+      "id": "w1388111792",
+      "name": "Ear, Nose and Throat",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0.9,
+     "bearing": 6,
+     "nearest": [
+      52.991578,
+      -0.009723
+     ],
+     "target": [
+      52.99166,
+      -0.009702
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "discharge-lounge-f0",
+     "name": "Discharge Lounge",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      52.990374,
+      -0.012489
+     ],
+     "osm": {
+      "id": "w1388113469",
+      "name": "Discharge Lounge",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 16.9,
+     "bearing": 317,
+     "nearest": [
+      52.990485,
+      -0.012662
+     ],
+     "target": [
+      52.990612,
+      -0.012755
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "bostonian-f0",
+     "name": "Bostonian",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      52.990299,
+      -0.011936
+     ],
+     "osm": {
+      "id": "w715599108",
+      "name": "Bostonian",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 16.2,
+     "bearing": 321,
+     "nearest": [
+      52.990412,
+      -0.012088
+     ],
+     "target": [
+      52.990571,
+      -0.012211
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "maternity-f0",
+     "name": "Maternity",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      52.990123,
+      -0.010639
+     ],
+     "osm": {
+      "id": "w715599109",
+      "name": "Maternity Ward",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 14.4,
+     "bearing": 48,
+     "nearest": [
+      52.990209,
+      -0.010479
+     ],
+     "target": [
+      52.990375,
+      -0.010101
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 5,
+    "onAsPlaced": 5,
+    "onAfterFit": 4,
+    "shiftM": 18.2,
+    "shiftBearing": 330,
+    "turnDeg": 6.6,
+    "scale": 0.996,
+    "rmsBeforeM": 24.5,
+    "rmsAfterM": 4.2,
+    "agreeing": [
+     "day-nursery-f0",
+     "ear-nose-and-throat-f0",
+     "discharge-lounge-f0",
+     "bostonian-f0"
+    ]
+   },
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "w148011441",
+     "tags": {
+      "name": "Day Nursery"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.991924,
+        -0.008602
+       ],
+       [
+        52.991923,
+        -0.008569
+       ],
+       [
+        52.991847,
+        -0.008574
+       ],
+       [
+        52.991843,
+        -0.00841
+       ],
+       [
+        52.991918,
+        -0.008405
+       ],
+       [
+        52.991914,
+        -0.008275
+       ],
+       [
+        52.99204,
+        -0.008266
+       ],
+       [
+        52.992048,
+        -0.008594
+       ],
+       [
+        52.991924,
+        -0.008602
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1388111792",
+     "tags": {
+      "name": "Ear, Nose and Throat"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.991806,
+        -0.00984
+       ],
+       [
+        52.991797,
+        -0.009681
+       ],
+       [
+        52.991646,
+        -0.009707
+       ],
+       [
+        52.99164,
+        -0.009615
+       ],
+       [
+        52.991614,
+        -0.00962
+       ],
+       [
+        52.991615,
+        -0.009635
+       ],
+       [
+        52.991573,
+        -0.009642
+       ],
+       [
+        52.991588,
+        -0.009877
+       ],
+       [
+        52.991806,
+        -0.00984
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1388113469",
+     "tags": {
+      "name": "Discharge Lounge"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.99089,
+        -0.012853
+       ],
+       [
+        52.990873,
+        -0.01259
+       ],
+       [
+        52.990865,
+        -0.012592
+       ],
+       [
+        52.990485,
+        -0.012662
+       ],
+       [
+        52.990491,
+        -0.012757
+       ],
+       [
+        52.990454,
+        -0.012763
+       ],
+       [
+        52.990458,
+        -0.012831
+       ],
+       [
+        52.990494,
+        -0.012824
+       ],
+       [
+        52.990501,
+        -0.012921
+       ],
+       [
+        52.99089,
+        -0.012853
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w715599108",
+     "tags": {
+      "name": "Bostonian"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.990816,
+        -0.012279
+       ],
+       [
+        52.99063,
+        -0.01231
+       ],
+       [
+        52.990645,
+        -0.012545
+       ],
+       [
+        52.990498,
+        -0.01257
+       ],
+       [
+        52.990487,
+        -0.01239
+       ],
+       [
+        52.990431,
+        -0.0124
+       ],
+       [
+        52.990412,
+        -0.012088
+       ],
+       [
+        52.990463,
+        -0.012079
+       ],
+       [
+        52.990452,
+        -0.0119
+       ],
+       [
+        52.990603,
+        -0.011875
+       ],
+       [
+        52.990614,
+        -0.012063
+       ],
+       [
+        52.990801,
+        -0.012032
+       ],
+       [
+        52.990816,
+        -0.012279
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w715599109",
+     "tags": {
+      "name": "Maternity Ward"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.990497,
+        -0.010215
+       ],
+       [
+        52.990458,
+        -0.010222
+       ],
+       [
+        52.99047,
+        -0.010416
+       ],
+       [
+        52.990404,
+        -0.010427
+       ],
+       [
+        52.990408,
+        -0.010485
+       ],
+       [
+        52.990339,
+        -0.010497
+       ],
+       [
+        52.990336,
+        -0.010456
+       ],
+       [
+        52.990209,
+        -0.010479
+       ],
+       [
+        52.9902,
+        -0.010348
+       ],
+       [
+        52.990253,
+        -0.010339
+       ],
+       [
+        52.990234,
+        -0.010036
+       ],
+       [
+        52.990215,
+        -0.009749
+       ],
+       [
+        52.990226,
+        -0.009747
+       ],
+       [
+        52.990214,
+        -0.009565
+       ],
+       [
+        52.990349,
+        -0.009541
+       ],
+       [
+        52.990575,
+        -0.009502
+       ],
+       [
+        52.990603,
+        -0.009942
+       ],
+       [
+        52.990509,
+        -0.009958
+       ],
+       [
+        52.990515,
+        -0.010047
+       ],
+       [
+        52.990487,
+        -0.010052
+       ],
+       [
+        52.990497,
+        -0.010215
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:43:51.397Z"
+  },
+  {
+   "slug": "pinderfields-hospital-map",
+   "name": "Pinderfields Hospital",
+   "considered": 13,
+   "features": 56,
+   "matches": [
+    {
+     "waypoint": "maternity-emerency-entrance-f0",
+     "name": "Maternity Emergency Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.692785,
+      -1.487462
+     ],
+     "osm": {
+      "id": "n11998776875",
+      "name": "Emergency Maternity Entrance",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 14.3,
+     "bearing": 98,
+     "nearest": [
+      53.692767,
+      -1.487247
+     ],
+     "target": [
+      53.692767,
+      -1.487247
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "rehabilitation-department-entrance-f0",
+     "name": "Rehabilitation Department Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.692602,
+      -1.487309
+     ],
+     "osm": {
+      "id": "n11998776876",
+      "name": "Rehabilitation Department",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 59.7,
+     "bearing": 186,
+     "nearest": [
+      53.692069,
+      -1.487399
+     ],
+     "target": [
+      53.692069,
+      -1.487399
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n11998776875",
+     "tags": {
+      "name": "Emergency Maternity Entrance"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.692767,
+        -1.487247
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n11998776876",
+     "tags": {
+      "name": "Rehabilitation Department"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.692069,
+        -1.487399
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:44:34.551Z"
+  },
+  {
+   "slug": "princess-anne-hospital",
+   "name": "Princess Anne Hospital",
+   "considered": 28,
+   "features": 51,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:45:15.813Z"
+  },
+  {
+   "slug": "princess-of-wales-community-hospital-site-map",
+   "name": "Princess of Wales Community Hospital",
+   "considered": 9,
+   "features": 10,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-11-02T09:45:51.013Z"
+  },
+  {
+   "slug": "qcch",
+   "name": "Queen Charlotte's & Chelsea Hospital",
+   "considered": 15,
+   "features": 91,
+   "matches": [
+    {
+     "waypoint": "catherine-lewis-centre-f0",
+     "name": "Catherine Lewis centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517967,
+      -0.23558
+     ],
+     "osm": {
+      "id": "w361992213",
+      "name": "Catherine Lewis Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 17.5,
+     "bearing": 350,
+     "nearest": [
+      51.518122,
+      -0.235622
+     ],
+     "target": [
+      51.518201,
+      -0.235744
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "garry-weston-centre-f0",
+     "name": "Garry Weston centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517652,
+      -0.23561
+     ],
+     "osm": {
+      "id": "w912501601",
+      "name": "Garry Weston Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 25.4,
+     "bearing": 344,
+     "nearest": [
+      51.517872,
+      -0.235709
+     ],
+     "target": [
+      51.517955,
+      -0.235567
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "mrc-clinical-sciences-centre-f0",
+     "name": "MRC Clinical Sciences centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517494,
+      -0.235679
+     ],
+     "osm": {
+      "id": "w912501598",
+      "name": "MRC Clinical Sciences Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 4.8,
+     "bearing": 351,
+     "nearest": [
+      51.517537,
+      -0.23569
+     ],
+     "target": [
+      51.517789,
+      -0.235498
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "wolfson-education-centre-f0",
+     "name": "Wolfson education centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517472,
+      -0.235281
+     ],
+     "osm": {
+      "id": "w361991789",
+      "name": "Wolfson Education Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 17.7,
+     "bearing": 33,
+     "nearest": [
+      51.517606,
+      -0.235142
+     ],
+     "target": [
+      51.517782,
+      -0.235109
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "renal-building-f0",
+     "name": "Renal building",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517435,
+      -0.236941
+     ],
+     "osm": {
+      "id": "w912368809",
+      "name": "Renal Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 10.3,
+     "bearing": 222,
+     "nearest": [
+      51.517366,
+      -0.23704
+     ],
+     "target": [
+      51.517366,
+      -0.23704
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "hammersmith-house-f0",
+     "name": "Hammersmith House",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517359,
+      -0.237211
+     ],
+     "osm": {
+      "id": "w56104410",
+      "name": "Hammersmith House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 20.1,
+     "bearing": 261,
+     "nearest": [
+      51.517332,
+      -0.237499
+     ],
+     "target": [
+      51.517332,
+      -0.237499
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "commonwealth-building-f0",
+     "name": "Commonwealth building",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.517227,
+      -0.235624
+     ],
+     "osm": {
+      "id": "w912501579",
+      "name": "Commonwealth Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 38,
+     "bearing": 74,
+     "nearest": [
+      51.517321,
+      -0.235097
+     ],
+     "target": [
+      51.517437,
+      -0.23473
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "white-city-f0",
+     "name": "White City",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.515986,
+      -0.234736
+     ],
+     "osm": {
+      "id": "w925275445",
+      "name": "White City Estate",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 182.3,
+     "bearing": 172,
+     "nearest": [
+      51.514363,
+      -0.234383
+     ],
+     "target": [
+      51.514363,
+      -0.234383
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 8,
+    "onAsPlaced": 5,
+    "onAfterFit": 6,
+    "shiftM": 19.5,
+    "shiftBearing": 355,
+    "turnDeg": -13.5,
+    "scale": 1.236,
+    "rmsBeforeM": 29,
+    "rmsAfterM": 8.4,
+    "agreeing": [
+     "catherine-lewis-centre-f0",
+     "garry-weston-centre-f0",
+     "mrc-clinical-sciences-centre-f0",
+     "wolfson-education-centre-f0",
+     "renal-building-f0",
+     "hammersmith-house-f0"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w361992213",
+     "tags": {
+      "name": "Catherine Lewis Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.518169,
+        -0.23618
+       ],
+       [
+        51.518165,
+        -0.236118
+       ],
+       [
+        51.518107,
+        -0.236123
+       ],
+       [
+        51.518096,
+        -0.235879
+       ],
+       [
+        51.518154,
+        -0.235317
+       ],
+       [
+        51.518218,
+        -0.235331
+       ],
+       [
+        51.518228,
+        -0.235236
+       ],
+       [
+        51.518286,
+        -0.235249
+       ],
+       [
+        51.518269,
+        -0.235427
+       ],
+       [
+        51.518258,
+        -0.235426
+       ],
+       [
+        51.518206,
+        -0.235893
+       ],
+       [
+        51.518212,
+        -0.236031
+       ],
+       [
+        51.518222,
+        -0.236031
+       ],
+       [
+        51.518228,
+        -0.236173
+       ],
+       [
+        51.518169,
+        -0.23618
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w912501601",
+     "tags": {
+      "name": "Garry Weston Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.517863,
+        -0.235796
+       ],
+       [
+        51.517872,
+        -0.235824
+       ],
+       [
+        51.517899,
+        -0.235832
+       ],
+       [
+        51.517906,
+        -0.235825
+       ],
+       [
+        51.518054,
+        -0.235864
+       ],
+       [
+        51.518108,
+        -0.235341
+       ],
+       [
+        51.518098,
+        -0.235337
+       ],
+       [
+        51.517974,
+        -0.235302
+       ],
+       [
+        51.51795,
+        -0.235299
+       ],
+       [
+        51.517947,
+        -0.235329
+       ],
+       [
+        51.517926,
+        -0.235324
+       ],
+       [
+        51.51791,
+        -0.235484
+       ],
+       [
+        51.517986,
+        -0.235504
+       ],
+       [
+        51.517962,
+        -0.235733
+       ],
+       [
+        51.517872,
+        -0.235709
+       ],
+       [
+        51.517863,
+        -0.235796
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w912501598",
+     "tags": {
+      "name": "MRC Clinical Sciences Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.517862,
+        -0.235811
+       ],
+       [
+        51.517533,
+        -0.235722
+       ],
+       [
+        51.517543,
+        -0.235631
+       ],
+       [
+        51.517532,
+        -0.235628
+       ],
+       [
+        51.517573,
+        -0.235234
+       ],
+       [
+        51.517644,
+        -0.235253
+       ],
+       [
+        51.517671,
+        -0.235249
+       ],
+       [
+        51.517837,
+        -0.235297
+       ],
+       [
+        51.517839,
+        -0.23528
+       ],
+       [
+        51.517919,
+        -0.235301
+       ],
+       [
+        51.51793,
+        -0.235302
+       ],
+       [
+        51.517926,
+        -0.235324
+       ],
+       [
+        51.51791,
+        -0.235484
+       ],
+       [
+        51.517907,
+        -0.235546
+       ],
+       [
+        51.517886,
+        -0.23554
+       ],
+       [
+        51.517872,
+        -0.23567
+       ],
+       [
+        51.517875,
+        -0.235681
+       ],
+       [
+        51.517872,
+        -0.235709
+       ],
+       [
+        51.517863,
+        -0.235796
+       ],
+       [
+        51.517862,
+        -0.235811
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w361991789",
+     "tags": {
+      "name": "Wolfson Education Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.517606,
+        -0.235142
+       ],
+       [
+        51.517641,
+        -0.234766
+       ],
+       [
+        51.517643,
+        -0.234743
+       ],
+       [
+        51.51794,
+        -0.234815
+       ],
+       [
+        51.517902,
+        -0.235217
+       ],
+       [
+        51.517926,
+        -0.235223
+       ],
+       [
+        51.517919,
+        -0.235301
+       ],
+       [
+        51.517839,
+        -0.23528
+       ],
+       [
+        51.517837,
+        -0.235297
+       ],
+       [
+        51.517671,
+        -0.235249
+       ],
+       [
+        51.517679,
+        -0.23516
+       ],
+       [
+        51.517606,
+        -0.235142
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w912368809",
+     "tags": {
+      "name": "Renal Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.517052,
+        -0.237265
+       ],
+       [
+        51.517066,
+        -0.23727
+       ],
+       [
+        51.51712,
+        -0.23739
+       ],
+       [
+        51.51713,
+        -0.237392
+       ],
+       [
+        51.517161,
+        -0.237414
+       ],
+       [
+        51.517204,
+        -0.237432
+       ],
+       [
+        51.517238,
+        -0.237438
+       ],
+       [
+        51.517278,
+        -0.237436
+       ],
+       [
+        51.517364,
+        -0.237454
+       ],
+       [
+        51.517403,
+        -0.23748
+       ],
+       [
+        51.51744,
+        -0.237493
+       ],
+       [
+        51.517476,
+        -0.237496
+       ],
+       [
+        51.517513,
+        -0.237493
+       ],
+       [
+        51.517601,
+        -0.237511
+       ],
+       [
+        51.517631,
+        -0.237538
+       ],
+       [
+        51.517681,
+        -0.237556
+       ],
+       [
+        51.517721,
+        -0.237562
+       ],
+       [
+        51.517753,
+        -0.237554
+       ],
+       [
+        51.517814,
+        -0.237572
+       ],
+       [
+        51.517821,
+        -0.237517
+       ],
+       [
+        51.517944,
+        -0.23755
+       ],
+       [
+        51.517969,
+        -0.237321
+       ],
+       [
+        51.517507,
+        -0.237199
+       ],
+       [
+        51.517508,
+        -0.237187
+       ],
+       [
+        51.517474,
+        -0.237152
+       ],
+       [
+        51.51745,
+        -0.237134
+       ],
+       [
+        51.517405,
+        -0.237111
+       ],
+       [
+        51.517363,
+        -0.237099
+       ],
+       [
+        51.517366,
+        -0.23704
+       ],
+       [
+        51.517319,
+        -0.237025
+       ],
+       [
+        51.517201,
+        -0.236988
+       ],
+       [
+        51.517196,
+        -0.237048
+       ],
+       [
+        51.517081,
+        -0.237027
+       ],
+       [
+        51.517074,
+        -0.237102
+       ],
+       [
+        51.517068,
+        -0.2371
+       ],
+       [
+        51.517052,
+        -0.237265
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w56104410",
+     "tags": {
+      "alt_name": "W12 Conferences",
+      "name": "Hammersmith House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.517725,
+        -0.237909
+       ],
+       [
+        51.517159,
+        -0.23776
+       ],
+       [
+        51.517158,
+        -0.237732
+       ],
+       [
+        51.517025,
+        -0.23743
+       ],
+       [
+        51.517092,
+        -0.237354
+       ],
+       [
+        51.517214,
+        -0.237637
+       ],
+       [
+        51.517235,
+        -0.237648
+       ],
+       [
+        51.517315,
+        -0.237661
+       ],
+       [
+        51.51733,
+        -0.237498
+       ],
+       [
+        51.51741,
+        -0.237517
+       ],
+       [
+        51.517396,
+        -0.237689
+       ],
+       [
+        51.517516,
+        -0.23771
+       ],
+       [
+        51.517531,
+        -0.237546
+       ],
+       [
+        51.517611,
+        -0.237567
+       ],
+       [
+        51.517597,
+        -0.237735
+       ],
+       [
+        51.517694,
+        -0.237761
+       ],
+       [
+        51.51787,
+        -0.237561
+       ],
+       [
+        51.517922,
+        -0.237662
+       ],
+       [
+        51.517728,
+        -0.237887
+       ],
+       [
+        51.517725,
+        -0.237909
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w912501579",
+     "tags": {
+      "name": "Commonwealth Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.517512,
+        -0.235146
+       ],
+       [
+        51.517321,
+        -0.235097
+       ],
+       [
+        51.517331,
+        -0.235002
+       ],
+       [
+        51.517347,
+        -0.234838
+       ],
+       [
+        51.517354,
+        -0.234772
+       ],
+       [
+        51.517364,
+        -0.23467
+       ],
+       [
+        51.517403,
+        -0.234291
+       ],
+       [
+        51.517595,
+        -0.23434
+       ],
+       [
+        51.517589,
+        -0.234399
+       ],
+       [
+        51.517554,
+        -0.234742
+       ],
+       [
+        51.517512,
+        -0.235146
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w925275445",
+     "tags": {
+      "name": "White City Estate"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.512231,
+        -0.227661
+       ],
+       [
+        51.512257,
+        -0.227647
+       ],
+       [
+        51.512279,
+        -0.227648
+       ],
+       [
+        51.512299,
+        -0.227673
+       ],
+       [
+        51.512427,
+        -0.227997
+       ],
+       [
+        51.512509,
+        -0.228144
+       ],
+       [
+        51.512672,
+        -0.228376
+       ],
+       [
+        51.513081,
+        -0.228963
+       ],
+       [
+        51.513345,
+        -0.229338
+       ],
+       [
+        51.513597,
+        -0.229689
+       ],
+       [
+        51.513832,
+        -0.230025
+       ],
+       [
+        51.513696,
+        -0.230249
+       ],
+       [
+        51.513692,
+        -0.230344
+       ],
+       [
+        51.513719,
+        -0.230377
+       ],
+       [
+        51.513741,
+        -0.230408
+       ],
+       [
+        51.51376,
+        -0.230449
+       ],
+       [
+        51.513776,
+        -0.230503
+       ],
+       [
+        51.513788,
+        -0.230558
+       ],
+       [
+        51.513793,
+        -0.230624
+       ],
+       [
+        51.513789,
+        -0.230693
+       ],
+       [
+        51.513803,
+        -0.230704
+       ],
+       [
+        51.513797,
+        -0.230786
+       ],
+       [
+        51.513825,
+        -0.230794
+       ],
+       [
+        51.513857,
+        -0.230698
+       ],
+       [
+        51.513953,
+        -0.230706
+       ],
+       [
+        51.513986,
+        -0.230657
+       ],
+       [
+        51.514124,
+        -0.23066
+       ],
+       [
+        51.514173,
+        -0.230533
+       ],
+       [
+        51.51452,
+        -0.231014
+       ],
+       [
+        51.514545,
+        -0.231045
+       ],
+       [
+        51.51456,
+        -0.231064
+       ],
+       [
+        51.514619,
+        -0.231163
+       ],
+       [
+        51.514545,
+        -0.232105
+       ],
+       [
+        51.514488,
+        -0.232883
+       ],
+       [
+        51.514399,
+        -0.233959
+       ],
+       [
+        51.514371,
+        -0.234294
+       ],
+       [
+        51.514336,
+        -0.234713
+       ],
+       [
+        51.514299,
+        -0.235134
+       ],
+       [
+        51.514121,
+        -0.235102
+       ],
+       [
+        51.51411,
+        -0.235305
+       ],
+       [
+        51.51349,
+        -0.235188
+       ],
+       [
+        51.513327,
+        -0.235114
+       ],
+       [
+        51.512423,
+        -0.234949
+       ],
+       [
+        51.512382,
+        -0.234913
+       ],
+       [
+        51.512038,
+        -0.234859
+       ],
+       [
+        51.512032,
+        -0.234796
+       ],
+       [
+        51.510917,
+        -0.234589
+       ],
+       [
+        51.510908,
+        -0.234737
+       ],
+       [
+        51.509872,
+        -0.234529
+       ],
+       [
+        51.509853,
+        -0.234489
+       ],
+       [
+        51.509853,
+        -0.234404
+       ],
+       [
+        51.509949,
+        -0.233028
+       ],
+       [
+        51.510012,
+        -0.232194
+       ],
+       [
+        51.510035,
+        -0.231922
+       ],
+       [
+        51.510059,
+        -0.23175
+       ],
+       [
+        51.510102,
+        -0.231586
+       ],
+       [
+        51.510139,
+        -0.231486
+       ],
+       [
+        51.510246,
+        -0.231275
+       ],
+       [
+        51.510503,
+        -0.230797
+       ],
+       [
+        51.511165,
+        -0.229608
+       ],
+       [
+        51.511456,
+        -0.229072
+       ],
+       [
+        51.511924,
+        -0.228213
+       ],
+       [
+        51.512202,
+        -0.227706
+       ],
+       [
+        51.512231,
+        -0.227661
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-11-02T09:49:01.941Z"
   },
   {
    "slug": "st-bartholomews",
