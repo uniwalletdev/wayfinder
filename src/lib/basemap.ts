@@ -3,8 +3,9 @@
 // With MAPBOX_ACCESS_TOKEN set on the server, the map is Mapbox's: tiles come
 // through /api/basemap/<style>/<z>/<x>/<y>, which adds the token on the server,
 // so it never reaches a browser or the apps, and the CDN caches each tile. The
-// map asks /api/basemap which source to use. Without a token, or when that
-// question goes unanswered, it falls back to CARTO's public tiles, as before.
+// map asks /api/basemap which source to use, and draws CARTO's public tiles
+// only when the server says it has no token (src/lib/use-basemap.ts). The
+// apps never fall back to CARTO just because a question went unanswered.
 
 export type BasemapSource = "mapbox" | "carto"
 export type BasemapStyle = "light" | "dark"
