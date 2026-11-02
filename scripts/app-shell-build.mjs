@@ -20,8 +20,11 @@ import { createRequire } from "module"
 
 // The production site. A build with no FINDWAY_API_URL calls this, so
 // `npm run mobile:build` works on a fresh checkout on any OS; set the variable
-// to point a build at a preview or another deployment.
-const DEFAULT_API_URL = "https://wayfinder-theta.vercel.app"
+// to point a build at a preview or another deployment. It must answer itself,
+// not redirect (to www, say): a browser will not follow a redirect on the
+// apps' cross-origin requests. Builds made before findway.ai call
+// https://wayfinder-theta.vercel.app, which stays live for them.
+const DEFAULT_API_URL = "https://findway.ai"
 
 const explicitApiUrl = process.env.FINDWAY_API_URL?.trim()
 const apiUrl = (explicitApiUrl || DEFAULT_API_URL).replace(/\/+$/, "")
@@ -34,12 +37,16 @@ const siteUrl = process.env.FINDWAY_SITE_URL?.trim().replace(/\/+$/, "") || apiU
 
 const HOLD = ".app-shell-excluded"
 // The back office (and /coverage, which leads into it) needs a server and a
-// signed-in person: web only, like the API.
+// signed-in person: web only, like the API. The hospital pages and llms.txt are
+// there for search engines and AI assistants reading the website; the apps open
+// on the map.
 const MOVES = [
   ["src/app/api", `${HOLD}/api`],
   ["src/proxy.ts", `${HOLD}/proxy.ts`],
   ["src/app/admin", `${HOLD}/admin`],
   ["src/app/coverage", `${HOLD}/coverage`],
+  ["src/app/hospitals", `${HOLD}/hospitals`],
+  ["src/app/llms.txt", `${HOLD}/llms.txt`],
 ]
 mkdirSync(HOLD, { recursive: true })
 

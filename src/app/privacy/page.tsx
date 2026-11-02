@@ -6,6 +6,7 @@ import DataControls from "@/components/DataControls"
 export const metadata: Metadata = {
   title: "Privacy",
   description: "What Findway keeps on your device, what it sends to the server, and what it never collects.",
+  alternates: { canonical: "/privacy" },
 }
 
 // A technical summary of what the app does with data, written from the code
@@ -83,6 +84,12 @@ export default function PrivacyPage() {
           <strong>Reports and support messages.</strong> What you write, the place a report is about, and your email address if you give one,
           so the team can reply. Kept while the team deals with it and for 180 days after, and never more than a year.
         </li>
+        <li>
+          <strong>Findway in ChatGPT and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and
+          the place you asked about, and Findway answers with where it is and a link to directions. Findway does not receive your conversation,
+          your name or your account, does not use anything else the assistant sends with the question, and does not keep the question once it
+          has answered. The assistant&apos;s own privacy policy covers what it does with your conversation.
+        </li>
       </ul>
 
       <h2>Not collected</h2>
@@ -90,6 +97,39 @@ export default function PrivacyPage() {
         <li>No advertising or analytics trackers.</li>
         <li>No health information: the app knows the name of a ward, not why you are going there.</li>
         <li>No camera footage is stored on the server, and the camera is only used while a camera feature is open.</li>
+      </ul>
+
+      <h2 id="delete-your-data">Deleting your data</h2>
+      <p>
+        Findway, from Universal Wallet Ltd, has no accounts, so nothing the server holds carries your name. To delete what it holds from your
+        phone:
+      </p>
+      <ol>
+        <li>
+          <strong>Your walks.</strong> Open <Link href="#your-data">Your data on this device</Link> above (in the app: the ? button, then
+          Privacy) and press <strong>Delete my walks from the server</strong>. Every corridor trace filed under this phone&apos;s identifier
+          is deleted at once, and the identifier is forgotten.
+        </li>
+        <li>
+          <strong>Places you published.</strong> Open the places list and tap the bin beside the place. It is removed from the server with the
+          points in it.
+        </li>
+        <li>
+          <strong>Anything else</strong>, such as a report or support message you sent, or a place you published from a phone you no longer
+          have: use the form on the <Link href="/support#contact">Support</Link>
+          {" page, choose \u201cPrivacy or my data\u201d, and say what to delete."} We delete it within 30 days, and reply if you leave an email address.
+        </li>
+      </ol>
+      <p>If you ask for nothing, data is kept for these periods and then deleted:</p>
+      <ul>
+        <li>Corridor traces: 30 days.</li>
+        <li>Searches that found nothing: 90 days. They carry no identifier, so they cannot be picked out for one person.</li>
+        <li>Reports and support messages: 180 days after they are dealt with, never more than a year.</li>
+        <li>Places you published: until you or the Findway team delete them.</li>
+        <li>
+          A publisher blocked for breaking the rules: the block is kept so that it holds, as a one-way scramble of the phone&apos;s identifier,
+          not the identifier itself.
+        </li>
       </ul>
 
       <h2>Where to ask</h2>

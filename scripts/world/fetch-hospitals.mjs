@@ -74,6 +74,7 @@ function hospitalRow(el) {
   const website = String(t.website || t["contact:website"] || t.url || "").split(";")[0].trim()
   if (website) row.website = website
   if (t.emergency === "yes") row.emergency = true
+  if (t.website || t["contact:website"]) row.website = t.website || t["contact:website"]
   if (el.bounds) row.bbox = [r5(el.bounds.minlat), r5(el.bounds.minlon), r5(el.bounds.maxlat), r5(el.bounds.maxlon)]
   return row
 }
