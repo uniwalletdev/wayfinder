@@ -72,8 +72,10 @@ npm run mobile:build     # -> out/
 npm run mobile:sync      # mobile:build, then cap sync into android/ and ios/
 ```
 
-The apps call `https://wayfinder-theta.vercel.app` unless `FINDWAY_API_URL`
-names another deployment. Set it in the shell before the build:
+The apps call `https://findway.ai` unless `FINDWAY_API_URL` names another
+deployment. (Builds made before the domain moved call
+`https://wayfinder-theta.vercel.app`; keep that address on the Vercel project
+for as long as those builds are installed.) Set it in the shell before the build:
 
 | Shell | Command |
 | --- | --- |
@@ -127,7 +129,7 @@ the workflow run number, so every run can be uploaded without editing a
 project. The version people see (`1.0`) is set by hand in
 `android/app/build.gradle` and in Xcode.
 
-The workflow defaults `FINDWAY_API_URL` to `https://wayfinder-theta.vercel.app`.
+The workflow defaults `FINDWAY_API_URL` to `https://findway.ai`.
 Override it with a repository variable of the same name, or per run.
 
 ### Getting to TestFlight and Play internal testing
@@ -157,7 +159,27 @@ Override it with a repository variable of the same name, or per run.
 4. **Optional: let CI upload to Play.** Create a Google Cloud service account
    with a JSON key, invite its email in *Play Console → Users and permissions*
    with *Release apps to testing tracks* on the app, and store the JSON in
-   `PLAY_SERVICE_ACCOUNT_JSON`.
+   `PLAY_SERVICE_ACCOUNT_JSON`. For production releases (below), also give
+   it *Release to production, exclude devices, and use Play App Signing*.
+
+### Releasing to both stores in one run
+
+1. Raise the version: `MARKETING_VERSION` in
+   `ios/App/App.xcodeproj/project.pbxproj` (two places) and the default
+   `versionName` in `android/app/build.gradle`, e.g. 1.0.1 → 1.0.2. Apple
+   refuses a version number that is already live.
+2. Write the "What's New" text in `mobile/release-notes.txt` (up to 4,000
+   characters; plain text).
+3. Merge to `main`, then *Actions → Mobile apps → Run workflow*: tick
+   **upload** and choose **stores** as the release.
+
+The iOS job uploads the build, waits for Apple to process it, and submits it
+for review with automatic release, so it goes live once approved (usually
+within a day or two). A version already waiting for review is withdrawn and
+resubmitted with the new build. The Android job sends the build to Play
+production (Play reviews it, usually within hours to a few days). Without
+`PLAY_SERVICE_ACCOUNT_JSON` the run warns and the `.aab` has to be uploaded by
+hand.
 
 | Name | Kind | Value |
 | --- | --- | --- |
