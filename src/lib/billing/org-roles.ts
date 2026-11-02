@@ -4,7 +4,8 @@
 // organisation. Pure, and unit-tested (scripts/lib-test/billing.test.mjs).
 //
 //   manager — everything for the organisation's sites: billing, branding,
-//             adding sites, adding and removing colleagues
+//             adding sites, adding and removing colleagues, and editing the
+//             Official map, which every visitor then sees
 //   viewer  — reads the sites, their searches and activity; changes nothing
 
 export const ORG_ROLES = ["manager", "viewer"] as const
@@ -19,6 +20,7 @@ const ORG_PERMISSIONS = {
   "billing.manage": "manager",
   "branding.edit": "manager",
   "members.manage": "manager",
+  "map.edit": "manager",
 } as const satisfies Record<string, OrgRole>
 
 export type OrgPermission = keyof typeof ORG_PERMISSIONS

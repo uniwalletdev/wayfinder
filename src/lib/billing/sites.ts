@@ -86,6 +86,23 @@ export async function findSite(venueId: string): Promise<ClaimableSite | null> {
   return null
 }
 
+// The map a hospital ships with, which its Official edits are laid over:
+// a bundled or NHS directory venue, a built world venue (or the hospital's
+// row as a pin), or a venue people shared.
+export async function shippedVenue(venueId: string): Promise<Venue | null> {
+  const seed = getVenueById(venueId)
+  if (seed) return seed
+  if (!isDatabaseConfigured()) return null
+  const world = parseWorldId(venueId)
+  if (world) {
+    const built = await getWorldVenue(world.id)
+    if (built) return built
+    const row = await getHospital(world.country, world.rowId)
+    return row ? { id: world.id, slug: world.id, name: row.name, category: "hospital", center: { lat: row.lat, lng: row.lng }, defaultZoom: 17, floorPlans: [], waypoints: [], visibility: "public", verified: false, country: world.country } : null
+  }
+  return UUID.test(venueId) ? getSharedVenue(venueId) : null
+}
+
 export interface SiteHit {
   venueId: string
   name: string

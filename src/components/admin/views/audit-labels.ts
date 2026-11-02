@@ -49,6 +49,22 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Payment refunded to “${s("name")}”`
     case "billing.email":
       return `Billing email for “${s("name")}” changed to ${s("email")}`
+    case "map.edit.add":
+      return `${s("org") || "A hospital"} added ${String(detail.count ?? "")} place(s) to “${s("name")}”`
+    case "map.edit.change":
+      return `${s("org") || "A hospital"} changed “${s("from")}”${s("to") && s("to") !== s("from") ? ` to “${s("to")}”` : ""}${detail.moved ? " and moved it" : ""} on “${s("name")}”`
+    case "map.edit.remove":
+      return `${s("org") || "A hospital"} took “${s("from")}” off “${s("name")}”`
+    case "map.edit.plan":
+      return `${s("org") || "A hospital"} uploaded a floor plan (${s("label")}) for “${s("name")}”`
+    case "map.edit.plan_removed":
+      return `${s("org") || "A hospital"} removed a floor plan from “${s("name")}”`
+    case "map.edit.trails":
+      return `${s("org") || "A hospital"} added ${String(detail.count ?? "")} walked route(s) to “${s("name")}”`
+    case "map.undo":
+      return `Undid a map change on “${s("name")}”${s("what") ? `: ${s("what")}` : ""}`
+    case "map.undo_all":
+      return `Undid all ${String(detail.count ?? "")} map changes on “${s("name")}”`
     case "data.refresh":
       return `Data refresh started for ${s("countries")}`
     case "session.sign_in":
@@ -68,6 +84,7 @@ export const ACTION_GROUPS = [
   { value: "publisher.", label: "Blocked publishers" },
   { value: "customers.", label: "Hospital sign-ups" },
   { value: "billing.", label: "Payments" },
+  { value: "map.", label: "Hospital map edits" },
   { value: "user.", label: "Accounts" },
   { value: "data.", label: "Data" },
 ]

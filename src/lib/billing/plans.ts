@@ -99,4 +99,4 @@ export function isInterval(v: unknown): v is Interval {
 
 // The version of the terms a hospital accepts at sign-up. Bump it when
 // /for-hospitals/terms changes; each site records the version it accepted.
-export const TERMS_VERSION = "2026-11"
+export const TERMS_VERSION = "2026-11.2"

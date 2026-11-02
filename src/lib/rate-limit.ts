@@ -137,6 +137,12 @@ export const LIMITS = {
   billing: { limit: 60, windowMs: 60 * 60 * 1000 }, // 60/hour
   // Finding a hospital to list, as someone types.
   billingSearch: { limit: 120, windowMs: 60 * 1000 }, // 120/min
+  // A hospital's staff editing its Official map: a person working through a
+  // building makes a few hundred changes in an hour, not thousands.
+  officialEdit: { limit: 600, windowMs: 60 * 60 * 1000 }, // 600/hour
+  // Reading a hospital's edits: once each time its map is opened, cached at
+  // the edge after that.
+  officialRead: { limit: 240, windowMs: 60 * 1000 }, // 240/min
   // The MCP endpoint (the Findway app in ChatGPT): read-only, from shipped
   // data. Every ChatGPT user's questions arrive from OpenAI's servers, a few
   // addresses shared by everyone, so this is per those addresses, not per
@@ -183,6 +189,10 @@ export const BODY_LIMITS = {
   // A Stripe webhook event. Stripe's are a few kilobytes; an invoice with
   // many lines can be more.
   stripeWebhook: 512 * 1024,
+  // Official map edits: up to 500 places, or a walked route of 2,000 points.
+  officialEdit: 512 * 1024,
+  // One floor plan image, up to 5 MB, base64-encoded in a data URL.
+  officialPlan: 7 * 1024 * 1024,
   // A JSON-RPC message, or a small batch: a tool name and two short strings.
   mcp: 64 * 1024,
 } as const

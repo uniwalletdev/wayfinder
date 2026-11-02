@@ -236,6 +236,10 @@ html, body {
 .wf-prose strong { color: var(--wf-ink); font-weight: 600; }
 .wf-prose kbd { font: 600 13px var(--font-body), monospace; color: var(--wf-ink); background: var(--wf-surface); border: 1px solid var(--wf-border); border-radius: 6px; padding: 1px 6px; }
 
+/* Choosing a spot by tapping the map (moving a place on an Official map):
+   a crosshair instead of Leaflet's grab hand. */
+.leaflet-container.wf-picking, .leaflet-container.wf-picking .leaflet-interactive { cursor: crosshair; }
+
 /* Toasts slide in from the top edge (see Toast.tsx). */
 .wf-toast-in { animation: wf-toast-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes wf-toast-in {
