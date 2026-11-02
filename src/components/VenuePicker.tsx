@@ -6,7 +6,7 @@ import { VenueSummary, VenueCategory, VenueVisibility, Coordinates } from "@/lib
 import { NewVenueInput } from "@/lib/venues/core"
 import { HOME_COUNTRY, countryName, matchCountries } from "@/lib/country"
 import Overlay from "@/components/Overlay"
-import { useOfficialListings } from "@/lib/official"
+import { hospitalSignupUrl, showHospitalSignup, useOfficialListings } from "@/lib/official"
 import {
   X, Plus, Check, MapPin, ChevronRight, Globe, Lock, Link2,
   ShieldCheck, Accessibility, Trash2, BadgeCheck, Navigation,
@@ -437,6 +437,19 @@ export default function VenuePicker({
             <button onClick={onShowHidden} className="font-semibold text-wf-primary">
               Show them again
             </button>
+          </p>
+        )}
+
+        {showHospitalSignup() && (
+          <p className="px-4 py-4 text-center text-xs text-wf-muted">
+            Run a hospital?{" "}
+            <a
+              href={hospitalSignupUrl()}
+              {...(hospitalSignupUrl().startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+              className="font-semibold text-wf-primary"
+            >
+              List it as Official
+            </a>
           </p>
         )}
       </div>

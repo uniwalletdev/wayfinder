@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
-import { apiUrl } from "./app-shell"
+import { Capacitor } from "@capacitor/core"
+import { IS_APP_SHELL, apiUrl, publicOrigin } from "./app-shell"
 
 // Which hospitals are Official (listed and kept up to date by the hospital
 // itself; src/lib/billing/), for the badge in the venue header and the places
@@ -48,4 +49,19 @@ export function useOfficialListings(): Listings {
 
 export function officialLogoUrl(listing: OfficialListing): string | null {
   return listing.logo ? apiUrl(`/api/official/logo/${listing.orgId}`) : null
+}
+
+// Where a hospital signs up for an Official listing, with the hospital already
+// chosen when there is one. The sign-up pages are on the website only, so
+// inside the apps the link goes to the website.
+export function hospitalSignupUrl(venueId?: string): string {
+  const path = venueId ? `/for-hospitals?venue=${encodeURIComponent(venueId)}#sign-up` : "/for-hospitals"
+  return IS_APP_SHELL ? `${publicOrigin()}${path}` : path
+}
+
+// Whether to invite hospitals to sign up at all. Not in the iOS app: the App
+// Store does not allow apps to send people to pay outside it, and hospital
+// staff can reach the website directly.
+export function showHospitalSignup(): boolean {
+  return !(IS_APP_SHELL && Capacitor.getPlatform() === "ios")
 }

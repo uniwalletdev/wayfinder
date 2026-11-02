@@ -14,7 +14,7 @@ import { isOutdoorDestination } from "@/lib/routing"
 import { formatMinutes, type RouteStart } from "@/lib/route-start"
 import Toggle from "@/components/Toggle"
 import AuthButton from "@/components/AuthButton"
-import { officialLogoUrl, useOfficialListings } from "@/lib/official"
+import { hospitalSignupUrl, officialLogoUrl, showHospitalSignup, useOfficialListings } from "@/lib/official"
 
 interface NearbyItem extends Waypoint {
   distanceM: number
@@ -154,6 +154,10 @@ export default function LeftPanel({
   // Listed and kept up to date by the hospital itself.
   const official = useOfficialListings()[venue.id]
   const officialLogo = official ? officialLogoUrl(official) : null
+  // Hospital staff use the map like everyone else, so the invitation to make
+  // it Official is here, on their own hospital: one quiet line, expanded
+  // panel only.
+  const inviteHospital = !official && venue.category === "hospital" && !venue.illustrative && sharedBy !== "you" && showHospitalSignup()
 
   // Peek-state sections only hide on phones; lg+ always shows everything.
   const expandable = `${expanded ? "flex" : "hidden"} lg:flex`
@@ -258,6 +262,17 @@ export default function LeftPanel({
               </button>
             )}
           </div>
+        )}
+
+        {inviteHospital && (
+          <a
+            href={hospitalSignupUrl(venue.id)}
+            {...(hospitalSignupUrl(venue.id).startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+            className={`${expandable} -mt-1.5 items-center gap-1 px-1 text-xs text-wf-muted hover:text-wf-primary`}
+          >
+            Work here? <span className="font-semibold text-wf-primary">Make this map Official</span>
+            <ChevronRight size={12} className="text-wf-primary" aria-hidden="true" />
+          </a>
         )}
 
         {!isNavigating && (

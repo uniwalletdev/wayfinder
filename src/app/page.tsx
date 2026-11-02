@@ -12,7 +12,8 @@ import { floorLabel } from "@/lib/waypoint-meta"
 const NAV_LINKS: { label: string; href: string }[] = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Hospitals", href: "/navigate" },
-  { label: "For trusts", href: "#for-trusts" },
+  // The hospitals' sign-up pages are on the website only.
+  ...(IS_APP_SHELL ? [] : [{ label: "For hospitals", href: "/for-hospitals" }]),
   { label: "Accessibility", href: "/accessibility" },
 ]
 const TRUST_ITEMS = ["A&E", "Outpatients", "Wards", "Pharmacy", "X-Ray & Imaging", "Maternity"]
@@ -302,6 +303,15 @@ function Landing() {
             Explore Great Ormond Street
           </Link>
         </div>
+        {!IS_APP_SHELL && (
+          <p className="mx-auto mt-6 max-w-md text-sm text-wf-muted">
+            Already on Findway?{" "}
+            <Link href="/for-hospitals" className="font-semibold text-wf-primary">
+              Make your map Official
+            </Link>{" "}
+            — your badge and branding, priority updates, and what visitors look for. Sign up and pay online in minutes.
+          </p>
+        )}
       </section>
 
       {/* ── Footer ────────────────────────────────────────────────────────── */}
@@ -313,7 +323,7 @@ function Landing() {
           <span className="font-display text-sm font-bold text-wf-ink">Findway</span>
         </div>
         <div className="flex items-center gap-6 text-[13.5px] text-wf-muted">
-          <Link href="/for-hospitals" className="transition-colors hover:text-wf-primary">For hospitals</Link>
+          {!IS_APP_SHELL && <Link href="/for-hospitals" className="transition-colors hover:text-wf-primary">For hospitals</Link>}
           <Link href="/support" className="transition-colors hover:text-wf-primary">Support</Link>
           <Link href="/privacy" className="transition-colors hover:text-wf-primary">Privacy</Link>
           <Link href="/accessibility" className="transition-colors hover:text-wf-primary">Accessibility</Link>
