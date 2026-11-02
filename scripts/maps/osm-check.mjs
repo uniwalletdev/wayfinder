@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+// Check every venue's named places against OpenStreetMap.
+//
+// The street map under each venue is drawn from OpenStreetMap, so a pin that
+// disagrees with it is visibly wrong: the pin on one block, the building's own
+// label on another. GOSH had four such pins — Barclay House 119 m out, the Royal
+// London Hospital for Integrated Medicine 63 m — and nothing in the pipeline
+// could see it, because every other audit compares the venue with itself.
+//
+// For each venue this fetches the named buildings, amenities and entrances
+// around it from Overpass, matches them to the venue's pins by name
+// (lib/osm-match.mjs), and reports how far each pin is from the outline of its
+// namesake. Where three or more match it also fits a shift and turn, which says
+// whether the whole plan is misplaced (and by how much: the fit is the
+// correction) or only some of its pins are.
+//
+// Overpass is not reachable from sandboxed machines, so the network run happens
+// in CI (.github/workflows/osm-check.yml) and writes data/osm-check.json. That
+// file keeps the outline of every matched feature, so after editing a venue
+// anyone can re-check it with --offline, no network needed.
+//
+// Run: node scripts/maps/osm-check.mjs [--venue <slug>] [--write] [--json]
+//                                      [--offline] [--fixture <file>] [--flag-m 25]
+//   --write     save data/osm-check.json (network runs merge into it per venue)
+//   --offline   match against the features stored in data/osm-check.json
+//   --fixture   match against Overpass-shaped elements from a file: {"<slug>": {"elements": [...]}}
+//
+// Exit code is 0 unless the run itself fails: this reports, it does not gate.
+//
+// OpenStreetMap data is © OpenStreetMap contributors, ODbL 1.0.
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs"
+import { join, dirname } from "node:path"
+import { fileURLToPath } from "node:url"
+import { loadVenues } from "./lib/venue-source.mjs"
+import { matchVenue, elementsFromReport } from "./lib/osm-match.mjs"
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
+const VENUE_DIR = join(ROOT, "src", "lib", "venues")
+const REPORT = join(ROOT, "data", "osm-check.json")
+
+const argv = process.argv.slice(2)
+const flag = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null)
+const ONLY = flag("--venue")
+const FIXTURE = flag("--fixture")
+const OFFLINE = argv.includes("--offline")
+const WRITE = argv.includes("--write")
+const AS_JSON = argv.includes("--json")
+const FLAG_M = Number(flag("--flag-m") ?? 25)
+// How far round a venue's plan to look. Detached buildings — GOSH's on Queen
+// Square, a trust's outpatient block across the road — are why it is not zero.
+const MARGIN_M = 250
+
+function venues() {
+  const out = []
+  for (const file of readdirSync(VENUE_DIR).sort()) {
+    if (!file.endsWith(".ts") || ["index.ts", "generated-sheets.ts", "catalog-data.ts", "catalog.ts", "core.ts"].includes(file)) continue
+    let list = []
+    try {
+      list = loadVenues(readFileSync(join(VENUE_DIR, file), "utf8"))
+    } catch {
+      continue
+    }
+    for (const v of list) if (v?.waypoints?.length && (!ONLY || v.slug === ONLY || v.id === ONLY)) out.push(v)
+  }
+  return out
+}
+
+// The area to ask Overpass about: every floor plan's bounds and every pin,
+// plus a margin.
+function bboxOf(venue) {
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity
+  const add = (lat, lng) => { s = Math.min(s, lat); n = Math.max(n, lat); w = Math.min(w, lng); e = Math.max(e, lng) }
+  for (const p of venue.floorPlans ?? []) { add(p.bounds[0][0], p.bounds[0][1]); add(p.bounds[1][0], p.bounds[1][1]) }
+  for (const wp of venue.waypoints) add(wp.coordinates.lat, wp.coordinates.lng)
+  const dLat = MARGIN_M / 111320, dLng = MARGIN_M / (111320 * Math.cos((((s + n) / 2) * Math.PI) / 180))
+  return [s - dLat, w - dLng, n + dLat, e + dLng].map((v) => +v.toFixed(6))
+}
+
+function query([s, w, n, e]) {
+  const b = `(${s},${w},${n},${e})`
+  return `[out:json][timeout:120];
+(
+  nwr["name"]["building"]${b};
+  nwr["name"]["amenity"]${b};
+  nwr["name"]["healthcare"]${b};
+  nwr["name"]["entrance"]${b};
+  nwr["name"]["tourism"]${b};
+  nwr["name"]["office"]${b};
+  nwr["name"]["indoor"]${b};
+  nwr["name"]["landuse"]${b};
+);
+out tags geom;`
+}
+
+const pad = (v, n) => String(v).padEnd(n).slice(0, n)
+
+async function main() {
+  const prior = existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, "utf8")) : { venues: [] }
+  const priorBySlug = new Map((prior.venues ?? []).map((v) => [v.slug, v]))
+  const fixture = FIXTURE ? JSON.parse(readFileSync(FIXTURE, "utf8")) : null
+  const overpass = !OFFLINE && !fixture ? (await import("../world/lib/overpass.mjs")).overpass : null
+
+  const rows = []
+  const failed = []
+  for (const venue of venues()) {
+    let elements
+    if (fixture) elements = fixture[venue.slug]?.elements ?? fixture[venue.id]?.elements ?? []
+    else if (OFFLINE) {
+      if (!priorBySlug.has(venue.slug)) continue
+      elements = elementsFromReport(priorBySlug.get(venue.slug))
+    } else {
+      try {
+        elements = await overpass(query(bboxOf(venue)), { timeoutMs: 180_000, retries: 2 })
+      } catch (err) {
+        failed.push(venue.slug)
+        console.warn(`${venue.slug}: Overpass failed — ${String(err.message ?? err).slice(0, 160)}`)
+        continue
+      }
+    }
+    const result = matchVenue(venue, elements, { flagM: FLAG_M })
+    rows.push({ slug: venue.slug, name: venue.name, ...result })
+    if (!AS_JSON) {
+      const flagged = result.matches.filter((m) => m.flagged)
+      console.log(
+        `${pad(venue.slug, 44)} ${pad(result.verdict, 10)} ${pad(`${result.matches.length}/${result.considered} matched`, 16)}` +
+          (flagged.length ? ` ${flagged.length} off: ` + flagged.map((m) => `${m.name} ${Math.round(m.distanceM)} m`).join("; ") : "") +
+          (result.verdict === "plan-off" ? ` — plan ${result.fit.shiftM} m out bearing ${result.fit.shiftBearing}°, turn ${result.fit.turnDeg}°` : "")
+      )
+    }
+  }
+
+  const counts = {}
+  for (const r of rows) counts[r.verdict] = (counts[r.verdict] ?? 0) + 1
+  if (AS_JSON) console.log(JSON.stringify({ flagM: FLAG_M, venues: rows }, null, 2))
+  else {
+    console.log(`\n${rows.length} venue(s): ` + Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") + (failed.length ? `; Overpass failed for ${failed.join(", ")}` : ""))
+    if (OFFLINE) console.log("offline: matched against the features stored in data/osm-check.json, not a fresh fetch")
+  }
+
+  if (WRITE) {
+    // A network run replaces the venues it checked and keeps the rest, so a
+    // run that lost some to Overpass errors does not throw away earlier answers.
+    const merged = new Map(priorBySlug)
+    for (const r of rows) merged.set(r.slug, { ...r, checkedAt: OFFLINE || fixture ? priorBySlug.get(r.slug)?.checkedAt ?? null : new Date().toISOString() })
+    const out = {
+      description:
+        "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. " +
+        "Map data © OpenStreetMap contributors, ODbL 1.0.",
+      flagM: FLAG_M,
+      generatedAt: new Date().toISOString(),
+      summary: Object.fromEntries(Object.entries([...merged.values()].reduce((c, v) => ((c[v.verdict] = (c[v.verdict] ?? 0) + 1), c), {})).sort()),
+      venues: [...merged.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
+    }
+    writeFileSync(REPORT, JSON.stringify(out, null, 1) + "\n")
+    console.log(`wrote data/osm-check.json (${out.venues.length} venues)`)
+  }
+  if (!OFFLINE && !fixture && rows.length === 0 && failed.length) process.exit(1)
+}
+
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

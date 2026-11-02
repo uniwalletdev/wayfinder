@@ -52,6 +52,7 @@ npm run lint
 npm run typecheck
 npm run nhs:test     # pipeline, placement, routing, links and floor-naming tests
 npm run maps:audit   # grades every shipped venue; --full for every finding
+npm run maps:osm     # each venue's named pins against OpenStreetMap (CI runs it: osm-check.yml)
 npm run build
 ```
 
