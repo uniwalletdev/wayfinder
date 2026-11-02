@@ -57,6 +57,9 @@ interface Props {
   // surveyed interior still shows which buildings on the street are the hospital
   // — a single pin never conveys that.
   siteOdsCode?: string
+  // Set while someone is choosing a spot by tapping the map (moving a place
+  // on a hospital's Official map). Called with where they tapped.
+  onMapClick?: (at: Coordinates) => void
 }
 
 // Dedicated pane for a floor plan that is not drawn north-up. See the floor
@@ -83,8 +86,17 @@ export default function FloorPlanMap({
   leafletMapRef,
   mapStyle = "light",
   siteOdsCode,
+  onMapClick,
 }: Props) {
   const mapRef = useRef<L.Map | null>(null)
+  // The latest tap handler, read by the listener added once at map creation.
+  const onMapClickRef = useRef(onMapClick)
+  useEffect(() => {
+    onMapClickRef.current = onMapClick
+    // Leaflet owns the container's classes, so this is toggled on it directly
+    // rather than through React.
+    mapRef.current?.getContainer().classList.toggle("wf-picking", !!onMapClick)
+  }, [onMapClick])
   const tileLayerRef = useRef<L.TileLayer | null>(null)
   const footprintLayerRef = useRef<L.GeoJSON | null>(null)
   const positionMarkerRef = useRef<L.Marker | null>(null)
@@ -153,6 +165,7 @@ export default function FloorPlanMap({
     map.on("zoomstart", () => {
       if (!programmaticRef.current) onUserInteract()
     })
+    map.on("click", (e: L.LeafletMouseEvent) => onMapClickRef.current?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
 
     mapRef.current = map
     if (leafletMapRef) leafletMapRef.current = map

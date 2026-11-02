@@ -34,6 +34,20 @@ import CameraOverlay from "@/components/CameraOverlay"
 import SurveyModeComponent from "@/components/SurveyMode"
 import VenuePicker from "@/components/VenuePicker"
 import ReportPlaceDialog from "@/components/ReportPlaceDialog"
+import EditPlaceDialog, { type PlaceEdit } from "@/components/EditPlaceDialog"
+import { applyOfficialEdits, type OfficialEdits } from "@/lib/official-edits"
+import { useOfficialListingsState } from "@/lib/official"
+import {
+  cachedEdits,
+  editAccess,
+  loadEdits,
+  publishErrorText,
+  publishPlaceChange,
+  publishPlaceRemoval,
+  publishPlaces,
+  publishPlan,
+  publishTrails,
+} from "@/lib/official-edits-client"
 import { loadHiddenPlaces, saveHiddenPlaces } from "@/lib/hidden-places"
 import { useDeviceHeading } from "@/lib/use-heading"
 import { usePedestrianPosition } from "@/lib/use-pedestrian-position"
@@ -178,6 +192,26 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // venues/catalog.ts), so the map no longer downloads every hospital.
   const [venue, setVenue] = useState<Venue>(DEFAULT_VENUE)
   const activeVenueId = venue.id
+  // The venue as it ships, before the hospital's own Official edits are laid
+  // over it (src/lib/official-edits.ts); `venue` is what everyone sees.
+  const baseVenueRef = useRef<Venue>(DEFAULT_VENUE)
+  const showOfficialEdits = useCallback((edits: OfficialEdits | null) => {
+    const base = baseVenueRef.current
+    if (edits && edits.venueId !== base.id) return
+    setVenue(applyOfficialEdits(base, edits))
+  }, [])
+  // Set when the signed-in person manages this hospital's Official listing:
+  // what they map is then published for everyone, not kept on the device.
+  const [mapEditor, setMapEditor] = useState<{ venueId: string; orgName: string } | null>(null)
+  const editingOfficial = mapEditor?.venueId === activeVenueId ? mapEditor : null
+  const officialState = useOfficialListingsState()
+  const officialListing = officialState.listings[activeVenueId]
+  // The venue whose Official edits (if any) are on screen: a link to one of
+  // its places waits for them.
+  const [officialReadyFor, setOfficialReadyFor] = useState<string | null>(null)
+  // The place an Official map manager is editing, or moving by tapping the map.
+  const [editingPlace, setEditingPlace] = useState<Waypoint | null>(null)
+  const [movingPlace, setMovingPlace] = useState<Waypoint | null>(null)
   const [userVenues, setUserVenues] = useState<Venue[]>([])
   // The latest user venues, for async work that must not read a stale list.
   const userVenuesRef = useRef<Venue[]>([])
@@ -501,7 +535,11 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // Put a venue on screen: its own data plus whatever this device has mapped
   // inside it. `floor` overrides the opening floor (a poster's anchor).
   const applyVenue = useCallback((v: Venue, opts?: { floor?: number }) => {
-    setVenue(v)
+    baseVenueRef.current = v
+    // The hospital's Official edits as last seen, until the fresh ones arrive.
+    setVenue(applyOfficialEdits(v, cachedEdits(v.id)))
+    setEditingPlace(null)
+    setMovingPlace(null)
     saveActiveVenueId(v.id)
     setCustomWaypoints(loadVenueWaypoints(v.id))
     setSurveyTrails(loadVenueTrails(v.id))
@@ -509,6 +547,47 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     setCustomAssets(loadVenueAssets(v.id))
     setNavState((s) => ({ ...s, currentFloor: opts?.floor ?? openingFloor(v) }))
   }, [])
+
+  // An Official hospital's edits, fresh from the server, and whether the
+  // signed-in person may make them. A hospital that is not (or no longer)
+  // Official shows its map as shipped.
+  const officialOrg = officialListing?.org ?? null
+  const officialLoaded = officialState.loaded
+  useEffect(() => {
+    let live = true
+    const venueId = activeVenueId
+    if (!officialOrg) {
+      if (cachedEdits(venueId)) {
+        try {
+          localStorage.removeItem(`findway.officialEdits.${venueId}`)
+        } catch {}
+      }
+      Promise.resolve().then(() => {
+        if (!live) return
+        showOfficialEdits(null)
+        if (officialLoaded) setOfficialReadyFor(venueId)
+      })
+      return () => {
+        live = false
+      }
+    }
+    void loadEdits(venueId).then((e) => {
+      if (!live) return
+      if (e) showOfficialEdits(e)
+      setOfficialReadyFor(venueId)
+    })
+    void editAccess(venueId).then((a) => {
+      if (live) setMapEditor(a ? { venueId, orgName: a.orgName } : null)
+    })
+    return () => {
+      live = false
+    }
+  }, [activeVenueId, officialOrg, officialLoaded, showOfficialEdits])
+
+  const refreshOfficialEdits = useCallback(async () => {
+    const e = await loadEdits(activeVenueId, true)
+    if (e) showOfficialEdits(e)
+  }, [activeVenueId, showOfficialEdits])
 
   // Switching place clears the current route and re-centres on the new venue, so
   // navigation state never leaks across venues.
@@ -974,6 +1053,23 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // local mode — they stay on this device.
   const persistNewWaypoints = useCallback(
     async (newWaypoints: Waypoint[]) => {
+      // A manager of this hospital's Official listing: published for everyone.
+      if (editingOfficial) {
+        const r = await publishPlaces(activeVenueId, newWaypoints)
+        if (!r.ok) {
+          toast.error("Not published", publishErrorText(r.error))
+          // Kept on this device so the work is not lost.
+          setCustomWaypoints((prev) => {
+            const next = [...prev, ...newWaypoints]
+            saveVenueWaypoints(activeVenueId, next)
+            return next
+          })
+          return
+        }
+        if (r.rejected) toast.warning(`${r.rejected} place${r.rejected === 1 ? " wasn’t" : "s weren’t"} published`, "Names with offensive words aren’t allowed on a public map.")
+        await refreshOfficialEdits()
+        return
+      }
       // Owned by this device's token, or by the signed-in account (the server
       // reveals ownerId only to its owner).
       if (serverConfigured && (ownsVenue(activeVenueId) || !!venue.ownerId)) {
@@ -999,7 +1095,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         return next
       })
     },
-    [activeVenueId, serverConfigured, venue.ownerId]
+    [activeVenueId, serverConfigured, venue.ownerId, editingOfficial, refreshOfficialEdits]
   )
 
   const handleSurveyComplete = useCallback(async (result: SurveyResult) => {
@@ -1008,7 +1104,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     if (newWaypoints.length > 0) {
       await persistNewWaypoints(newWaypoints)
     }
-    if (result.trails.length > 0) {
+    const trailsPublished = editingOfficial && result.trails.length > 0 ? (await publishTrails(activeVenueId, result.trails)).ok : false
+    if (trailsPublished) await refreshOfficialEdits()
+    if (result.trails.length > 0 && !trailsPublished) {
       setSurveyTrails((prev) => {
         const next = [...prev, ...result.trails]
         saveVenueTrails(activeVenueId, next)
@@ -1029,7 +1127,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
     if (parts.length > 0) {
       toast.success(
-        `Survey complete — ${parts.join(" and ")} location${marked + detected !== 1 ? "s" : ""} added`,
+        `Survey complete — ${parts.join(" and ")} location${marked + detected !== 1 ? "s" : ""} ${editingOfficial ? "published to everyone" : "added"}`,
         layoutNote.trim() || undefined
       )
     } else if (result.aiError === "not_configured") {
@@ -1041,7 +1139,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     } else {
       toast.info("Survey complete — no clear signs found", "Keep signs and door plates in view, or use “Mark Location”.")
     }
-  }, [activeVenueId, persistNewWaypoints])
+  }, [activeVenueId, persistNewWaypoints, editingOfficial, refreshOfficialEdits])
 
   // Mirrors handleSurveyComplete above for plans uploaded via UploadPlanMode:
   // any detected waypoints/corridors are persisted exactly the same way, plus
@@ -1051,9 +1149,26 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     if (result.waypoints.length > 0) {
       await persistNewWaypoints(result.waypoints)
     }
-    if (result.trails.length > 0) {
+    // A manager of this hospital's Official listing publishes the plan and
+    // walked routes for everyone; anything that fails stays on this device.
+    let plansToKeep = result.floorPlans
+    let trailsToKeep = result.trails
+    if (editingOfficial) {
+      const failed: typeof plansToKeep = []
+      for (const plan of result.floorPlans) {
+        const r = await publishPlan(activeVenueId, plan)
+        if (!r.ok) {
+          failed.push(plan)
+          toast.error(`Floor plan for ${plan.label} not published`, publishErrorText(r.error))
+        }
+      }
+      plansToKeep = failed
+      if (result.trails.length > 0 && (await publishTrails(activeVenueId, result.trails)).ok) trailsToKeep = []
+      await refreshOfficialEdits()
+    }
+    if (trailsToKeep.length > 0) {
       setSurveyTrails((prev) => {
-        const next = [...prev, ...result.trails]
+        const next = [...prev, ...trailsToKeep]
         saveVenueTrails(activeVenueId, next)
         return next
       })
@@ -1064,8 +1179,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // re-uploads looked saved but were gone after a reload). A map-sheet import
     // may carry one plan per floor (the same artwork serving every floor).
     let planStored = true
-    if (result.floorPlans.length > 0) {
-      const plans = result.floorPlans
+    if (plansToKeep.length > 0) {
+      const plans = plansToKeep
       const replaced = new Set(plans.map((p) => p.floor))
       const next = [...customFloorPlans.filter((p) => !replaced.has(p.floor)), ...plans]
       planStored = saveVenueFloorPlans(activeVenueId, next)
@@ -1085,7 +1200,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     if (result.assets.length > 0) parts.push(`${result.assets.length} fixture${result.assets.length !== 1 ? "s" : ""}`)
     if (result.floorPlans.length === 1) parts.push("the plan image")
     if (result.floorPlans.length > 1) parts.push(`the map on ${result.floorPlans.length} floors`)
-    if (parts.length > 0) toast.success(`Upload complete — ${parts.join(", ")} added to the map`)
+    if (parts.length > 0) toast.success(`Upload complete — ${parts.join(", ")} ${editingOfficial ? "published to everyone" : "added to the map"}`)
     else toast.info("Upload complete", "Nothing usable was found on the plan.")
     if (!planStored) {
       toast.warning(
@@ -1093,7 +1208,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         "The plan image will only last until you close the app. Free up space (delete unused places) or upload a smaller file to keep it."
       )
     }
-  }, [activeVenueId, customFloorPlans, persistNewWaypoints])
+  }, [activeVenueId, customFloorPlans, persistNewWaypoints, editingOfficial, refreshOfficialEdits])
 
   const handleSelectVenue = useCallback((id: string) => {
     void switchToVenueId(id)
@@ -1135,6 +1250,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       return
     }
     if (link.anchor && !navState.currentPosition) return
+    // An Official hospital's edits may rename, move or add the place.
+    if (officialReadyFor !== activeVenueId) return
     const wp = allWaypoints.find((w) => w.id === link.destinationId)
     if (wp) {
       pendingLinkRef.current = null
@@ -1145,7 +1262,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       pendingLinkRef.current = null
       toast.warning("That place isn’t on this map", "The link points somewhere this map doesn’t have yet.")
     }
-  }, [activeVenueId, userVenues, allWaypoints, serverChecked, navState.currentPosition, goToVenue, handleDestinationSelect])
+  }, [activeVenueId, userVenues, allWaypoints, serverChecked, navState.currentPosition, goToVenue, handleDestinationSelect, officialReadyFor])
 
   // Keep the address bar shareable: the venue and destination on screen are
   // mirrored into ?venue=&to= (replaceState, so Back still leaves the page),
@@ -1261,6 +1378,52 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
   const currentStep = navState.route?.steps[navState.currentStepIndex] ?? null
 
+  // Editing one place on the Official map. After a change the route to the
+  // old place is cleared: it may have moved or gone.
+  const afterPlaceChange = useCallback(async (message: string) => {
+    toast.success(message, "Everyone sees it now.")
+    handleStopNavigation()
+    await refreshOfficialEdits()
+  }, [handleStopNavigation, refreshOfficialEdits])
+
+  const handleSavePlace = useCallback(async (edit: PlaceEdit) => {
+    if (!editingPlace) return false
+    const r = await publishPlaceChange(activeVenueId, editingPlace.id, edit)
+    if (!r.ok) {
+      toast.error("Not saved", publishErrorText(r.error))
+      return false
+    }
+    setEditingPlace(null)
+    await afterPlaceChange(`${edit.name} saved`)
+    return true
+  }, [activeVenueId, editingPlace, afterPlaceChange])
+
+  const handleRemovePlace = useCallback(async () => {
+    if (!editingPlace) return false
+    const r = await publishPlaceRemoval(activeVenueId, editingPlace.id)
+    if (!r.ok) {
+      toast.error("Not removed", publishErrorText(r.error))
+      return false
+    }
+    const name = editingPlace.name
+    setEditingPlace(null)
+    await afterPlaceChange(`${name} taken off the map`)
+    return true
+  }, [activeVenueId, editingPlace, afterPlaceChange])
+
+  // A tap on the map while moving a place: it moves there, on the floor shown.
+  const handleMoveTo = useCallback(async (at: Coordinates) => {
+    const place = movingPlace
+    if (!place) return
+    setMovingPlace(null)
+    const r = await publishPlaceChange(activeVenueId, place.id, { coordinates: at, floor: navState.currentFloor })
+    if (!r.ok) {
+      toast.error("Not moved", publishErrorText(r.error))
+      return
+    }
+    await afterPlaceChange(`${place.name} moved`)
+  }, [activeVenueId, movingPlace, navState.currentFloor, afterPlaceChange])
+
   const quickAccessWaypoints = useMemo(
     () =>
       site
@@ -1373,6 +1536,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         farFromVenue={navState.isNavigating ? null : farFromVenue}
         onPreviewFromVenue={handlePreviewFromVenue}
         onRouteFromHereAnyway={() => setFarRouteOverride(true)}
+        onEditPlace={editingOfficial && navState.destination && !navState.isNavigating ? () => setEditingPlace(navState.destination) : undefined}
         onScanQR={() => { enableSensors(); setOverlay("qr") }}
         onStepChange={handleStepChange}
         onOpenCamera={() => {
@@ -1405,6 +1569,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             leafletMapRef={mapHandleRef}
             mapStyle={mapStyle}
             siteOdsCode={venue.odsCode}
+            onMapClick={movingPlace ? handleMoveTo : undefined}
           />
         ) : (
           <Map3DView
@@ -1424,6 +1589,27 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             mapHandleRef={mapHandleRef}
             dark={mapStyle === "dark"}
           />
+        )}
+
+        {editingOfficial && (initialMode === "map" || movingPlace) && (
+          <div className="pointer-events-none absolute inset-x-0 top-3 z-[45] flex justify-center px-4">
+            <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-2xl bg-wf-ink/90 px-4 py-2.5 text-[13px] text-white shadow-lg">
+              {movingPlace ? (
+                <>
+                  <span>
+                    Tap the new spot for <strong>{movingPlace.name}</strong> on this floor.
+                  </span>
+                  <button onClick={() => setMovingPlace(null)} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <span>
+                  You’re editing the <strong>Official map</strong> of {editingOfficial.orgName}. What you add or change is shown to everyone.
+                </span>
+              )}
+            </div>
+          </div>
         )}
 
         <MapControls
@@ -1562,6 +1748,21 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           floorNaming={venue.floorNaming}
           onClose={() => setOverlay("none")}
           onUploadComplete={handleUploadComplete}
+        />
+      )}
+
+      {editingPlace && editingOfficial && (
+        <EditPlaceDialog
+          place={editingPlace}
+          orgName={editingOfficial.orgName}
+          onSave={handleSavePlace}
+          onRemove={handleRemovePlace}
+          onMove={() => {
+            setMovingPlace(editingPlace)
+            setEditingPlace(null)
+            if (mapView !== "2d") changeMapView("2d")
+          }}
+          onClose={() => setEditingPlace(null)}
         />
       )}
 

@@ -35,6 +35,21 @@ function load(): Promise<Listings> {
   return pending
 }
 
+// The listings, and whether they have arrived (or failed to): a link to a
+// place on an Official map waits for them, so it opens the place as the
+// hospital last edited it.
+export function useOfficialListingsState(): { listings: Listings; loaded: boolean } {
+  const [state, setState] = useState<{ listings: Listings; loaded: boolean }>({ listings: cached ?? {}, loaded: cached !== null })
+  useEffect(() => {
+    let live = true
+    load().then((l) => live && setState({ listings: l, loaded: true }))
+    return () => {
+      live = false
+    }
+  }, [])
+  return state
+}
+
 export function useOfficialListings(): Listings {
   const [listings, setListings] = useState<Listings>(cached ?? {})
   useEffect(() => {

@@ -68,6 +68,31 @@ loses its badge and branding, not its map.
 - **Viewers**: the sites, their status, and what visitors were guided to and
   searched for without finding (last 30 days, anonymous counts).
 
+## Map editing
+
+A manager of an Official listing edits the hospital's map directly, and
+every visitor sees the change at once (`src/lib/official-edits.ts`):
+
+- **Edit map** on the account page opens `/map?venue=<id>`, where the app
+  checks `/api/official/edits/<id>/access` and, for a manager, publishes
+  instead of saving on the device. A banner says so.
+- Survey Mode and Upload plan publish their places, walked routes and floor
+  plans (PNG, JPEG or WebP, up to 5 MB; a new plan replaces the one shown
+  for its floor).
+- Choosing a place, then **Edit this place**: rename it, change its type or
+  details, move it (tap the new spot on the 2D map), or take it off.
+
+The shipped map is never changed: edits are stored apart
+(`db/migrations/0009_official_edits.sql`) and laid over it wherever the
+hospital is shown, in the website and the apps (which read them, cached for
+offline use; editing is on the website, where staff sign in). Edits show only
+while the listing is Official: if it lapses, the map goes back to how it
+shipped, and comes back with the edits if the hospital pays again.
+
+Every change is in the audit log against the person who made it. In
+**Back office → Customers**, a site with changes shows **N edits**: the list,
+**Undo** on one, and **Undo all**. Undone changes are kept, marked removed.
+
 Logos are uploaded (PNG, JPEG or WebP up to 100 KB) and served from
 `/api/official/logo/<org>`, so showing one never sends a patient's address to
 another server.

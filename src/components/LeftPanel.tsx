@@ -82,6 +82,9 @@ interface Props {
   farFromVenue: { distanceM: number } | null
   onPreviewFromVenue: () => void
   onRouteFromHereAnyway: () => void
+  // Set for a manager of this hospital's Official listing: opens Edit place
+  // for the chosen destination.
+  onEditPlace?: () => void
 }
 
 function fmtDistance(m: number): string {
@@ -139,6 +142,7 @@ export default function LeftPanel({
   farFromVenue,
   onPreviewFromVenue,
   onRouteFromHereAnyway,
+  onEditPlace,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const touchY = useRef<number | null>(null)
@@ -355,6 +359,18 @@ export default function LeftPanel({
             onStop={onStop}
           />
         ) : destination && route ? (
+          <>
+          {onEditPlace && (
+            <button
+              onClick={onEditPlace}
+              className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-wf-primary/40 bg-[#F4F8FD] px-3.5 py-2.5 text-left text-[13px] text-wf-body hover:border-wf-primary"
+            >
+              <span>
+                <span className="font-semibold text-wf-primary">Edit this place</span> · on your Official map
+              </span>
+              <ChevronRight size={14} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+            </button>
+          )}
           <RoutePreviewCard
             start={start}
             onEditOrigin={onEditOrigin}
@@ -378,6 +394,7 @@ export default function LeftPanel({
             onStop={onStop}
             onShare={onShare}
           />
+          </>
         ) : (
           <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
         )}

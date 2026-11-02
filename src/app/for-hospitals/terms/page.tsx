@@ -29,7 +29,11 @@ export default function TermsPage() {
       <h2>2. What an Official listing is</h2>
       <ul>
         <li>An Official badge on the listed site in Findway’s website and apps, with your organisation’s name, logo and colour.</li>
-        <li>Priority handling of corrections and new floor plans you send for the site.</li>
+        <li>
+          Editing the site’s map yourself: adding, renaming, moving and removing places, uploading floor plans and walking routes. Your changes are
+          shown to every visitor straight away.
+        </li>
+        <li>Priority handling of corrections and new floor plans you send us for the site.</li>
         <li>Anonymous counts of how visitors used the site’s map, in your account.</li>
         <li>Access to your account for the colleagues you add.</li>
       </ul>
@@ -94,6 +98,11 @@ export default function TermsPage() {
       <p>
         Findway is a wayfinding aid, not a medical device, and must not be relied on in an emergency. Signs and staff in the hospital take precedence
         over the app. Tell us at once about anything in a map that could put someone at risk, and we will correct or hide it.
+      </p>
+      <p>
+        You are responsible for the accuracy of the changes your staff make to your map, and for giving editing access only to people who should
+        have it. Every change is recorded against the person who made it. Findway may undo a change that looks wrong or unsafe, and will tell you
+        when it does.
       </p>
 
       <h2>9. Liability</h2>

@@ -260,9 +260,15 @@ function OrgPanel({ org, reload }: { org: Org; reload: () => void }) {
                     {s.status === "lapsed" ? "Sign up again" : "Pay now"}
                   </Link>
                 )}
-                <Link href={`/map?venue=${encodeURIComponent(s.venueId)}`} className="inline-flex items-center gap-1 rounded-full border border-wf-border px-3.5 py-1.5 text-[13.5px] font-semibold text-wf-body hover:border-wf-primary" title="Upload floor plans or correct the map">
-                  <MapPinned size={14} aria-hidden="true" /> Edit map
-                </Link>
+                {manager && (s.status === "trial" || s.status === "active" || s.status === "past_due") && (
+                  <Link
+                    href={`/map?venue=${encodeURIComponent(s.venueId)}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-wf-border px-3.5 py-1.5 text-[13.5px] font-semibold text-wf-body hover:border-wf-primary"
+                    title="Add places, upload floor plans, rename, move or remove places: published for everyone"
+                  >
+                    <MapPinned size={14} aria-hidden="true" /> Edit map
+                  </Link>
+                )}
                 <Link href={`/navigate?venue=${encodeURIComponent(s.venueId)}`} className="rounded-full border border-wf-border px-3.5 py-1.5 text-[13.5px] font-semibold text-wf-body hover:border-wf-primary">
                   Open
                 </Link>
@@ -271,6 +277,20 @@ function OrgPanel({ org, reload }: { org: Org; reload: () => void }) {
           ))}
         </ul>
       </Card>
+
+      {manager && org.sites.some((x) => x.status === "trial" || x.status === "active" || x.status === "past_due") && (
+        <Card title="Keeping your map up to date">
+          <ul className="list-disc space-y-1.5 pl-5 text-[14.5px] text-wf-body">
+            <li>
+              <strong>Edit map</strong> opens your hospital in the map editor, signed in as you. Whatever you add or change there is published for
+              every visitor at once.
+            </li>
+            <li>Add places by walking the building with Survey Mode, or by uploading a floor plan and placing it on the map.</li>
+            <li>To rename, move or remove a place, choose it on the map, then <strong>Edit this place</strong>.</li>
+            <li>Every change is logged with your name, and Findway can undo it.</li>
+          </ul>
+        </Card>
+      )}
 
       <Card title="What visitors looked for">
         <Insights org={org} />
