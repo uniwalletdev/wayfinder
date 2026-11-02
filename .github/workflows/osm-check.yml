@@ -62,8 +62,11 @@ jobs:
         env:
           VENUE: ${{ inputs.venue }}
         run: |
-          if [ -n "$VENUE" ]; then node scripts/maps/osm-check.mjs --write --venue "$VENUE"
-          else node scripts/maps/osm-check.mjs --write; fi
+          # Saved after every venue, and stopped in time for the commit below:
+          # a run Overpass slows down keeps what it checked, and the next run
+          # starts with the venues this one did not reach.
+          if [ -n "$VENUE" ]; then node scripts/maps/osm-check.mjs --write --budget-min 40 --venue "$VENUE"
+          else node scripts/maps/osm-check.mjs --write --budget-min 40; fi
 
       - name: Summarise
         if: always()
@@ -92,7 +95,7 @@ jobs:
       # Pushes made with the workflow token do not start further runs, so this
       # cannot loop.
       - name: Commit the report to the branch
-        if: github.ref != 'refs/heads/main'
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('data/osm-check.json') != ''
         run: |
           git config user.name "Findway data"
           git config user.email "data@findway.invalid"
@@ -103,7 +106,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Open a pull request
-        if: github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data/osm-check.json') != ''
         continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:

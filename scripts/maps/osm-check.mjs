@@ -21,7 +21,11 @@
 //
 // Run: node scripts/maps/osm-check.mjs [--venue <slug>] [--write] [--json]
 //                                      [--offline] [--fixture <file>] [--flag-m 25]
-//   --write     save data/osm-check.json (network runs merge into it per venue)
+//                                      [--budget-min N]
+//   --write     save data/osm-check.json, after every venue (a network run merges
+//               into it, so a run cut short keeps what it checked)
+//   --budget-min  stop asking Overpass for more venues after N minutes; the
+//               venues checked longest ago go first, so the next run carries on
 //   --offline   match against the features stored in data/osm-check.json
 //   --fixture   match against Overpass-shaped elements from a file: {"<slug>": {"elements": [...]}}
 //
@@ -46,6 +50,8 @@ const OFFLINE = argv.includes("--offline")
 const WRITE = argv.includes("--write")
 const AS_JSON = argv.includes("--json")
 const FLAG_M = Number(flag("--flag-m") ?? 25)
+const BUDGET_MS = flag("--budget-min") ? Number(flag("--budget-min")) * 60_000 : Infinity
+const STARTED = Date.now()
 // How far round a venue's plan to look. Detached buildings — GOSH's on Queen
 // Square, a trust's outpatient block across the road — are why it is not zero.
 const MARGIN_M = 250
@@ -102,7 +108,17 @@ async function main() {
 
   const rows = []
   const failed = []
-  for (const venue of venues()) {
+  const skipped = []
+  // Venues never checked first, then the ones checked longest ago, so a run
+  // that stops at its budget leaves the freshest answers behind, not the same
+  // venues unchecked every time.
+  const age = (v) => Date.parse(priorBySlug.get(v.slug)?.checkedAt ?? "") || 0
+  const list = venues().sort((a, b) => age(a) - age(b))
+  for (const venue of list) {
+    if (!OFFLINE && !fixture && Date.now() - STARTED > BUDGET_MS) {
+      skipped.push(venue.slug)
+      continue
+    }
     let elements
     if (fixture) elements = fixture[venue.slug]?.elements ?? fixture[venue.id]?.elements ?? []
     else if (OFFLINE) {
@@ -110,7 +126,9 @@ async function main() {
       elements = elementsFromReport(priorBySlug.get(venue.slug))
     } else {
       try {
-        elements = await overpass(query(bboxOf(venue)), { timeoutMs: 180_000, retries: 2 })
+        // A venue Overpass cannot answer quickly is left for the next run rather
+        // than allowed to hold up the rest: two instances, one retry each.
+        elements = await overpass(query(bboxOf(venue)), { timeoutMs: 90_000, retries: 1, endpoints: 2 })
       } catch (err) {
         failed.push(venue.slug)
         console.warn(`${venue.slug}: Overpass failed — ${String(err.message ?? err).slice(0, 160)}`)
@@ -119,6 +137,7 @@ async function main() {
     }
     const result = matchVenue(venue, elements, { flagM: FLAG_M })
     rows.push({ slug: venue.slug, name: venue.name, ...result })
+    if (WRITE) save(rows)
     if (!AS_JSON) {
       const flagged = result.matches.filter((m) => m.flagged)
       console.log(
@@ -138,10 +157,18 @@ async function main() {
   }
 
   if (WRITE) {
-    // A network run replaces the venues it checked and keeps the rest, so a
-    // run that lost some to Overpass errors does not throw away earlier answers.
+    save(rows)
+    console.log(`wrote data/osm-check.json`)
+  }
+  if (skipped.length) console.log(`stopped at the ${BUDGET_MS / 60_000}-minute budget; ${skipped.length} venue(s) left for the next run: ${skipped.join(", ")}`)
+  if (!OFFLINE && !fixture && rows.length === 0 && failed.length) process.exit(1)
+
+  // A network run replaces the venues it checked and keeps the rest, so a run
+  // that lost some to Overpass errors, or stopped at its budget, does not throw
+  // away earlier answers.
+  function save(done) {
     const merged = new Map(priorBySlug)
-    for (const r of rows) merged.set(r.slug, { ...r, checkedAt: OFFLINE || fixture ? priorBySlug.get(r.slug)?.checkedAt ?? null : new Date().toISOString() })
+    for (const r of done) merged.set(r.slug, { ...r, checkedAt: OFFLINE || fixture ? priorBySlug.get(r.slug)?.checkedAt ?? null : r.checkedAt ?? (r.checkedAt = new Date().toISOString()) })
     const out = {
       description:
         "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. " +
@@ -152,9 +179,7 @@ async function main() {
       venues: [...merged.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
     }
     writeFileSync(REPORT, JSON.stringify(out, null, 1) + "\n")
-    console.log(`wrote data/osm-check.json (${out.venues.length} venues)`)
   }
-  if (!OFFLINE && !fixture && rows.length === 0 && failed.length) process.exit(1)
 }
 
 main().catch((err) => {
