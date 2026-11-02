@@ -1,0 +1,2 @@
+The street map now loads reliably on a weak phone signal.
+Small fixes and improvements.
