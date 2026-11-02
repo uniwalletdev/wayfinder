@@ -387,18 +387,28 @@ block, the building's label on another.
 fetches the named buildings, amenities and entrances round each plan from
 Overpass and matches them to pins by name:
 
-- **Names** must share every distinctive word. "The Zayed Centre for Research"
-  matches "Zayed Centre for Research into Rare Disease in Children". A name made
-  only of words every hospital has, such as "Main Entrance" or "Pharmacy", is
-  never matched. Lifts, stairs and toilets are skipped.
+- **Names** match whole, not word by word. Every word of the pin's name must
+  be in the feature's: "The Zayed Centre for Research" matches "Zayed Centre for
+  Research into Rare Disease in Children". Matching on single words paired
+  "Women's Patient Car Park" with Birmingham Women's Hospital, which is why it
+  doesn't. A name made only of words every hospital has, such as "Main
+  Entrance", "Pharmacy" or "A&E", is never matched. Lifts, stairs and toilets
+  are skipped.
+- **The nearest namesake wins,** within 300 m. Further than that, a match is
+  more often another hospital's "Emergency Department" than a pin misplaced by
+  that much.
 - **Distance** is to the feature's outline, not its middle. A pin anywhere
   inside the right building is right, and one more than 25 m outside it is
   flagged.
-- **Whole plan or single pins.** With three or more matches, a similarity fit
-  separates the two cases. If the fit removes most of the error, the pins were
-  out together: the plan is misplaced (`plan-off`), and the fitted shift and
-  turn are the correction. If large errors survive the fit, the placement is
-  fine and those pins are individually wrong (`pins-off`).
+- **Whole plan or single pins.** With three or more matches, the check asks
+  how many pins sit on their feature as placed, and how many would after the
+  best shift, turn and scale. A transform that puts clearly more pins on their
+  features means the plan is misplaced (`plan-off`), and that transform is the
+  correction. If the current placement does as well, the pins that are out are
+  wrong one by one (`pins-off`). The transform is found robustly: each pair
+  of matches proposes one, and the proposal most other matches agree with
+  wins. One wrong match, such as a pin named after a station some site maps
+  label, can't drag it.
 
 Overpass is not reachable from a sandbox, so `.github/workflows/osm-check.yml`
 runs it. A push that changes a venue checks the venues and commits

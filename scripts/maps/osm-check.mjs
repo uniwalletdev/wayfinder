@@ -26,6 +26,9 @@
 //               into it, so a run cut short keeps what it checked)
 //   --budget-min  stop asking Overpass for more venues after N minutes; the
 //               venues checked longest ago go first, so the next run carries on
+//   --merge-from <file>  fold another report into data/osm-check.json, keeping
+//               the newer check of each venue, and do nothing else. Two runs
+//               on one branch each commit a report; this joins them.
 //   --offline   match against the features stored in data/osm-check.json
 //   --fixture   match against Overpass-shaped elements from a file: {"<slug>": {"elements": [...]}}
 //
@@ -50,6 +53,7 @@ const OFFLINE = argv.includes("--offline")
 const WRITE = argv.includes("--write")
 const AS_JSON = argv.includes("--json")
 const FLAG_M = Number(flag("--flag-m") ?? 25)
+const MERGE_FROM = flag("--merge-from")
 const BUDGET_MS = flag("--budget-min") ? Number(flag("--budget-min")) * 60_000 : Infinity
 const STARTED = Date.now()
 // How far round a venue's plan to look. Detached buildings — GOSH's on Queen
@@ -100,9 +104,34 @@ out tags geom;`
 
 const pad = (v, n) => String(v).padEnd(n).slice(0, n)
 
+function writeReport(bySlug) {
+  const all = [...bySlug.values()]
+  const out = {
+    description:
+      "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. " +
+      "Map data © OpenStreetMap contributors, ODbL 1.0.",
+    flagM: FLAG_M,
+    generatedAt: new Date().toISOString(),
+    summary: Object.fromEntries(Object.entries(all.reduce((c, v) => ((c[v.verdict] = (c[v.verdict] ?? 0) + 1), c), {})).sort()),
+    venues: all.sort((a, b) => a.slug.localeCompare(b.slug)),
+  }
+  writeFileSync(REPORT, JSON.stringify(out, null, 1) + "\n")
+  return out
+}
+
 async function main() {
   const prior = existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, "utf8")) : { venues: [] }
   const priorBySlug = new Map((prior.venues ?? []).map((v) => [v.slug, v]))
+
+  if (MERGE_FROM) {
+    const other = JSON.parse(readFileSync(MERGE_FROM, "utf8"))
+    const when = (v) => Date.parse(v?.checkedAt ?? "") || 0
+    const merged = new Map(priorBySlug)
+    for (const v of other.venues ?? []) if (!merged.has(v.slug) || when(v) >= when(merged.get(v.slug))) merged.set(v.slug, v)
+    const out = writeReport(merged)
+    console.log(`merged ${MERGE_FROM} into data/osm-check.json (${out.venues.length} venues)`)
+    return
+  }
   const fixture = FIXTURE ? JSON.parse(readFileSync(FIXTURE, "utf8")) : null
   const overpass = !OFFLINE && !fixture ? (await import("../world/lib/overpass.mjs")).overpass : null
 
@@ -169,16 +198,7 @@ async function main() {
   function save(done) {
     const merged = new Map(priorBySlug)
     for (const r of done) merged.set(r.slug, { ...r, checkedAt: OFFLINE || fixture ? priorBySlug.get(r.slug)?.checkedAt ?? null : r.checkedAt ?? (r.checkedAt = new Date().toISOString()) })
-    const out = {
-      description:
-        "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. " +
-        "Map data © OpenStreetMap contributors, ODbL 1.0.",
-      flagM: FLAG_M,
-      generatedAt: new Date().toISOString(),
-      summary: Object.fromEntries(Object.entries([...merged.values()].reduce((c, v) => ((c[v.verdict] = (c[v.verdict] ?? 0) + 1), c), {})).sort()),
-      venues: [...merged.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
-    }
-    writeFileSync(REPORT, JSON.stringify(out, null, 1) + "\n")
+    writeReport(merged)
   }
 }
 

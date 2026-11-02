@@ -99,10 +99,18 @@ jobs:
         run: |
           git config user.name "Findway data"
           git config user.email "data@findway.invalid"
+          # Another run may have committed its own report since this one began
+          # (a cancelled run commits what it had). Start from the branch as it
+          # is now and fold this run's report into it, the newer check of each
+          # venue winning, instead of rebasing two versions of one file.
+          cp data/osm-check.json "$RUNNER_TEMP/osm-check.json"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          if [ -f data/osm-check.json ]; then node scripts/maps/osm-check.mjs --merge-from "$RUNNER_TEMP/osm-check.json"
+          else cp "$RUNNER_TEMP/osm-check.json" data/osm-check.json; fi
           git add data/osm-check.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Check venues against OpenStreetMap" -m "Map data © OpenStreetMap contributors, ODbL 1.0."
-          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Open a pull request

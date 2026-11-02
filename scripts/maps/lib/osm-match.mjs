@@ -50,7 +50,13 @@ export function normaliseName(value) {
 }
 
 export const wordsOf = (value) => normaliseName(value).split(" ").filter(Boolean)
-export const distinctiveWords = (value) => wordsOf(value).filter((w) => !GENERIC.has(w) && !/^\d+$/.test(w))
+// A word that names a kind of place, or says nothing: generic, a number, or one
+// or two letters ("A&E" comes out as "a and e", a block letter as "b").
+export const isGenericWord = (w) => GENERIC.has(w) || w.length <= 2 || /^\d+$/.test(w)
+export const distinctiveWords = (value) => wordsOf(value).filter((w) => !isGenericWord(w))
+// Words that only join a name together.
+const JOINING = new Set(["the", "of", "and", "for", "at", "in", "on", "a", "an", "to", "by", "with"])
+const meaningfulWords = (value) => wordsOf(value).filter((w) => !JOINING.has(w))
 
 // Every name a feature answers to. Mappers keep a building's former name in
 // old_name and a shortened one in short_name, and a pin can be named either.
@@ -66,18 +72,26 @@ export function namesOf(tags = {}) {
   return out
 }
 
-// How well a pin's name matches a feature's: 3 identical, 2 every distinctive
-// word of the pin is in the feature's name ("The Zayed Centre for Research"
-// against "Zayed Centre for Research into Rare Disease in Children"), 1 the
-// other way round, 0 not at all. A name with no distinctive word never matches.
+// How well a pin's name matches a feature's:
+//   3  identical
+//   2  every word of the pin's name is in the feature's, which just says more
+//      ("The Zayed Centre for Research" against "Zayed Centre for Research into
+//      Rare Disease in Children")
+//   1  the feature's whole name is in the pin's, and what the pin adds only
+//      says what kind of place it is ("Barclay House Reception")
+//   0  not a match
+// Whole names, not only their distinctive words. Matching on distinctive words
+// alone paired "Women's Patient Car Park" with Birmingham Women's Hospital and
+// "Lullaby Factory Cycle Parking" with the sculpture it stands beside. A name
+// with no distinctive word never matches.
 export function nameScore(pinName, osmName) {
   const a = normaliseName(pinName), b = normaliseName(osmName)
-  const da = distinctiveWords(pinName), db = distinctiveWords(osmName)
-  if (!a || !b || !da.length || !db.length) return 0
+  if (!a || !b || !distinctiveWords(pinName).length || !distinctiveWords(osmName).length) return 0
   if (a === b) return 3
-  const wa = new Set(wordsOf(pinName)), wb = new Set(wordsOf(osmName))
-  if (da.every((w) => wb.has(w))) return 2
-  if (db.every((w) => wa.has(w))) return 1
+  const pa = meaningfulWords(pinName), pb = meaningfulWords(osmName)
+  const sa = new Set(pa), sb = new Set(pb)
+  if (pa.every((w) => sb.has(w))) return 2
+  if (pb.every((w) => sa.has(w)) && pa.filter((w) => !sb.has(w)).every(isGenericWord)) return 1
   return 0
 }
 
@@ -191,7 +205,12 @@ export function candidatePins(venue) {
 // far from its feature a pin may be before it is reported. 25 m is a building's
 // width: a pin that far outside the outline of its namesake is on the wrong
 // block, not in the wrong corner.
-export function matchVenue(venue, elements, { maxM = 600, flagM = 25 } = {}) {
+//
+// `maxM` is 300 m. A pin further than that from its namesake is far more often
+// matched to the wrong one — another hospital's "Emergency Department" in a
+// city — than misplaced by that much: the worst placement error measured on
+// the estate is 198 m (docs/map-placement.md).
+export function matchVenue(venue, elements, { maxM = 300, flagM = 25 } = {}) {
   const features = []
   for (const el of elements ?? []) {
     const names = namesOf(el.tags)
@@ -200,6 +219,9 @@ export function matchVenue(venue, elements, { maxM = 600, flagM = 25 } = {}) {
     if (geom) features.push({ el, names, geom })
   }
   const matches = []
+  // Every feature any pin could have matched, outline included, so the report
+  // can be re-matched offline after the venue or these rules change.
+  const candidates = new Map()
   let considered = 0
   for (const w of candidatePins(venue)) {
     considered++
@@ -209,7 +231,12 @@ export function matchVenue(venue, elements, { maxM = 600, flagM = 25 } = {}) {
       if (!score) continue
       const m = measure(f.geom, w.coordinates.lat, w.coordinates.lng)
       if (m.metres > maxM) continue
-      if (!best || score > best.score || (score === best.score && m.metres < best.m.metres)) best = { f, score, m }
+      candidates.set(`${f.el.type[0]}${f.el.id}`, f)
+      // The nearest strong match (identical, or the pin's whole name inside the
+      // feature's), and a weak one only when there is no strong one. An exact
+      // "School" 99 m away must not beat the hospital school the pin is on.
+      const tier = score >= 2 ? 0 : 1
+      if (!best || tier < best.tier || (tier === best.tier && m.metres < best.m.metres)) best = { f, score, tier, m }
     }
     if (!best) continue
     const { f, m } = best
@@ -225,71 +252,119 @@ export function matchVenue(venue, elements, { maxM = 600, flagM = 25 } = {}) {
       nearest: [round6(m.nearest.lat), round6(m.nearest.lng)],
       target: (({ lat, lng }) => [round6(lat), round6(lng)])(targetOf(f.geom, m)),
       flagged: m.metres > flagM,
-      geometry: f.geom.points.map((ring) => ring.map(([a, b]) => [round6(a), round6(b)])),
     })
   }
-  return { considered, features: features.length, matches, fit: placementFit(matches), verdict: verdictFor(matches, placementFit(matches), flagM) }
+  const fit = placementFit(matches, { flagM })
+  return {
+    considered,
+    features: features.length,
+    matches,
+    fit,
+    verdict: verdictFor(matches, fit),
+    candidates: [...candidates.entries()].map(([id, f]) => ({
+      id,
+      tags: Object.fromEntries(Object.entries(f.el.tags ?? {}).filter(([k]) => k === "name" || k.endsWith("_name"))),
+      kind: f.geom.kind,
+      geometry: f.geom.points.map((ring) => ring.map(([a, b]) => [round6(a), round6(b)])),
+    })),
+  }
 }
 
 const round6 = (n) => Math.round(n * 1e6) / 1e6
 
-// Is the whole plan off, or a few pins? A similarity fit (shift, turn, uniform
-// scale) taking each matched pin to where it belongs on its feature (targetOf)
-// answers it. If the fit removes most of the error, every pin was off the same way and
-// the plan's placement is what needs correcting — and the fit is the
-// correction. If large errors survive the fit, those pins are individually
-// wrong. Three matches are the least that leave anything to judge a fit by.
-export function placementFit(matches) {
+// Is the whole plan off, or a few pins?
+//
+// Compare two answers to "how many pins are on their feature": the placement
+// as it is, and the best shift, turn and scale. If some transform puts clearly
+// more pins on their features than the current placement does, the plan is
+// misplaced and that transform is the correction. If the current placement
+// already does as well, it is right and the pins that are out are wrong one by
+// one, as GOSH's Queen Square buildings were.
+//
+// The best transform is found the way a robust fit is: every pair of matches
+// proposes the one transform that carries those two pins exactly onto their
+// features, the proposal that agrees with the most other matches wins, and it
+// is refined by least squares over the matches that agree with it. A plain
+// least-squares fit over everything let one wrong match (a pin named after a
+// station half a kilometre off, which some site maps label) drag the answer.
+export function placementFit(matches, { flagM = 25 } = {}) {
   if (matches.length < 3) return null
   const ref = { lat: matches[0].at[0], lng: matches[0].at[1] }
   const plane = planeAbout(ref)
   const from = matches.map((m) => plane.toXY(m.at[0], m.at[1]))
   const to = matches.map((m) => plane.toXY((m.target ?? m.nearest)[0], (m.target ?? m.nearest)[1]))
-  const t = fitSimilarity(from, to)
-  if (!t) return null
-  const rms = (pairs) => Math.sqrt(pairs.reduce((s, [a, b]) => s + (a.x - b.x) ** 2 + (a.y - b.y) ** 2, 0) / pairs.length)
-  const moved = from.map((p) => applyTransform(t, p))
-  // Where the fit moves the middle of the pins: the shift a visitor would see.
-  const cx = from.reduce((s, p) => s + p.x, 0) / from.length, cy = from.reduce((s, p) => s + p.y, 0) / from.length
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+  const agreeing = (t) => from.map((p, i) => i).filter((i) => dist(applyTransform(t, from[i]), to[i]) <= flagM)
+  const asIs = matches.map((m, i) => i).filter((i) => !matches[i].flagged)
+
+  let best = null
+  for (let i = 0; i < from.length; i++) {
+    for (let j = i + 1; j < from.length; j++) {
+      if (dist(to[i], to[j]) < 10) continue
+      const t = fitSimilarity([from[i], from[j]], [to[i], to[j]])
+      // A plan is not drawn at half or twice the ground's size; a pair that
+      // says so is a wrong match.
+      if (!t || t.scale < 0.6 || t.scale > 1.6) continue
+      const inliers = agreeing(t)
+      if (!best || inliers.length > best.inliers.length) best = { t, inliers }
+    }
+  }
+  if (!best || best.inliers.length < 3) return null
+  // Refine over the agreeing matches, once more in case that changes who agrees.
+  let t = fitSimilarity(best.inliers.map((i) => from[i]), best.inliers.map((i) => to[i])) ?? best.t
+  let inliers = agreeing(t)
+  if (inliers.length >= 3) t = fitSimilarity(inliers.map((i) => from[i]), inliers.map((i) => to[i])) ?? t
+  inliers = agreeing(t)
+  if (inliers.length < 3) return null
+
+  const rms = (idx, f) => Math.sqrt(idx.reduce((sum, i) => sum + dist(f(from[i]), to[i]) ** 2, 0) / idx.length)
+  const cx = inliers.reduce((sum, i) => sum + from[i].x, 0) / inliers.length
+  const cy = inliers.reduce((sum, i) => sum + from[i].y, 0) / inliers.length
   const c2 = applyTransform(t, { x: cx, y: cy })
-  const residuals = moved.map((p, i) => Math.hypot(p.x - to[i].x, p.y - to[i].y))
   return {
     n: matches.length,
+    // How many pins are on their feature as placed, and after the fit.
+    onAsPlaced: asIs.length,
+    onAfterFit: inliers.length,
     shiftM: Math.round(Math.hypot(c2.x - cx, c2.y - cy) * 10) / 10,
     shiftBearing: Math.round(((Math.atan2(c2.x - cx, c2.y - cy) * 180) / Math.PI + 360) % 360),
     // Clockwise, the convention FloorPlan.rotation uses.
     turnDeg: Math.round(((-t.rotation * 180) / Math.PI) * 10) / 10,
     scale: Math.round(t.scale * 1000) / 1000,
-    rmsBeforeM: Math.round(rms(from.map((p, i) => [p, to[i]])) * 10) / 10,
-    rmsAfterM: Math.round(rms(moved.map((p, i) => [p, to[i]])) * 10) / 10,
-    worstAfterM: Math.round(Math.max(...residuals) * 10) / 10,
+    // Over the matches the fit agrees with: how far out they are now, and after.
+    rmsBeforeM: Math.round(rms(inliers, (p) => p) * 10) / 10,
+    rmsAfterM: Math.round(rms(inliers, (p) => applyTransform(t, p)) * 10) / 10,
+    agreeing: inliers.map((i) => matches[i].waypoint),
   }
 }
 
 // One word per venue for the summary table.
 //   ok          every matched pin is on or beside its feature
-//   plan-off    the pins are off together: the placement needs the fitted shift/turn
-//   pins-off    the placement is fine and some pins are on the wrong block
+//   plan-off    a shift and turn puts clearly more pins on their features than
+//               the current placement: the plan needs that correction
+//   pins-off    the placement is as good as any; some pins are on the wrong block
 //   unchecked   nothing on the map could be matched by name
-export function verdictFor(matches, fit, flagM = 25) {
+export function verdictFor(matches, fit) {
   if (!matches.length) return "unchecked"
-  const flagged = matches.filter((m) => m.flagged).length
-  if (!flagged) return "ok"
-  if (fit && fit.rmsBeforeM > flagM && fit.rmsAfterM < fit.rmsBeforeM / 2 && fit.worstAfterM <= flagM) return "plan-off"
+  if (!matches.some((m) => m.flagged)) return "ok"
+  if (fit && fit.onAfterFit >= 3 && fit.onAfterFit >= fit.onAsPlaced + 2 && fit.onAfterFit >= fit.n / 2) return "plan-off"
   return "pins-off"
 }
 
-// Rebuild Overpass-shaped elements from a report's stored geometry, so a venue
+// Rebuild Overpass-shaped elements from a report's stored outlines, so a venue
 // can be re-checked after an edit on a machine that cannot reach Overpass.
 export function elementsFromReport(entry) {
+  // Reports from before candidates were kept stored each match's outline instead.
+  const stored = entry?.candidates ?? (entry?.matches ?? []).filter((m) => m.geometry).map((m) => ({ id: m.osm.id, tags: { name: m.osm.name }, geometry: m.geometry }))
   const out = []
-  for (const m of entry?.matches ?? []) {
-    const type = { n: "node", w: "way", r: "relation" }[m.osm.id[0]]
-    const id = Number(m.osm.id.slice(1))
-    const tags = { name: m.osm.name }
-    if (type === "node") out.push({ type, id, lat: m.geometry[0][0][0], lon: m.geometry[0][0][1], tags })
-    else if (type === "way") out.push({ type, id, tags, geometry: m.geometry[0].map(([lat, lon]) => ({ lat, lon })) })
-    else out.push({ type, id, tags, members: m.geometry.map((ring) => ({ type: "way", role: "outer", geometry: ring.map(([lat, lon]) => ({ lat, lon })) })) })
+  for (const c of stored) {
+    const type = { n: "node", w: "way", r: "relation" }[c.id[0]]
+    const id = Number(c.id.slice(1))
+    const tags = c.tags ?? {}
+    const geometry = c.geometry
+    if (type === "node") out.push({ type, id, lat: geometry[0][0][0], lon: geometry[0][0][1], tags })
+    else if (type === "way") out.push({ type, id, tags, geometry: geometry[0].map(([lat, lon]) => ({ lat, lon })) })
+    else out.push({ type, id, tags, members: geometry.map((ring) => ({ type: "way", role: "outer", geometry: ring.map(([lat, lon]) => ({ lat, lon })) })) })
   }
   return out
 }
