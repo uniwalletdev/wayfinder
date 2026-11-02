@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import InfoPage from "@/components/InfoPage"
 import SupportForm from "@/components/SupportForm"
+import { IS_APP_SHELL } from "@/lib/app-shell"
 
 export const metadata: Metadata = {
   title: "Help and support",
@@ -53,6 +54,19 @@ export default function SupportPage() {
         Tell us below, and say which hospital. Searches that find nothing are recorded against the hospital too, so the people who map it can
         see what visitors expected to find.
       </p>
+
+      {/* The hospitals' pages are on the website only, and the iOS app may not
+          point people to pay outside it. */}
+      {!IS_APP_SHELL && (
+        <>
+          <h3>I work at a hospital. How do we make our map Official?</h3>
+          <p>
+        Open <Link href="/for-hospitals">For hospitals</Link>, find your hospital and sign in with your work email. You can pay monthly or
+        yearly, online or by invoice, and your hospital shows as Official straight away, with your logo. In the app, the same link is under your
+        hospital’s name: <strong>Work here? Make this map Official</strong>.
+          </p>
+        </>
+      )}
 
       <h3>Deleting what the app has sent</h3>
       <p>
