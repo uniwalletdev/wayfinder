@@ -1,6 +1,7 @@
 import "server-only"
 import { lookupKey, unitAmount, TIER_LABELS, type Currency, type Interval, type Tier } from "./plans"
 import { formEncode, type Params } from "./form-encode"
+import { productId, SAAS_BUSINESS_TAX_CODE, STRIPE_API_VERSION } from "./stripe-config"
 
 // The few calls Findway makes to Stripe, over its REST API with fetch: no SDK
 // to keep up to date for six endpoints. Optional like every integration here:
@@ -11,10 +12,6 @@ export function stripeConfigured(): boolean {
   return !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET
 }
 
-// Every call is made at this API version, so the shapes the webhook reads
-// (src/lib/billing/status.ts) do not change under it when Stripe releases a
-// new one. Set the webhook endpoint to the same version in the Dashboard.
-export const STRIPE_API_VERSION = "2026-10-28.endive"
 
 // Stripe Tax, on only once the account has Tax set up and an active
 // registration (Dashboard → Tax → Registrations). With no registration Stripe
@@ -27,8 +24,6 @@ export function taxEnabled(): boolean {
 // results apart from any other.
 const INTEGRATION_IDENTIFIER = "findway_official_listing_qhzvmtka"
 
-// The Stripe tax code for software sold as a service to businesses.
-const SAAS_BUSINESS_TAX_CODE = "txcd_10103001"
 
 export class StripeError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) {
@@ -64,7 +59,7 @@ async function stripe<T>(method: "GET" | "POST", path: string, params: Params = 
 const productIds = new Set<string>()
 
 async function ensureProduct(tier: Tier): Promise<string> {
-  const id = `findway_official_${tier}`
+  const id = productId(tier)
   if (productIds.has(id)) return id
   try {
     await stripe("GET", `products/${id}`)

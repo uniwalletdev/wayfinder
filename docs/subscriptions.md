@@ -76,6 +76,22 @@ Needs the database, Clerk (for work-email sign-in) and Stripe. Do it all in a
 again in live mode: sandboxes keep their own settings, prices and tax
 registrations, and nothing in one carries over.
 
+### The quick way
+
+Once the keys are in place (step 1), one command does the parts Stripe's API
+can do (products and prices, the webhook endpoint, the customer portal)
+and checks Tax, then prints what is left:
+
+```bash
+STRIPE_SECRET_KEY=sk_test_… npm run stripe:setup -- --site https://your-site.example
+```
+
+Run it on your own computer, once per mode (sandbox, then live). It is safe
+to run again; add `--check` to see what it would do without changing
+anything. It prints the webhook's signing secret for `STRIPE_WEBHOOK_SECRET`.
+Steps 2 to 5 below say what each part is, and which settings only the
+Dashboard has.
+
 ### 1. Keys
 
 Use a **restricted key** (`rk_…`) rather than the secret key. Developers → API

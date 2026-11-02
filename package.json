@@ -29,6 +29,7 @@
     "nhs:doctor": "node scripts/nhs/doctor.mjs",
     "nhs:discover:quick": "node scripts/nhs/discover-plans.mjs --limit 20",
     "nhs:why": "node scripts/nhs/why-site.mjs",
+    "stripe:setup": "node scripts/stripe/setup.mjs",
     "mobile:icons": "node scripts/mobile-icons.mjs",
     "mobile:sync": "npm run mobile:build && cap sync",
     "android:open": "cap open android",
