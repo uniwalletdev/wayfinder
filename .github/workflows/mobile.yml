@@ -329,13 +329,21 @@ jobs:
               UI.user_error!("Build #{ENV["BUILD_NUMBER"]} was still processing after 80 minutes. Add it to the version in App Store Connect by hand and submit.") if Time.now > deadline
               sleep 30
             end
+            # "What's New" for each language the app's store page has: given
+            # only a "default", deliver sends none and Apple refuses the
+            # submission ("You must provide a value for the attribute
+            # 'whatsNew'").
+            notes = File.read(ENV["RELEASE_NOTES"]).strip
+            latest = app.get_latest_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+            locales = latest.get_app_store_version_localizations.map(&:locale)
+            UI.message("What's New for: #{locales.join(", ")}")
             begin
             deliver(
               api_key_path: ENV["ASC_KEY_JSON"],
               app_identifier: "ai.findway.app",
               app_version: ENV["APP_VERSION"],
               build_number: ENV["BUILD_NUMBER"],
-              release_notes: { "default" => File.read(ENV["RELEASE_NOTES"]).strip },
+              release_notes: locales.to_h { |locale| [locale, notes] },
               skip_binary_upload: true,
               skip_screenshots: true,
               skip_app_version_update: false,
