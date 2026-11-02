@@ -160,7 +160,7 @@ jobs:
 
   ios:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 130
     env:
       HAS_SIGNING: ${{ secrets.APP_STORE_CONNECT_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -297,14 +297,14 @@ jobs:
             --apiIssuer "$ASC_ISSUER_ID"
 
       # Submits the build just uploaded for App Store review, released
-      # automatically once Apple approves it. fastlane waits for Apple to
-      # finish processing the build first (often 10 to 30 minutes). The
+      # automatically once Apple approves it. The lane first waits for Apple
+      # to finish processing the build (often 10 to 30 minutes). The
       # version comes from MARKETING_VERSION in the Xcode project; bump it
       # (and android/app/build.gradle) for each release. A version already
       # waiting for review is withdrawn and resubmitted with this build.
       - name: Submit for App Store review
         if: env.HAS_SIGNING == 'true' && env.TO_STORES == 'true'
-        timeout-minutes: 90
+        timeout-minutes: 85
         env:
           ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
         run: |
@@ -315,6 +315,20 @@ jobs:
           ruby -rjson -e 'puts({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: ENV["ASC_KEY_P8"], in_house: false}.to_json)' > "$RUNNER_TEMP/asc/key.json"
           cat > "$RUNNER_TEMP/asc/fastlane/Fastfile" <<'RUBY'
           lane :submit do
+            # deliver doesn't wait for Apple to process a new build, so wait
+            # here until build BUILD_NUMBER of APP_VERSION is ready.
+            Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ENV["ASC_KEY_JSON"])
+            app = Spaceship::ConnectAPI::App.find("ai.findway.app")
+            deadline = Time.now + 80 * 60
+            loop do
+              build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: ENV["APP_VERSION"], build_number: ENV["BUILD_NUMBER"]).first
+              state = build&.processing_state
+              UI.message("Build #{ENV["BUILD_NUMBER"]}: #{state || "not on App Store Connect yet"}")
+              break if state == "VALID"
+              UI.user_error!("Apple could not process build #{ENV["BUILD_NUMBER"]} (#{state}). Check the email from App Store Connect.") if %w[FAILED INVALID].include?(state)
+              UI.user_error!("Build #{ENV["BUILD_NUMBER"]} was still processing after 80 minutes. Add it to the version in App Store Connect by hand and submit.") if Time.now > deadline
+              sleep 30
+            end
             begin
             deliver(
               api_key_path: ENV["ASC_KEY_JSON"],
