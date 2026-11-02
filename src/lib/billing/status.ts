@@ -107,9 +107,10 @@ export function updateFromEvent(event: { type?: unknown; data?: unknown }): Site
         siteId,
         subscriptionId: idOf(o.subscription),
         customerId: idOf(o.customer),
-        // A card is paid there and then; a direct debit takes days to clear,
-        // and the site is live meanwhile.
-        status: o.payment_status === "paid" || o.payment_status === "no_payment_required" ? "active" : "trial",
+        // A card is paid there and then. A direct debit takes days to clear,
+        // and a free trial has nothing to pay yet ("no_payment_required"):
+        // both are live as a trial meanwhile.
+        status: o.payment_status === "paid" ? "active" : "trial",
         renewsOn: null,
       }
     }
@@ -125,7 +126,15 @@ export function updateFromEvent(event: { type?: unknown; data?: unknown }): Site
         renewsOn: null,
       }
     case "invoice.paid":
-      return { siteId: invoiceSiteId(o), subscriptionId: invoiceSubscription(o), customerId: idOf(o.customer), status: "active", renewsOn: invoicePeriodEnd(o) }
+      return {
+        siteId: invoiceSiteId(o),
+        subscriptionId: invoiceSubscription(o),
+        customerId: idOf(o.customer),
+        // The £0 invoice Stripe issues as a free trial starts is not a
+        // payment: it only says when the trial ends.
+        status: o.amount_paid === 0 ? null : "active",
+        renewsOn: invoicePeriodEnd(o),
+      }
     case "invoice.overdue":
     case "invoice.payment_failed":
       return { siteId: invoiceSiteId(o), subscriptionId: invoiceSubscription(o), customerId: idOf(o.customer), status: "past_due", renewsOn: null }

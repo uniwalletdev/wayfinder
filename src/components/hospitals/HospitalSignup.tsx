@@ -22,6 +22,8 @@ interface SiteInfo {
   site: { venueId: string; name: string; subtitle: string | null; country: string; kind: string; mapped: boolean; tier: Tier }
   currency: Currency
   prices: Record<Interval, number>
+  // Days free before the first payment; null when the site had a trial before.
+  trialDays: number | null
   domains: string[]
   listed: { mine: boolean; status: string } | null
   signedIn: boolean
@@ -324,15 +326,20 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
                   hospital’s map.
                 </p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <Choice checked={interval === "month"} onChange={() => setBillingInterval("month")} title={`${formatPrice(info.prices.month, info.currency)} a month`} detail="Pay monthly, cancel any time." />
+                  <Choice checked={interval === "month"} onChange={() => setBillingInterval("month")} title={`${formatPrice(info.prices.month, info.currency)} a month`} detail={info.trialDays ? `First ${info.trialDays} days free, then monthly. Cancel any time.` : "Pay monthly, cancel any time."} />
                   <Choice
                     checked={interval === "year"}
                     onChange={() => setBillingInterval("year")}
                     title={`${formatPrice(info.prices.year, info.currency)} a year`}
-                    detail={`${12 - YEARLY_MONTHS} months free. One payment, one purchase order.`}
+                    detail={`${info.trialDays ? `First ${info.trialDays} days free, then ` : ""}${12 - YEARLY_MONTHS} months free on the year. One payment, one purchase order.`}
                   />
                 </div>
-                <p className="mt-2 text-[13px] text-wf-faint">Prices exclude VAT or sales tax, added where it applies.</p>
+                <p className="mt-2 text-[13px] text-wf-faint">
+                  {info.trialDays
+                    ? `Nothing is charged or invoiced for ${info.trialDays} days; cancel before then and you pay nothing. `
+                    : ""}
+                  Prices exclude VAT or sales tax, added where it applies.
+                </p>
               </section>
 
               {/* 4. Paying */}
@@ -351,7 +358,7 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
                     onChange={() => setBilling("invoice")}
                     icon={<FileText size={16} className="text-wf-primary" aria-hidden="true" />}
                     title="Invoice, 30 days"
-                    detail="Emailed to your accounts team with your PO number. Pay by bank transfer. You go live today."
+                    detail={`Emailed to your accounts team with your PO number${info.trialDays ? ` when the ${info.trialDays} free days end` : ""}. Pay by bank transfer. You go live today.`}
                   />
                 </div>
                 {billing === "invoice" && (
@@ -402,7 +409,13 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
                   className="inline-flex items-center gap-2 rounded-full bg-wf-primary px-6 py-3 text-[15.5px] font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] disabled:opacity-50"
                 >
                   {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
-                  {!info.proven && !info.listed ? "Send for approval" : billing === "online" ? "Continue to payment" : "Go live and send the invoice"}
+                  {!info.proven && !info.listed
+                    ? "Send for approval"
+                    : info.trialDays
+                      ? `Start ${info.trialDays}-day free trial`
+                      : billing === "online"
+                        ? "Continue to payment"
+                        : "Go live and send the invoice"}
                 </button>
               </div>
             </>

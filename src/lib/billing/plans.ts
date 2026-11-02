@@ -36,6 +36,10 @@ const MONTHLY: Record<Currency, Record<Tier, number>> = {
 
 export const YEARLY_MONTHS = 10
 
+// A hospital's first listing of a site is free for this many days: Official
+// at once, first charged (or invoiced) when it ends. One trial per site.
+export const TRIAL_DAYS = 30
+
 export function priceFor(tier: Tier, interval: Interval, currency: Currency): number {
   const monthly = MONTHLY[currency][tier]
   return interval === "year" ? monthly * YEARLY_MONTHS : monthly
@@ -95,4 +99,4 @@ export function isInterval(v: unknown): v is Interval {
 
 // The version of the terms a hospital accepts at sign-up. Bump it when
 // /for-hospitals/terms changes; each site records the version it accepted.
-export const TERMS_VERSION = "2026-10"
+export const TERMS_VERSION = "2026-11"

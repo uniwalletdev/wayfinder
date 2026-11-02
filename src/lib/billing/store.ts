@@ -200,6 +200,12 @@ export async function createSite(input: {
   return rows[0] ? siteOf(rows[0]) : null
 }
 
+// Whether the site has been listed before and lapsed: one free trial per site.
+export async function hadListing(venueId: string): Promise<boolean> {
+  const { rowCount } = await query("select 1 from public.wf_org_sites where venue_id = $1 and status = 'lapsed' limit 1", [venueId])
+  return (rowCount ?? 0) > 0
+}
+
 // A sign-up left unpaid (the checkout closed) can be started again, by the
 // same organisation, with other choices.
 export async function restartSite(id: string, patch: { interval: Interval; billing: "invoice" | "online"; status: SiteStatus; poNumber: string | null; termsVersion: string; userId: string }): Promise<void> {

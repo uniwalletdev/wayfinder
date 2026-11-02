@@ -36,7 +36,7 @@ interface Org {
 
 const STATUS: Record<Site["status"], { label: string; tone: string; detail: string }> = {
   active: { label: "Official", tone: "bg-wf-green-tint text-wf-green-text", detail: "Paid and showing as Official." },
-  trial: { label: "Official · invoice open", tone: "bg-wf-teal-tint text-wf-teal-text", detail: "Live while your invoice is paid." },
+  trial: { label: "Official · free trial or invoice open", tone: "bg-wf-teal-tint text-wf-teal-text", detail: "Live now. The first payment is due when the trial ends, or once your invoice is paid." },
   past_due: { label: "Payment late", tone: "bg-red-50 text-red-700", detail: "Still Official while Stripe retries. Update payment in Billing." },
   pending: { label: "Not paid yet", tone: "bg-wf-surface text-wf-body", detail: "Choose how to pay to go live." },
   review: { label: "Being checked", tone: "bg-amber-50 text-amber-800", detail: "Findway is confirming you work here. Nothing is charged until then." },

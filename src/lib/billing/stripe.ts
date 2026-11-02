@@ -143,6 +143,8 @@ export async function createCheckout(input: {
   venueName: string
   successUrl: string
   cancelUrl: string
+  // Days free before the first charge; null for none.
+  trialDays: number | null
 }): Promise<string> {
   const s = await stripe<{ url: string }>(
     "POST",
@@ -156,7 +158,13 @@ export async function createCheckout(input: {
       metadata: { site_id: input.siteId },
       integration_identifier: INTEGRATION_IDENTIFIER,
       ...(taxEnabled() ? { automatic_tax: { enabled: true } } : {}),
-      subscription_data: { metadata: { site_id: input.siteId }, description: `Findway Official listing · ${input.venueName}` },
+      subscription_data: {
+        metadata: { site_id: input.siteId },
+        description: `Findway Official listing · ${input.venueName}`,
+        // The card or direct-debit mandate is still taken now, so the first
+        // payment is collected when the trial ends without asking again.
+        ...(input.trialDays ? { trial_period_days: input.trialDays } : {}),
+      },
       customer_update: { address: "auto", name: "auto" },
       billing_address_collection: "required",
       tax_id_collection: { enabled: true },
@@ -180,7 +188,7 @@ const BANK_TRANSFER: Record<Currency, Params> = {
 // matched to the invoice without anyone reconciling it. Which methods an
 // invoice offers (bank transfer, card) is set in the Dashboard (Settings →
 // Billing → Invoices → Payment methods), not here.
-export async function createInvoiceSubscription(input: { customerId: string; priceId: string; siteId: string; venueName: string; poNumber: string | null; currency: Currency }): Promise<{ id: string; currentPeriodEnd: string | null }> {
+export async function createInvoiceSubscription(input: { customerId: string; priceId: string; siteId: string; venueName: string; poNumber: string | null; currency: Currency; trialDays: number | null }): Promise<{ id: string; currentPeriodEnd: string | null }> {
   const sub = await stripe<{ id: string; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } }>(
     "POST",
     "subscriptions",
@@ -189,6 +197,8 @@ export async function createInvoiceSubscription(input: { customerId: string; pri
       items: [{ price: input.priceId }],
       collection_method: "send_invoice",
       days_until_due: 30,
+      // The first invoice is sent when the trial ends.
+      ...(input.trialDays ? { trial_period_days: input.trialDays } : {}),
       metadata: { site_id: input.siteId, ...(input.poNumber ? { po_number: input.poNumber } : {}) },
       description: `Findway Official listing · ${input.venueName}${input.poNumber ? ` · PO ${input.poNumber}` : ""}`,
       ...(taxEnabled() ? { automatic_tax: { enabled: true } } : {}),

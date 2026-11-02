@@ -1,9 +1,9 @@
 import "server-only"
 import { siteUrl } from "../site-url"
 import { allowedDomains, isWorkEmail, provingEmail } from "./claim"
-import { currencyFor, TERMS_VERSION, type Interval } from "./plans"
+import { currencyFor, TERMS_VERSION, TRIAL_DAYS, type Interval } from "./plans"
 import { addTaxId, createCheckout, createCustomer, createInvoiceSubscription, ensurePrice, StripeError, updateCustomer } from "./stripe"
-import { createOrg, createSite, getOrg, liveSiteFor, restartSite, setSiteStatus, setSiteSubscription, setStripeCustomer, type Org, type OrgSite } from "./store"
+import { createOrg, createSite, getOrg, hadListing, liveSiteFor, restartSite, setSiteStatus, setSiteSubscription, setStripeCustomer, type Org, type OrgSite } from "./store"
 import type { ClaimableSite } from "./sites"
 import type { HospitalUser } from "./account"
 import { myOrg } from "./account"
@@ -41,6 +41,9 @@ function origin(): string {
 // Takes payment for a site that is signed up and allowed to pay.
 export async function startPayment(org: Org, site: OrgSite, choice: PaymentChoice, user: HospitalUser): Promise<SignupResult> {
   const priceId = await ensurePrice(site.tier, choice.interval, site.currency)
+  // A hospital's first listing of a site starts free; signing up again after
+  // it lapsed does not.
+  const trialDays = (await hadListing(site.venueId)) ? null : TRIAL_DAYS
   const billingEmail = choice.billingEmail ?? org.billingEmail ?? user.primaryEmail
   let customerId = org.stripeCustomerId
   if (!customerId) {
@@ -55,6 +58,7 @@ export async function startPayment(org: Org, site: OrgSite, choice: PaymentChoic
       venueName: site.venueName,
       successUrl: `${origin()}/for-hospitals/account?welcome=${encodeURIComponent(site.id)}`,
       cancelUrl: `${origin()}/for-hospitals/account?unpaid=${encodeURIComponent(site.id)}`,
+      trialDays,
     })
     return { kind: "redirect", url }
   }
@@ -68,9 +72,10 @@ export async function startPayment(org: Org, site: OrgSite, choice: PaymentChoic
       throw err
     }
   }
-  const sub = await createInvoiceSubscription({ customerId, priceId, siteId: site.id, venueName: site.venueName, poNumber: choice.poNumber, currency: site.currency })
+  const sub = await createInvoiceSubscription({ customerId, priceId, siteId: site.id, venueName: site.venueName, poNumber: choice.poNumber, currency: site.currency, trialDays })
   await setSiteSubscription(site.id, sub.id, sub.currentPeriodEnd)
-  // Live straight away, as a trial, while the invoice is paid.
+  // Live straight away, as a trial: through the free days, then while the
+  // first invoice is paid.
   await setSiteStatus(site.id, "trial")
   return { kind: "live", siteId: site.id }
 }

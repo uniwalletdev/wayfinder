@@ -6,7 +6,7 @@ import { BadgeCheck, Palette, RefreshCw, BarChart3, Download } from "lucide-reac
 import InfoPage from "@/components/InfoPage"
 import HospitalSignup from "@/components/hospitals/HospitalSignup"
 import { billingSetup } from "@/lib/billing/account"
-import { CURRENCIES, TIERS, TIER_LABELS, TIER_SUMMARIES, YEARLY_MONTHS, formatPrice, priceFor } from "@/lib/billing/plans"
+import { CURRENCIES, TIERS, TIER_LABELS, TIER_SUMMARIES, TRIAL_DAYS, YEARLY_MONTHS, formatPrice, priceFor } from "@/lib/billing/plans"
 import { PROCUREMENT_PACK } from "@/lib/billing/procurement"
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function ForHospitalsPage() {
     <InfoPage
       eyebrow="For hospitals"
       title="Make your hospital Official on Findway"
-      lead="Findway is free for patients and always will be. Hospitals pay to make their listing Official: verified, branded and kept up to date. Sign up in a few minutes, pay monthly or yearly, and go live today, with no meeting needed."
+      lead="Findway is free for patients and always will be. Hospitals pay to make their listing Official: verified, branded and kept up to date. Sign up in a few minutes, try it free for 30 days, then pay monthly or yearly. Live today, with no meeting needed."
       wide
     >
       <div className="not-prose grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -47,7 +47,7 @@ export default function ForHospitalsPage() {
 
       <h2>Prices</h2>
       <p>
-        Per hospital site. Yearly is {YEARLY_MONTHS} months’ price: two months free. Your site’s size is worked out from its map when you sign up. Prices
+        Per hospital site, with the first {TRIAL_DAYS} days free. Yearly is {YEARLY_MONTHS} months’ price: two months free. Your site’s size is worked out from its map when you sign up. Prices
         exclude VAT or sales tax.
       </p>
       <div className="not-prose overflow-x-auto rounded-2xl border border-wf-border">
@@ -86,7 +86,10 @@ export default function ForHospitalsPage() {
         <li>
           Sign in with your work email. An NHS address, or one at your hospital’s own website, shows you work there, so there is nothing to send us.
         </li>
-        <li>Choose monthly or yearly, and pay online by card or direct debit, or by invoice with your purchase order number.</li>
+        <li>
+          Choose monthly or yearly, and pay online by card or direct debit, or by invoice with your purchase order number. Nothing is charged or
+          invoiced for the first {TRIAL_DAYS} days, and you can cancel before then.
+        </li>
         <li>
           Your listing is Official straight away. Stripe handles renewals, receipts and reminders; change plan, update payment or cancel from your
           account whenever you like.

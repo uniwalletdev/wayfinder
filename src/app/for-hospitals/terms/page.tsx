@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import InfoPage from "@/components/InfoPage"
-import { TERMS_VERSION, YEARLY_MONTHS } from "@/lib/billing/plans"
+import { TERMS_VERSION, TRIAL_DAYS, YEARLY_MONTHS } from "@/lib/billing/plans"
 
 export const metadata: Metadata = {
   title: "Terms for hospitals",
@@ -17,7 +17,7 @@ export default function TermsPage() {
       eyebrow="For hospitals"
       title="Terms for an Official listing"
       lead="The agreement between Findway and an organisation that lists a hospital as Official: what you get, how billing works, how your data is handled, and the service levels we commit to."
-      updated={`October 2026 · version ${TERMS_VERSION}`}
+      updated={`November 2026 · version ${TERMS_VERSION}`}
     >
       <h2>1. The agreement</h2>
       <p>
@@ -42,6 +42,10 @@ export default function TermsPage() {
       <ul>
         <li>Fees are per site, shown at sign-up, and exclude VAT or sales tax, which is added where it applies.</li>
         <li>You choose monthly or yearly. A yearly plan costs {YEARLY_MONTHS} months’ fees and is paid in advance.</li>
+        <li>
+          The first listing of a site is free for {TRIAL_DAYS} days. It is Official during the trial; the first fee is charged, or the first invoice
+          issued, when it ends. Cancel before then and nothing is charged. A site listed before, whose listing ended, has no new trial.
+        </li>
         <li>Plans renew automatically at the end of each month or year until cancelled.</li>
         <li>
           Paying online, the fee is charged to your card or direct debit at the start of each period. Paying by invoice, the invoice is due 30 days

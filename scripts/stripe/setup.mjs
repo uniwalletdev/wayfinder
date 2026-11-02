@@ -217,6 +217,6 @@ console.log("  (Findway does not use a Stripe publishable key: payment happens o
 console.log("\nIn the Stripe Dashboard (no API for these):")
 todo("Settings → Payment methods: turn on Bacs Direct Debit and SEPA Direct Debit beside cards")
 todo("Settings → Billing → Invoices → Payment methods: turn on Bank transfer")
-todo("Settings → Billing → Subscriptions and emails: email invoices and overdue reminders; cancel a subscription 30 days after an invoice is overdue; Smart Retries on")
+todo("Settings → Billing → Subscriptions and emails: email invoices and overdue reminders; remind customers 7 days before a free trial ends; cancel a subscription 30 days after an invoice is overdue; Smart Retries on")
 todo("Settings → Public details and Branding: your business name, logo and support email, shown on invoices and checkout")
 console.log(`\nThen sign a test hospital up at ${site}/for-hospitals${live ? "" : " with the test card 4242 4242 4242 4242"}.\n`)

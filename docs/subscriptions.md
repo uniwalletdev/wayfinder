@@ -24,7 +24,10 @@ at that hospital.
    Anything else (a free mail address, a hospital with no known website) goes
    to **Back office → Customers** as *Needs review*. Nothing is charged until
    someone approves it, after which the person pays from their account.
-3. **Choose monthly or yearly.** Yearly is ten months' price. The tier (small,
+3. **Choose monthly or yearly.** Yearly is ten months' price. A site's first
+   listing has a **30-day free trial** (`TRIAL_DAYS` in
+   `src/lib/billing/plans.ts`): Official at once, first charged or invoiced
+   when the trial ends. A site that lapsed and signs up again gets none. The tier (small,
    medium, large) comes from the site's map: how many floors and places it has
    (`tierFor` in `src/lib/billing/plans.ts`). Prices are in pounds in the UK,
    euros in the euro area and dollars elsewhere.
@@ -47,7 +50,7 @@ moves the site's status (`src/lib/billing/status.ts`):
 | --- | --- | --- |
 | `pending` | Signed up, not paid (a checkout closed) | No |
 | `review` | Waiting for staff to confirm the person works there | No |
-| `trial` | Live while the first invoice or direct debit clears | Yes |
+| `trial` | Live through the free trial, then while the first invoice or direct debit clears | Yes |
 | `active` | Paid | Yes |
 | `past_due` | A payment is late; Stripe is retrying | Yes |
 | `lapsed` | Cancelled or never paid | No |
@@ -137,7 +140,7 @@ this, so do not leave tax off to look cheaper.
   reminders for overdue ones; send receipts; and decide what happens when an
   invoice stays unpaid (cancel the subscription after 30 days is a good
   default; that is when the listing lapses). Turn on Smart Retries for card
-  payments.
+  payments, and the reminder email 7 days before a free trial ends.
 - Settings → Billing → **Customer portal**: allow updating payment methods
   and billing details, switching between the monthly and yearly prices of the
   same plan, cancelling (at the end of the period), and viewing invoices.
