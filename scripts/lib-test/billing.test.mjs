@@ -75,6 +75,10 @@ group("what Stripe events do")
   const upd = S.updateFromEvent(ev("customer.subscription.updated", { id: "sub_1", status: "past_due", items: { data: [{ current_period_end: 1767225600 }] } }))
   check("a subscription update carries status and period", upd?.status === "past_due" && upd.renewsOn === "2026-01-01")
   check("Stripe's statuses map to ours", S.statusOfSubscription("trialing") === "trial" && S.statusOfSubscription("unpaid") === "past_due" && S.statusOfSubscription("canceled") === "lapsed" && S.statusOfSubscription("incomplete") === null)
+  const ref = S.updateFromEvent(ev("checkout.session.completed", { mode: "subscription", payment_status: "paid", client_reference_id: "s9", metadata: { site_id: "old" } }))
+  check("checkout finds its site by client_reference_id first", ref?.siteId === "s9")
+  check("a direct debit that clears makes the site active", S.updateFromEvent(ev("checkout.session.async_payment_succeeded", { mode: "subscription", client_reference_id: "s1" }))?.status === "active")
+  check("one that fails makes it late", S.updateFromEvent(ev("checkout.session.async_payment_failed", { mode: "subscription", client_reference_id: "s1" }))?.status === "past_due")
   check("other events change nothing", S.updateFromEvent(ev("customer.created", {})) === null && S.updateFromEvent({}) === null)
 }
 
@@ -86,8 +90,22 @@ group("status moves")
   check("a payment brings a lapsed site back", S.nextStatus("lapsed", "active", "invoice.paid") === "active")
   check("nothing from Stripe moves a review", S.nextStatus("review", "active", "invoice.paid") === null)
   check("no change is no move", S.nextStatus("active", "active", "invoice.paid") === null)
+  check("a cleared direct debit brings a lapsed site back", S.nextStatus("lapsed", "active", "checkout.session.async_payment_succeeded") === "active")
   check("a late payment holds a site back", S.nextStatus("active", "past_due", "invoice.overdue") === "past_due")
   check("Official while live, late or on trial; not otherwise", ["trial", "active", "past_due"].every(S.isOfficial) && !["pending", "review", "lapsed"].some(S.isOfficial))
+}
+
+group("money at risk, and customer changes")
+{
+  const ev = (type, object) => ({ type, data: { object } })
+  const d = S.riskFromEvent(ev("charge.dispute.created", { charge: "ch_1", amount: 290000, currency: "gbp" }))
+  check("a dispute names its charge and amount", d?.kind === "dispute" && d.chargeId === "ch_1" && d.amount === 290000 && d.customerId === null)
+  const r = S.riskFromEvent(ev("charge.refunded", { id: "ch_2", customer: "cus_1", amount_refunded: 5000, currency: "gbp" }))
+  check("a refund names the customer", r?.kind === "refund" && r.customerId === "cus_1" && r.chargeId === "ch_2" && r.amount === 5000)
+  check("a fraud warning names its charge", S.riskFromEvent(ev("radar.early_fraud_warning.created", { charge: { id: "ch_3" } }))?.chargeId === "ch_3")
+  check("other events are not risk", S.riskFromEvent(ev("invoice.paid", {})) === null)
+  check("a changed customer email is picked up, lower-cased", S.customerEmailFromEvent(ev("customer.updated", { id: "cus_1", email: "AP@Trust.nhs.uk" }))?.email === "ap@trust.nhs.uk")
+  check("a customer with no email changes nothing", S.customerEmailFromEvent(ev("customer.updated", { id: "cus_1" })) === null)
 }
 
 group("the webhook's signature")

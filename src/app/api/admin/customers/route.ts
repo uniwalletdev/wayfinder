@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       status: status && (SITE_STATUSES as readonly string[]).includes(status) ? (status as SiteStatus) : undefined,
       q: textParam(url, "q"),
     })
-    return ok({ sites, stripe: stripeConfigured(), live: (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_") })
+    return ok({ sites, stripe: stripeConfigured(), live: /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY ?? "") })
   } catch (err) {
     return failed("list customers", err)
   }

@@ -32,7 +32,8 @@ at that hospital.
    - *Online*: Stripe Checkout, by card or direct debit, renewed automatically.
    - *Invoice*: Stripe emails an invoice due in 30 days to the accounts
      address given, with the purchase order number on it. The hospital pays
-     by bank transfer into account details Stripe gives that customer alone,
+     by bank transfer into account details Stripe gives that customer alone
+     (VAT is added when Stripe Tax is on; see below),
      so payments are matched without anyone reconciling them. The site is live
      at once, as a trial, while the invoice is outstanding.
 5. **Accept the terms** (`/for-hospitals/terms`). The version, who and when
@@ -70,40 +71,102 @@ another server.
 
 ## Setting it up
 
-Needs the database, Clerk (for work-email sign-in) and Stripe.
+Needs the database, Clerk (for work-email sign-in) and Stripe. Do it all in a
+**sandbox** first (Stripe Dashboard → account menu → Sandboxes → Create), then
+again in live mode: sandboxes keep their own settings, prices and tax
+registrations, and nothing in one carries over.
 
-1. In Stripe, create the account and turn on the payment methods you want
-   (Settings → Payment methods): cards, Bacs Direct Debit, SEPA Direct Debit,
-   and **Bank transfers** for invoices. Turn on Stripe Tax if you charge VAT.
-2. Settings → Billing → **Customer portal**: allow updating payment methods,
-   switching between the monthly and yearly prices, cancelling, and viewing
-   invoices.
-3. Settings → Billing → **Subscriptions and emails**: turn on emailing
-   invoices and reminders for overdue invoices, and choose what happens to a
-   subscription when an invoice stays unpaid (cancel it after 30 days is a
-   good default; that is when the listing lapses).
-4. Developers → **Webhooks**: add an endpoint at
-   `https://<your site>/api/stripe/webhook` with these events:
-   `checkout.session.completed`, `invoice.paid`, `invoice.overdue`,
-   `invoice.payment_failed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`.
-5. In the hosting project's environment variables set
-   `STRIPE_SECRET_KEY` (the secret key, `sk_live_…` or `sk_test_…`) and
-   `STRIPE_WEBHOOK_SECRET` (the endpoint's signing secret, `whsec_…`), and
-   redeploy.
+### 1. Keys
 
-Prices need no setting up: Findway creates them in Stripe on first use from
-`src/lib/billing/plans.ts`, found again by lookup key. To change prices,
-edit the amounts there and bump `PRICE_VERSION`; existing subscribers keep
-their price until they are moved in Stripe.
+Use a **restricted key** (`rk_…`) rather than the secret key. Developers → API
+keys → Create restricted key, with **Write** on: Products, Prices, Customers,
+Checkout Sessions, Subscriptions, Invoices, Customer portal; and **Read** on
+Charges (for disputes and refunds). Put it in the hosting project's
+environment variables as `STRIPE_SECRET_KEY`. Never paste it into a chat, an
+issue or the repository.
+
+### 2. Payment methods
+
+- Settings → Payment methods: turn on what hospitals should be offered
+  online: cards, Bacs Direct Debit (UK), SEPA Direct Debit (euro area).
+  Findway never lists payment methods in its API calls, so Checkout shows
+  whatever is on here that suits the customer.
+- Settings → Billing → Invoices → **Payment methods**: turn on **Bank
+  transfer** (and cards if you like) for invoices. Each invoice customer gets
+  their own account details, so transfers are matched to invoices by Stripe.
+
+### 3. Tax (Stripe Tax)
+
+Prices are set **excluding** tax. Stripe Tax adds VAT on top, or applies the
+reverse charge to a business that gives its VAT number.
+
+1. Tax → **Settings**: set your origin address and turn on Stripe Tax. The
+   product tax code is already set on Findway's products: `txcd_10103001`,
+   software as a service for business use.
+2. Tax → **Registrations**: add every registration you hold, starting with UK
+   VAT. Selling to EU hospitals usually needs the EU One Stop Shop (OSS) too.
+   Ask your accountant which ones apply: **with no registration for a
+   customer's location, Stripe collects nothing and says nothing.**
+3. Only then set `STRIPE_TAX=1` in the environment and redeploy. Checkout and
+   invoice subscriptions then ask Stripe to work the tax out. Invoice sign-ups
+   give a postcode and, optionally, a VAT number for this; Checkout asks for
+   both itself.
+
+Most NHS trusts are VAT-registered and many can recover VAT on services like
+this, so do not leave tax off to look cheaper.
+
+### 4. Subscriptions, invoices and the portal
+
+- Settings → Billing → **Subscriptions and emails**: email invoices and
+  reminders for overdue ones; send receipts; and decide what happens when an
+  invoice stays unpaid (cancel the subscription after 30 days is a good
+  default; that is when the listing lapses). Turn on Smart Retries for card
+  payments.
+- Settings → Billing → **Customer portal**: allow updating payment methods
+  and billing details, switching between the monthly and yearly prices of the
+  same plan, cancelling (at the end of the period), and viewing invoices.
+
+### 5. Webhook
+
+Developers → Webhooks → Add endpoint: `https://<your site>/api/stripe/webhook`,
+API version `2026-10-28.endive` (the version Findway's calls pin, in
+`src/lib/billing/stripe.ts`), with these events:
+
+| Event | What Findway does |
+| --- | --- |
+| `checkout.session.completed` | Site goes Official (active, or trial while a direct debit clears) |
+| `checkout.session.async_payment_succeeded` | Direct debit cleared: active |
+| `checkout.session.async_payment_failed` | Direct debit failed: payment late |
+| `invoice.paid` | Active, renewal date updated |
+| `invoice.overdue`, `invoice.payment_failed` | Payment late |
+| `customer.subscription.created`, `.updated`, `.deleted` | Renewal date; late or lapsed |
+| `customer.updated` | Billing email follows |
+| `charge.dispute.created`, `charge.refunded`, `radar.early_fraud_warning.created` | Recorded in the audit log against the hospital, for you to handle in Stripe |
+
+Copy the endpoint's signing secret into `STRIPE_WEBHOOK_SECRET` and redeploy.
+
+### 6. Prices
+
+Nothing to set up: Findway creates one product per tier and its monthly and
+yearly prices in each currency on first use, from `src/lib/billing/plans.ts`,
+found again by product id and price lookup key. To change prices, edit the
+amounts there and bump `PRICE_VERSION`; existing subscribers keep their price
+until they are moved in Stripe.
+
+### 7. Test, then go live
+
+With sandbox keys, run `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+and sign a hospital up both ways: online with the test card 4242 4242 4242
+4242, and by invoice (then pay the test invoice from its hosted page). Check
+the site goes Official, the invoice shows VAT, and the Customers page in the
+back office shows the plan and renewal date. Then repeat steps 1 to 5 in live
+mode, with live registrations, and work through Stripe's go-live checklist:
+https://docs.stripe.com/get-started/checklist/go-live
 
 Put the procurement pack (supplier details, insurance, DTAC, DCB0129, DSPT,
 DPIA template) in `public/procurement/`, under the names listed in
 `public/procurement/README.md`, and each one is offered for download on
 `/for-hospitals`.
-
-Test it with test-mode keys and the Stripe CLI:
-`stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
 ## For Findway's staff
 

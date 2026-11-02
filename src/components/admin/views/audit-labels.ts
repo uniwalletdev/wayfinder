@@ -41,6 +41,14 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Sign-up for “${s("name")}” turned down (${s("email")})`
     case "billing.status":
       return `Listing ${s("from")} → ${s("to")} (Stripe: ${s("event")})`
+    case "billing.dispute":
+      return `Payment disputed by “${s("name")}”: respond in Stripe`
+    case "billing.fraud_warning":
+      return `Early fraud warning on a payment from “${s("name")}”: check it in Stripe`
+    case "billing.refund":
+      return `Payment refunded to “${s("name")}”`
+    case "billing.email":
+      return `Billing email for “${s("name")}” changed to ${s("email")}`
     case "data.refresh":
       return `Data refresh started for ${s("countries")}`
     case "session.sign_in":

@@ -101,7 +101,8 @@ export function updateFromEvent(event: { type?: unknown; data?: unknown }): Site
   switch (type) {
     case "checkout.session.completed": {
       if (o.mode !== "subscription") return null
-      const siteId = str(obj(o.metadata).site_id)
+      // The session's own reference to the site, metadata as a fallback.
+      const siteId = str(o.client_reference_id) ?? str(obj(o.metadata).site_id)
       return {
         siteId,
         subscriptionId: idOf(o.subscription),
@@ -112,6 +113,17 @@ export function updateFromEvent(event: { type?: unknown; data?: unknown }): Site
         renewsOn: null,
       }
     }
+    // A direct debit started at checkout has cleared, or has not.
+    case "checkout.session.async_payment_succeeded":
+    case "checkout.session.async_payment_failed":
+      if (o.mode !== "subscription") return null
+      return {
+        siteId: str(o.client_reference_id) ?? str(obj(o.metadata).site_id),
+        subscriptionId: idOf(o.subscription),
+        customerId: idOf(o.customer),
+        status: type === "checkout.session.async_payment_succeeded" ? "active" : "past_due",
+        renewsOn: null,
+      }
     case "invoice.paid":
       return { siteId: invoiceSiteId(o), subscriptionId: invoiceSubscription(o), customerId: idOf(o.customer), status: "active", renewsOn: invoicePeriodEnd(o) }
     case "invoice.overdue":
@@ -140,14 +152,57 @@ export function updateFromEvent(event: { type?: unknown; data?: unknown }): Site
 // Stripe does not promise to deliver events in order, so a late "subscription
 // updated" must not undo a cancellation that arrived first: only a payment or
 // a new checkout brings a lapsed site back.
+const PAYMENT_EVENTS = new Set(["invoice.paid", "checkout.session.completed", "checkout.session.async_payment_succeeded"])
+
 export function nextStatus(current: string, incoming: SiteStatus | null, eventType: string): SiteStatus | null {
   if (!incoming || current === "review" || incoming === current) return null
-  if (current === "lapsed" && eventType !== "invoice.paid" && eventType !== "checkout.session.completed") return null
+  if (current === "lapsed" && !PAYMENT_EVENTS.has(eventType)) return null
   // A subscription paid by invoice reads "active" in Stripe as soon as the
   // invoice is sent, before anything is paid. Only a payment makes a listing
   // paid: subscription events can hold a site back, never promote it.
   if (incoming === "active" && eventType.startsWith("customer.subscription.")) return null
   return incoming
+}
+
+// Money coming back or at risk: a dispute, a refund, an early fraud warning.
+// They do not change a listing on their own (a refund may be a goodwill
+// credit; a dispute may be won), but staff must see them, so each is written
+// to the audit log against the customer, to be dealt with in Stripe.
+export interface RiskEvent {
+  kind: "dispute" | "refund" | "fraud_warning"
+  chargeId: string | null
+  // Present on a refunded charge; a dispute or fraud warning names only the
+  // charge, which the webhook looks up.
+  customerId: string | null
+  amount: number | null
+  currency: string | null
+}
+
+export function riskFromEvent(event: { type?: unknown; data?: unknown }): RiskEvent | null {
+  const type = str(event.type)
+  const o = obj(obj(event.data).object)
+  const amount = typeof o.amount === "number" ? o.amount : typeof o.amount_refunded === "number" ? o.amount_refunded : null
+  const base = { amount, currency: str(o.currency) }
+  switch (type) {
+    case "charge.dispute.created":
+      return { kind: "dispute", chargeId: idOf(o.charge), customerId: null, ...base }
+    case "radar.early_fraud_warning.created":
+      return { kind: "fraud_warning", chargeId: idOf(o.charge), customerId: null, ...base }
+    case "charge.refunded":
+      return { kind: "refund", chargeId: idOf(o.id), customerId: idOf(o.customer), ...base }
+    default:
+      return null
+  }
+}
+
+// A customer's details changed in Stripe (from the portal, or in the
+// Dashboard): the billing email Findway keeps follows.
+export function customerEmailFromEvent(event: { type?: unknown; data?: unknown }): { customerId: string; email: string } | null {
+  if (str(event.type) !== "customer.updated") return null
+  const o = obj(obj(event.data).object)
+  const customerId = idOf(o.id)
+  const email = str(o.email)
+  return customerId && email ? { customerId, email: email.toLowerCase() } : null
 }
 
 // Stripe signs each delivery: the Stripe-Signature header carries a timestamp

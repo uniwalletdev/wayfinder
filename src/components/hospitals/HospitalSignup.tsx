@@ -36,6 +36,8 @@ const ERRORS: Record<string, string> = {
   already_listed_by_you: "Your organisation already lists this hospital. Manage it from your account.",
   terms_required: "Please accept the terms to continue.",
   billing_email_required: "Invoices need a work email address for your accounts team.",
+  postcode_required: "Invoices need your organisation’s postcode, for tax.",
+  bad_vat_number: "That VAT number doesn’t look right. Check it, or leave it empty.",
   payment_setup_failed: "Stripe could not set up the payment. Please try again in a moment.",
   signed_out: "Please sign in first.",
   not_configured: "Sign-up is not open on this copy of Findway yet.",
@@ -92,6 +94,8 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
   const [billing, setBilling] = useState<"online" | "invoice">("online")
   const [poNumber, setPoNumber] = useState("")
   const [billingEmail, setBillingEmail] = useState("")
+  const [postcode, setPostcode] = useState("")
+  const [vatNumber, setVatNumber] = useState("")
   const [orgChoice, setOrgChoice] = useState<string>("new")
   const [orgName, setOrgName] = useState("")
   const [accept, setAccept] = useState(false)
@@ -158,6 +162,8 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
           billing,
           poNumber: poNumber.trim() || undefined,
           billingEmail: billingEmail.trim() || undefined,
+          postcode: postcode.trim() || undefined,
+          vatNumber: vatNumber.trim() || undefined,
           acceptTerms: accept,
           ...(orgChoice === "new" ? { orgName: orgName.trim() || info.site.name } : { orgId: orgChoice }),
         }),
@@ -352,6 +358,8 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     <input value={billingEmail} onChange={(e) => setBillingEmail(e.target.value)} type="email" placeholder="Accounts payable email" aria-label="Accounts payable email" className={input} />
                     <input value={poNumber} onChange={(e) => setPoNumber(e.target.value)} placeholder="Purchase order number (optional)" aria-label="Purchase order number" maxLength={30} className={input} />
+                    <input value={postcode} onChange={(e) => setPostcode(e.target.value)} placeholder="Billing postcode" aria-label="Billing postcode" maxLength={12} autoComplete="postal-code" className={input} />
+                    <input value={vatNumber} onChange={(e) => setVatNumber(e.target.value)} placeholder="VAT number (optional)" aria-label="VAT number" maxLength={20} className={input} />
                   </div>
                 )}
               </section>
@@ -390,7 +398,7 @@ export default function HospitalSignup({ ready }: { ready: boolean }) {
               <div>
                 <button
                   onClick={submit}
-                  disabled={busy || !accept || (billing === "invoice" && !billingEmail.trim())}
+                  disabled={busy || !accept || (billing === "invoice" && (!billingEmail.trim() || !postcode.trim()))}
                   className="inline-flex items-center gap-2 rounded-full bg-wf-primary px-6 py-3 text-[15.5px] font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] disabled:opacity-50"
                 >
                   {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}

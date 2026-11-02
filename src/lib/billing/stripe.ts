@@ -11,6 +11,25 @@ export function stripeConfigured(): boolean {
   return !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET
 }
 
+// Every call is made at this API version, so the shapes the webhook reads
+// (src/lib/billing/status.ts) do not change under it when Stripe releases a
+// new one. Set the webhook endpoint to the same version in the Dashboard.
+export const STRIPE_API_VERSION = "2026-10-28.endive"
+
+// Stripe Tax, on only once the account has Tax set up and an active
+// registration (Dashboard → Tax → Registrations). With no registration Stripe
+// quietly collects nothing, so it is a deliberate switch: STRIPE_TAX=1.
+export function taxEnabled(): boolean {
+  return process.env.STRIPE_TAX === "1"
+}
+
+// Tags Findway's Checkout sessions in the Dashboard, to tell this flow's
+// results apart from any other.
+const INTEGRATION_IDENTIFIER = "findway_official_listing_qhzvmtka"
+
+// The Stripe tax code for software sold as a service to businesses.
+const SAAS_BUSINESS_TAX_CODE = "txcd_10103001"
+
 export class StripeError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) {
     super(message)
@@ -26,6 +45,7 @@ async function stripe<T>(method: "GET" | "POST", path: string, params: Params = 
     method,
     headers: {
       Authorization: `Bearer ${key}`,
+      "Stripe-Version": STRIPE_API_VERSION,
       ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
@@ -37,9 +57,30 @@ async function stripe<T>(method: "GET" | "POST", path: string, params: Params = 
   return data as T
 }
 
-// The Stripe price for a tier, interval and currency, made the first time it
-// is asked for. Prices are found again by lookup key, so the amounts live in
-// src/lib/billing/plans.ts and nobody has to copy price ids into settings.
+// One Stripe product per tier, so each invoice line names the plan, with its
+// monthly and yearly prices in each currency under it. Products are found by
+// an id of our own, prices by lookup key, so the amounts live in
+// src/lib/billing/plans.ts and nobody copies ids into settings.
+const productIds = new Set<string>()
+
+async function ensureProduct(tier: Tier): Promise<string> {
+  const id = `findway_official_${tier}`
+  if (productIds.has(id)) return id
+  try {
+    await stripe("GET", `products/${id}`)
+  } catch (err) {
+    if (!(err instanceof StripeError) || err.status !== 404) throw err
+    await stripe(
+      "POST",
+      "products",
+      { id, name: `Findway Official listing · ${TIER_LABELS[tier]}`, tax_code: SAAS_BUSINESS_TAX_CODE, metadata: { tier } },
+      `product-${id}`
+    )
+  }
+  productIds.add(id)
+  return id
+}
+
 const priceIds = new Map<string, string>()
 
 export async function ensurePrice(tier: Tier, interval: Interval, currency: Currency): Promise<string> {
@@ -49,16 +90,17 @@ export async function ensurePrice(tier: Tier, interval: Interval, currency: Curr
   const found = await stripe<{ data: { id: string }[] }>("GET", "prices", { "lookup_keys[]": lk, active: "true", limit: 1 })
   let id = found.data[0]?.id
   if (!id) {
+    const product = await ensureProduct(tier)
     const made = await stripe<{ id: string }>(
       "POST",
       "prices",
       {
         lookup_key: lk,
+        product,
         currency,
         unit_amount: unitAmount(tier, interval, currency),
         recurring: { interval },
         tax_behavior: "exclusive",
-        product_data: { name: `Findway Official listing · ${TIER_LABELS[tier]}`, metadata: { tier } },
       },
       `price-${lk}`
     )
@@ -78,12 +120,22 @@ export async function createCustomer(input: { name: string; email: string; count
   return c.id
 }
 
-export async function updateCustomer(customerId: string, patch: { email?: string; poNumber?: string | null }): Promise<void> {
+export async function updateCustomer(customerId: string, patch: { email?: string; poNumber?: string | null; postcode?: string | null; country?: string }): Promise<void> {
   await stripe("POST", `customers/${customerId}`, {
     ...(patch.email ? { email: patch.email } : {}),
+    // Where tax is worked out from, for an invoice customer who never goes
+    // through Checkout (which asks for the address itself).
+    ...(patch.postcode && patch.country ? { address: { country: patch.country, postal_code: patch.postcode } } : {}),
     // Shown on every invoice: what a purchase order number is for.
     ...(patch.poNumber ? { invoice_settings: { custom_fields: [{ name: "PO number", value: patch.poNumber.slice(0, 30) }] } } : {}),
   })
+}
+
+// A customer's VAT number, printed on its invoices and used by Stripe Tax for
+// the reverse charge. Stripe checks the format and answers 400 when it is wrong.
+export async function addTaxId(customerId: string, country: string, value: string): Promise<void> {
+  const type = country === "GB" ? "gb_vat" : "eu_vat"
+  await stripe("POST", `customers/${customerId}/tax_ids`, { type, value })
 }
 
 // Paying online: card, or a direct debit, or whatever the Stripe account has
@@ -104,7 +156,11 @@ export async function createCheckout(input: {
       mode: "subscription",
       customer: input.customerId,
       line_items: [{ price: input.priceId, quantity: 1 }],
+      // The site this checkout pays for, read back by the webhook.
+      client_reference_id: input.siteId,
       metadata: { site_id: input.siteId },
+      integration_identifier: INTEGRATION_IDENTIFIER,
+      ...(taxEnabled() ? { automatic_tax: { enabled: true } } : {}),
       subscription_data: { metadata: { site_id: input.siteId }, description: `Findway Official listing · ${input.venueName}` },
       customer_update: { address: "auto", name: "auto" },
       billing_address_collection: "required",
@@ -126,8 +182,9 @@ const BANK_TRANSFER: Record<Currency, Params> = {
 // Paying by invoice: Stripe emails an invoice due in 30 days, every month or
 // year, with the purchase order number on it. The customer pays by bank
 // transfer into account details Stripe gives them alone, so the payment is
-// matched to the invoice without anyone reconciling it; card stays open on
-// the invoice page too.
+// matched to the invoice without anyone reconciling it. Which methods an
+// invoice offers (bank transfer, card) is set in the Dashboard (Settings →
+// Billing → Invoices → Payment methods), not here.
 export async function createInvoiceSubscription(input: { customerId: string; priceId: string; siteId: string; venueName: string; poNumber: string | null; currency: Currency }): Promise<{ id: string; currentPeriodEnd: string | null }> {
   const sub = await stripe<{ id: string; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } }>(
     "POST",
@@ -139,8 +196,8 @@ export async function createInvoiceSubscription(input: { customerId: string; pri
       days_until_due: 30,
       metadata: { site_id: input.siteId, ...(input.poNumber ? { po_number: input.poNumber } : {}) },
       description: `Findway Official listing · ${input.venueName}${input.poNumber ? ` · PO ${input.poNumber}` : ""}`,
+      ...(taxEnabled() ? { automatic_tax: { enabled: true } } : {}),
       payment_settings: {
-        payment_method_types: ["customer_balance", "card"],
         payment_method_options: { customer_balance: { funding_type: "bank_transfer", bank_transfer: BANK_TRANSFER[input.currency] } },
       },
     },
@@ -148,6 +205,13 @@ export async function createInvoiceSubscription(input: { customerId: string; pri
   )
   const end = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end
   return { id: sub.id, currentPeriodEnd: end ? new Date(end * 1000).toISOString().slice(0, 10) : null }
+}
+
+// The customer a charge belongs to: a dispute or fraud warning names only the
+// charge.
+export async function chargeCustomer(chargeId: string): Promise<string | null> {
+  const c = await stripe<{ customer?: string | { id?: string } | null }>("GET", `charges/${chargeId}`)
+  return typeof c.customer === "string" ? c.customer : (c.customer?.id ?? null)
 }
 
 // Stripe's own page for a customer's invoices, payment method, monthly or

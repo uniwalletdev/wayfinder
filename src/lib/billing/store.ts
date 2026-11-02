@@ -331,3 +331,18 @@ export async function listCustomers(opts: { status?: SiteStatus; q?: string }): 
   )
   return rows.map((r) => ({ ...siteOf(r), orgName: r.org_name, orgKind: r.org_kind, stripeCustomerId: r.stripe_customer_id }))
 }
+
+// ---- events about a Stripe customer rather than a site ---------------------
+
+export async function orgByCustomer(customerId: string): Promise<{ id: string; name: string } | null> {
+  const { rows } = await query<{ id: string; name: string }>("select id::text, name from public.wf_orgs where stripe_customer_id = $1", [customerId])
+  return rows[0] ?? null
+}
+
+export async function setBillingEmailByCustomer(customerId: string, email: string): Promise<boolean> {
+  const { rowCount } = await query(
+    "update public.wf_orgs set billing_email = $2, updated_at = now() where stripe_customer_id = $1 and billing_email is distinct from $2",
+    [customerId, email]
+  )
+  return (rowCount ?? 0) > 0
+}

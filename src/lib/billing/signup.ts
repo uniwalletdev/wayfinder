@@ -2,7 +2,7 @@ import "server-only"
 import { siteUrl } from "../site-url"
 import { allowedDomains, isWorkEmail, provingEmail } from "./claim"
 import { currencyFor, TERMS_VERSION, type Interval } from "./plans"
-import { createCheckout, createCustomer, createInvoiceSubscription, ensurePrice, updateCustomer } from "./stripe"
+import { addTaxId, createCheckout, createCustomer, createInvoiceSubscription, ensurePrice, StripeError, updateCustomer } from "./stripe"
 import { createOrg, createSite, getOrg, liveSiteFor, restartSite, setSiteStatus, setSiteSubscription, setStripeCustomer, type Org, type OrgSite } from "./store"
 import type { ClaimableSite } from "./sites"
 import type { HospitalUser } from "./account"
@@ -20,6 +20,10 @@ export type PaymentChoice = {
   billing: "online" | "invoice"
   poNumber: string | null
   billingEmail: string | null
+  // Paying by invoice only: where tax is worked out from, and a VAT number to
+  // print on the invoices. Checkout asks for both itself.
+  postcode: string | null
+  vatNumber: string | null
 }
 
 export type SignupResult =
@@ -54,7 +58,16 @@ export async function startPayment(org: Org, site: OrgSite, choice: PaymentChoic
     })
     return { kind: "redirect", url }
   }
-  await updateCustomer(customerId, { email: billingEmail, poNumber: choice.poNumber })
+  await updateCustomer(customerId, { email: billingEmail, poNumber: choice.poNumber, postcode: choice.postcode, country: org.country })
+  if (choice.vatNumber) {
+    try {
+      await addTaxId(customerId, org.country, choice.vatNumber)
+    } catch (err) {
+      // Stripe checks the number's format: say so rather than fail the sign-up.
+      if (err instanceof StripeError && err.status === 400) return refuse(400, "bad_vat_number")
+      throw err
+    }
+  }
   const sub = await createInvoiceSubscription({ customerId, priceId, siteId: site.id, venueName: site.venueName, poNumber: choice.poNumber, currency: site.currency })
   await setSiteSubscription(site.id, sub.id, sub.currentPeriodEnd)
   // Live straight away, as a trial, while the invoice is paid.
@@ -69,10 +82,13 @@ export function checkChoice(b: Record<string, unknown>): PaymentChoice | string 
   if (b.acceptTerms !== true) return "terms_required"
   const po = typeof b.poNumber === "string" ? b.poNumber.trim().slice(0, 30) : ""
   const email = typeof b.billingEmail === "string" ? b.billingEmail.trim().toLowerCase().slice(0, 254) : ""
+  const postcode = typeof b.postcode === "string" ? b.postcode.trim().toUpperCase().slice(0, 12) : ""
+  const vat = typeof b.vatNumber === "string" ? b.vatNumber.replace(/\s+/g, "").toUpperCase().slice(0, 20) : ""
   if (billing === "invoice") {
     if (!email || !isWorkEmail(email)) return "billing_email_required"
+    if (!postcode) return "postcode_required"
   }
-  return { interval, billing, poNumber: po || null, billingEmail: email || null }
+  return { interval, billing, poNumber: po || null, billingEmail: email || null, postcode: billing === "invoice" ? postcode : null, vatNumber: billing === "invoice" && vat ? vat : null }
 }
 
 export async function signUp(user: HospitalUser, site: ClaimableSite, choice: PaymentChoice, opts: { orgId?: unknown; orgName?: unknown }): Promise<SignupResult> {

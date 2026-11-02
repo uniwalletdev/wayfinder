@@ -48,7 +48,7 @@ export function unitAmount(tier: Tier, interval: Interval, currency: Currency): 
 
 // Bumped whenever the amounts above change, so Stripe is asked for a new price
 // rather than reusing one with the old amount.
-export const PRICE_VERSION = 1
+export const PRICE_VERSION = 2
 
 export function lookupKey(tier: Tier, interval: Interval, currency: Currency): string {
   return `findway_official_v${PRICE_VERSION}_${tier}_${interval}_${currency}`
