@@ -20,13 +20,13 @@
 // it with a secret key, or a restricted key with write on Products, Prices,
 // Webhook Endpoints and Customer portal, and read on Tax settings.
 import { register } from "node:module"
-import { fileURLToPath } from "node:url"
 
 register(new URL("../lib-test/ts-hooks.mjs", import.meta.url), import.meta.url)
 const SRC = new URL("../../src/lib/billing/", import.meta.url)
-const plans = await import(fileURLToPath(new URL("plans.ts", SRC)))
-const config = await import(fileURLToPath(new URL("stripe-config.ts", SRC)))
-const { formEncode } = await import(fileURLToPath(new URL("form-encode.ts", SRC)))
+// By file: URL, not path: a Windows path (C:\…) is not a valid module specifier.
+const plans = await import(new URL("plans.ts", SRC).href)
+const config = await import(new URL("stripe-config.ts", SRC).href)
+const { formEncode } = await import(new URL("form-encode.ts", SRC).href)
 
 const args = process.argv.slice(2)
 const check = args.includes("--check")
