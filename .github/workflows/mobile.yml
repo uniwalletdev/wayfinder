@@ -315,6 +315,7 @@ jobs:
           ruby -rjson -e 'puts({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: ENV["ASC_KEY_P8"], in_house: false}.to_json)' > "$RUNNER_TEMP/asc/key.json"
           cat > "$RUNNER_TEMP/asc/fastlane/Fastfile" <<'RUBY'
           lane :submit do
+            begin
             deliver(
               api_key_path: ENV["ASC_KEY_JSON"],
               app_identifier: "ai.findway.app",
@@ -331,6 +332,10 @@ jobs:
               force: true,
               submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
             )
+            rescue => e
+              raise unless e.message.include?("previously used")
+              UI.user_error!("Version #{ENV["APP_VERSION"]} is already in review, approved or live in App Store Connect. Raise MARKETING_VERSION (ios/App/App.xcodeproj/project.pbxproj) and versionName (android/app/build.gradle), merge, and run again.")
+            end
           end
           RUBY
           cd "$RUNNER_TEMP/asc"
