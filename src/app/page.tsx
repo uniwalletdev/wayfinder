@@ -131,7 +131,7 @@ function Landing() {
           <h1 className="mt-6 font-display text-[40px] font-bold leading-[1.08] -tracking-[1.2px] text-white sm:text-[52px] sm:-tracking-[1.6px] xl:text-[60px] xl:leading-[1.06] xl:-tracking-[1.8px]">
             Find your way around any hospital.
             <br />
-            Every appointment, <span className="whitespace-nowrap">on time.</span>
+            Every appointment, <span className="wf-accent whitespace-nowrap text-[#8FDFFF]">on time.</span>
           </h1>
           <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/72 sm:text-[19px]">
             A hospital is one of the easiest places to get lost — and the worst place to be late. Findway maps
@@ -227,7 +227,7 @@ function Landing() {
       <section id="how-it-works" className="scroll-mt-6 px-6 pb-[88px] pt-24 sm:px-10 lg:px-16 xl:px-24">
         <p className="text-sm font-semibold uppercase tracking-[0.08em] text-wf-primary">How it works</p>
         <h2 className="mt-3 max-w-2xl font-display text-[32px] font-bold leading-[1.12] -tracking-[0.5px] text-wf-ink sm:text-[38px] lg:text-[44px] lg:leading-[1.1] lg:-tracking-[1px]">
-          From front door to final room, in three moves
+          From front door to final room, <span className="wf-accent text-wf-primary">in three moves</span>
         </h2>
         <p className="mt-4 max-w-xl text-base text-wf-muted">
           No beacons, no hardware. Findway fuses GPS, your steps and your compass to keep the blue dot
@@ -251,7 +251,7 @@ function Landing() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.1em] text-wf-route-cyan">2D · 3D · Every level</p>
           <h2 className="mt-3 font-display text-[30px] font-bold leading-[1.14] -tracking-[0.5px] text-white sm:text-[36px] lg:text-[40px] lg:leading-[1.12] lg:-tracking-[1px]">
-            One map that knows about floors
+            One map that knows about <span className="wf-accent text-wf-route-cyan">floors</span>
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-white/65">
             Flip between a flat plan and a rotatable building model. The floor rail keeps you oriented, and routes
@@ -290,7 +290,7 @@ function Landing() {
       {/* ── CTA band ──────────────────────────────────────────────────────── */}
       <section id="for-trusts" className="scroll-mt-6 bg-gradient-to-b from-white to-[#EFF5FB] px-6 py-24 text-center">
         <h2 className="font-display text-[32px] font-bold leading-[1.12] -tracking-[0.5px] text-wf-ink sm:text-[38px] lg:text-[42px] lg:leading-[1.1] lg:-tracking-[1px]">
-          Put your hospital on the map
+          Put your hospital <span className="wf-accent">on the map</span>
         </h2>
         <p className="mx-auto mt-4 max-w-md text-base text-wf-muted">
           Walk it with your phone or upload a floor plan — Findway does the rest. Fewer missed
