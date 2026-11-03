@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import WayfinderApp from "@/components/WayfinderApp"
 import JsonLd from "@/components/JsonLd"
+import CoverageLine from "@/components/CoverageLine"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { Navigation, Map, ArrowRight, Search, ClipboardList } from "lucide-react"
 import { SEED_VENUES, DEFAULT_VENUE } from "@/lib/venues"
@@ -124,16 +125,16 @@ function Landing() {
         <div className="relative z-10 max-w-[640px] px-6 pt-14 sm:px-10 sm:pt-20 lg:px-16 xl:max-w-[820px] xl:px-24 xl:pt-24">
           <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(34,201,255,0.35)] bg-[rgba(34,201,255,0.08)] px-3.5 py-1.5 text-[13px] text-[#8FDFFF]">
             <span className="h-[7px] w-[7px] rounded-full bg-wf-route-cyan" />
-            Wayfinding for NHS hospitals
+            Hospital wayfinding
           </span>
           <h1 className="mt-6 font-display text-[40px] font-bold leading-[1.08] -tracking-[1.2px] text-white sm:text-[52px] sm:-tracking-[1.6px] xl:text-[60px] xl:leading-[1.06] xl:-tracking-[1.8px]">
-            Every NHS hospital, mapped.
+            Find your way around any hospital.
             <br />
             Every appointment, <span className="whitespace-nowrap">on time.</span>
           </h1>
           <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/72 sm:text-[19px]">
-            A hospital is the easiest place in Britain to get lost — and the worst place to be late. Findway maps
-            NHS hospitals floor by floor, then walks patients, visitors and staff from the front door to the right
+            A hospital is one of the easiest places to get lost — and the worst place to be late. Findway maps
+            hospitals floor by floor, then walks patients, visitors and staff from the front door to the right
             ward, clinic or bedside — one clear step at a time.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -206,12 +207,7 @@ function Landing() {
       {/* ── Trust strip ──────────────────────────────────────────────────── */}
       <section className="border-b border-[#E8EDF4] px-6 py-8 sm:px-10 lg:px-16 xl:px-24">
         <p className="text-center text-[15px] text-wf-body">
-          <strong className="font-display font-bold text-wf-ink">{MAPPED_COUNT} hospitals</strong> mapped floor by floor
-          {DIRECTORY_COUNT > 0 && (
-            <>
-              {" "}· <strong className="font-display font-bold text-wf-ink">{DIRECTORY_COUNT.toLocaleString("en-GB")} more</strong> NHS hospitals located, ready to be mapped
-            </>
-          )}
+          <CoverageLine mapped={MAPPED_COUNT} ukLocated={DIRECTORY_COUNT} />
         </p>
         <p className="mt-5 text-center text-xs font-semibold uppercase tracking-[0.1em] text-wf-muted">Guiding patients to</p>
         <div className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">

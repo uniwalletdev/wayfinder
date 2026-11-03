@@ -32,12 +32,12 @@ const ibmPlexSans = localFont({
 })
 
 const DESCRIPTION =
-  "Findway maps NHS hospitals floor by floor and guides patients, visitors and staff from the front door to the right ward, clinic or bedside — one clear step at a time."
+  "Findway maps hospitals floor by floor and guides patients, visitors and staff from the front door to the right ward, clinic or bedside — one clear step at a time."
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: {
-    default: "Findway — NHS hospitals, mapped",
+    default: "Findway — find your way around any hospital",
     template: "%s · Findway",
   },
   description: DESCRIPTION,
@@ -48,14 +48,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Findway",
-    title: "Findway — NHS hospitals, mapped",
+    title: "Findway — find your way around any hospital",
     description: DESCRIPTION,
     locale: "en_GB",
     images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Findway" }],
   },
   twitter: {
     card: "summary",
-    title: "Findway — NHS hospitals, mapped",
+    title: "Findway — find your way around any hospital",
     description: DESCRIPTION,
     images: ["/icon-512.png"],
   },
