@@ -21,7 +21,8 @@
     "composerIcon": "./assets/findway-icon.png",
     "logo": "./assets/findway-icon.png",
     "supportURL": "https://findway.ai/support",
-    "privacyPolicyURL": "https://findway.ai/privacy"
+    "privacyPolicyURL": "https://findway.ai/privacy",
+    "termsOfServiceURL": "https://findway.ai/terms"
   },
   "mcpServers": "./mcp.json"
 }

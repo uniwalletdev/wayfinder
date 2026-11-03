@@ -6,10 +6,10 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 import { getPlan, parsePlanId, parseWorldId, worldAvailable } from "@/lib/world-db"
-import { rateLimit, LIMITS } from "@/lib/rate-limit"
+import { limitWorld } from "@/lib/rate-limit"
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string; plan: string }> }) {
-  const limited = rateLimit(request, "world", LIMITS.world.limit, LIMITS.world.windowMs)
+  const limited = limitWorld(request)
   if (limited) return limited
   const { id, plan } = await params
   const parsed = parseWorldId(id)

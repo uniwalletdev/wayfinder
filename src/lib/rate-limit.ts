@@ -148,7 +148,28 @@ export const LIMITS = {
   // addresses shared by everyone, so this is per those addresses, not per
   // person, and generous accordingly.
   mcp: { limit: 600, windowMs: 60 * 1000 }, // 600/min
+  // Asking for a whole hospital's list of places (MCP list_places) is the one
+  // MCP question that hands over a map's contents in one go, so it has its
+  // own hourly ceiling; the per-minute one above would let a script walk
+  // every hospital in minutes. Still per address, so set for many people's
+  // questions arriving through the same AI provider.
+  mcpList: { limit: 300, windowMs: 60 * 60 * 1000 }, // 300/hour
+  // The worldwide data has a burst limit (world, above) for browsing a map;
+  // this sustained one stops one address copying country after country.
+  worldHour: { limit: 2000, windowMs: 60 * 60 * 1000 }, // 2000/hour
+  // The floor plan images under /floorplans, checked in src/proxy.ts. A
+  // hospital has a handful of floors and someone browsing opens several
+  // hospitals; downloading every plan is a script.
+  floorplans: { limit: 400, windowMs: 10 * 60 * 1000 }, // 400 per 10 min
 } as const
+
+// The worldwide data routes: the burst limit, then the sustained one.
+export function limitWorld(request: Request): Response | null {
+  return (
+    rateLimit(request, "world", LIMITS.world.limit, LIMITS.world.windowMs) ??
+    rateLimit(request, "world-hour", LIMITS.worldHour.limit, LIMITS.worldHour.windowMs)
+  )
+}
 
 // ── Request body caps ───────────────────────────────────────────────────────
 // `await request.json()` buffers the whole body before any validation runs, so

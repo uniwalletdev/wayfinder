@@ -67,6 +67,7 @@ export default function InfoPage({
           {!IS_APP_SHELL && <Link href="/for-hospitals" className="hover:text-wf-primary">For hospitals</Link>}
           <Link href="/support" className="hover:text-wf-primary">Support</Link>
           <Link href="/privacy" className="hover:text-wf-primary">Privacy</Link>
+          <Link href="/terms" className="hover:text-wf-primary">Terms</Link>
           <Link href="/accessibility" className="hover:text-wf-primary">Accessibility</Link>
         </div>
       </footer>
