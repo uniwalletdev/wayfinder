@@ -55,6 +55,8 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Findway shows where you are on the hospital map and guides you to your destination. It only uses your location while you are using the app.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Findway shows where you are on the hospital map and guides you to your destination.</string>
 	<key>NSCameraUsageDescription</key>
