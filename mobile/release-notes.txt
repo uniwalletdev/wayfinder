@@ -1,2 +1,2 @@
-The street map now loads reliably on a weak phone signal.
-Small fixes and improvements.
+Findway now asks for your location once, in your phone's own prompt, instead of a "localhost" message each time you open the app.
+New look and lettering, and small fixes.

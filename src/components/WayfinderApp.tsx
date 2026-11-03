@@ -1,5 +1,6 @@
 "use client"
 
+import { watchLocation } from "@/lib/watch-location"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
@@ -433,38 +434,28 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     [allAssets, navState.currentFloor]
   )
 
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      // Browser capability, unknown during server render.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGpsStatus("denied")
-      return
-    }
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        const firstFix = !gpsActiveRef.current
-        gpsActiveRef.current = true
-        setGpsStatus("active")
-        // Feed GPS in as an anchor; indoors it's ignored in favour of
-        // dead-reckoning, outdoors it (re-)anchors the estimate.
-        setAnchor({
-          position: { lat: pos.coords.latitude, lng: pos.coords.longitude },
-          accuracy: pos.coords.accuracy,
-          source: "gps",
-        })
-        // Centre the map on the user the first time we get a real fix, so it works anywhere
-        if (firstFix) {
-          mapHandleRef.current?.flyTo([pos.coords.latitude, pos.coords.longitude], 18)
+  // Location from the browser, or in the apps from the phone's own location
+  // service, so the prompt names Findway (src/lib/watch-location.ts).
+  useEffect(
+    () =>
+      watchLocation(
+        (fix) => {
+          const firstFix = !gpsActiveRef.current
+          gpsActiveRef.current = true
+          setGpsStatus("active")
+          // Feed GPS in as an anchor; indoors it's ignored in favour of
+          // dead-reckoning, outdoors it (re-)anchors the estimate.
+          setAnchor({ position: { lat: fix.lat, lng: fix.lng }, accuracy: fix.accuracy, source: "gps" })
+          // Centre the map on the user the first time we get a real fix, so it works anywhere
+          if (firstFix) mapHandleRef.current?.flyTo([fix.lat, fix.lng], 18)
+        },
+        () => {
+          // Don't downgrade to denied once we have a live fix
+          if (!gpsActiveRef.current) setGpsStatus("denied")
         }
-      },
-      () => {
-        // Don't downgrade to denied once we have a live fix
-        if (!gpsActiveRef.current) setGpsStatus("denied")
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
-    )
-    return () => navigator.geolocation.clearWatch(id)
-  }, [setAnchor])
+      ),
+    [setAnchor]
+  )
 
   // Mirror the fused (dead-reckoned) estimate into navigation state, so the rest
   // of the app — the map dot, off-route checks, step advance — reads one position.

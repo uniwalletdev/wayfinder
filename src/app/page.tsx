@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import WayfinderApp from "@/components/WayfinderApp"
 import JsonLd from "@/components/JsonLd"
+import CoverageLine from "@/components/CoverageLine"
+import HeroShader from "@/components/HeroShader"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { Navigation, Map, ArrowRight, Search, ClipboardList } from "lucide-react"
 import { SEED_VENUES, DEFAULT_VENUE } from "@/lib/venues"
@@ -93,7 +95,7 @@ function Landing() {
         <HeroMap />
         <div
           className="pointer-events-none absolute inset-0"
-          style={{ background: "linear-gradient(90deg, rgba(7,15,27,0.92) 0%, rgba(7,15,27,0.78) 38%, rgba(7,15,27,0.15) 70%, rgba(7,15,27,0) 100%)" }}
+          style={{ background: "linear-gradient(90deg, rgba(7,15,27,0.85) 0%, rgba(7,15,27,0.6) 38%, rgba(7,15,27,0.05) 70%, rgba(7,15,27,0) 100%)" }}
         />
 
         {/* Nav */}
@@ -124,16 +126,16 @@ function Landing() {
         <div className="relative z-10 max-w-[640px] px-6 pt-14 sm:px-10 sm:pt-20 lg:px-16 xl:max-w-[820px] xl:px-24 xl:pt-24">
           <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(34,201,255,0.35)] bg-[rgba(34,201,255,0.08)] px-3.5 py-1.5 text-[13px] text-[#8FDFFF]">
             <span className="h-[7px] w-[7px] rounded-full bg-wf-route-cyan" />
-            Wayfinding for NHS hospitals
+            Hospital wayfinding
           </span>
           <h1 className="mt-6 font-display text-[40px] font-bold leading-[1.08] -tracking-[1.2px] text-white sm:text-[52px] sm:-tracking-[1.6px] xl:text-[60px] xl:leading-[1.06] xl:-tracking-[1.8px]">
-            Every NHS hospital, mapped.
+            Find your way around any hospital.
             <br />
-            Every appointment, <span className="whitespace-nowrap">on time.</span>
+            Every appointment, <span className="wf-accent whitespace-nowrap text-[#8FDFFF]">on time.</span>
           </h1>
           <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/72 sm:text-[19px]">
-            A hospital is the easiest place in Britain to get lost — and the worst place to be late. Findway maps
-            NHS hospitals floor by floor, then walks patients, visitors and staff from the front door to the right
+            A hospital is one of the easiest places to get lost — and the worst place to be late. Findway maps
+            hospitals floor by floor, then walks patients, visitors and staff from the front door to the right
             ward, clinic or bedside — one clear step at a time.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -146,7 +148,7 @@ function Landing() {
             </Link>
             <Link
               href="/map"
-              className="flex items-center justify-center gap-2 rounded-2xl border-[1.5px] border-white/35 px-7 py-4 text-sm font-semibold text-white transition-colors hover:border-white/60"
+              className="flex items-center justify-center gap-2 wf-glass rounded-2xl px-7 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/20"
             >
               <Map size={17} />
               Map your hospital
@@ -156,24 +158,24 @@ function Landing() {
 
         {/* Floating route card — a live route from the router, see HERO_ROUTE */}
         {HERO_ROUTE && (
-          <div className="absolute right-6 top-[120px] z-10 hidden w-80 rounded-[20px] bg-white/97 p-5 shadow-[0_24px_60px_rgba(11,27,46,0.25)] backdrop-blur sm:right-10 lg:right-16 xl:right-24 lg:block">
+          <div className="absolute right-6 top-[120px] z-10 hidden wf-glass w-80 rounded-[24px] p-5 sm:right-10 lg:right-16 xl:right-24 lg:block">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-[#E7F2FF]">
-                <Map size={19} className="text-wf-primary" aria-hidden="true" />
+              <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <Map size={19} className="text-white" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold text-wf-ink">{HERO_ROUTE.destination.name}, {HERO_ROUTE.floor}</p>
-                <p className="truncate text-xs text-wf-muted">{HERO_ROUTE.venueName}</p>
+                <p className="truncate text-[15px] font-semibold text-white">{HERO_ROUTE.destination.name}, {HERO_ROUTE.floor}</p>
+                <p className="truncate text-xs text-white/70">{HERO_ROUTE.venueName}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-wf-surface px-3 py-2.5 text-center">
-                <p className="font-display text-[15px] font-bold text-wf-ink">{HERO_ROUTE.minutes} min</p>
-                <p className="text-[11px] text-wf-muted">on foot from the entrance</p>
+              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-center">
+                <p className="font-display text-[15px] font-bold text-white">{HERO_ROUTE.minutes} min</p>
+                <p className="text-[11px] text-white/70">on foot from the entrance</p>
               </div>
-              <div className="rounded-xl bg-wf-surface px-3 py-2.5 text-center">
-                <p className="font-display text-[15px] font-bold text-wf-ink">{HERO_ROUTE.distance}</p>
-                <p className="text-[11px] text-wf-muted">
+              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-center">
+                <p className="font-display text-[15px] font-bold text-white">{HERO_ROUTE.distance}</p>
+                <p className="text-[11px] text-white/70">
                   {HERO_ROUTE.floorChanges === 0 ? "same floor" : `${HERO_ROUTE.floorChanges} floor change${HERO_ROUTE.floorChanges > 1 ? "s" : ""}`}
                 </p>
               </div>
@@ -189,12 +191,12 @@ function Landing() {
         )}
 
         {/* Floating floor capsule */}
-        <div className="absolute right-[352px] top-[340px] z-10 hidden flex-col gap-1 rounded-full bg-white/97 p-2 sm:right-[392px] lg:right-[432px] xl:right-[456px] lg:flex">
+        <div className="absolute right-[352px] top-[340px] wf-glass z-10 hidden flex-col gap-1 rounded-full p-2 sm:right-[392px] lg:right-[432px] xl:right-[456px] lg:flex">
           {["L5", "L4", "L3", "L2"].map((f) => (
             <span
               key={f}
               className={`flex h-[38px] w-[38px] items-center justify-center rounded-full font-display text-[13px] font-bold ${
-                f === "L4" ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.4)]" : "text-wf-muted"
+                f === "L4" ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.4)]" : "text-white/70"
               }`}
             >
               {f}
@@ -206,12 +208,7 @@ function Landing() {
       {/* ── Trust strip ──────────────────────────────────────────────────── */}
       <section className="border-b border-[#E8EDF4] px-6 py-8 sm:px-10 lg:px-16 xl:px-24">
         <p className="text-center text-[15px] text-wf-body">
-          <strong className="font-display font-bold text-wf-ink">{MAPPED_COUNT} hospitals</strong> mapped floor by floor
-          {DIRECTORY_COUNT > 0 && (
-            <>
-              {" "}· <strong className="font-display font-bold text-wf-ink">{DIRECTORY_COUNT.toLocaleString("en-GB")} more</strong> NHS hospitals located, ready to be mapped
-            </>
-          )}
+          <CoverageLine mapped={MAPPED_COUNT} ukLocated={DIRECTORY_COUNT} />
         </p>
         <p className="mt-5 text-center text-xs font-semibold uppercase tracking-[0.1em] text-wf-muted">Guiding patients to</p>
         <div className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">
@@ -230,7 +227,7 @@ function Landing() {
       <section id="how-it-works" className="scroll-mt-6 px-6 pb-[88px] pt-24 sm:px-10 lg:px-16 xl:px-24">
         <p className="text-sm font-semibold uppercase tracking-[0.08em] text-wf-primary">How it works</p>
         <h2 className="mt-3 max-w-2xl font-display text-[32px] font-bold leading-[1.12] -tracking-[0.5px] text-wf-ink sm:text-[38px] lg:text-[44px] lg:leading-[1.1] lg:-tracking-[1px]">
-          From front door to final room, in three moves
+          From front door to final room, <span className="wf-accent text-wf-primary">in three moves</span>
         </h2>
         <p className="mt-4 max-w-xl text-base text-wf-muted">
           No beacons, no hardware. Findway fuses GPS, your steps and your compass to keep the blue dot
@@ -254,7 +251,7 @@ function Landing() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.1em] text-wf-route-cyan">2D · 3D · Every level</p>
           <h2 className="mt-3 font-display text-[30px] font-bold leading-[1.14] -tracking-[0.5px] text-white sm:text-[36px] lg:text-[40px] lg:leading-[1.12] lg:-tracking-[1px]">
-            One map that knows about floors
+            One map that knows about <span className="wf-accent text-wf-route-cyan">floors</span>
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-white/65">
             Flip between a flat plan and a rotatable building model. The floor rail keeps you oriented, and routes
@@ -293,7 +290,7 @@ function Landing() {
       {/* ── CTA band ──────────────────────────────────────────────────────── */}
       <section id="for-trusts" className="scroll-mt-6 bg-gradient-to-b from-white to-[#EFF5FB] px-6 py-24 text-center">
         <h2 className="font-display text-[32px] font-bold leading-[1.12] -tracking-[0.5px] text-wf-ink sm:text-[38px] lg:text-[42px] lg:leading-[1.1] lg:-tracking-[1px]">
-          Put your hospital on the map
+          Put your hospital <span className="wf-accent">on the map</span>
         </h2>
         <p className="mx-auto mt-4 max-w-md text-base text-wf-muted">
           Walk it with your phone or upload a floor plan — Findway does the rest. Fewer missed
@@ -357,17 +354,16 @@ function HeroMap() {
     "M240 680 L240 516 Q240 490 266 490 L634 490 Q660 490 660 464 L660 316 Q660 290 686 290 L1004 290"
   return (
     <div className="absolute inset-0">
-      <svg viewBox="0 0 1440 780" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-        <rect width="1440" height="780" fill="#0A1626" />
-        <rect x="80" y="120" width="220" height="140" fill="#0F2138" stroke="#1B3252" />
-        <rect x="340" y="90" width="160" height="220" fill="#0D2A33" stroke="#155263" />
-        <rect x="120" y="320" width="180" height="160" fill="#0F2138" stroke="#1B3252" />
-        <rect x="360" y="360" width="240" height="120" fill="#0D2A33" stroke="#155263" />
-        <rect x="640" y="140" width="200" height="180" fill="#0F2138" stroke="#1B3252" />
-        <rect x="880" y="80" width="180" height="260" fill="#0D2A33" stroke="#155263" />
-        <rect x="660" y="380" width="260" height="140" fill="#0F2138" stroke="#1B3252" />
-        <rect x="960" y="400" width="220" height="160" fill="#0D2A33" stroke="#155263" />
-        <rect x="1240" y="0" width="200" height="780" fill="#0C1928" />
+      <HeroShader className="absolute inset-0 h-full w-full" />
+      <svg viewBox="0 0 1440 780" className="relative h-full w-full" preserveAspectRatio="xMidYMid slice">
+        <rect x="80" y="120" width="220" height="140" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="340" y="90" width="160" height="220" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
+        <rect x="120" y="320" width="180" height="160" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="360" y="360" width="240" height="120" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
+        <rect x="640" y="140" width="200" height="180" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="880" y="80" width="180" height="260" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
+        <rect x="660" y="380" width="260" height="140" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="960" y="400" width="220" height="160" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
         <path d={routePath} stroke="#22C9FF" strokeWidth="14" opacity="0.16" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <path d={routePath} stroke="#22C9FF" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <path
