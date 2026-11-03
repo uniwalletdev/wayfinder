@@ -1,0 +1,27 @@
+{
+  "name": "findway",
+  "version": "1.0.0",
+  "description": "Find wards, clinics, departments, entrances and facilities inside UK hospitals, with a link to step-by-step walking directions from the entrance. Also finds a hospital by name, town or postcode and gives directions there.",
+  "author": {
+    "name": "Universal Wallet LTD",
+    "url": "https://findway.ai"
+  },
+  "homepage": "https://findway.ai",
+  "repository": "https://github.com/uniwalletdev/wayfinder",
+  "keywords": ["hospital", "wayfinding", "directions", "navigation", "nhs", "indoor maps", "accessibility"],
+  "interface": {
+    "displayName": "Findway",
+    "shortDescription": "Indoor hospital navigation",
+    "longDescription": "Findway maps NHS hospitals inside. Ask where a ward, clinic, department, entrance or facility is, and Findway says which building and floor it is on and gives a link to step-by-step walking directions from the entrance. It can also find a hospital by name, town or postcode and give directions there. Findway is read-only, needs no account, and gives directions only, not medical advice.",
+    "developerName": "Universal Wallet LTD",
+    "category": "Travel",
+    "capabilities": ["Read"],
+    "websiteURL": "https://findway.ai",
+    "brandColor": "#0A5DC2",
+    "composerIcon": "./assets/findway-icon.png",
+    "logo": "./assets/findway-icon.png",
+    "supportURL": "https://findway.ai/support",
+    "privacyPolicyURL": "https://findway.ai/privacy"
+  },
+  "mcpServers": "./mcp.json"
+}
