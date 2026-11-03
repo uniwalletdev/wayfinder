@@ -3,6 +3,7 @@ import Link from "next/link"
 import WayfinderApp from "@/components/WayfinderApp"
 import JsonLd from "@/components/JsonLd"
 import CoverageLine from "@/components/CoverageLine"
+import HeroShader from "@/components/HeroShader"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { Navigation, Map, ArrowRight, Search, ClipboardList } from "lucide-react"
 import { SEED_VENUES, DEFAULT_VENUE } from "@/lib/venues"
@@ -94,7 +95,7 @@ function Landing() {
         <HeroMap />
         <div
           className="pointer-events-none absolute inset-0"
-          style={{ background: "linear-gradient(90deg, rgba(7,15,27,0.92) 0%, rgba(7,15,27,0.78) 38%, rgba(7,15,27,0.15) 70%, rgba(7,15,27,0) 100%)" }}
+          style={{ background: "linear-gradient(90deg, rgba(7,15,27,0.85) 0%, rgba(7,15,27,0.6) 38%, rgba(7,15,27,0.05) 70%, rgba(7,15,27,0) 100%)" }}
         />
 
         {/* Nav */}
@@ -147,7 +148,7 @@ function Landing() {
             </Link>
             <Link
               href="/map"
-              className="flex items-center justify-center gap-2 rounded-2xl border-[1.5px] border-white/35 px-7 py-4 text-sm font-semibold text-white transition-colors hover:border-white/60"
+              className="flex items-center justify-center gap-2 wf-glass rounded-2xl px-7 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/20"
             >
               <Map size={17} />
               Map your hospital
@@ -157,24 +158,24 @@ function Landing() {
 
         {/* Floating route card — a live route from the router, see HERO_ROUTE */}
         {HERO_ROUTE && (
-          <div className="absolute right-6 top-[120px] z-10 hidden w-80 rounded-[20px] bg-white/97 p-5 shadow-[0_24px_60px_rgba(11,27,46,0.25)] backdrop-blur sm:right-10 lg:right-16 xl:right-24 lg:block">
+          <div className="absolute right-6 top-[120px] z-10 hidden wf-glass w-80 rounded-[24px] p-5 sm:right-10 lg:right-16 xl:right-24 lg:block">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-[#E7F2FF]">
-                <Map size={19} className="text-wf-primary" aria-hidden="true" />
+              <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <Map size={19} className="text-white" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold text-wf-ink">{HERO_ROUTE.destination.name}, {HERO_ROUTE.floor}</p>
-                <p className="truncate text-xs text-wf-muted">{HERO_ROUTE.venueName}</p>
+                <p className="truncate text-[15px] font-semibold text-white">{HERO_ROUTE.destination.name}, {HERO_ROUTE.floor}</p>
+                <p className="truncate text-xs text-white/70">{HERO_ROUTE.venueName}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-wf-surface px-3 py-2.5 text-center">
-                <p className="font-display text-[15px] font-bold text-wf-ink">{HERO_ROUTE.minutes} min</p>
-                <p className="text-[11px] text-wf-muted">on foot from the entrance</p>
+              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-center">
+                <p className="font-display text-[15px] font-bold text-white">{HERO_ROUTE.minutes} min</p>
+                <p className="text-[11px] text-white/70">on foot from the entrance</p>
               </div>
-              <div className="rounded-xl bg-wf-surface px-3 py-2.5 text-center">
-                <p className="font-display text-[15px] font-bold text-wf-ink">{HERO_ROUTE.distance}</p>
-                <p className="text-[11px] text-wf-muted">
+              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-center">
+                <p className="font-display text-[15px] font-bold text-white">{HERO_ROUTE.distance}</p>
+                <p className="text-[11px] text-white/70">
                   {HERO_ROUTE.floorChanges === 0 ? "same floor" : `${HERO_ROUTE.floorChanges} floor change${HERO_ROUTE.floorChanges > 1 ? "s" : ""}`}
                 </p>
               </div>
@@ -190,12 +191,12 @@ function Landing() {
         )}
 
         {/* Floating floor capsule */}
-        <div className="absolute right-[352px] top-[340px] z-10 hidden flex-col gap-1 rounded-full bg-white/97 p-2 sm:right-[392px] lg:right-[432px] xl:right-[456px] lg:flex">
+        <div className="absolute right-[352px] top-[340px] wf-glass z-10 hidden flex-col gap-1 rounded-full p-2 sm:right-[392px] lg:right-[432px] xl:right-[456px] lg:flex">
           {["L5", "L4", "L3", "L2"].map((f) => (
             <span
               key={f}
               className={`flex h-[38px] w-[38px] items-center justify-center rounded-full font-display text-[13px] font-bold ${
-                f === "L4" ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.4)]" : "text-wf-muted"
+                f === "L4" ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.4)]" : "text-white/70"
               }`}
             >
               {f}
@@ -353,17 +354,16 @@ function HeroMap() {
     "M240 680 L240 516 Q240 490 266 490 L634 490 Q660 490 660 464 L660 316 Q660 290 686 290 L1004 290"
   return (
     <div className="absolute inset-0">
-      <svg viewBox="0 0 1440 780" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-        <rect width="1440" height="780" fill="#0A1626" />
-        <rect x="80" y="120" width="220" height="140" fill="#0F2138" stroke="#1B3252" />
-        <rect x="340" y="90" width="160" height="220" fill="#0D2A33" stroke="#155263" />
-        <rect x="120" y="320" width="180" height="160" fill="#0F2138" stroke="#1B3252" />
-        <rect x="360" y="360" width="240" height="120" fill="#0D2A33" stroke="#155263" />
-        <rect x="640" y="140" width="200" height="180" fill="#0F2138" stroke="#1B3252" />
-        <rect x="880" y="80" width="180" height="260" fill="#0D2A33" stroke="#155263" />
-        <rect x="660" y="380" width="260" height="140" fill="#0F2138" stroke="#1B3252" />
-        <rect x="960" y="400" width="220" height="160" fill="#0D2A33" stroke="#155263" />
-        <rect x="1240" y="0" width="200" height="780" fill="#0C1928" />
+      <HeroShader className="absolute inset-0 h-full w-full" />
+      <svg viewBox="0 0 1440 780" className="relative h-full w-full" preserveAspectRatio="xMidYMid slice">
+        <rect x="80" y="120" width="220" height="140" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="340" y="90" width="160" height="220" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
+        <rect x="120" y="320" width="180" height="160" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="360" y="360" width="240" height="120" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
+        <rect x="640" y="140" width="200" height="180" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="880" y="80" width="180" height="260" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
+        <rect x="660" y="380" width="260" height="140" fill="rgba(7,15,27,0.42)" stroke="rgba(255,255,255,0.10)" />
+        <rect x="960" y="400" width="220" height="160" fill="rgba(6,40,48,0.38)" stroke="rgba(120,230,255,0.16)" />
         <path d={routePath} stroke="#22C9FF" strokeWidth="14" opacity="0.16" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <path d={routePath} stroke="#22C9FF" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <path
