@@ -71,3 +71,9 @@ These menu names were current when this was written. ChatGPT renames them from t
 - **Plain descriptions:** no advertising in tool descriptions or answers.
 - **Directions only:** never advice about health, and nothing about why someone is going somewhere.
 - **No logging of questions:** none are stored. The privacy page says so under "Findway in ChatGPT and other AI assistants".
+
+## 3. The official MCP Registry
+
+[registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io) is the public list of MCP servers that AI clients and MCP directories (PulseMCP, Glama, mcp.so and others) read. Findway's entry is `server.json` at the repository root, named `io.github.uniwalletdev/findway`.
+
+To publish or update it: *Actions → MCP Registry → Run workflow* on `main`. GitHub proves the workflow runs in this repository, so no secret or sign-up is needed. Before each later run, raise `version` in `server.json`; the registry refuses a version it already has.
