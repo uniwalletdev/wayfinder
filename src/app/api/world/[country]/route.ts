@@ -6,12 +6,12 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 import { getCountry, parseCountry, worldAvailable } from "@/lib/world-db"
-import { rateLimit, LIMITS } from "@/lib/rate-limit"
+import { limitWorld } from "@/lib/rate-limit"
 
 const CACHE = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
 
 export async function GET(request: Request, { params }: { params: Promise<{ country: string }> }) {
-  const limited = rateLimit(request, "world", LIMITS.world.limit, LIMITS.world.windowMs)
+  const limited = limitWorld(request)
   if (limited) return limited
   const country = parseCountry((await params).country)
   if (!country) return Response.json({ error: "Not a country code" }, { status: 400 })

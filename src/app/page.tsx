@@ -334,6 +334,7 @@ function Landing() {
           {!IS_APP_SHELL && <Link href="/for-hospitals" className="transition-colors hover:text-wf-primary">For hospitals</Link>}
           <Link href="/support" className="transition-colors hover:text-wf-primary">Support</Link>
           <Link href="/privacy" className="transition-colors hover:text-wf-primary">Privacy</Link>
+          <Link href="/terms" className="transition-colors hover:text-wf-primary">Terms</Link>
           <Link href="/accessibility" className="transition-colors hover:text-wf-primary">Accessibility</Link>
           <span>© 2026 Findway</span>
         </div>

@@ -6,7 +6,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 import { listCountries, OSM_ATTRIBUTION, worldAvailable } from "@/lib/world-db"
-import { rateLimit, LIMITS } from "@/lib/rate-limit"
+import { limitWorld } from "@/lib/rate-limit"
 
 const CACHE = "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400"
 // An empty index is a database the first run has not published into yet; it
@@ -15,7 +15,7 @@ const CACHE = "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400"
 const EMPTY_CACHE = "public, max-age=60, s-maxage=60"
 
 export async function GET(request: Request) {
-  const limited = rateLimit(request, "world", LIMITS.world.limit, LIMITS.world.windowMs)
+  const limited = limitWorld(request)
   if (limited) return limited
   if (!worldAvailable()) return Response.json({ error: "No world data on this deployment", countries: [], attribution: OSM_ATTRIBUTION }, { status: 404 })
   const countries = await listCountries()

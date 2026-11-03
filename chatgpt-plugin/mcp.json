@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "findway": {
+      "url": "https://findway.ai/api/mcp"
+    }
+  }
+}

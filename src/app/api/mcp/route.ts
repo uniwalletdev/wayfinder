@@ -25,10 +25,25 @@ export async function POST(request: Request) {
     if (read.reason === "too_large") return Response.json({ error: "too_large" }, { status: 413 })
     return Response.json(parseError(), { status: 400, headers: JSON_HEADERS })
   }
+  if (asksForList(read.body)) {
+    const listLimited = rateLimit(request, "mcp-list", LIMITS.mcpList.limit, LIMITS.mcpList.windowMs)
+    if (listLimited) return listLimited
+  }
   const reply = handleBody(read.body, { venues: SEED_VENUES, base: siteUrl() })
   // Only notifications (or responses) came in: accepted, nothing to say.
   if (reply === null) return new Response(null, { status: 202 })
   return Response.json(reply, { headers: JSON_HEADERS })
+}
+
+// Whether a message (or any message in a batch) calls list_places, the tool
+// that returns a hospital's whole list of places.
+function asksForList(body: unknown): boolean {
+  const messages = Array.isArray(body) ? body : [body]
+  return messages.some((m) => {
+    if (!m || typeof m !== "object") return false
+    const msg = m as { method?: unknown; params?: { name?: unknown } }
+    return msg.method === "tools/call" && msg.params?.name === "list_places"
+  })
 }
 
 function notOffered() {

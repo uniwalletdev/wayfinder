@@ -43,6 +43,7 @@ export function llmsTxt(venues: Venue[], base: URL): string {
     `- [Accessibility](${at("/accessibility")}): screen readers, keyboard use, step-free routes`,
     `- [Support](${at("/support")}): questions, corrections and reports`,
     `- [Privacy](${at("/privacy")}): what is collected and how to delete it`,
+    `- [Terms of Use](${at("/terms")}): how Findway may be used; its maps and data may not be copied in bulk`,
     "",
     "## Optional",
     "",
