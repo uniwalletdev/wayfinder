@@ -11,7 +11,7 @@ register(new URL("../../lib-test/ts-hooks.mjs", import.meta.url), import.meta.ur
 
 const { SEED_VENUES } = await import(fileURLToPath(new URL("../../../src/lib/venues/index.ts", import.meta.url)))
 const B = await import("../lib/briefs.mjs")
-const { checkBrief } = await import("../lib/checks.mjs")
+const { checkBrief } = await import(fileURLToPath(new URL("../../../src/lib/social/checks.ts", import.meta.url)))
 const { scheduleWeek, scheduleCsv } = await import("../lib/schedule.mjs")
 const { rewriteCaptions } = await import("../lib/copy.mjs")
 const { group, check, report } = await import("../../nhs/test/harness.mjs")

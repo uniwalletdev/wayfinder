@@ -4,6 +4,11 @@ import { ROLE_LABELS, type RoleOrNone } from "@/lib/backoffice/roles"
 export function actionLabel(action: string, detail: Record<string, unknown> = {}): string {
   const s = (k: string) => (typeof detail[k] === "string" ? (detail[k] as string) : "")
   const role = (k: string) => ROLE_LABELS[(s(k) || "none") as RoleOrNone] ?? s(k)
+  if (action.startsWith("social.") && action !== "social.generate") {
+    const what: Record<string, string> = { approve: "approved", reject: "rejected", reopen: "reopened", published: "marked published", captions: "captions edited", notes: "notes edited" }
+    const done = action.slice(7).split("+").map((a) => what[a] ?? a).join(", ")
+    return `Social post “${s("post")}” ${done}`
+  }
   switch (action) {
     case "venue.update": {
       const parts = [] as string[]
@@ -11,6 +16,8 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       if (typeof detail.verified === "boolean") parts.push(detail.verified ? "verified" : "unverified")
       return `Venue “${s("name")}” ${parts.join(" and ") || "updated"}`
     }
+    case "social.generate":
+      return `Social drafts started for the week of ${s("week")}${detail.ai ? " (captions by Claude)" : ""}`
     case "venue.delete":
       return `Venue “${s("name")}” deleted`
     case "inbox.resolve":

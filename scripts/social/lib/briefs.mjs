@@ -1,7 +1,7 @@
 // Post drafts ("briefs") for Findway's social channels, built from the same
 // venue data the app and the hospital pages use. A brief holds what a post
 // says, every fact it says with the map entry the fact came from, the link it
-// carries per platform, and the result of the checks in checks.mjs. Nothing
+// carries per platform, and the result of the checks in src/lib/social/checks.ts. Nothing
 // here posts anything: a brief is a draft for a person to approve.
 //
 // Load the TypeScript hooks before importing this module (see week.mjs):
@@ -9,7 +9,7 @@
 // a hospital than its page does.
 import { hospitalPages, hospitalPath, navigatePath, placeWhere, popularPlaces, placeCounts } from "../../../src/lib/hospital-pages.ts"
 import { appAvailability } from "../../../src/lib/store-links.ts"
-import { checkBrief } from "./checks.mjs"
+import { checkBrief } from "../../../src/lib/social/checks.ts"
 
 export const PLATFORMS = ["instagram", "tiktok", "youtube", "facebook", "linkedin"]
 

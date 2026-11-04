@@ -343,6 +343,58 @@ create table if not exists public.wf_official_trails (
   removed_at  timestamptz
 );
 create index if not exists wf_official_trails_venue_idx on public.wf_official_trails (venue_id) where removed_at is null;
+-- Social posts and the visits their links bring. Mirrored in
+-- db/migrations/0010_social.sql.
+create table if not exists public.social_posts (
+  id                text primary key,
+  week              date not null,
+  format            text not null,
+  audience          text not null,
+  hospital          jsonb,
+  platforms         text[] not null,
+  body              text not null default '',
+  captions          jsonb not null,
+  template_captions jsonb,
+  links             jsonb not null,
+  hashtags          jsonb not null default '[]'::jsonb,
+  slides            jsonb not null default '[]'::jsonb,
+  facts             jsonb not null default '[]'::jsonb,
+  script            jsonb,
+  demo              jsonb,
+  site_changing     boolean not null default false,
+  checks            jsonb not null default '[]'::jsonb,
+  status            text not null default 'needs-review',
+  scheduled_at      timestamptz,
+  copy              text,
+  copy_note         text,
+  notes             text,
+  decided_by        text,
+  decided_at        timestamptz,
+  published_at      timestamptz,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  constraint social_posts_status_chk check (status in ('needs-review','blocked','approved','rejected','published'))
+);
+create index if not exists social_posts_week_idx on public.social_posts (week desc, scheduled_at);
+
+create table if not exists public.social_media (
+  post_id      text not null references public.social_posts (id) on delete cascade,
+  name         text not null,
+  content_type text not null,
+  size         int not null,
+  bytes        bytea not null,
+  created_at   timestamptz not null default now(),
+  primary key (post_id, name)
+);
+
+create table if not exists public.social_visits (
+  day      date not null,
+  source   text not null,
+  campaign text not null,
+  path     text not null,
+  visits   int not null default 0,
+  primary key (day, source, campaign, path)
+);
 `
 
 // Run the schema once per process. Cheap, and keeps setup zero-touch: a fresh

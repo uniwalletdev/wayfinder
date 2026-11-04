@@ -39,8 +39,8 @@ const HOLD = ".app-shell-excluded"
 // The back office (and /coverage, which leads into it) and the hospitals'
 // sign-up and account pages (/for-hospitals) need a server and a signed-in
 // person: web only, like the API. The hospital pages and llms.txt are there
-// for search engines and AI assistants reading the website; the apps open on
-// the map.
+// for search engines and AI assistants reading the website, and /links is
+// the page social profiles link to: the apps open on the map.
 const MOVES = [
   ["src/app/api", `${HOLD}/api`],
   ["src/proxy.ts", `${HOLD}/proxy.ts`],
@@ -49,6 +49,7 @@ const MOVES = [
   ["src/app/for-hospitals", `${HOLD}/for-hospitals`],
   ["src/app/hospitals", `${HOLD}/hospitals`],
   ["src/app/llms.txt", `${HOLD}/llms.txt`],
+  ["src/app/links", `${HOLD}/links`],
 ]
 mkdirSync(HOLD, { recursive: true })
 

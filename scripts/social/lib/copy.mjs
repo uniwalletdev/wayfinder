@@ -7,7 +7,7 @@
 // Credentials come from the environment (ANTHROPIC_API_KEY, or an
 // `ant auth login` profile), as the SDK resolves them.
 import Anthropic from "@anthropic-ai/sdk"
-import { checkBrief } from "./checks.mjs"
+import { checkBrief } from "../../../src/lib/social/checks.ts"
 
 export const MODEL = "claude-opus-5-5"
 

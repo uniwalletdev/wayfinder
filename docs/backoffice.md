@@ -14,6 +14,7 @@ too. It is web only: the Android and iOS apps leave it out.
 | Customers | Hospitals that pay for an Official listing: plans, renewals, PO numbers, and sign-ups waiting for review (docs/subscriptions.md) |
 | Users & roles | The back office team, and every account: give or take roles, ban, unban, delete |
 | Audit log | Every change made in the back office, who made it and when |
+| Social | Each week's drafts for Instagram, TikTok, YouTube, Facebook and LinkedIn: watch, edit captions (checked again), approve or reject, mark published, download media, export the schedule, start a new week, and the visits each post brought (docs/social.md) |
 | System | Which integrations are on, database health, recent workflow runs, and starting a data refresh |
 
 ## Roles
@@ -23,8 +24,8 @@ Each role includes everything below it.
 | Role | Can |
 | --- | --- |
 | Owner | Everything, including making someone an admin or owner, and deleting accounts |
-| Admin | Accounts (ban, unban, make someone an editor or viewer), the audit log, data retention, data refreshes, paying hospitals |
-| Editor | Moderate shared venues, the Inbox and missed searches |
+| Admin | Accounts (ban, unban, make someone an editor or viewer), the audit log, data retention, data refreshes, drafting a week of social posts, paying hospitals |
+| Editor | Moderate shared venues, the Inbox and missed searches; approve and edit social posts |
 | Viewer | Read every section except the Inbox, accounts and the audit log; change nothing |
 
 Whoever signs in with the owner's email and password (below) is an owner.
@@ -79,7 +80,8 @@ Optional:
 
 - `GITHUB_DISPATCH_TOKEN`: a fine-grained GitHub token with Actions read and
   write on this repository. With it, admins can start the World hospital data
-  workflow from System. Without it, System links to the workflow on GitHub.
+  workflow from System, and draft a week of social posts from Social. Without
+  it, both link to the workflow on GitHub.
 
 The back office also needs the shared database (`DATABASE_URL`), which the
 deployment already has for world data. Its tables are created on first use; see

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy"
       title="What Findway does with your data"
       lead="A plain description of what stays on your phone, what leaves it and why. It describes the software as built; the organisation running this copy of Findway is responsible for its own privacy notice."
-      updated="October 2026"
+      updated="November 2026"
     >
       <h2>No account needed</h2>
       <p>
@@ -83,6 +83,13 @@ export default function PrivacyPage() {
         <li>
           <strong>Reports and support messages.</strong> What you write, the place a report is about, and your email address if you give one,
           so the team can reply. Kept while the team deals with it and for 180 days after, and never more than a year.
+        </li>
+        <li>
+          <strong>Visits from Findway&apos;s social posts.</strong> A link in one of Findway&apos;s own posts names the platform and the post
+          (the <code>utm_</code> part of the address). When you open such a link, the server adds one to that post&apos;s count for the day, for
+          the page you opened. Nothing else is kept: not your address, your device or anything that could tell one visitor from another, and no
+          cookie is set. The counts are deleted after 400 days. If you go on to the App Store or Google Play from that page, the store is told
+          which post you came from and reports installs per post to Findway, without saying who installed.
         </li>
         <li>
           <strong>Findway in ChatGPT and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and

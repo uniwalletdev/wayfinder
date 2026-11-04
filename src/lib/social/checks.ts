@@ -11,7 +11,54 @@
 //   - no hospital whose map has not been checked by eye;
 //   - every fact traced to the map entry or page it came from.
 
-const RULES = [
+export type CheckLevel = "block" | "warn"
+
+export interface Check {
+  level: CheckLevel
+  id: string
+  where: string
+  match?: string
+  why: string
+}
+
+export interface FactSource {
+  venue?: string
+  waypoint?: string
+  field?: string
+  page?: string
+  feature?: string
+  computed?: string
+}
+
+export interface Fact {
+  text: string
+  source?: FactSource
+}
+
+export interface Slide {
+  kind: "cover" | "place" | "quote" | "cta"
+  eyebrow?: string
+  title: string
+  sub?: string
+}
+
+export type HospitalTier = "verified" | "hand-built" | "unchecked"
+
+// What the rules read of a post. The generator's drafts and the rows the back
+// office keeps both have this shape.
+export interface CheckablePost {
+  format: string
+  body?: string
+  captions?: Record<string, string>
+  slides?: Slide[]
+  script?: string[] | null
+  facts?: Fact[]
+  demo?: { from: string; to: string } | null
+  hospital?: { name: string; tier: HospitalTier } | null
+  siteChanging?: boolean
+}
+
+const RULES: { level: CheckLevel; id: string; re: RegExp; why: string }[] = [
   { level: "block", id: "nhs-endorsement", re: /\bNHS[-\s]+(approved|endorsed|backed|accredited|official|partner(ed|ship)?|recommended)\b/i, why: "suggests NHS endorsement" },
   { level: "block", id: "nhs-app", re: /\b(official\s+NHS|NHS'?s?\s+(own\s+)?app)\b/i, why: "presents Findway as an NHS product" },
   { level: "block", id: "partnership", re: /\b(in\s+partnership\s+with|partnered\s+with|working\s+with|endorsed\s+by|approved\s+by|backed\s+by)\b/i, why: "claims a partnership no record supports" },
@@ -23,8 +70,8 @@ const RULES = [
 ]
 
 // Every piece of text a reader will see.
-function texts(brief) {
-  const out = [["body", brief.body ?? ""]]
+function texts(brief: CheckablePost): [string, string][] {
+  const out: [string, string][] = [["body", brief.body ?? ""]]
   for (const [p, c] of Object.entries(brief.captions ?? {})) out.push([`caption.${p}`, c])
   for (const [i, s] of (brief.slides ?? []).entries()) out.push([`slide${i + 1}`, [s.eyebrow, s.title, s.sub].filter(Boolean).join(" ")])
   for (const [i, line] of (brief.script ?? []).entries()) out.push([`script${i + 1}`, line])
@@ -33,21 +80,21 @@ function texts(brief) {
 
 // Names read off the map ("Urgent Treatment Centre", "Community Diagnostic
 // Centre") are places, not advice: they are masked before the rules run.
-function placeNames(brief) {
-  const names = [brief.hospital?.name, ...(brief.facts ?? []).map((f) => f.text.split(":")[0])]
+function placeNames(brief: CheckablePost): string[] {
+  const names: (string | undefined)[] = [brief.hospital?.name, ...(brief.facts ?? []).map((f) => f.text.split(":")[0])]
   for (const s of brief.slides ?? []) if (s.kind === "place") names.push(s.title)
   if (brief.demo) names.push(brief.demo.from, brief.demo.to)
-  return names.filter((n) => n && n.length > 2).sort((a, b) => b.length - a.length)
+  return names.filter((n): n is string => !!n && n.length > 2).sort((a, b) => b.length - a.length)
 }
 
-function mask(text, names) {
+function mask(text: string, names: string[]): string {
   let out = text
   for (const n of names) out = out.split(n).join("[place]")
   return out
 }
 
-export function checkBrief(brief) {
-  const found = []
+export function checkBrief(brief: CheckablePost): Check[] {
+  const found: Check[] = []
   const names = placeNames(brief)
   for (const [where, raw] of texts(brief)) {
     const text = mask(raw, names)
@@ -75,3 +122,5 @@ export function checkBrief(brief) {
   }
   return found
 }
+
+export const isBlocked = (checks: Check[]) => checks.some((c) => c.level === "block")

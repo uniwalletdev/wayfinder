@@ -23,7 +23,8 @@ import {
   HOSPITALS_PATH,
 } from "@/lib/hospital-pages"
 import { breadcrumbNode, faqNode, graph, hospitalNode, hospitalPageNode } from "@/lib/structured-data"
-import { APP_STORE_URL, PLAY_STORE_URL, appAvailability } from "@/lib/store-links"
+import { appAvailability } from "@/lib/store-links"
+import StoreButtons from "@/components/StoreButtons"
 import { siteUrl } from "@/lib/site-url"
 
 // One page per mapped hospital (src/lib/hospital-pages.ts): where it is, its
@@ -113,20 +114,7 @@ export default async function HospitalPage({ params }: Props) {
           <Navigation size={16} aria-hidden="true" />
           Open {v.name} in Findway
         </a>
-        <a
-          href={PLAY_STORE_URL}
-          className="flex items-center justify-center rounded-2xl border border-wf-border px-6 py-3.5 text-sm font-semibold text-wf-ink hover:border-wf-primary"
-        >
-          Get it on Google Play
-        </a>
-        {APP_STORE_URL && (
-          <a
-            href={APP_STORE_URL}
-            className="flex items-center justify-center rounded-2xl border border-wf-border px-6 py-3.5 text-sm font-semibold text-wf-ink hover:border-wf-primary"
-          >
-            Download on the App Store
-          </a>
-        )}
+        <StoreButtons className="flex items-center justify-center rounded-2xl border border-wf-border px-6 py-3.5 text-sm font-semibold text-wf-ink hover:border-wf-primary" />
       </div>
 
       {address.line && (
