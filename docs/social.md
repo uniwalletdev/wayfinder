@@ -36,29 +36,53 @@ Chosen under Settings, How posts go out:
 | Auto-post approved posts | Every approved post goes out by itself at its time, to the platforms ticked. Unapprove it before then and it stays put. |
 | Autopilot | As auto, and a draft whose checks found nothing at all is approved by itself when its time comes. Anything with a warning waits for a person; anything blocked never goes. |
 
-Posts go out through [Ayrshare](https://www.ayrshare.com), one service
-already approved to post to Instagram, TikTok, YouTube, Facebook and LinkedIn
-(each platform's own API needs a separate app review). Every quarter of an
-hour the *Social posting* workflow asks the site to send what is due
-(`/api/social/dispatch`). Each platform's result (its link, or the reason it
-failed) shows on the post; a failed platform is tried three times, then waits
-for **Retry**. A post more than a day past its time is not sent late. **Post
-now** sends an approved post at once, in any mode.
+Posts go straight to each platform's own free API from the accounts
+connected under Settings, Connected accounts: no posting service, no fee.
+Every quarter of an hour the *Social posting* workflow asks the site to send
+what is due (`/api/social/dispatch`). Each platform's result (its link, a
+note such as "kept private until the app is reviewed", or the reason it
+failed) shows on the post; a failed platform is tried three times, then
+waits for **Retry**. A platform that is not connected is left to a person.
+A post more than a day past its time is not sent late. **Post now** sends an
+approved post at once, in any mode.
 
-The service fetches the images and video from the site through links that
-are signed and expire after three days (`/api/social/media/…`).
+| Platform | How it is sent | Public at once? |
+| --- | --- | --- |
+| Instagram | Graph API: carousel of JPEG slides, or a Reel | Yes |
+| Facebook Page | Graph API: photos posted together, or a video | Yes |
+| YouTube | Data API upload, as a Short | Private until Google audits the app; publish each in YouTube Studio meanwhile |
+| LinkedIn | Posts API: images or video | Yes, as the person who connected; as the company Page once LinkedIn approves the app |
+| TikTok | Content Posting API: video uploaded, photos fetched | Only to the account itself until TikTok audits the app (then set `TIKTOK_AUDITED=1`) |
 
-To set it up (the Settings tab shows which steps are done):
+Instagram, Facebook and TikTok fetch the images and video from the site
+through links that are signed and expire after three days
+(`/api/social/media/…`).
 
-1. Create an Ayrshare account, connect the five accounts there, and set its
-   API key as `AYRSHARE_API_KEY` on the host.
-2. Choose a long random secret and set it as `SOCIAL_CRON_SECRET` on the host
-   and as a GitHub repository secret.
+### Connecting the accounts
+
+Settings, Connected accounts, lists the four connections (Instagram and
+Facebook share one) with the steps for each under **How to set it up**, the
+redirect address to paste into the platform's app, and a **Connect** button
+once the app's ID and secret are set on the host. Connecting signs in on the
+platform's own page and comes back; the tokens are kept encrypted with
+`SOCIAL_SECRET` and renewed by themselves (LinkedIn asks to reconnect every
+60 days unless it has approved the app for refresh tokens; TikTok once a year).
+
+1. Set `SOCIAL_SECRET` (32 characters or more) on the host and as a GitHub
+   repository secret.
+2. For each platform, make its app (Meta for Developers, Google Cloud,
+   LinkedIn Developers, TikTok for Developers), add the redirect address, set
+   its ID and secret on the host, redeploy, and press **Connect**.
 3. Choose Auto or Autopilot.
 
+The connecting is `src/lib/social/connections.ts` and
+`/api/admin/social/connect/<platform>`; the posting is
+`src/lib/social/platforms/*.ts`.
+
 The rules are `src/lib/social/autopost.ts`, tested in
-`scripts/social/test/autopost.test.mjs`; the sending is
-`src/lib/social/publisher.ts`.
+`scripts/social/test/autopost.test.mjs`; what each platform is sent is
+`src/lib/social/payload.ts`, tested with the sign-in and token handling in
+`scripts/social/test/connectors.test.mjs`.
 
 ### Who can do what
 
@@ -66,7 +90,7 @@ The rules are `src/lib/social/autopost.ts`, tested in
 | --- | --- |
 | Viewer | See the posts, their results and the settings |
 | Editor | Edit captions, approve, reject, reopen, post now, mark published |
-| Admin | Draft a week; change how posts go out |
+| Admin | Draft a week; connect accounts; change how posts go out |
 
 Every change is in the audit log.
 
@@ -74,9 +98,15 @@ Every change is in the audit log.
 
 - `DATABASE_URL`: already set for the site and as a repository secret
   (world-data.yml uses it). The drafting workflow publishes with it.
+- `SOCIAL_SECRET` (host and repository secret): needed for any automatic
+  posting.
+- `META_APP_ID`, `META_APP_SECRET`; `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`; `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`;
+  `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`: one pair per platform to
+  connect. Optional: `LINKEDIN_ORGANIZATION_ID`, `META_PAGE_ID`,
+  `TIKTOK_AUDITED`, `YOUTUBE_PRIVACY`.
 - `GITHUB_DISPATCH_TOKEN` (optional): lets **Draft a week** start the
   workflow. Without it the button links to the workflow on GitHub.
-- `AYRSHARE_API_KEY` and `SOCIAL_CRON_SECRET` (optional): automatic posting.
 - `ANTHROPIC_API_KEY` (repository secret, optional): captions written by Claude.
 - `FINDWAY_SITE_URL` (repository variable, optional): when the site is not
   https://findway.ai.

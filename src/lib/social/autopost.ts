@@ -10,7 +10,8 @@
 //
 // A post more than a day past its time is not sent late: a Monday lunchtime
 // post appearing on Wednesday reads as a mistake. Each platform is tried up
-// to three times; what failed is shown in the back office with a retry.
+// to three times; what failed is shown in the back office with a retry. The
+// sending is publisher.ts, straight to each platform's own API.
 
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { SOCIAL_PLATFORMS, type SocialPlatform } from "./campaign"
@@ -44,6 +45,9 @@ export interface PlatformResult {
   id?: string
   url?: string
   error?: string
+  // Posted, but with something to know (kept private until the app is
+  // reviewed, still processing).
+  note?: string
   at: string
 }
 
@@ -93,63 +97,11 @@ export function allSent(post: Pick<Postable, "platforms" | "publishResults">): b
   return post.platforms.every((p) => post.publishResults[p]?.ok)
 }
 
-// ---- the posting service (Ayrshare) ----------------------------------------
-
-export interface MediaRef {
-  name: string
-  url: string
-}
-
-export interface PostRequestInput {
-  format: string
-  caption: string
-  title: string
-  media: MediaRef[]
-}
-
-// One platform's request. The video for a demo; the slides, in order, for
-// everything else (a carousel where the platform has them). YouTube needs a
-// title.
-export function buildRequest(platform: string, p: PostRequestInput): Record<string, unknown> {
-  const video = p.media.find((m) => m.name === "video.mp4")
-  const slides = p.media
-    .filter((m) => /^slide-\d+\.png$/.test(m.name))
-    .sort((a, b) => Number(a.name.match(/\d+/)![0]) - Number(b.name.match(/\d+/)![0]))
-    .slice(0, 10)
-  const body: Record<string, unknown> = {
-    post: p.caption,
-    platforms: [platform],
-    mediaUrls: video ? [video.url] : slides.map((m) => m.url),
-  }
-  if (video) body.isVideo = true
-  if (platform === "youtube") body.youTubeOptions = { title: p.title.slice(0, 100), visibility: "public" }
-  return body
-}
-
-// The service's answer for one platform: posted (with its id and link) or
-// the reason it was not. Read loosely, since a failure can come back in more
-// than one shape.
-export function readResponse(platform: string, status: number, json: unknown, at: string): PlatformResult {
-  const j = (json && typeof json === "object" ? json : {}) as Record<string, unknown>
-  const ids = Array.isArray(j.postIds) ? (j.postIds as Record<string, unknown>[]) : []
-  const mine = ids.find((x) => x.platform === platform) ?? (ids.length === 1 ? ids[0] : undefined)
-  if (status >= 200 && status < 300 && j.status === "success" && (!mine || mine.status === undefined || mine.status === "success")) {
-    return { ok: true, id: str(mine?.id) ?? str(j.id), url: str(mine?.postUrl), at }
-  }
-  const errors = Array.isArray(j.errors) ? (j.errors as Record<string, unknown>[]) : []
-  const err = errors.find((e) => e.platform === platform) ?? errors[0]
-  const message = str(err?.message) ?? str(j.message) ?? str(mine?.message) ?? `HTTP ${status}`
-  return { ok: false, error: message.slice(0, 300), at }
-}
-
-const str = (v: unknown) => (typeof v === "string" && v ? v : undefined)
-
 // ---- public links to the media ---------------------------------------------
 
-// The posting service fetches a post's images and video from the site, so
-// they need a link that works without signing in: signed, and good for a
-// while only. The key is derived from the service's own key, so there is
-// nothing else to configure.
+// Instagram, Facebook and TikTok fetch a post's images and video from the
+// site, so they need a link that works without signing in: signed, and good
+// for a while only. The key comes from SOCIAL_SECRET (accounts.ts, mediaKey).
 export function mediaSignature(postId: string, name: string, expires: number, key: string): string {
   return createHmac("sha256", createHmac("sha256", key).update("findway-social-media").digest())
     .update(`${postId}/${name}/${expires}`)

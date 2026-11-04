@@ -1,5 +1,6 @@
 "use client"
 import { useMemo, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { Sparkles, Zap, Hand, Bot } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Button, Loading, ErrorState, ConfirmDialog, type ConfirmRequest } from "../../ui"
 import { useStaff } from "../../AdminShell"
@@ -7,7 +8,7 @@ import { toast } from "@/components/Toast"
 import PostsTab from "./PostsTab"
 import ResultsTab from "./ResultsTab"
 import SettingsTab from "./SettingsTab"
-import { MODE_LABELS, nextMonday, type SocialData, type SettingsData, type SocialPost } from "./shared"
+import { MODE_LABELS, connectedPlatforms, nextMonday, type SocialData, type SettingsData, type SocialPost } from "./shared"
 
 // Social, in the back office: the week's posts to review and publish, how
 // they did, and how they go out. Three tabs, one job each.
@@ -16,7 +17,10 @@ type Tab = "posts" | "results" | "settings"
 
 export default function SocialView() {
   const staff = useStaff()
-  const [tab, setTab] = useState<Tab>("posts")
+  // ?tab=settings: where a platform's sign-in comes back to.
+  const search = useSearchParams()
+  const asked = search.get("tab")
+  const [tab, setTab] = useState<Tab>(asked === "settings" || asked === "results" ? asked : "posts")
   const [week, setWeek] = useState<string | null>(null)
   const posts = useAdmin<SocialData>(`/api/admin/social${week ? `?week=${week}` : ""}`)
   const settings = useAdmin<SettingsData>("/api/admin/social/settings")
@@ -132,7 +136,7 @@ export default function SocialView() {
           loading={posts.loading}
           running={running ?? null}
           mode={mode}
-          canPost={!!settings.data?.connection.configured}
+          connected={connectedPlatforms(settings.data)}
           onWeek={pickWeek}
           onChange={update}
           onDraft={staff.can("social.generate") && data.workflow.canDispatch ? draftWeek : null}

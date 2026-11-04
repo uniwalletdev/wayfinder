@@ -36,8 +36,8 @@ const client = new pg.Client({ connectionString: url, ssl: local ? undefined : {
 await client.connect()
 await client.query(readFileSync(new URL("../../db/migrations/0010_social.sql", import.meta.url), "utf8"))
 
-const TYPES = { ".png": "image/png", ".mp4": "video/mp4" }
-const MEDIA = /^(slide-\d+|card-\d+)\.png$|^video\.mp4$/
+const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4" }
+const MEDIA = /^(slide-\d+|card-\d+)\.png$|^slide-\d+\.jpg$|^video\.mp4$/
 const DECIDED = new Set(["approved", "rejected", "published"])
 
 const posts = readdirSync(dir)

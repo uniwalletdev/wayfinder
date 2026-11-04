@@ -9,9 +9,10 @@
 --   publish_results: per platform, what automatic posting did ({ok, id, url,
 --   error, at}); publish_attempts counts the tries.
 -- social_media: the post's images and video, served to staff, and to the
---   posting service through signed links that expire.
--- social_settings: the publishing mode (manual, auto, autopilot) and the
---   platforms automatic posting sends to.
+--   platforms that fetch them through signed links that expire.
+-- social_settings: the publishing mode (manual, auto, autopilot), the
+--   platforms automatic posting sends to, and the connected accounts
+--   ('account:<platform>'), their tokens encrypted with SOCIAL_SECRET.
 -- social_visits: visits that arrived from a post's link, counted per day,
 --   platform, post and page. The campaign named in the link is all that is
 --   kept: no address, no device, no cookie. Rows older than 400 days are

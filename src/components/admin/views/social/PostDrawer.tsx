@@ -26,7 +26,7 @@ export default function PostDrawer({
   posts,
   openId,
   visits,
-  canPost,
+  connected,
   mode,
   onOpen,
   onChange,
@@ -34,7 +34,7 @@ export default function PostDrawer({
   posts: SocialPost[]
   openId: string | null
   visits: VisitCount[]
-  canPost: boolean
+  connected: Set<string>
   mode: Settings["mode"]
   onOpen: (id: string | null) => void
   onChange: (p: SocialPost) => void
@@ -105,7 +105,7 @@ export default function PostDrawer({
           </div>
         </header>
         {/* Keyed by post so the caption being edited never carries over to another post. */}
-        <Body key={post.id} post={post} visits={visits.filter((v) => v.campaign === post.id)} canPost={canPost} mode={mode} onChange={onChange} onDecided={() => onOpen(nextToReview()?.id ?? post.id)} />
+        <Body key={post.id} post={post} visits={visits.filter((v) => v.campaign === post.id)} connected={connected} mode={mode} onChange={onChange} onDecided={() => onOpen(nextToReview()?.id ?? post.id)} />
       </div>
     </div>
   )
@@ -134,14 +134,14 @@ function Section({ title, aside, children }: { title: string; aside?: ReactNode;
 function Body({
   post,
   visits,
-  canPost,
+  connected,
   mode,
   onChange,
   onDecided,
 }: {
   post: SocialPost
   visits: VisitCount[]
-  canPost: boolean
+  connected: Set<string>
   mode: Settings["mode"]
   onChange: (p: SocialPost) => void
   onDecided: () => void
@@ -165,6 +165,7 @@ function Body({
   const blocks = post.checks.filter((c) => c.level === "block")
   const warns = post.checks.filter((c) => c.level === "warn")
   const unsent = post.platforms.filter((p) => !post.publishResults[p]?.ok)
+  const sendable = unsent.filter((p) => connected.has(p))
   const failed = post.platforms.filter((p) => post.publishResults[p] && !post.publishResults[p].ok)
   const editable = canEdit && post.status !== "published"
   const text = drafts[tab] ?? ""
@@ -188,14 +189,14 @@ function Body({
   const postNow = async () => {
     setBusy("post")
     try {
-      const res = await adminSend<{ post: SocialPost; result: { sent: string[]; failed: { platform: string; error: string }[] } }>(
+      const res = await adminSend<{ post: SocialPost; result: { sent: string[]; failed: { platform: string; error: string }[]; skipped: string[] } }>(
         "POST",
         `/api/admin/social/${encodeURIComponent(post.id)}/publish`,
       )
       onChange(res.post)
-      const { sent, failed: bad } = res.result
+      const { sent, failed: bad, skipped } = res.result
       if (bad.length) toast.error(`Failed on ${bad.map((f) => PLATFORM_LABELS[f.platform] ?? f.platform).join(", ")}`, bad[0].error)
-      else toast.success(`Posted to ${sent.map((s) => PLATFORM_LABELS[s] ?? s).join(", ")}`)
+      else toast.success(`Posted to ${sent.map((s) => PLATFORM_LABELS[s] ?? s).join(", ")}`, skipped.length ? `Not connected, so left for you: ${skipped.map((s) => PLATFORM_LABELS[s] ?? s).join(", ")}` : undefined)
     } catch (err) {
       toast.error("Could not post it", errorText(err))
     } finally {
@@ -320,13 +321,14 @@ function Body({
                   <span className="w-24 font-semibold text-wf-ink">{PLATFORM_LABELS[p] ?? p}</span>
                   <span className="min-w-0 flex-1">
                     {r?.ok ? (
-                      <span className="inline-flex items-center gap-1.5 text-wf-green-text">
+                      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-wf-green-text">
                         <CircleCheck size={14} aria-hidden="true" /> Posted {fmtAgo(r.at)}
                         {r.url && (
                           <a href={r.url} target="_blank" rel="noreferrer" className="font-semibold text-wf-primary hover:underline">
                             View
                           </a>
                         )}
+                        {r.note && <span className="block basis-full text-[12.5px] text-amber-800">{r.note}</span>}
                       </span>
                     ) : r ? (
                       <span className="inline-flex items-start gap-1.5 text-red-700">
@@ -334,6 +336,8 @@ function Body({
                       </span>
                     ) : post.status === "published" ? (
                       <span className="text-wf-muted">Marked published</span>
+                    ) : !connected.has(p) ? (
+                      <span className="text-wf-faint">Not connected: post it yourself, then Mark published</span>
                     ) : post.status === "approved" && mode !== "manual" ? (
                       <span className="inline-flex items-center gap-1.5 text-wf-muted">
                         <Clock size={14} aria-hidden="true" /> Goes out {fmtWhen(post.scheduledAt)}
@@ -434,7 +438,7 @@ function Body({
                 <Send size={14} aria-hidden="true" /> Mark published
               </Button>
             )}
-            {post.status === "approved" && canPost && unsent.length > 0 && (
+            {post.status === "approved" && sendable.length > 0 && (
               <Button tone="primary" busy={busy === "post"} onClick={postNow}>
                 {failed.length ? <RotateCw size={14} aria-hidden="true" /> : <Rocket size={14} aria-hidden="true" />} {failed.length ? "Retry" : "Post now"}
               </Button>

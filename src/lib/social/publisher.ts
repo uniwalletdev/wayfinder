@@ -1,60 +1,66 @@
 import "server-only"
 import { siteUrl } from "../site-url"
-import { allSent, buildRequest, plan, readResponse, signedMediaUrl, type PlatformResult, type Settings } from "./autopost"
-import { duePosts, getPost, getSettings, recordPublishing, type SocialPost } from "./posts"
+import { allSent, plan, signedMediaUrl, type PlatformResult, type Settings } from "./autopost"
+import { mediaKey, secretOk } from "./accounts"
+import { connectedPlatforms, PlatformError } from "./connections"
+import { duePosts, getMedia, getPost, getSettings, recordPublishing, type SocialPost } from "./posts"
+import { publishFacebook, publishInstagram } from "./platforms/meta"
+import { publishYouTube } from "./platforms/youtube"
+import { publishLinkedIn } from "./platforms/linkedin"
+import { publishTikTok } from "./platforms/tiktok"
+import type { Publish, PublishInput } from "./platforms/types"
 
-// Sends social posts through Ayrshare, one service that is already approved
-// to post to Instagram, TikTok, YouTube, Facebook and LinkedIn: connect the
-// accounts in Ayrshare once, put its API key in AYRSHARE_API_KEY, and choose a
-// mode in the back office. The rules for what goes out are autopost.ts.
+// Sends social posts straight to each platform's own free API, from the
+// accounts connected in the back office (connections.ts). A platform that is
+// not connected is left to a person: its posts wait for them to post and
+// mark published. The rules for what goes out are autopost.ts.
 
-const API = (process.env.AYRSHARE_API_URL?.trim() || "https://api.ayrshare.com/api").replace(/\/+$/, "")
-const key = () => process.env.AYRSHARE_API_KEY?.trim() || ""
-
-export const publisherConfigured = () => key().length > 0
-
-const headers = () => ({ Authorization: `Bearer ${key()}`, "Content-Type": "application/json" })
-
-export interface Connection {
-  configured: boolean
-  // The accounts connected in Ayrshare, when it says.
-  accounts: string[] | null
-  error?: string
+const PUBLISHERS: Record<string, Publish> = {
+  instagram: publishInstagram,
+  facebook: publishFacebook,
+  youtube: publishYouTube,
+  linkedin: publishLinkedIn,
+  tiktok: publishTikTok,
 }
 
-export async function connection(): Promise<Connection> {
-  if (!publisherConfigured()) return { configured: false, accounts: null }
-  try {
-    const res = await fetch(`${API}/user`, { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(10_000) })
-    const j = (await res.json().catch(() => ({}))) as Record<string, unknown>
-    if (!res.ok) return { configured: true, accounts: null, error: String(j.message ?? `Ayrshare answered ${res.status}`).slice(0, 200) }
-    const accounts = Array.isArray(j.activeSocialAccounts) ? (j.activeSocialAccounts as unknown[]).map(String) : null
-    return { configured: true, accounts }
-  } catch (err) {
-    return { configured: true, accounts: null, error: err instanceof Error ? err.message.slice(0, 200) : "unreachable" }
-  }
-}
+const secret = () => process.env.SOCIAL_SECRET?.trim() || ""
+export const postingReady = () => secretOk(secret())
 
 function titleOf(p: SocialPost): string {
-  if (p.demo && p.hospital) return `${p.demo.from} to ${p.demo.to} at ${p.hospital.name} | Findway`
-  return `${p.slides[0]?.title ?? "Findway"} | Findway`
+  if (p.demo && p.hospital) return `${p.demo.to} at ${p.hospital.name}: directions from the entrance`
+  return p.slides[0]?.title ?? "Findway"
+}
+
+function input(p: SocialPost, platform: string): PublishInput {
+  const site = siteUrl().origin
+  const key = mediaKey(secret())
+  return {
+    postId: p.id,
+    caption: p.captions[platform] ?? p.body,
+    title: titleOf(p),
+    media: p.media.map((m) => ({
+      name: m.name,
+      contentType: m.contentType,
+      size: m.size,
+      url: signedMediaUrl(site, p.id, m.name, key),
+      bytes: async () => {
+        const f = await getMedia(p.id, m.name)
+        if (!f) throw new PlatformError(`${m.name} is missing`)
+        return f.bytes
+      },
+    })),
+  }
 }
 
 async function sendOne(p: SocialPost, platform: string): Promise<PlatformResult> {
   const at = new Date().toISOString()
-  const site = siteUrl().origin
-  const body = buildRequest(platform, {
-    format: p.format,
-    caption: p.captions[platform] ?? p.body,
-    title: titleOf(p),
-    media: p.media.map((m) => ({ name: m.name, url: signedMediaUrl(site, p.id, m.name, key()) })),
-  })
+  const publish = PUBLISHERS[platform]
+  if (!publish) return { ok: false, error: `No publisher for ${platform}`, at }
   try {
-    // A video can take a while to hand over.
-    const res = await fetch(`${API}/post`, { method: "POST", headers: headers(), body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) })
-    return readResponse(platform, res.status, await res.json().catch(() => null), at)
+    return await publish(input(p, platform))
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message.slice(0, 300) : "unreachable", at }
+    const message = err instanceof PlatformError ? err.message : err instanceof Error ? `${platform}: ${err.message}` : "failed"
+    return { ok: false, error: message.slice(0, 300), at }
   }
 }
 
@@ -62,14 +68,15 @@ export interface SendReport {
   id: string
   sent: string[]
   failed: { platform: string; error: string }[]
+  skipped: string[]
   approved: boolean
   published: boolean
 }
 
 // Sends one post to the given platforms and records what happened.
-export async function sendPost(p: SocialPost, platforms: string[], approve = false): Promise<SendReport> {
+export async function sendPost(p: SocialPost, platforms: string[], approve = false, skipped: string[] = []): Promise<SendReport> {
   const results = { ...p.publishResults }
-  const report: SendReport = { id: p.id, sent: [], failed: [], approved: approve, published: false }
+  const report: SendReport = { id: p.id, sent: [], failed: [], skipped, approved: approve, published: false }
   for (const platform of platforms) {
     const r = await sendOne(p, platform)
     results[platform] = r
@@ -83,6 +90,7 @@ export async function sendPost(p: SocialPost, platforms: string[], approve = fal
 
 export interface DispatchReport {
   mode: Settings["mode"]
+  connected: string[]
   checked: number
   reports: SendReport[]
   skipped: { id: string; reason: string }[]
@@ -92,8 +100,11 @@ export interface DispatchReport {
 // Everything due: run every quarter of an hour (.github/workflows/social-publish.yml).
 export async function dispatch(now = new Date(), budgetMs = 240_000): Promise<DispatchReport> {
   const settings = await getSettings()
-  const out: DispatchReport = { mode: settings.mode, checked: 0, reports: [], skipped: [], stoppedEarly: false }
-  if (settings.mode === "manual" || !publisherConfigured()) return out
+  const connected = postingReady() ? await connectedPlatforms() : new Set<string>()
+  const out: DispatchReport = { mode: settings.mode, connected: [...connected], checked: 0, reports: [], skipped: [], stoppedEarly: false }
+  if (settings.mode === "manual" || !connected.size) return out
+  // Automatic posting covers the platforms ticked in Settings that are connected.
+  const effective: Settings = { ...settings, platforms: settings.platforms.filter((p) => connected.has(p)) }
   const started = Date.now()
   for (const p of await duePosts(now)) {
     out.checked++
@@ -101,7 +112,7 @@ export async function dispatch(now = new Date(), budgetMs = 240_000): Promise<Di
       out.stoppedEarly = true
       break
     }
-    const decision = plan(p, settings, now)
+    const decision = plan(p, effective, now)
     if (!decision.send) {
       out.skipped.push({ id: p.id, reason: decision.reason })
       continue
@@ -111,14 +122,17 @@ export async function dispatch(now = new Date(), budgetMs = 240_000): Promise<Di
   return out
 }
 
-// "Post now" from the back office: an approved post, to every platform of
-// its own not yet sent, whatever the mode and the time.
+// "Post now" from the back office: an approved post, to every connected
+// platform of its own not yet sent, whatever the mode and the time.
 export async function postNow(id: string): Promise<SendReport | { error: string }> {
-  if (!publisherConfigured()) return { error: "not_configured" }
+  if (!postingReady()) return { error: "no_secret" }
   const p = await getPost(id)
   if (!p) return { error: "not_found" }
   if (p.status !== "approved") return { error: "not_approved" }
-  const platforms = p.platforms.filter((x) => !p.publishResults[x]?.ok)
-  if (!platforms.length) return { error: "already_sent" }
-  return sendPost(p, platforms)
+  const connected = await connectedPlatforms()
+  const unsent = p.platforms.filter((x) => !p.publishResults[x]?.ok)
+  const platforms = unsent.filter((x) => connected.has(x))
+  if (!unsent.length) return { error: "already_sent" }
+  if (!platforms.length) return { error: "not_connected" }
+  return sendPost(p, platforms, false, unsent.filter((x) => !connected.has(x)))
 }

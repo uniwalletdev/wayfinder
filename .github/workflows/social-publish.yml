@@ -4,8 +4,9 @@
 # checks found nothing in. The work is done by the site
 # (/api/social/dispatch); this only knocks on its door.
 #
-# Needs the SOCIAL_CRON_SECRET repository secret, the same value as on the
-# host (at least 16 characters). Without it this does nothing.
+# Needs the SOCIAL_SECRET repository secret, the same value as on the host
+# (at least 32 characters). Without it this does nothing. The posts go
+# straight to each platform's API, from the accounts connected in Settings.
 name: Social posting
 
 on:
@@ -26,10 +27,10 @@ jobs:
     steps:
       - name: Send what is due
         env:
-          SECRET: ${{ secrets.SOCIAL_CRON_SECRET }}
+          SECRET: ${{ secrets.SOCIAL_SECRET }}
           SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://findway.ai' }}
         run: |
-          if [ -z "$SECRET" ]; then echo "SOCIAL_CRON_SECRET is not set: automatic posting is off"; exit 0; fi
+          if [ -z "$SECRET" ]; then echo "SOCIAL_SECRET is not set: automatic posting is off"; exit 0; fi
           curl -fsS --max-time 320 -X POST -H "Authorization: Bearer $SECRET" "$SITE_URL/api/social/dispatch" | tee result.json
           echo
           { echo "### Social posting"; echo; echo '```json'; cat result.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -140,6 +140,8 @@ export async function renderSlides(browser, brief, dir, { size = CAROUSEL, prefi
       await page.evaluate(() => document.fonts.ready)
       const name = `${prefix}-${index + 1}.png`
       await page.screenshot({ path: join(dir, name) })
+      // Instagram's API takes JPEG only: carousel slides are drawn as both.
+      if (prefix === "slide") await page.screenshot({ path: join(dir, `${prefix}-${index + 1}.jpg`), type: "jpeg", quality: 92 })
       unlinkSync(html)
       files.push(name)
     }

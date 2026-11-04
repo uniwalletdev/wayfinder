@@ -4,7 +4,7 @@ import { Download, Play, ChevronRight, Eye, Sparkles, Loader2 } from "lucide-rea
 import { Badge, Button, Card, Empty, downloadCsv, fmtAgo, fmtNumber } from "../../ui"
 import WeekBar from "./WeekBar"
 import PostDrawer from "./PostDrawer"
-import { STATUS, PLATFORM_LABELS, PLATFORM_SHORT, coverOf, videoOf, mediaUrl, fmtDay, fmtTime, postTitle, publishingSummary, ukDate, type Run, type Settings, type SocialData, type SocialPost } from "./shared"
+import { STATUS, PLATFORM_LABELS, PLATFORM_SHORT, coverOf, videoOf, slidesOf, mediaUrl, fmtDay, fmtTime, postTitle, publishingSummary, ukDate, type Run, type Settings, type SocialData, type SocialPost } from "./shared"
 
 type Filter = "all" | "needs-review" | "approved" | "published" | "blocked" | "rejected"
 
@@ -23,7 +23,7 @@ export default function PostsTab({
   loading,
   running,
   mode,
-  canPost,
+  connected,
   onWeek,
   onChange,
   onDraft,
@@ -33,7 +33,7 @@ export default function PostsTab({
   loading: boolean
   running: Run | null
   mode: Settings["mode"]
-  canPost: boolean
+  connected: Set<string>
   onWeek: (w: string) => void
   onChange: (p: SocialPost) => void
   onDraft: (() => void) | null
@@ -73,7 +73,7 @@ export default function PostsTab({
       ["date", "time", "timezone", "platform", "post_id", "format", "caption", "media", "link"],
       ...ready.flatMap((p) => {
         const date = p.scheduledAt ? ukDate(p.scheduledAt) : ""
-        const media = (videoOf(p) ? [videoOf(p)!] : p.media.filter((m) => m.name.startsWith("slide-"))).map((m) => `${p.id}/${m.name}`)
+        const media = (videoOf(p) ? [videoOf(p)!] : slidesOf(p)).map((m) => `${p.id}/${m.name}`)
         return p.platforms.map((pl) => [date, fmtTime(p.scheduledAt), "Europe/London", pl, p.id, p.format, p.captions[pl] ?? "", media.join(" | "), p.links[pl] ?? ""])
       }),
     ])
@@ -155,7 +155,7 @@ export default function PostsTab({
         posts={posts}
         openId={open}
         visits={data.visits}
-        canPost={canPost}
+        connected={connected}
         mode={mode}
         onOpen={setOpen}
         onChange={onChange}

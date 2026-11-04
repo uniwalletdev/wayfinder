@@ -1,18 +1,20 @@
 "use client"
 import { useState } from "react"
-import { Hand, Zap, Bot, Copy, CircleCheck, CircleDashed, ExternalLink, Save } from "lucide-react"
-import { adminSend, Button, Card, Notice, errorText, fmtAgo } from "../../ui"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Hand, Zap, Bot, Copy, CircleCheck, CircleDashed, ExternalLink, Save, Link2, Unlink, RefreshCw, CircleAlert } from "lucide-react"
+import { adminSend, Button, Card, Notice, errorText, fmtAgo, fmtDate, ConfirmDialog, type ConfirmRequest } from "../../ui"
 import { useStaff } from "../../AdminShell"
 import { toast } from "@/components/Toast"
 import { SOCIAL_PLATFORMS, bioLink } from "@/lib/social/campaign"
-import { MODE_LABELS, PLATFORM_LABELS, type Run, type Settings, type SettingsData } from "./shared"
+import { MODE_LABELS, PLATFORM_LABELS, type ProviderStatus, type Run, type Settings, type SettingsData } from "./shared"
 
-// How posts go out (the mode and the platforms), what is connected, and the
-// links for each profile's bio.
+// How posts go out: the accounts Findway posts from (each connected straight
+// to the platform's own free API), the mode, the platforms, and the links for
+// each profile's bio.
 
 const MODES: { id: Settings["mode"]; icon: typeof Hand; text: string }[] = [
-  { id: "manual", icon: Hand, text: "Nothing is posted for you. Approve posts here, export the schedule, and post them with your scheduler or by hand." },
-  { id: "auto", icon: Zap, text: "Every post you approve goes out by itself at its time, to the platforms ticked below. Unapprove one before then and it stays put." },
+  { id: "manual", icon: Hand, text: "Nothing is posted for you. Approve posts here, export the schedule, and post them yourself." },
+  { id: "auto", icon: Zap, text: "Every post you approve goes out by itself at its time, to the connected platforms ticked below. Unapprove one before then and it stays put." },
   {
     id: "autopilot",
     icon: Bot,
@@ -20,16 +22,70 @@ const MODES: { id: Settings["mode"]; icon: typeof Hand; text: string }[] = [
   },
 ]
 
+// What each platform needs, in the order to do it.
+const SETUP: Record<string, { steps: string[]; review: string | null }> = {
+  meta: {
+    steps: [
+      "Make @findwaymap a professional (Business) account and link it to the Findway Map Facebook Page.",
+      "At developers.facebook.com, create an app (type Business) and add the Instagram and Facebook Login for Business products.",
+      "In Facebook Login settings, add the redirect address below as a valid OAuth redirect URI.",
+      "Copy the App ID and App Secret into META_APP_ID and META_APP_SECRET on the host, and redeploy.",
+    ],
+    review: null,
+  },
+  youtube: {
+    steps: [
+      "At console.cloud.google.com, create a project and enable the YouTube Data API v3.",
+      "Set up the OAuth consent screen (External), add yourself as a test user, then create an OAuth client ID of type Web application with the redirect address below.",
+      "Copy the client ID and secret into GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the host, and redeploy.",
+    ],
+    review: "Uploads stay private until Google audits the app (free; apply from the YouTube API Services audit form). Until then, make each video public in YouTube Studio.",
+  },
+  linkedin: {
+    steps: [
+      "At linkedin.com/developers, create an app linked to the Findway company Page, and add the products Share on LinkedIn and Sign In with LinkedIn using OpenID Connect.",
+      "Under Auth, add the redirect address below.",
+      "Copy the client ID and secret into LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET on the host, and redeploy.",
+    ],
+    review: "This posts as the person who connects. To post as the company Page, request the Community Management API for the app; once approved, set LINKEDIN_ORGANIZATION_ID and connect again. LinkedIn asks to reconnect every 60 days.",
+  },
+  tiktok: {
+    steps: [
+      "At developers.tiktok.com, create an app and add Login Kit and Content Posting API (with Direct Post).",
+      "Add the redirect address below, and verify the site's domain under URL properties (TikTok fetches photo posts from it).",
+      "Copy the client key and secret into TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET on the host, and redeploy.",
+    ],
+    review: "Posts are visible only to you until TikTok audits the app. Apply for the audit, then set TIKTOK_AUDITED=1.",
+  },
+}
+
+const PROBLEMS: Record<string, string> = {
+  no_secret: "Set SOCIAL_SECRET (32 characters or more) on the host first.",
+  no_app: "The app's ID and secret are not set on the host yet.",
+  no_database: "The database is not set up.",
+  state: "The sign-in did not match the one started here (it may have taken over ten minutes). Try again.",
+  denied: "Permission was not given on the platform's page.",
+  no_code: "The platform did not send the sign-in back. Try again.",
+  failed: "Connecting failed.",
+}
+
 export default function SettingsTab({ data, workflow, onSaved }: { data: SettingsData; workflow: { canDispatch: boolean; url: string; runs: Run[] } | null; onSaved: () => void }) {
   const staff = useStaff()
+  const router = useRouter()
+  const search = useSearchParams()
   const canEdit = staff.can("social.settings")
   const [mode, setMode] = useState(data.settings.mode)
   const [platforms, setPlatforms] = useState<string[]>(data.settings.platforms)
   const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState<ConfirmRequest | null>(null)
   const dirty = mode !== data.settings.mode || platforms.join() !== data.settings.platforms.join()
-  const { connection: conn, scheduler } = data
-  const ready = conn.configured && scheduler && !conn.error
+  const connected = new Set(data.secret ? data.accounts.filter((a) => a.connected).flatMap((a) => a.platforms) : [])
   const site = typeof window === "undefined" ? "" : window.location.origin
+
+  // Back from a platform's sign-in.
+  const returned = search.get("connect")
+  const returnedName = data.accounts.find((a) => a.provider === returned)?.name
+  const dismiss = () => router.replace("/admin/social?tab=settings")
 
   const save = async () => {
     setBusy(true)
@@ -44,15 +100,55 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
     }
   }
 
-  const connected = (p: string) => (conn.accounts ? conn.accounts.map((a) => a.toLowerCase()).includes(p) : null)
+  const disconnect = (a: ProviderStatus) =>
+    setConfirm({
+      title: `Disconnect ${a.name}?`,
+      body: "Findway stops posting there and forgets the connection. Posts already out stay up. You can connect again at any time.",
+      confirmLabel: "Disconnect",
+      danger: true,
+      run: async () => {
+        await adminSend("DELETE", `/api/admin/social/connect/${a.provider}`)
+        toast.success(`${a.name} disconnected`)
+        onSaved()
+      },
+    })
 
   return (
     <div className="space-y-5">
-      {mode !== "manual" && !ready && (
-        <Notice tone="warning" title="Automatic posting is chosen but cannot run yet">
-          Finish the setup steps below. Until then nothing is posted.
+      {returned && returnedName && (
+        <div onClick={dismiss}>
+          {search.get("connected") ? (
+            <Notice title={`${returnedName} connected`}>Posts can now go there. Click to dismiss.</Notice>
+          ) : (
+            <Notice tone="error" title={`${returnedName} was not connected`}>
+              {PROBLEMS[search.get("problem") ?? "failed"] ?? "Connecting failed."} {search.get("detail") ?? ""}
+            </Notice>
+          )}
+        </div>
+      )}
+      {mode !== "manual" && connected.size === 0 && (
+        <Notice tone="warning" title="Automatic posting is on, but no account is connected yet">
+          Nothing is posted until an account below is connected.
         </Notice>
       )}
+
+      <Card title="Connected accounts">
+        <p className="mb-4 text-[13.5px] leading-relaxed text-wf-muted">
+          Findway posts straight to each platform&apos;s own free API. Set up the platform&apos;s app once, then press Connect and sign in as Findway&apos;s account. The connection is kept encrypted and renewed by itself.
+        </p>
+        {!data.secret && (
+          <div className="mb-4">
+            <Notice tone="warning" title="First, set SOCIAL_SECRET">
+              Choose a long random value (32 characters or more) and set it as SOCIAL_SECRET on the host and as a GitHub repository secret. It protects the stored connections and runs the 15-minute posting check.
+            </Notice>
+          </div>
+        )}
+        <ul className="space-y-3">
+          {data.accounts.map((a) => (
+            <AccountRow key={a.provider} a={a} canEdit={canEdit && data.secret} onDisconnect={() => disconnect(a)} />
+          ))}
+        </ul>
+      </Card>
 
       <Card title="How posts go out">
         <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="Publishing mode">
@@ -84,23 +180,18 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
         <div className="flex flex-wrap gap-2">
           {SOCIAL_PLATFORMS.map((p) => {
             const on = platforms.includes(p)
-            const c = connected(p)
             return (
-              <label
-                key={p}
-                className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] ${on ? "border-wf-primary bg-[#F2F8FF] text-wf-ink" : "border-wf-border text-wf-body"} ${!canEdit ? "cursor-default" : ""}`}
-              >
+              <label key={p} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] ${on ? "border-wf-primary bg-[#F2F8FF] text-wf-ink" : "border-wf-border text-wf-body"} ${canEdit ? "cursor-pointer" : ""}`}>
                 <input type="checkbox" checked={on} disabled={!canEdit} onChange={(e) => setPlatforms((x) => (e.target.checked ? [...x, p] : x.filter((y) => y !== p)))} />
                 <span className="font-semibold">{PLATFORM_LABELS[p]}</span>
-                {c === true && <span className="text-[11.5px] font-semibold text-wf-green-text">Connected</span>}
-                {c === false && <span className="text-[11.5px] font-semibold text-amber-700">Not connected</span>}
+                <span className={`text-[11.5px] font-semibold ${connected.has(p) ? "text-wf-green-text" : "text-wf-faint"}`}>{connected.has(p) ? "Connected" : "Not connected"}</span>
               </label>
             )
           })}
         </div>
-        <p className="mt-2 text-[12.5px] text-wf-muted">A platform left unticked is never posted to automatically; its posts wait for you to post them and mark them published.</p>
+        <p className="mt-2 text-[12.5px] text-wf-muted">A platform that is unticked or not connected is never posted to automatically: its posts wait for you to post them and mark them published.</p>
 
-        {canEdit && (
+        {canEdit ? (
           <div className="mt-5 flex items-center justify-end gap-2 border-t border-wf-border-faint pt-4">
             {dirty && (
               <Button
@@ -117,25 +208,9 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
               <Save size={14} aria-hidden="true" /> Save
             </Button>
           </div>
+        ) : (
+          <p className="mt-4 text-[12.5px] text-wf-faint">Only an admin can change how posts go out.</p>
         )}
-        {!canEdit && <p className="mt-4 text-[12.5px] text-wf-faint">Only an admin can change how posts go out.</p>}
-      </Card>
-
-      <Card title="Setup for automatic posting">
-        <ol className="space-y-3">
-          <Step done={conn.configured && !conn.error} title="Connect the accounts in Ayrshare">
-            Ayrshare is one service approved to post to all five platforms. Create an account, connect Instagram, TikTok, YouTube, Facebook and LinkedIn there, and put its API key in{" "}
-            <code>AYRSHARE_API_KEY</code> on the host.
-            {conn.error && <span className="mt-1 block text-red-700">Ayrshare said: {conn.error}</span>}
-            {conn.configured && conn.accounts && <span className="mt-1 block text-wf-green-text">Connected: {conn.accounts.map((a) => PLATFORM_LABELS[a] ?? a).join(", ") || "none yet"}</span>}
-          </Step>
-          <Step done={scheduler} title="Turn on the 15-minute check">
-            Choose a long random secret and set it as <code>SOCIAL_CRON_SECRET</code> both on the host and as a GitHub repository secret. The <em>Social posting</em> workflow then sends what is due every quarter of an hour.
-          </Step>
-          <Step done={mode !== "manual"} title="Choose Auto or Autopilot above">
-            Manual stays the default until you change it.
-          </Step>
-        </ol>
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -148,17 +223,7 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
                 <li key={p} className="flex items-center gap-2 py-2">
                   <span className="w-20 flex-none text-[13.5px] font-semibold text-wf-ink">{PLATFORM_LABELS[p]}</span>
                   <code className="min-w-0 flex-1 truncate text-[12px] text-wf-muted">{link}</code>
-                  <Button
-                    size="sm"
-                    onClick={() =>
-                      navigator.clipboard.writeText(link).then(
-                        () => toast.success(`${PLATFORM_LABELS[p]} link copied`),
-                        () => toast.error("Could not copy the link"),
-                      )
-                    }
-                  >
-                    <Copy size={13} aria-hidden="true" /> Copy
-                  </Button>
+                  <CopyButton text={link} what={`${PLATFORM_LABELS[p]} link`} />
                 </li>
               )
             })}
@@ -190,18 +255,107 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
           )}
         </Card>
       </div>
+      <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     </div>
   )
 }
 
-function Step({ done, title, children }: { done: boolean; title: string; children: React.ReactNode }) {
+function CopyButton({ text, what }: { text: string; what: string }) {
   return (
-    <li className="flex gap-3">
-      {done ? <CircleCheck size={20} className="mt-0.5 flex-none text-wf-green" aria-label="Done" /> : <CircleDashed size={20} className="mt-0.5 flex-none text-wf-faint" aria-label="To do" />}
-      <div>
-        <p className="text-[14px] font-semibold text-wf-ink">{title}</p>
-        <p className="text-[13px] leading-relaxed text-wf-muted">{children}</p>
+    <Button
+      size="sm"
+      onClick={() =>
+        navigator.clipboard.writeText(text).then(
+          () => toast.success(`${what} copied`),
+          () => toast.error("Could not copy it"),
+        )
+      }
+    >
+      <Copy size={13} aria-hidden="true" /> Copy
+    </Button>
+  )
+}
+
+function AccountRow({ a, canEdit, onDisconnect }: { a: ProviderStatus; canEdit: boolean; onDisconnect: () => void }) {
+  const setup = SETUP[a.provider]
+  const state = a.connected ? "connected" : a.appReady ? "ready" : "setup"
+  return (
+    <li className="rounded-2xl border border-wf-border p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 gap-3">
+          {state === "connected" ? (
+            <CircleCheck size={20} className="mt-0.5 flex-none text-wf-green" aria-label="Connected" />
+          ) : a.problem ? (
+            <CircleAlert size={20} className="mt-0.5 flex-none text-red-600" aria-label="Problem" />
+          ) : (
+            <CircleDashed size={20} className="mt-0.5 flex-none text-wf-faint" aria-label="Not connected" />
+          )}
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-wf-ink">{a.name}</p>
+            {state === "connected" ? (
+              <p className="text-[13px] text-wf-body">
+                {a.label}
+                <span className="block text-[12px] text-wf-faint">
+                  Connected by {a.connectedBy} {fmtAgo(a.connectedAt)}
+                  {a.expiresAt && <span className={a.expiresSoon ? "font-semibold text-amber-700" : ""}> · reconnect by {fmtDate(a.expiresAt, false)}</span>}
+                </span>
+              </p>
+            ) : a.problem ? (
+              <p className="text-[13px] text-red-700">{a.problem}</p>
+            ) : state === "ready" ? (
+              <p className="text-[13px] text-wf-muted">The app is set up. Connect Findway&apos;s account.</p>
+            ) : (
+              <p className="text-[13px] text-wf-muted">
+                Needs {a.missing.map((m, i) => (
+                  <span key={m}>
+                    {i > 0 && " and "}
+                    <code>{m}</code>
+                  </span>
+                ))}{" "}
+                on the host.
+              </p>
+            )}
+          </div>
+        </div>
+        {canEdit && (
+          <div className="flex flex-none flex-wrap gap-2">
+            {state === "connected" && (
+              <>
+                <a href={`/api/admin/social/connect/${a.provider}`} className="inline-flex items-center gap-1.5 rounded-xl border border-wf-border bg-white px-2.5 py-1.5 text-[12.5px] font-semibold text-wf-body hover:border-wf-primary hover:text-wf-primary">
+                  <RefreshCw size={13} aria-hidden="true" /> Reconnect
+                </a>
+                <Button size="sm" tone="ghost" onClick={onDisconnect}>
+                  <Unlink size={13} aria-hidden="true" /> Disconnect
+                </Button>
+              </>
+            )}
+            {state !== "connected" && a.appReady && (
+              <a href={`/api/admin/social/connect/${a.provider}`} className="inline-flex items-center gap-1.5 rounded-xl bg-wf-primary px-3.5 py-2 text-[13.5px] font-semibold text-white hover:bg-wf-primary-deep">
+                <Link2 size={14} aria-hidden="true" /> Connect
+              </a>
+            )}
+          </div>
+        )}
       </div>
+
+      <details className="mt-3" open={state === "setup" && a.provider === "meta"}>
+        <summary className="cursor-pointer text-[13px] font-semibold text-wf-primary">How to set it up</summary>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-wf-body">
+          {setup.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+          <li>Press Connect here and sign in as Findway&apos;s account.</li>
+        </ol>
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-wf-surface px-3 py-2">
+          <span className="text-[12px] font-semibold text-wf-muted">Redirect address</span>
+          <code className="min-w-0 flex-1 truncate text-[12px] text-wf-ink">{a.redirectUri}</code>
+          <CopyButton text={a.redirectUri} what="Redirect address" />
+        </div>
+        {setup.review && <p className="mt-2 text-[12.5px] leading-relaxed text-amber-800">{setup.review}</p>}
+        <a href={a.console} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-wf-primary hover:underline">
+          <ExternalLink size={12} aria-hidden="true" /> Open the developer site
+        </a>
+      </details>
     </li>
   )
 }

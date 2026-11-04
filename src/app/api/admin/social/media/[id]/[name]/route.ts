@@ -10,7 +10,7 @@ import { parseRange } from "@/lib/social/range"
 import { fail, failed } from "@/lib/backoffice/http"
 
 const ID = /^[a-z0-9][a-z0-9-]{0,99}$/
-const NAME = /^[a-z0-9-]{1,40}\.(png|mp4)$/
+const NAME = /^[a-z0-9-]{1,40}\.(png|jpg|mp4)$/
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string; name: string }> }) {
   const { response } = await requireStaff(request, "social.view")

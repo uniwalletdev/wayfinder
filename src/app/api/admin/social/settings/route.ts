@@ -1,12 +1,13 @@
 // How social posts go out: the mode (manual, auto, autopilot), the platforms
-// automatic posting sends to, and whether the posting service is connected.
+// automatic posting sends to, and which accounts are connected.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 import { isDatabaseConfigured } from "@/lib/db"
 import { audit, requireStaff } from "@/lib/backoffice/staff"
 import { getSettings, saveSettings } from "@/lib/social/posts"
 import { parseSettings } from "@/lib/social/autopost"
-import { connection } from "@/lib/social/publisher"
+import { statuses } from "@/lib/social/connections"
+import { secretOk } from "@/lib/social/accounts"
 import { ok, fail, failed, body } from "@/lib/backoffice/http"
 
 export async function GET(request: Request) {
@@ -14,8 +15,8 @@ export async function GET(request: Request) {
   if (response) return response
   if (!isDatabaseConfigured()) return fail(503, "no_database")
   try {
-    const [settings, conn] = await Promise.all([getSettings(), connection()])
-    return ok({ settings, connection: conn, scheduler: (process.env.SOCIAL_CRON_SECRET?.trim().length ?? 0) >= 16 })
+    const [settings, accounts] = await Promise.all([getSettings(), statuses()])
+    return ok({ settings, accounts, secret: secretOk(process.env.SOCIAL_SECRET) })
   } catch (err) {
     return failed("read the social settings", err)
   }

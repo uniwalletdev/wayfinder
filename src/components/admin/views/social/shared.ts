@@ -1,9 +1,9 @@
 // Labels, formatting and types shared by the Social pages of the back office.
 import type { SocialPost, VisitCount, WeekSummary } from "@/lib/social/posts"
 import type { Settings, PlatformResult } from "@/lib/social/autopost"
-import type { Connection } from "@/lib/social/publisher"
+import type { ProviderStatus } from "@/lib/social/connections"
 
-export type { SocialPost, VisitCount, WeekSummary, Settings, PlatformResult, Connection }
+export type { SocialPost, VisitCount, WeekSummary, Settings, PlatformResult, ProviderStatus }
 
 export interface Run {
   number: number
@@ -23,9 +23,14 @@ export interface SocialData {
 
 export interface SettingsData {
   settings: Settings
-  connection: Connection
-  scheduler: boolean
+  accounts: ProviderStatus[]
+  // SOCIAL_SECRET is set on the host.
+  secret: boolean
 }
+
+// The platforms that can be posted to from here now.
+export const connectedPlatforms = (d: SettingsData | null) =>
+  new Set(d && d.secret ? d.accounts.filter((a) => a.connected).flatMap((a) => a.platforms) : [])
 
 export const FORMAT_LABELS: Record<string, string> = {
   demo: "Demo video",
@@ -97,8 +102,9 @@ export const mediaUrl = (p: SocialPost, name: string, download = false) =>
   `/api/admin/social/media/${encodeURIComponent(p.id)}/${encodeURIComponent(name)}${download ? "?download=1" : ""}`
 
 export const videoOf = (p: SocialPost) => p.media.find((m) => m.name === "video.mp4")
+// The slides as drawn (PNG); the JPEG copies are what Instagram is sent.
 export const slidesOf = (p: SocialPost) =>
-  p.media.filter((m) => m.name.startsWith("slide-")).sort((a, b) => Number(a.name.match(/\d+/)?.[0]) - Number(b.name.match(/\d+/)?.[0]))
+  p.media.filter((m) => /^slide-\d+\.png$/.test(m.name)).sort((a, b) => Number(a.name.match(/\d+/)?.[0]) - Number(b.name.match(/\d+/)?.[0]))
 export const coverOf = (p: SocialPost) => p.media.find((m) => m.name === "card-1.png") ?? slidesOf(p)[0]
 
 // How far automatic posting got with a post, in a few words.

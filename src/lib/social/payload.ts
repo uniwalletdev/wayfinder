@@ -1,0 +1,68 @@
+// What each platform is sent, decided without talking to it. Pure, so the
+// publishers (platforms/*.ts) and the tests agree.
+
+// A post's video, or its slides in order. Instagram's API takes JPEG only,
+// so each slide is also drawn as a .jpg; the PNG stays as the download.
+export function pickMedia(names: string[]): { video: string | null; images: string[] } {
+  const video = names.includes("video.mp4") ? "video.mp4" : null
+  const num = (n: string) => Number(n.match(/\d+/)?.[0] ?? 0)
+  const jpg = names.filter((n) => /^slide-\d+\.jpg$/.test(n)).sort((a, b) => num(a) - num(b))
+  const png = names.filter((n) => /^slide-\d+\.png$/.test(n)).sort((a, b) => num(a) - num(b))
+  return { video, images: (jpg.length ? jpg : png).slice(0, 10) }
+}
+
+// YouTube: a title of 100 characters at most without angle brackets, and
+// #Shorts so a vertical video is shown as a Short.
+export function youtubeMetadata(title: string, caption: string, privacy: string) {
+  const clean = (s: string) => s.replace(/[<>]/g, "")
+  return {
+    snippet: {
+      title: clean(title).slice(0, 100),
+      description: `${clean(caption).slice(0, 4900)}\n\n#Shorts`,
+      // Science & Technology.
+      categoryId: "28",
+    },
+    status: { privacyStatus: ["public", "unlisted", "private"].includes(privacy) ? privacy : "public", selfDeclaredMadeForKids: false },
+  }
+}
+
+// TikTok shows an unaudited app's posts to their author only: public once the
+// app has passed TikTok's audit and TIKTOK_AUDITED is set.
+export function tiktokPrivacy(options: string[], audited: boolean): string {
+  if (audited && options.includes("PUBLIC_TO_EVERYONE")) return "PUBLIC_TO_EVERYONE"
+  return options.includes("SELF_ONLY") || !options.length ? "SELF_ONLY" : options[0]
+}
+
+// A photo post's title (90 characters) is the caption's first line.
+export const tiktokPhotoTitle = (caption: string) => (caption.split("\n")[0] ?? "").slice(0, 90)
+
+// LinkedIn's posts are written in its "little text" format, where ( ) [ ] {
+// } < > @ | ~ _ * # and \ are markup: each is escaped, and a hashtag is
+// written as LinkedIn's hashtag template so it still links.
+export function littleText(text: string): string {
+  const escaped = text.replace(/[\\()[\]{}<>@|~_*#]/g, (c) => `\\${c}`)
+  return escaped.replace(/\\#([\p{L}\p{N}]+)/gu, (_m, tag: string) => `{hashtag|\\#|${tag}}`)
+}
+
+export function linkedinPost(author: string, commentary: string, content: Record<string, unknown> | null) {
+  return {
+    author,
+    commentary: littleText(commentary),
+    visibility: "PUBLIC",
+    distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
+    ...(content ? { content } : {}),
+    lifecycleState: "PUBLISHED",
+    isReshareDisabledByAuthor: false,
+  }
+}
+
+// The content block for a LinkedIn post: one image, several, or a video.
+export function linkedinContent(kind: "image" | "video", ids: string[], title: string): Record<string, unknown> | null {
+  if (!ids.length) return null
+  if (kind === "video") return { media: { id: ids[0], title: title.slice(0, 200) } }
+  if (ids.length === 1) return { media: { id: ids[0] } }
+  return { multiImage: { images: ids.slice(0, 20).map((id) => ({ id })) } }
+}
+
+// The parts of a video LinkedIn asks for, each [firstByte, lastByte].
+export const slices = (instructions: { firstByte: number; lastByte: number }[]) => instructions.map((i) => [i.firstByte, i.lastByte + 1] as const)

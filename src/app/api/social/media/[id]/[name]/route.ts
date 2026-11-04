@@ -1,5 +1,5 @@
-// A social post's image or video for the posting service, which fetches it
-// from here when it publishes: only through a signed link that expires
+// A social post's image or video for Instagram, Facebook and TikTok, which
+// fetch it from here when they publish: only through a signed link that expires
 // (src/lib/social/autopost.ts). Staff see the same files through
 // /api/admin/social/media.
 export const runtime = "nodejs"
@@ -8,15 +8,16 @@ import { isDatabaseConfigured } from "@/lib/db"
 import { getMedia } from "@/lib/social/posts"
 import { parseRange } from "@/lib/social/range"
 import { verifyMediaSignature } from "@/lib/social/autopost"
+import { mediaKey } from "@/lib/social/accounts"
 
 const ID = /^[a-z0-9][a-z0-9-]{0,99}$/
-const NAME = /^[a-z0-9-]{1,40}\.(png|mp4)$/
+const NAME = /^[a-z0-9-]{1,40}\.(png|jpg|mp4)$/
 const notFound = () => new Response("Not found", { status: 404 })
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string; name: string }> }) {
   const { id, name } = await params
   const url = new URL(request.url)
-  const key = process.env.AYRSHARE_API_KEY?.trim() || ""
+  const key = mediaKey(process.env.SOCIAL_SECRET?.trim() || "")
   if (!ID.test(id) || !NAME.test(name) || !isDatabaseConfigured()) return notFound()
   if (!verifyMediaSignature(id, name, Number(url.searchParams.get("expires")), url.searchParams.get("sig") ?? "", key)) return notFound()
   const head = await getMedia(id, name, { start: 0, end: 0 })

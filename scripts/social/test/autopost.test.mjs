@@ -1,7 +1,6 @@
 // Checks automatic posting (src/lib/social/autopost.ts): what each mode sends
 // and when, that autopilot approves only what the checks found nothing in,
-// the request each platform gets, how the posting service's answers are
-// read, and the signed links the service fetches media through.
+// and the signed links the platforms fetch media through.
 //
 // Run: node scripts/social/test/autopost.test.mjs
 import { register } from "node:module"
@@ -61,33 +60,6 @@ check("not one a person reopened", P({ status: "needs-review", decidedBy: "edito
 check("never a blocked one", P({ status: "blocked", decidedBy: null, checks: [{ level: "block", id: "x", where: "x", why: "x" }] }, pilot).send === false)
 check("never a rejected one", P({ status: "rejected" }, pilot).send === false)
 check("still sends approved posts with warnings", P({ checks: warn }, pilot).send === true)
-
-group("what each platform is sent")
-const media = [
-  { name: "slide-10.png", url: "https://x/10" },
-  { name: "slide-2.png", url: "https://x/2" },
-  { name: "slide-1.png", url: "https://x/1" },
-  { name: "card-1.png", url: "https://x/c" },
-]
-const carousel = A.buildRequest("instagram", { format: "where-is", caption: "Hello", title: "T", media })
-check("the caption and the one platform", carousel.post === "Hello" && JSON.stringify(carousel.platforms) === '["instagram"]')
-check("the slides in order, not the video cards", JSON.stringify(carousel.mediaUrls) === JSON.stringify(["https://x/1", "https://x/2", "https://x/10"]))
-check("no video flag on images", carousel.isVideo === undefined)
-const vid = A.buildRequest("youtube", { format: "demo", caption: "Hi", title: "x".repeat(150), media: [{ name: "card-1.png", url: "https://x/c" }, { name: "video.mp4", url: "https://x/v" }] })
-check("a demo sends its video only", JSON.stringify(vid.mediaUrls) === '["https://x/v"]' && vid.isVideo === true)
-check("YouTube gets a public title of 100 characters at most", vid.youTubeOptions.title.length === 100 && vid.youTubeOptions.visibility === "public")
-check("other platforms get no YouTube options", A.buildRequest("tiktok", { format: "demo", caption: "", title: "t", media: [] }).youTubeOptions === undefined)
-
-group("reading the answer")
-const at = "2026-11-09T12:40:00Z"
-const okA = A.readResponse("instagram", 200, { status: "success", id: "ayr1", postIds: [{ status: "success", platform: "instagram", id: "ig1", postUrl: "https://instagram.com/p/1" }] }, at)
-check("posted: its id and link", okA.ok && okA.id === "ig1" && okA.url === "https://instagram.com/p/1")
-const errA = A.readResponse("tiktok", 400, { status: "error", errors: [{ platform: "tiktok", message: "Video too short" }] }, at)
-check("refused: the platform's reason", !errA.ok && errA.error === "Video too short")
-check("an error with only a message", A.readResponse("x", 401, { status: "error", message: "Bad key" }, at).error === "Bad key")
-check("no body at all", A.readResponse("x", 502, null, at).error === "HTTP 502")
-check("success overall but this platform failed", !A.readResponse("facebook", 200, { status: "success", postIds: [{ platform: "facebook", status: "error", message: "No page" }] }, at).ok)
-check("a long reason is cut", A.readResponse("x", 400, { message: "e".repeat(500) }, at).error.length === 300)
 
 group("signed media links")
 const KEY = "test-key-1234567890"
