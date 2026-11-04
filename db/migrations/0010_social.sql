@@ -6,7 +6,12 @@
 --   in the back office. status: needs-review | blocked | approved | rejected
 --   | published. A decided post (approved, rejected, published) is never
 --   overwritten by a later run of the same week.
--- social_media: the post's images and video, served to staff only.
+--   publish_results: per platform, what automatic posting did ({ok, id, url,
+--   error, at}); publish_attempts counts the tries.
+-- social_media: the post's images and video, served to staff, and to the
+--   posting service through signed links that expire.
+-- social_settings: the publishing mode (manual, auto, autopilot) and the
+--   platforms automatic posting sends to.
 -- social_visits: visits that arrived from a post's link, counted per day,
 --   platform, post and page. The campaign named in the link is all that is
 --   kept: no address, no device, no cookie. Rows older than 400 days are
@@ -38,6 +43,9 @@ create table if not exists public.social_posts (
   decided_by        text,
   decided_at        timestamptz,
   published_at      timestamptz,
+  publish_results   jsonb not null default '{}'::jsonb,
+  publish_attempts  int not null default 0,
+  last_attempt_at   timestamptz,
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now(),
   constraint social_posts_status_chk check (status in ('needs-review','blocked','approved','rejected','published'))
@@ -52,6 +60,13 @@ create table if not exists public.social_media (
   bytes        bytea not null,
   created_at   timestamptz not null default now(),
   primary key (post_id, name)
+);
+
+create table if not exists public.social_settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_by text,
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.social_visits (

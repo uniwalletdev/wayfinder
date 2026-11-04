@@ -371,6 +371,9 @@ create table if not exists public.social_posts (
   decided_by        text,
   decided_at        timestamptz,
   published_at      timestamptz,
+  publish_results   jsonb not null default '{}'::jsonb,
+  publish_attempts  int not null default 0,
+  last_attempt_at   timestamptz,
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now(),
   constraint social_posts_status_chk check (status in ('needs-review','blocked','approved','rejected','published'))
@@ -385,6 +388,13 @@ create table if not exists public.social_media (
   bytes        bytea not null,
   created_at   timestamptz not null default now(),
   primary key (post_id, name)
+);
+
+create table if not exists public.social_settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_by text,
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.social_visits (

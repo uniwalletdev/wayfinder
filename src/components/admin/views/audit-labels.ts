@@ -4,6 +4,12 @@ import { ROLE_LABELS, type RoleOrNone } from "@/lib/backoffice/roles"
 export function actionLabel(action: string, detail: Record<string, unknown> = {}): string {
   const s = (k: string) => (typeof detail[k] === "string" ? (detail[k] as string) : "")
   const role = (k: string) => ROLE_LABELS[(s(k) || "none") as RoleOrNone] ?? s(k)
+  if (action === "social.settings") return `Social publishing set to ${s("to")}${Array.isArray(detail.platforms) ? ` (${(detail.platforms as string[]).join(", ")})` : ""}`
+  if (action === "social.post_now") {
+    const sent = Array.isArray(detail.sent) ? (detail.sent as string[]) : []
+    const bad = Array.isArray(detail.failed) ? (detail.failed as string[]) : []
+    return `Social post “${s("post")}” posted now${sent.length ? ` to ${sent.join(", ")}` : ""}${bad.length ? `; failed on ${bad.join(", ")}` : ""}`
+  }
   if (action.startsWith("social.") && action !== "social.generate") {
     const what: Record<string, string> = { approve: "approved", reject: "rejected", reopen: "reopened", published: "marked published", captions: "captions edited", notes: "notes edited" }
     const done = action.slice(7).split("+").map((a) => what[a] ?? a).join(", ")

@@ -3,6 +3,7 @@ import { query } from "../db"
 import { checkBrief, isBlocked, type Check, type Fact, type HospitalTier, type Slide } from "./checks"
 import { afterEdit, applyAction, type PostAction, type PostStatus } from "./status"
 import type { Campaign } from "./campaign"
+import { DEFAULT_SETTINGS, parseSettings, type PlatformResult, type Settings } from "./autopost"
 
 // Social posts in the shared database: written by scripts/social/publish.mjs,
 // reviewed in the back office (/admin/social), shown on /links once approved.
@@ -33,6 +34,9 @@ export interface SocialPost {
   decidedBy: string | null
   decidedAt: string | null
   publishedAt: string | null
+  publishResults: Record<string, PlatformResult>
+  publishAttempts: number
+  lastAttemptAt: string | null
   media: { name: string; contentType: string; size: number }[]
 }
 
@@ -66,6 +70,9 @@ function toPost(r: Record<string, unknown>): SocialPost {
     decidedBy: (r.decided_by as string | null) ?? null,
     decidedAt: iso(r.decided_at),
     publishedAt: iso(r.published_at),
+    publishResults: (r.publish_results as Record<string, PlatformResult>) ?? {},
+    publishAttempts: Number(r.publish_attempts ?? 0),
+    lastAttemptAt: iso(r.last_attempt_at),
     media: (r.media as SocialPost["media"]) ?? [],
   }
 }
@@ -239,4 +246,55 @@ export async function postsForLinks(): Promise<LinkPost[]> {
     hospital: r.hospital,
     title: ((r.slides as Slide[])?.[0]?.title as string) ?? r.id,
   }))
+}
+
+// ---- settings --------------------------------------------------------------
+
+export async function getSettings(): Promise<Settings> {
+  const { rows } = await query("select value from public.social_settings where key = 'publishing'")
+  return parseSettings(rows[0]?.value) ?? DEFAULT_SETTINGS
+}
+
+export async function saveSettings(s: Settings, by: string): Promise<void> {
+  await query(
+    `insert into public.social_settings (key, value, updated_by, updated_at) values ('publishing', $1, $2, now())
+     on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
+    [JSON.stringify(s), by],
+  )
+}
+
+// Posts automatic posting may act on: approved or waiting, and due within
+// the day just gone.
+export async function duePosts(now: Date): Promise<SocialPost[]> {
+  const { rows } = await query(
+    `${SELECT} where p.status in ('approved','needs-review') and p.scheduled_at <= $1 and p.scheduled_at > $1::timestamptz - interval '1 day'
+     order by p.scheduled_at`,
+    [now.toISOString()],
+  )
+  return rows.map(toPost)
+}
+
+// What one round of sending did to a post.
+export async function recordPublishing(
+  id: string,
+  update: { results: Record<string, PlatformResult>; approvedBy?: string; published: boolean; attempted: boolean },
+): Promise<void> {
+  await query(
+    `update public.social_posts set
+       publish_results = $2,
+       publish_attempts = publish_attempts + case when $3 then 1 else 0 end,
+       last_attempt_at = case when $3 then now() else last_attempt_at end,
+       status = case when $4 then 'published' when $5::text is not null and status = 'needs-review' then 'approved' else status end,
+       decided_by = case when $5::text is not null and status = 'needs-review' then $5 else decided_by end,
+       decided_at = case when $5::text is not null and status = 'needs-review' then now() else decided_at end,
+       published_at = case when $4 and published_at is null then now() else published_at end,
+       updated_at = now()
+     where id = $1`,
+    [id, JSON.stringify(update.results), update.attempted, update.published, update.approvedBy ?? null],
+  )
+}
+
+// A person asks for another go after automatic posting gave up.
+export async function resetAttempts(id: string): Promise<void> {
+  await query("update public.social_posts set publish_attempts = 0, updated_at = now() where id = $1", [id])
 }

@@ -49,7 +49,7 @@ export function useAdmin<T>(path: string | null) {
   return { data, error, loading, reload }
 }
 
-export async function adminSend<T = { ok: boolean }>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+export async function adminSend<T = { ok: boolean }>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },

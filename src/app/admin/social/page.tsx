@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import SocialView from "@/components/admin/views/SocialView"
+import SocialView from "@/components/admin/views/social/SocialView"
 import RequirePermission from "@/components/admin/RequirePermission"
 
 export const metadata: Metadata = { title: "Social posts · Back office" }

@@ -62,6 +62,8 @@ export const PERMISSIONS = {
   "data.purge": "admin",
   "pipeline.run": "admin",
   "social.generate": "admin",
+  // Whether approved posts go out by themselves, and where.
+  "social.settings": "admin",
   // Hospitals that pay for an Official listing: who they are, what they pay
   // and when they renew, and approving the sign-ups whose email did not
   // prove they work there.

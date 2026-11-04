@@ -5,55 +5,83 @@ are drafted each week from the same venue data the app and the hospital
 pages use, and managed in the back office under **Social** (`/admin/social`).
 Nothing is posted automatically: a person approves every post.
 
-## The week, from the back office
+## The back office
 
-1. **Drafts arrive.** Every Wednesday the *Social drafts* workflow
-   (`.github/workflows/social.yml`) drafts the week after: it records the
-   demo videos from the live site, draws the images, writes the captions and
-   puts them in the back office. An admin can also press **Draft a week** to
-   draft any week now (about ten minutes).
-2. **Review.** Each post shows its video or images, its caption per platform,
-   what the checks found, and every fact with the map entry it came from.
-   Editors can change a caption; saving checks it again, and a caption that
-   breaks a rule blocks the post until it is fixed. **Approve** or **Reject**.
-3. **Schedule.** **Export schedule** downloads the approved posts as a CSV
-   (date, UK time, platform, caption, media, link). Download each post's
-   video or images from its card and load them into the scheduler (Metricool,
-   Buffer or the platforms' own).
-4. **Mark published** once a post is live.
-5. **See what worked.** Each post shows the visits its links brought, per
-   platform; the totals are at the top.
+**Social** (`/admin/social`) has three tabs.
 
-Drafting the same week again replaces only undecided drafts: an approved,
-rejected or published post is never touched.
+- **Posts.** The week's posts, by day. Arrows or the week menu move between
+  weeks; the chips filter by status. **Start reviewing** opens the first post
+  that needs a decision. A post opens in a panel with its video or images,
+  the checks, the caption per platform (editable: saving checks it again,
+  and a caption that breaks a rule blocks the post), how far publishing got
+  on each platform, and its facts and sources. **Approve** moves straight on
+  to the next post to review; Previous and Next go through the week.
+  **Export schedule** downloads the approved posts for a scheduler.
+- **Results.** Visits each post's links brought, per platform, and the
+  profile links.
+- **Settings.** How posts go out, the platforms, the setup checklist, the
+  profile links for each bio, and the weekly drafting.
 
-**Profile links.** The Social page lists one link per platform for its bio
-(`/links?utm_source=<platform>&utm_medium=social&utm_campaign=bio`). It opens
-`/links`: the hospitals in this week's approved posts, the app, and the way
-in for hospitals.
+Every Wednesday the *Social drafts* workflow drafts the week after; an admin
+can also press **Draft a week**. Drafting a week again replaces only
+undecided drafts: a decided post is never touched.
+
+## Automatic posting
+
+Chosen under Settings, How posts go out:
+
+| Mode | What happens |
+| --- | --- |
+| Manual (default) | Nothing is posted for you. Export the schedule, post, then **Mark published**. |
+| Auto-post approved posts | Every approved post goes out by itself at its time, to the platforms ticked. Unapprove it before then and it stays put. |
+| Autopilot | As auto, and a draft whose checks found nothing at all is approved by itself when its time comes. Anything with a warning waits for a person; anything blocked never goes. |
+
+Posts go out through [Ayrshare](https://www.ayrshare.com), one service
+already approved to post to Instagram, TikTok, YouTube, Facebook and LinkedIn
+(each platform's own API needs a separate app review). Every quarter of an
+hour the *Social posting* workflow asks the site to send what is due
+(`/api/social/dispatch`). Each platform's result (its link, or the reason it
+failed) shows on the post; a failed platform is tried three times, then waits
+for **Retry**. A post more than a day past its time is not sent late. **Post
+now** sends an approved post at once, in any mode.
+
+The service fetches the images and video from the site through links that
+are signed and expire after three days (`/api/social/media/…`).
+
+To set it up (the Settings tab shows which steps are done):
+
+1. Create an Ayrshare account, connect the five accounts there, and set its
+   API key as `AYRSHARE_API_KEY` on the host.
+2. Choose a long random secret and set it as `SOCIAL_CRON_SECRET` on the host
+   and as a GitHub repository secret.
+3. Choose Auto or Autopilot.
+
+The rules are `src/lib/social/autopost.ts`, tested in
+`scripts/social/test/autopost.test.mjs`; the sending is
+`src/lib/social/publisher.ts`.
 
 ### Who can do what
 
 | Role | Social |
 | --- | --- |
-| Viewer | See the posts and their visits |
-| Editor | Edit captions, approve, reject, reopen, mark published |
-| Admin | Draft a week |
+| Viewer | See the posts, their results and the settings |
+| Editor | Edit captions, approve, reject, reopen, post now, mark published |
+| Admin | Draft a week; change how posts go out |
 
 Every change is in the audit log.
 
-### Setting it up
+### Settings on the host
 
 - `DATABASE_URL`: already set for the site and as a repository secret
-  (world-data.yml uses it). The workflow publishes the drafts with it.
-- `GITHUB_DISPATCH_TOKEN` (on the host): lets **Draft a week** start the
+  (world-data.yml uses it). The drafting workflow publishes with it.
+- `GITHUB_DISPATCH_TOKEN` (optional): lets **Draft a week** start the
   workflow. Without it the button links to the workflow on GitHub.
-- `ANTHROPIC_API_KEY` (repository secret, optional): lets a drafted week's
-  captions be written by Claude.
-- `FINDWAY_SITE_URL` (repository variable, optional): the site the posts link
-  to and the demos are recorded from, when it is not https://findway.ai.
-- `NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN` (on the host, optional): from App
-  Store Connect, so App Store links carry the post as a campaign.
+- `AYRSHARE_API_KEY` and `SOCIAL_CRON_SECRET` (optional): automatic posting.
+- `ANTHROPIC_API_KEY` (repository secret, optional): captions written by Claude.
+- `FINDWAY_SITE_URL` (repository variable, optional): when the site is not
+  https://findway.ai.
+- `NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN` (optional): App Store links carry
+  the post as a campaign.
 
 ## The week's posts
 
@@ -147,4 +175,5 @@ the street map behind the floor plan stays blank.
 `db/migrations/0010_social.sql` (applied by the app on first use):
 `social_posts` (the drafts and decisions), `social_media` (their images and
 video, served to staff only by `/api/admin/social/media/…`) and
-`social_visits` (the daily counts).
+`social_visits` (the daily counts) and `social_settings` (the publishing
+mode and platforms).
