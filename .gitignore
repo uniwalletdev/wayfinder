@@ -90,3 +90,7 @@ next-env.d.ts
 # rather than committed: hundreds of megabytes across the world, refreshed monthly.
 /public/world/
 /public/floorplans/osm/
+
+# Social drafts: rendered by scripts/social/week.mjs (images, videos, review
+# sheet) and rebuilt from the venue data on every run.
+/content/social/

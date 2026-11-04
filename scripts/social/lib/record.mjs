@@ -1,0 +1,137 @@
+// Records a demo walk in the real app, then makes the post's video: a title
+// card, the recording, and an end card, as a 1080 x 1920 MP4 the platforms
+// all accept. The walk is what a poster's QR code opens (src/lib/share-link.ts):
+// the hospital, the destination, and the visitor standing at the entrance.
+//
+// Needs the app running somewhere (APP_URL, `npm run dev` by default) and
+// ffmpeg on the PATH for the MP4; without ffmpeg the raw recording is kept.
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+// Guidance would send its walk to the database as a corridor trace, and a
+// search miss would be logged: neither is real data (as in store-screenshots).
+const NEVER_SEND = /\/api\/(signals|search-misses)\b/
+
+export function hasFfmpeg() {
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" })
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function clickIfThere(page, locator, wait = 0) {
+  try {
+    const el = locator.first()
+    if ((await el.isVisible({ timeout: 4000 })) && (await el.isEnabled())) {
+      await el.click({ timeout: 3000 })
+      if (wait) await page.waitForTimeout(wait)
+      return true
+    }
+  } catch {
+    /* not on this screen */
+  }
+  return false
+}
+
+// Captures what the page draws, at full phone resolution, as timed frames.
+// Playwright's own recorder writes CSS pixels, so a 2x phone came out as a
+// quarter-size picture in a grey frame; the DevTools screencast sends device
+// pixels.
+async function screencast(page, dir) {
+  const cdp = await page.context().newCDPSession(page)
+  const frames = []
+  cdp.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
+    const file = join(dir, `f${String(frames.length).padStart(5, "0")}.jpg`)
+    writeFileSync(file, Buffer.from(data, "base64"))
+    frames.push({ file, t: metadata.timestamp })
+    await cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {})
+  })
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 })
+  return async () => {
+    const end = Date.now() / 1000
+    await cdp.send("Page.stopScreencast").catch(() => {})
+    return { frames, end }
+  }
+}
+
+// ffmpeg's concat list: each frame held until the next one arrived (the
+// screencast only sends a frame when something changed).
+// Frames can arrive faster than the video's 30 a second; the extras are
+// dropped rather than each held for a thirtieth, which slowed the walk down.
+function frameList(all, end, file) {
+  const frames = []
+  for (const f of all) if (!frames.length || f.t - frames[frames.length - 1].t >= 1 / 30) frames.push(f)
+  const lines = ["ffconcat version 1.0"]
+  frames.forEach((f, i) => {
+    const next = i + 1 < frames.length ? frames[i + 1].t : Math.max(end, f.t + 1 / 30)
+    lines.push(`file '${f.file}'`, `duration ${(next - f.t).toFixed(4)}`)
+  })
+  lines.push(`file '${frames[frames.length - 1].file}'`)
+  writeFileSync(file, lines.join("\n"))
+  return file
+}
+
+// Records the walk; returns the frame list for makeVideo.
+export async function recordWalk(browser, { appUrl, demo, start, dir }) {
+  const tmp = mkdtempSync(join(dir, ".rec-"))
+  const context = await browser.newContext({
+    viewport: { width: 540, height: 960 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    locale: "en-GB",
+    colorScheme: "light",
+    geolocation: { latitude: start.lat, longitude: start.lng, accuracy: 5 },
+    permissions: ["geolocation"],
+  })
+  await context.route(NEVER_SEND, (route) => route.fulfill({ status: 204, body: "" }))
+  const page = await context.newPage()
+  const problems = []
+  page.on("pageerror", (e) => problems.push(e.message))
+  let frames = []
+  let end = 0
+  try {
+    await page.goto(new URL(demo.url, appUrl).href, { waitUntil: "networkidle", timeout: 90_000 })
+    // The development server's own badge is not part of the app.
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" }).catch(() => {})
+    const stop = await screencast(page, tmp)
+    await page.waitForTimeout(3500) // the route draws and the map settles
+    if (!(await clickIfThere(page, page.getByRole("button", { name: /^Start/ }), 4000))) problems.push("no Start button")
+    // Step through the instructions so the video shows guidance moving.
+    for (let i = 0; i < 4; i++) {
+      if (!(await clickIfThere(page, page.getByRole("button", { name: /^Next/i }), 2400))) break
+    }
+    await page.waitForTimeout(2000)
+    ;({ frames, end } = await stop())
+  } finally {
+    await context.close()
+  }
+  if (frames.length < 2) {
+    rmSync(tmp, { recursive: true, force: true })
+    return { walk: null, problems: [...problems, "nothing was recorded"] }
+  }
+  return { walk: frameList(frames, end, join(tmp, "frames.txt")), tmp, problems }
+}
+
+// Title card, walk, end card -> video.mp4 (H.264, 30 fps, 1080 x 1920).
+export function makeVideo({ dir, titleCard, walk, endCard, seconds = 2.5 }) {
+  const out = join(dir, "video.mp4")
+  const v = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=#0A1626,setsar=1,fps=30,format=yuv420p"
+  execFileSync(
+    "ffmpeg",
+    [
+      "-loglevel", "error", "-y",
+      "-loop", "1", "-t", String(seconds), "-i", join(dir, titleCard),
+      "-f", "concat", "-safe", "0", "-i", walk,
+      "-loop", "1", "-t", String(seconds + 0.5), "-i", join(dir, endCard),
+      "-filter_complex", `[0:v]${v}[a];[1:v]${v}[b];[2:v]${v}[c];[a][b][c]concat=n=3:v=1:a=0[out]`,
+      "-map", "[out]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-movflags", "+faststart",
+      out,
+    ],
+    { stdio: "inherit" },
+  )
+  return out
+}

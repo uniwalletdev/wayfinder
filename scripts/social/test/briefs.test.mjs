@@ -1,0 +1,131 @@
+// Checks the social drafts (scripts/social/lib): which hospitals may appear,
+// that every post says only what the map holds and carries its source, that
+// the rules stop the claims a healthcare brand must not make, and that the
+// week's schedule and the Claude rewrite keep to them.
+//
+// Run: node scripts/social/test/briefs.test.mjs
+import { register } from "node:module"
+import { fileURLToPath } from "node:url"
+
+register(new URL("../../lib-test/ts-hooks.mjs", import.meta.url), import.meta.url)
+
+const { SEED_VENUES } = await import(fileURLToPath(new URL("../../../src/lib/venues/index.ts", import.meta.url)))
+const B = await import("../lib/briefs.mjs")
+const { checkBrief } = await import("../lib/checks.mjs")
+const { scheduleWeek, scheduleCsv } = await import("../lib/schedule.mjs")
+const { rewriteCaptions } = await import("../lib/copy.mjs")
+const { group, check, report } = await import("../../nhs/test/harness.mjs")
+
+const SITE = "https://findway.ai"
+const WEEK = "2026-11-09"
+const venue = (id) => SEED_VENUES.find((v) => v.id === id)
+const week = (w = WEEK) => B.weekOfBriefs(SEED_VENUES, { week: w, siteUrl: SITE })
+const briefs = week()
+const allText = (b) => [b.body, ...Object.values(b.captions), ...b.slides.flatMap((s) => [s.eyebrow, s.title, s.sub]), ...(b.script ?? [])].filter(Boolean).join("\n")
+
+group("which hospitals may appear")
+check("GOSH is verified", B.hospitalTier(venue("gosh")) === "verified")
+check("a hand-drawn venue is hand-built", B.hospitalTier(venue("qeh-woolwich")) === "hand-built")
+const generated = SEED_VENUES.find((v) => /not been checked by eye/.test(v.accessibility?.notes ?? ""))
+check("a generated venue placed automatically is unchecked", generated && B.hospitalTier(generated) === "unchecked")
+const eligible = B.hospitalsForSocial(SEED_VENUES)
+check("unchecked hospitals are left out by default", eligible.length > 0 && eligible.every((p) => p.tier !== "unchecked"))
+check("verified hospitals come first", eligible[0].tier === "verified")
+check("--include-unchecked lets them in", B.hospitalsForSocial(SEED_VENUES, { includeUnchecked: true }).some((p) => p.tier === "unchecked"))
+check("a site being rebuilt is flagged", B.siteIsChanging(venue("st-marys-paddington")))
+
+group("a week of drafts")
+const count = (f) => briefs.filter((b) => b.format === f).length
+check("8 drafts", briefs.length === 8, `${briefs.length}`)
+check("3 demos, 1 where-is, 1 first-visit, 1 step-free, 2 for hospitals",
+  count("demo") === 3 && count("where-is") === 1 && count("first-visit") === 1 && count("step-free") === 1 && count("for-hospitals") === 2)
+check("ids are unique", new Set(briefs.map((b) => b.id)).size === briefs.length)
+check("nothing is blocked", briefs.every((b) => b.status === "needs-review"), briefs.filter((b) => b.status === "blocked").map((b) => b.id).join(", "))
+check("no draft is marked approved", briefs.every((b) => b.status !== "approved"))
+check("every fact has a source", briefs.every((b) => b.facts.length && b.facts.every((f) => f.source)))
+check("no unchecked hospital", briefs.every((b) => b.hospital?.tier !== "unchecked"))
+check("the same week gives the same drafts", JSON.stringify(week()) === JSON.stringify(briefs))
+const demosOf = (w) => week(w).filter((b) => b.format === "demo").map((b) => b.hospital.id)
+check("next week's demos are other hospitals", demosOf("2026-11-16").every((id) => !demosOf(WEEK).includes(id)))
+check("every visitor post tells people to follow the signs", briefs.filter((b) => b.audience === "visitors").every((b) => /follow the hospital's signs/i.test(b.body)))
+
+group("what posts say about places")
+for (const b of briefs) {
+  for (const s of b.slides.filter((s) => s.kind === "place")) {
+    const w = venue(b.hospital.id).waypoints.find((x) => x.name === s.title)
+    check(`${b.id}: "${s.title}" is a place on the map`, !!w)
+  }
+}
+check("no emergency or sensitive place is featured", briefs.every((b) => !/\b(A&E|emergency|mortuary|bereavement|delivery suite|intensive care)\b/i.test(b.slides.map((s) => s.title).join(" ") + (b.demo?.to ?? ""))))
+check("A&E counts as sensitive", B.isSensitive({ name: "Emergency Department (A&E)" }) && B.isSensitive({ name: "Eye A&E department" }))
+check("a pharmacy does not", !B.isSensitive({ name: "Pharmacy" }))
+const gosh = venue("gosh")
+const start = B.startingPoint(gosh)
+check("GOSH demos start at the main entrance", /main entrance/i.test(start.waypoint.name))
+const to = B.demoDestination(gosh, start)
+check("GOSH demo goes somewhere everyday, with a plain name", to && !B.isSensitive(to) && !/[\/;]/.test(to.name), to?.name)
+check("demo links are what a poster's QR carries", briefs.filter((b) => b.format === "demo").every((b) => /^\/navigate\?venue=[^&]+&to=[^&]+&floor=-?\d+&lat=[-\d.]+&lng=[-\d.]+$/.test(b.demo.url)))
+check("step-free posts quote the hospital's own notes", briefs.filter((b) => b.format === "step-free").every((b) => b.facts.some((f) => f.source.field === "accessibility.notes")))
+check("step-free is never drafted for an unchecked map", B.stepFreeBrief({ venue: generated, slug: "x", tier: "unchecked" }, { siteUrl: SITE, week: WEEK }) === null)
+
+group("links")
+for (const b of briefs.slice(0, 3)) {
+  for (const p of b.platforms) {
+    const u = new URL(b.links[p])
+    check(`${b.id} ${p}: tagged with its source and post`, u.origin === SITE && u.searchParams.get("utm_source") === p && u.searchParams.get("utm_medium") === "social" && u.searchParams.get("utm_campaign") === b.id)
+  }
+}
+check("Instagram and TikTok captions say link in bio", briefs.every((b) => ["instagram", "tiktok"].filter((p) => b.platforms.includes(p)).every((p) => /Link in bio\./.test(b.captions[p]))))
+check("other captions carry their own link", briefs.every((b) => b.platforms.filter((p) => !["instagram", "tiktok"].includes(p)).every((p) => b.captions[p].includes(b.links[p]))))
+check("LinkedIn gets three hashtags at most", briefs.filter((b) => b.captions.linkedin).every((b) => (b.captions.linkedin.match(/#\w+/g) ?? []).length <= 3))
+check("for-hospitals posts link to the for-hospitals page", briefs.filter((b) => b.format === "for-hospitals").every((b) => new URL(b.links.linkedin).pathname === "/for-hospitals"))
+
+group("the rules")
+const sample = briefs.find((b) => b.format === "where-is")
+const withText = (text) => checkBrief({ ...sample, body: text, captions: {} })
+const blocks = (text, id) => withText(text).some((c) => c.level === "block" && c.id === id)
+check("NHS endorsement is blocked", blocks("The NHS-approved hospital app", "nhs-endorsement"))
+check("an NHS app is blocked", blocks("The official NHS app for finding wards", "nhs-app"))
+check("a partnership claim is blocked", blocks("Built in partnership with the trust", "partnership"))
+check("medical advice is blocked", blocks("Not sure about your symptoms? Ask Findway", "medical-advice"))
+check("real-time is blocked", blocks("Real-time directions and live wait times", "overpromise"))
+check("never get lost is blocked", blocks("You'll never get lost again", "overpromise"))
+check("a superlative is a warning, not a block", withText("The best way in").some((c) => c.id === "superlative" && c.level === "warn") && !withText("The best way in").some((c) => c.level === "block"))
+check("Findway's own Official listing is allowed", !withText("Make your hospital Official on Findway").some((c) => c.level === "block"))
+const utc = { ...sample, facts: [{ text: "Urgent Treatment Centre: Ground Floor", source: { venue: "x", waypoint: "utc" } }], body: "Find the Urgent Treatment Centre", captions: {} }
+check("a place called a Treatment Centre is not medical advice", !checkBrief(utc).some((c) => c.id === "medical-advice"))
+check("the same word outside a place name is", checkBrief({ ...utc, body: "Find the Urgent Treatment Centre for treatment" }).some((c) => c.id === "medical-advice"))
+check("a fact with no source is blocked", checkBrief({ ...sample, facts: [{ text: "x" }] }).some((c) => c.id === "untraced-fact"))
+check("an unchecked map is blocked", checkBrief({ ...sample, hospital: { ...sample.hospital, tier: "unchecked" } }).some((c) => c.id === "unchecked-map"))
+check("no draft says anything the rules block", briefs.every((b) => !checkBrief(b).some((c) => c.level === "block")))
+check("no draft mentions the NHS at all", briefs.every((b) => !/\bNHS\b/.test(allText(b))))
+
+group("schedule")
+const scheduled = scheduleWeek(briefs, WEEK)
+check("every post is in its week", scheduled.every((b) => b.when.date >= "2026-11-09" && b.when.date <= "2026-11-15"))
+check("UK time", scheduled.every((b) => b.when.timezone === "Europe/London"))
+check("no two posts at the same minute", new Set(scheduled.map((b) => `${b.when.date} ${b.when.time}`)).size === scheduled.length)
+check("hospital posts go out before work", scheduled.filter((b) => b.format === "for-hospitals").every((b) => b.when.time < "09:00"))
+const csv = scheduleCsv(scheduled.map((b) => ({ ...b, media: {} })), "/tmp")
+const rows = csv.trim().split(/\n(?=")/)
+check("one row per post per platform, plus the header", rows.length === 1 + scheduled.reduce((n, b) => n + b.platforms.length, 0), `${rows.length}`)
+check("quotes in captions are escaped", scheduleCsv([{ ...scheduled[0], media: {}, captions: Object.fromEntries(scheduled[0].platforms.map((p) => [p, 'say "hi"'])) }], "/tmp").includes('"say ""hi"""'))
+
+group("the Claude rewrite")
+const demo = briefs.find((b) => b.format === "demo")
+const answer = (captions, stop = "end_turn") => ({
+  beta: { messages: { create: async () => ({ stop_reason: stop, content: [{ type: "text", text: JSON.stringify({ captions }) }] }) } },
+})
+const good = Object.fromEntries(demo.platforms.map((p) => [p, `Lost at ${demo.hospital.name}? ${demo.links[p]} Follow the hospital's signs and ask staff on the day.`]))
+const ok = await rewriteCaptions(demo, answer(good))
+check("a clean rewrite is used", ok.ok && ok.captions.youtube === good.youtube)
+const nhs = await rewriteCaptions(demo, answer({ ...good, facebook: `The NHS-approved way in. ${demo.links.facebook}` }))
+check("a rewrite that breaks a rule is not used", !nhs.ok && /nhs-endorsement/.test(nhs.reason))
+const nolink = await rewriteCaptions(demo, answer({ ...good, youtube: "Lost? Try Findway." }))
+check("a rewrite that drops the tracked link is not used", !nolink.ok && /link/.test(nolink.reason))
+const missing = await rewriteCaptions(demo, answer({ tiktok: good.tiktok }))
+check("a rewrite missing a platform is not used", !missing.ok && /no caption/.test(missing.reason))
+const refused = await rewriteCaptions(demo, answer(good, "refusal"))
+check("a declined request keeps the template", !refused.ok && /declined/.test(refused.reason))
+
+report()
