@@ -83,14 +83,21 @@ export const SCOPES: Record<Provider, string[]> = {
 // Posting as a company Page needs LinkedIn's approval and its own scope.
 export const linkedinScopes = (organisation: boolean) => (organisation ? [...SCOPES.linkedin, "w_organization_social"] : SCOPES.linkedin)
 
-export function authorizeUrl(provider: Provider, o: { clientId: string; redirectUri: string; state: string; linkedinOrganisation?: boolean; env?: Record<string, string | undefined> }): string {
+export function authorizeUrl(
+  provider: Provider,
+  o: { clientId: string; redirectUri: string; state: string; linkedinOrganisation?: boolean; metaConfigId?: string; env?: Record<string, string | undefined> },
+): string {
   const h = (n: Host) => host(n, o.env)
   let u: URL
   switch (provider) {
     case "meta":
       u = new URL(`${h("facebook")}/${GRAPH_VERSION}/dialog/oauth`)
       u.searchParams.set("client_id", o.clientId)
-      u.searchParams.set("scope", SCOPES.meta.join(","))
+      // Facebook Login for Business takes the permissions from a saved
+      // configuration (config_id), and rejects a plain scope list with
+      // "Invalid Scopes". Without a configuration, the list is sent as before.
+      if (o.metaConfigId) u.searchParams.set("config_id", o.metaConfigId)
+      else u.searchParams.set("scope", SCOPES.meta.join(","))
       u.searchParams.set("response_type", "code")
       break
     case "youtube":

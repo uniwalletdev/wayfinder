@@ -28,6 +28,7 @@ const SETUP: Record<string, { steps: string[]; review: string | null }> = {
     steps: [
       "Make @findwaymap a professional (Business) account and link it to the Findway Map Facebook Page.",
       "At developers.facebook.com, create an app (type Business) and add the Instagram and Facebook Login for Business products.",
+      "In Facebook Login for Business, create a configuration with the permissions pages_show_list, pages_read_engagement, pages_manage_posts, business_management, instagram_basic and instagram_content_publish. Copy its configuration ID into META_LOGIN_CONFIG_ID.",
       "In Facebook Login settings, add the redirect address below as a valid OAuth redirect URI.",
       "Copy the App ID and App Secret into META_APP_ID and META_APP_SECRET on the host, and redeploy.",
     ],

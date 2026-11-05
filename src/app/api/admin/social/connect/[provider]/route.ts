@@ -30,6 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
       redirectUri: redirectUri(siteUrl().origin, provider),
       state,
       linkedinOrganisation: !!process.env.LINKEDIN_ORGANIZATION_ID?.trim(),
+      metaConfigId: process.env.META_LOGIN_CONFIG_ID?.trim() || undefined,
     }),
   )
   res.cookies.set(STATE_COOKIE, stateCookie(provider, state, secret), {
