@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-10-05T04:31:17.036Z",
+ "generatedAt": "2026-11-05T04:30:19.265Z",
  "built": [
   {
    "id": "osm-us-r12130441",
@@ -213,6 +213,12 @@
   }
  ],
  "refused": [
+  {
+   "id": "osm-ph-r16640727",
+   "country": "PH",
+   "name": "Cavite East Asia Medical Center",
+   "reason": "1 named places"
+  },
   {
    "id": "osm-at-r2764083",
    "country": "AT",
