@@ -63,6 +63,9 @@ export interface ProviderStatus {
   provider: Provider
   name: string
   platforms: string[]
+  // The platforms that can be posted to now: a connection can leave one out
+  // (Instagram, when no account is linked to the Facebook Page).
+  ready: string[]
   // The app's id and secret are set on the host.
   appReady: boolean
   missing: string[]
@@ -87,13 +90,22 @@ async function stored(p: Provider): Promise<Stored | null> {
 export async function statuses(): Promise<ProviderStatus[]> {
   const { rows } = await query("select key, value from public.social_settings where key like 'account:%'")
   const byKey = new Map(rows.map((r) => [r.key as string, r.value as Stored]))
-  return PROVIDERS.map((p) => {
+  const out: ProviderStatus[] = []
+  for (const p of PROVIDERS) {
     const s = byKey.get(`account:${p}`) ?? null
     const readable = s && secretOk(secret()) ? unseal(s.sealed, secret()) !== null : false
-    return {
+    // Meta's sign-in can succeed without an Instagram account coming back
+    // (none linked to the Page): only the Facebook Page can be posted to then.
+    let ready: string[] = readable ? [...PROVIDER_INFO[p].platforms] : []
+    if (readable && p === "meta") {
+      const t = await tokens("meta")
+      if (!t?.igUserId) ready = ready.filter((x) => x !== "instagram")
+    }
+    out.push({
       provider: p,
       name: PROVIDER_INFO[p].name,
       platforms: PROVIDER_INFO[p].platforms,
+      ready,
       appReady: appConfigured(p),
       missing: PROVIDER_INFO[p].env.filter((n) => !env(n)),
       connected: !!s && readable,
@@ -105,24 +117,14 @@ export async function statuses(): Promise<ProviderStatus[]> {
       problem: s && !readable ? "The stored connection cannot be read (SOCIAL_SECRET changed?). Connect again." : null,
       redirectUri: redirectUri(siteUrl().origin, p),
       console: PROVIDER_INFO[p].console,
-    }
-  })
+    })
+  }
+  return out
 }
 
 // The platforms that can be posted to now.
 export async function connectedPlatforms(): Promise<Set<string>> {
-  const out = new Set<string>()
-  for (const s of await statuses()) {
-    if (!s.connected) continue
-    for (const pl of s.platforms) {
-      if (pl === "instagram") {
-        const t = await tokens("meta")
-        if (!t?.igUserId) continue
-      }
-      out.add(pl)
-    }
-  }
-  return out
+  return new Set((await statuses()).flatMap((s) => s.ready))
 }
 
 export async function tokens<P extends Provider>(p: P): Promise<TokensOf[P] | null> {

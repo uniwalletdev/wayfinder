@@ -80,7 +80,7 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null)
   const dirty = mode !== data.settings.mode || platforms.join() !== data.settings.platforms.join()
-  const connected = new Set(data.secret ? data.accounts.filter((a) => a.connected).flatMap((a) => a.platforms) : [])
+  const connected = new Set(data.secret ? data.accounts.flatMap((a) => a.ready) : [])
   const site = typeof window === "undefined" ? "" : window.location.origin
 
   // Back from a platform's sign-in.
@@ -300,6 +300,12 @@ function AccountRow({ a, canEdit, onDisconnect }: { a: ProviderStatus; canEdit: 
                   Connected by {a.connectedBy} {fmtAgo(a.connectedAt)}
                   {a.expiresAt && <span className={a.expiresSoon ? "font-semibold text-amber-700" : ""}> · reconnect by {fmtDate(a.expiresAt, false)}</span>}
                 </span>
+                {a.platforms.some((p) => !a.ready.includes(p)) && (
+                  <span className="mt-1 block text-[12.5px] font-medium text-amber-800">
+                    Not ready: {a.platforms.filter((p) => !a.ready.includes(p)).map((p) => PLATFORM_LABELS[p] ?? p).join(", ")}.{" "}
+                    {a.provider === "meta" ? "No Instagram account came back with this Page: link @findwaymap to the Page, then Reconnect and tick it when Facebook asks." : ""}
+                  </span>
+                )}
               </p>
             ) : a.problem ? (
               <p className="text-[13px] text-red-700">{a.problem}</p>

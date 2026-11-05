@@ -30,7 +30,7 @@ export interface SettingsData {
 
 // The platforms that can be posted to from here now.
 export const connectedPlatforms = (d: SettingsData | null) =>
-  new Set(d && d.secret ? d.accounts.filter((a) => a.connected).flatMap((a) => a.platforms) : [])
+  new Set(d && d.secret ? d.accounts.flatMap((a) => a.ready) : [])
 
 export const FORMAT_LABELS: Record<string, string> = {
   demo: "Demo video",
