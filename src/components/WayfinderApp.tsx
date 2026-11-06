@@ -58,6 +58,7 @@ import { loadHiddenPlaces, saveHiddenPlaces } from "@/lib/hidden-places"
 import { useDeviceHeading } from "@/lib/use-heading"
 import { usePedestrianPosition } from "@/lib/use-pedestrian-position"
 import { useTrailRecorder } from "@/lib/use-trail-recorder"
+import { motionNeedsPermission, motionRefused } from "@/lib/motion-permission"
 import { useArSupport } from "@/lib/use-ar-support"
 import { fetchServerVenues, createServerVenue, addServerWaypoints, deleteServerVenue, ownsVenue, isServerVenueId, type PublishRefusal } from "@/lib/venues-server"
 
@@ -188,6 +189,26 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     void enableHeading()
     void enableMotion()
   }, [enableHeading, enableMotion])
+
+  // Turn them on without waiting for Start: straight away where no permission
+  // is needed (Android, desktop) or it was already given, and otherwise on the
+  // first tap anywhere, which is all iOS asks for. The app's web view grants
+  // it without a prompt; Safari asks once.
+  useEffect(() => {
+    enableSensors()
+    if (!motionNeedsPermission()) return
+    const onTap = () => {
+      enableSensors()
+      if (motionRefused()) window.removeEventListener("pointerup", onTap, true)
+    }
+    const stopWhenOn = () => {
+      window.removeEventListener("pointerup", onTap, true)
+      window.removeEventListener("deviceorientation", stopWhenOn, true)
+    }
+    window.addEventListener("pointerup", onTap, true)
+    window.addEventListener("deviceorientation", stopWhenOn, true)
+    return stopWhenOn
+  }, [enableSensors])
 
   // The place currently being navigated. The user can switch between seed
   // venues and ones they create, or map a brand-new place. Everything below
