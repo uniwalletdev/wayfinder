@@ -8,7 +8,7 @@
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const CHALLENGE = ""
+const CHALLENGE = "t-WZ6neQhnurwitbio7gok00YS8VcO3HR471jwkCXAU"
 
 export function GET() {
   const token = (process.env.OPENAI_APPS_CHALLENGE ?? CHALLENGE).trim()
