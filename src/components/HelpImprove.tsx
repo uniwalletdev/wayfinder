@@ -5,7 +5,7 @@ import { X, Loader2 } from "lucide-react"
 import { sendFeedback, feedbackErrorText } from "@/lib/send-feedback"
 import { FEEDBACK_MESSAGE_MAX, RATINGS, RATING_TOPIC, isEmail, type Rating } from "@/lib/feedback"
 
-// "Help us improve": a round button in Findway's blue and teal on the map's
+// "Feedback": a round button in Findway's blue and teal on the map's
 // right-hand rail, with the logo's arrow in a speech bubble. Now and then
 // (after arriving, at most every few days) it springs open into a pill with a
 // note, then tucks back in. It opens a short form: a face says how the visit
@@ -67,9 +67,9 @@ export function HelpButton({ nudge, onOpen, onNudgeEnd }: { nudge: string | null
       <button
         type="button"
         onClick={onOpen}
-        aria-label="Help us improve"
+        aria-label="Feedback"
         className={`wf-help-btn wf-brand-grad flex h-[46px] items-center overflow-hidden rounded-full text-white transition-[width,padding] duration-300 ease-out active:scale-95 ${
-          open ? "w-[208px] gap-2.5 pl-1.5 pr-4" : "w-[46px] justify-center"
+          open ? "w-[176px] gap-2.5 pl-1.5 pr-4" : "w-[46px] justify-center"
         }`}
       >
         <span className={`flex flex-shrink-0 items-center justify-center rounded-full ${open ? "h-[34px] w-[34px] bg-white/20" : ""}`}>
@@ -77,7 +77,7 @@ export function HelpButton({ nudge, onOpen, onNudgeEnd }: { nudge: string | null
         </span>
         {open && (
           <span className="wf-rise whitespace-nowrap text-left leading-tight">
-            <b className="block text-[14.5px]">Help us improve</b>
+            <b className="block text-[14.5px]">Feedback</b>
             <span className="text-[11.5px] font-medium opacity-90">Takes 10 seconds</span>
           </span>
         )}
@@ -205,7 +205,7 @@ export function HelpSheet({
               </span>
               <div className="min-w-0 flex-1">
                 <h2 id="help-title" className="font-display text-[22px] font-bold text-wf-ink">
-                  Help us improve
+                  Feedback
                 </h2>
                 <p className="truncate text-[13.5px] text-wf-muted">{[venueName, context].filter(Boolean).join(" · ") || "How is Findway working for you?"}</p>
               </div>

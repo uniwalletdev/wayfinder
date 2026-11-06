@@ -358,7 +358,7 @@ html, body {
   font: 600 12px/1.2 var(--font-body), sans-serif; color: #b42318; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .wf-hpin-mapped b { color: #0a4fa6; }
 
-/* "Help us improve": Findway's blue-to-teal, a soft glow round the button,
+/* "Feedback": Findway's blue-to-teal, a soft glow round the button,
    a tooltip arrow, and a burst of route dots behind the thank-you tick. */
 .wf-brand-grad { background: linear-gradient(145deg, #1a73e0, #0a5dc2 45%, #0fb5ae); }
 .wf-help-btn { position: relative; box-shadow: 0 10px 24px rgba(10, 93, 194, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45); }

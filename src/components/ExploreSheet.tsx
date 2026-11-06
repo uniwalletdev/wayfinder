@@ -477,7 +477,7 @@ export default function ExploreSheet({
 
                 <nav aria-label="About Findway" className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-wf-muted">
                   <Link href="/support" className="hover:text-wf-primary">Help</Link>
-                  <button type="button" onClick={onFeedback} className="hover:text-wf-primary">Help us improve</button>
+                  <button type="button" onClick={onFeedback} className="hover:text-wf-primary">Feedback</button>
                   <Link href="/privacy" className="hover:text-wf-primary">Privacy</Link>
                   <Link href="/terms" className="hover:text-wf-primary">Terms</Link>
                 </nav>

@@ -82,7 +82,7 @@ export default function PrivacyPage() {
           The apps don&apos;t offer it.
         </li>
         <li>
-          <strong>Help us improve.</strong> If you tap a face, which one, and the hospital you were in; it is counted, not linked to you. If you
+          <strong>Feedback.</strong> If you tap a face, which one, and the hospital you were in; it is counted, not linked to you. If you
           also write a note, the note, the hospital and its floor, and your email if you give one, so the team can reply. Both are kept like
           support messages (below).
         </li>

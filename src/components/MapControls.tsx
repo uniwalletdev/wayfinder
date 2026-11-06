@@ -33,7 +33,7 @@ interface Props {
   currentBuilding: string | null
   destinationFloor: number | null
   // Anything else that belongs in the rail, after the re-centre button: the
-  // "Help us improve" button.
+  // "Feedback" button.
   extra?: React.ReactNode
 }
 

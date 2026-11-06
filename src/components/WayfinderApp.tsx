@@ -335,7 +335,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   }, [exploring])
   const [exploreSelected, setExploreSelected] = useState<VenueSummary | null>(null)
   const [exploreFocus, setExploreFocus] = useState<ExploreFocus | null>(null)
-  // "Help us improve": the note the button springs open with, and its form.
+  // "Feedback": the note the button springs open with, and its form.
   const [helpNudge, setHelpNudge] = useState<string | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
 
