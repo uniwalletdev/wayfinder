@@ -40,4 +40,15 @@ check("an account key", P.accountKey("user_2abc") === "a:user_2abc" && P.account
 const both = P.publisherKeys(id, "user_2abc")
 check("both keys together", both.device === key && both.account === "a:user_2abc")
 
+group("ratings from Help us improve")
+{
+  check("a rating is a support topic", F.isTopic("support", F.RATING_TOPIC))
+  check("but not a report reason", !F.isTopic("report", F.RATING_TOPIC))
+  check("not offered in the support form's list", !F.SUPPORT_TOPICS.some((t) => t.value === F.RATING_TOPIC))
+  check("four faces, worst to best", F.RATINGS.map((r) => r.value).join() === "lost,tricky,good,loved")
+  check("a face is a rating", F.isRating("good") && F.isRating("loved"))
+  check("anything else is not", !F.isRating("great") && !F.isRating("") && !F.isRating(3))
+  check("the new topics exist", F.isTopic("support", "route") && F.isTopic("support", "idea"))
+}
+
 report()

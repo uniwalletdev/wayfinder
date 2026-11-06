@@ -11,6 +11,7 @@ interface OverviewData {
   venues?: { total: number; public: number; unlisted: number; private: number; verified: number; newThisWeek: number }
   searches?: { openGroups: number; lastWeek: number }
   inbox?: { reports: number; messages: number }
+  ratings?: { lost: number; tricky: number; good: number; loved: number }
   signals?: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff?: number
   world?: { countries: number; hospitals: number; siteMaps: number; indoorMaps: number; lastPublished: string | null } | null
@@ -68,6 +69,20 @@ export default function OverviewView() {
                 )
               }
               tone={(data.inbox?.reports ?? 0) > 0 ? "attention" : "default"}
+            />
+            <Stat
+              label="Visitor ratings, 30 days"
+              value={(() => {
+                const r = data.ratings
+                const total = r ? r.lost + r.tricky + r.good + r.loved : 0
+                return total ? `${Math.round(((r!.good + r!.loved) / total) * 100)}% happy` : "—"
+              })()}
+              hint={
+                data.ratings
+                  ? `😍 ${data.ratings.loved} · 🙂 ${data.ratings.good} · 😕 ${data.ratings.tricky} · 😣 ${data.ratings.lost}`
+                  : "From the Help us improve button"
+              }
+              tone={data.ratings && data.ratings.lost + data.ratings.tricky > data.ratings.good + data.ratings.loved ? "attention" : "default"}
             />
             <Stat label="Navigation signals" value={fmtNumber(data.signals?.lastWeek)} hint={`this week · ${fmtNumber(data.signals?.devicesLastMonth)} devices in 30 days`} />
           </div>

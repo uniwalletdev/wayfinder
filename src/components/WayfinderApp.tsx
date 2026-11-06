@@ -29,7 +29,7 @@ import type { SurveyResult } from "@/components/SurveyMode"
 import type { UploadPlanResult } from "@/components/UploadPlanMode"
 import LeftPanel from "@/components/LeftPanel"
 import ExploreSheet, { type ExploreFocus } from "@/components/ExploreSheet"
-import { FeedbackBar, FeedbackSheet, feedbackDue, markFeedbackAsked } from "@/components/FeedbackPrompt"
+import { HelpButton, HelpSheet, helpNudgeDue, markHelpNudged } from "@/components/HelpImprove"
 import { addRecent, type PlaceRef } from "@/lib/places-memory"
 import { nearestHospitals, placeLine } from "@/lib/explore"
 import type { HospitalPin } from "@/components/FloorPlanMap"
@@ -335,9 +335,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   }, [exploring])
   const [exploreSelected, setExploreSelected] = useState<VenueSummary | null>(null)
   const [exploreFocus, setExploreFocus] = useState<ExploreFocus | null>(null)
-  // Feedback: the bar that slides up on arrival, and the form.
-  const [feedbackBar, setFeedbackBar] = useState<string | null>(null)
-  const [feedbackForm, setFeedbackForm] = useState(false)
+  // "Help us improve": the note the button springs open with, and its form.
+  const [helpNudge, setHelpNudge] = useState<string | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
 
   // "/" focuses the search field (desktop convention), unless the user is
   // already typing somewhere or another overlay is open.
@@ -1333,16 +1333,27 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     [allVenues]
   )
 
-  // Arriving asks, now and then, how it went (FeedbackPrompt).
+  // Now and then, without arriving anywhere: after a minute with the map
+  // open, at most every few days (shared with the arrival nudge below).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (!helpNudgeDue()) return
+      markHelpNudged()
+      setHelpNudge("How is Findway working for you? Your feedback makes these maps better for everyone 🧭")
+    }, 60_000)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Arriving asks, now and then, how it went (HelpImprove).
   const arrived =
     navState.isNavigating && !!navState.route && navState.route.steps.length > 0 && navState.currentStepIndex >= navState.route.steps.length - 1
   const [askedFor, setAskedFor] = useState<string | null>(null)
   const arrivalKey = arrived ? `${venue.id}:${navState.destination?.id ?? ""}` : null
   if (arrivalKey && arrivalKey !== askedFor) {
     setAskedFor(arrivalKey)
-    if (feedbackDue()) {
-      markFeedbackAsked()
-      setFeedbackBar("You have arrived 🎉")
+    if (helpNudgeDue()) {
+      markHelpNudged()
+      setHelpNudge("You've arrived 🎉 How was today? Your feedback makes these maps better for the next visitor 🧭")
     }
   }
 
@@ -1635,7 +1646,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             enableSensors()
             setOverlay("qr")
           }}
-          onFeedback={() => setFeedbackForm(true)}
+          onFeedback={() => setHelpOpen(true)}
         />
       ) : (
         <LeftPanel
@@ -1739,21 +1750,6 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           />
         )}
 
-        {feedbackBar && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-[60] flex justify-center lg:bottom-6">
-            <div className="w-full max-w-[440px]">
-              <FeedbackBar
-                title={feedbackBar}
-                onClose={() => setFeedbackBar(null)}
-                onDown={() => {
-                  setFeedbackBar(null)
-                  setFeedbackForm(true)
-                }}
-              />
-            </div>
-          </div>
-        )}
-
         {editingOfficial && (initialMode === "map" || movingPlace) && (
           <div className="pointer-events-none absolute inset-x-0 top-3 z-[45] flex justify-center px-4">
             <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-2xl bg-wf-ink/90 px-4 py-2.5 text-[13px] text-white shadow-lg">
@@ -1802,6 +1798,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           buildings={buildings}
           currentBuilding={currentBuilding}
           destinationFloor={navState.destination?.floor ?? null}
+          extra={<HelpButton nudge={helpNudge} onOpen={() => { setHelpNudge(null); setHelpOpen(true) }} onNudgeEnd={() => setHelpNudge(null)} />}
         />
       </div>
 
@@ -1933,12 +1930,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         <ShareDialog venue={venue} waypoint={navState.destination} onClose={() => setOverlay("none")} />
       )}
 
-      {feedbackForm && (
-        <FeedbackSheet
+      {helpOpen && (
+        <HelpSheet
           venueId={exploring ? undefined : venue.id}
           venueName={exploring ? undefined : venue.name}
           context={exploring ? undefined : floorLabel(navState.currentFloor, venue.floorNaming)}
-          onClose={() => setFeedbackForm(false)}
+          onClose={() => setHelpOpen(false)}
         />
       )}
     </div>
