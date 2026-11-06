@@ -37,7 +37,6 @@
     "termsOfServiceURL": "https://findway.ai/terms",
     "defaultPrompt": [
       "Where is the X-ray department at St George's Hospital?"
-    ],
-    "screenshots": []
+    ]
   }
 }
