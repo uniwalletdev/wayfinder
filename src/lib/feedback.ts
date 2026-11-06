@@ -31,7 +31,25 @@ export function topicsFor(kind: FeedbackKind): readonly { value: string; label: 
 }
 
 export function isTopic(kind: FeedbackKind, topic: unknown): topic is string {
+  if (kind === "support" && topic === RATING_TOPIC) return true
   return typeof topic === "string" && topicsFor(kind).some((t) => t.value === topic)
+}
+
+// How a visit went, from the "Help us improve" button: one tap on a face.
+// Stored as a support message with topic "rating" and the face's value as
+// the message, already resolved, so ratings are counted (back office
+// overview) without filling the Inbox.
+export const RATING_TOPIC = "rating"
+export const RATINGS = [
+  { value: "lost", label: "Lost", face: "😣" },
+  { value: "tricky", label: "Tricky", face: "😕" },
+  { value: "good", label: "Good", face: "🙂" },
+  { value: "loved", label: "Loved it", face: "😍" },
+] as const
+export type Rating = (typeof RATINGS)[number]["value"]
+
+export function isRating(value: unknown): value is Rating {
+  return typeof value === "string" && RATINGS.some((r) => r.value === value)
 }
 
 export function topicLabel(kind: FeedbackKind, topic: string): string {
