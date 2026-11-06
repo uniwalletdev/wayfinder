@@ -13,7 +13,7 @@
 // has. Run after the registry changes: `npm run nhs:catalog` (nhs:ingest does).
 //
 // Run: node scripts/nhs/generate-venue-catalog.mjs
-import { readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { register } from "node:module"
 import { fileURLToPath } from "node:url"
 import { loadVenues } from "../maps/lib/venue-source.mjs"
@@ -30,6 +30,27 @@ const NOT_MODULES = new Set(["index.ts", "core.ts", "catalog.ts", "catalog-data.
 // disk say where each one lives. Match the two by id.
 const { SEED_VENUES } = await import(fileURLToPath(new URL("index.ts", VENUE_DIR)))
 const { NHS_HOSPITAL_VENUES } = await import(fileURLToPath(new URL("nhs-hospitals.ts", VENUE_DIR)))
+const { previewOf, openingPlan } = await import(fileURLToPath(new URL("catalog.ts", VENUE_DIR)))
+const sharp = (await import("sharp")).default
+
+// A small thumbnail of each venue's opening plan for the cards in the map's
+// home sheet: some plans are 2 MB drawings, far too much for a card. Written
+// to public/venue-previews/<id>.webp, at twice the card's size.
+const PREVIEW_DIR = new URL("../../public/venue-previews/", import.meta.url)
+mkdirSync(PREVIEW_DIR, { recursive: true })
+async function thumbnail(v) {
+  const plan = openingPlan(v)
+  if (!plan || !plan.imageUrl.startsWith("/")) return null
+  const src = new URL(`../../public${plan.imageUrl}`, import.meta.url)
+  if (!existsSync(src)) return null
+  const out = new URL(`${v.id}.webp`, PREVIEW_DIR)
+  await sharp(fileURLToPath(src), { density: 72, limitInputPixels: false })
+    .resize(480, 240, { fit: "cover", position: "centre", background: "#ffffff" })
+    .flatten({ background: "#ffffff" })
+    .webp({ quality: 72 })
+    .toFile(fileURLToPath(out))
+  return `/venue-previews/${v.id}.webp`
+}
 const directoryIds = new Set(NHS_HOSPITAL_VENUES.map((v) => v.id))
 
 const moduleOf = new Map() // venue id -> { file, exportName }
@@ -63,7 +84,10 @@ for (const v of mapped) {
     ...(v.odsCode ? { odsCode: v.odsCode } : {}),
     ...(v.country ? { country: v.country } : {}),
     mapped: v.floorPlans.length > 0 || v.waypoints.length > 0,
+    ...previewOf(v),
   }
+  const preview = await thumbnail(v)
+  if (preview) summary.preview = preview
   summaries.push(`  ${JSON.stringify(summary)},`)
   loaders.push(`  ${JSON.stringify(v.id)}: () => import("./${mod.file}").then((m) => m.${mod.exportName}),`)
 }

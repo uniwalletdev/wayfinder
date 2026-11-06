@@ -16,6 +16,8 @@ export const REPORT_REASONS = [
 export const SUPPORT_TOPICS = [
   { value: "using", label: "Using the app" },
   { value: "map", label: "A map is wrong or missing" },
+  { value: "route", label: "A route was wrong" },
+  { value: "idea", label: "An idea" },
   { value: "privacy", label: "Privacy or my data" },
   { value: "accessibility", label: "Accessibility" },
   { value: "other", label: "Something else" },

@@ -1,5 +1,5 @@
 import type { Venue, VenueSummary } from "../types"
-import { DEFAULT_VENUE, slugify } from "./core"
+import { DEFAULT_VENUE, openingFloor, slugify } from "./core"
 import { HOME_COUNTRY, countryName } from "../country"
 import { apiUrl } from "../app-shell"
 import { MAPPED_VENUE_SUMMARIES, VENUE_LOADERS } from "./catalog-data"
@@ -36,7 +36,29 @@ export function summaryOf(v: Venue): VenueSummary {
     odsCode: v.odsCode,
     country: v.country,
     mapped: v.floorPlans.length > 0 || v.waypoints.length > 0,
+    ...previewOf(v),
   }
+}
+
+// City, A&E and the number of floors, for the cards that list venues, each
+// only when the venue has it. A shipped venue's card also gets a small
+// thumbnail of its plan (`preview`), which scripts/nhs/generate-venue-catalog.mjs
+// renders; summaryOf leaves that to it.
+export function previewOf(v: Venue): Pick<VenueSummary, "city" | "postcode" | "emergency" | "floors"> {
+  const floors = new Set(v.floorPlans.filter((p) => p.imageUrl).map((p) => p.floor)).size
+  return {
+    ...(v.city ? { city: v.city } : {}),
+    ...(v.postcode ? { postcode: v.postcode } : {}),
+    ...(v.emergency ? { emergency: true } : {}),
+    ...(floors ? { floors } : {}),
+  }
+}
+
+// The plan a venue opens on: what its preview thumbnail shows.
+export function openingPlan(v: Pick<Venue, "floorPlans">): Venue["floorPlans"][number] | undefined {
+  const plans = v.floorPlans.filter((p) => p.imageUrl)
+  const floor = openingFloor(v)
+  return plans.find((p) => p.floor === floor) ?? plans[0]
 }
 
 const NHS_PREFIX = "nhs-"
@@ -91,6 +113,8 @@ export function worldVenueOf(country: string, row: WorldHospitalRow, generatedAt
     visibility: "public",
     verified: false,
     country,
+    ...(row.city ? { city: row.city } : {}),
+    ...(row.emergency ? { emergency: true } : {}),
     ...(row.postcode ? { postcode: row.postcode } : {}),
     dataSource: OSM_ATTRIBUTION,
     ...(generatedAt ? { updatedAt: generatedAt } : {}),
