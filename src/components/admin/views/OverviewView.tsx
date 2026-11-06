@@ -80,7 +80,7 @@ export default function OverviewView() {
               hint={
                 data.ratings
                   ? `😍 ${data.ratings.loved} · 🙂 ${data.ratings.good} · 😕 ${data.ratings.tricky} · 😣 ${data.ratings.lost}`
-                  : "From the Help us improve button"
+                  : "From the Feedback button"
               }
               tone={data.ratings && data.ratings.lost + data.ratings.tricky > data.ratings.good + data.ratings.loved ? "attention" : "default"}
             />

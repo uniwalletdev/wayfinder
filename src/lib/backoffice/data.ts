@@ -51,7 +51,7 @@ export interface Overview {
   venues: { total: number; public: number; unlisted: number; private: number; verified: number; newThisWeek: number }
   searches: { openGroups: number; lastWeek: number }
   inbox: { reports: number; messages: number }
-  // Faces tapped on "Help us improve" in the last 30 days.
+  // Faces tapped on "Feedback" in the last 30 days.
   ratings: { lost: number; tricky: number; good: number; loved: number }
   signals: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff: number
