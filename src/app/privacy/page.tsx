@@ -33,6 +33,10 @@ export default function PrivacyPage() {
         <li>Any places, floor plans and corridors you have mapped yourself, unless you chose to publish them.</li>
         <li>Places someone else published that you chose to hide from your list.</li>
         <li>
+          The hospitals and places you opened recently, and the ones you saved, so the map can offer them again. Remove one with the cross beside
+          it, or clear your browser&apos;s data.
+        </li>
+        <li>
           A random identifier for this browser, used so that several people walking the same corridor can be counted as several people, and
           so that someone who publishes abusive places can be stopped from publishing more.
         </li>
@@ -71,6 +75,15 @@ export default function PrivacyPage() {
         <li>
           <strong>Survey Mode</strong> and <strong>Upload plan</strong> send the camera frames or the plan image to the server, which passes them
           to an AI model to read signs and room labels. Both are things you start deliberately; frames are not kept after they are read.
+        </li>
+        <li>
+          <strong>Voice search.</strong> Where your browser offers it, the microphone in the search box uses your browser&apos;s own speech
+          recognition. Chrome sends what you say to Google, and Safari may send it to Apple, to turn it into text; Findway only receives the text.
+          The apps don&apos;t offer it.
+        </li>
+        <li>
+          <strong>Feedback.</strong> If you send feedback, what you write, the hospital you were in and its floor, and your email if you give one,
+          so the team can reply. It is kept like a support message (below).
         </li>
         <li>
           <strong>Map tiles</strong> for the street map are fetched from a map tile provider, which sees the request like any web server does.

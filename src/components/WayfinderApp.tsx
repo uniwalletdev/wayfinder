@@ -28,6 +28,11 @@ import type { TravelMode } from "@/lib/types"
 import type { SurveyResult } from "@/components/SurveyMode"
 import type { UploadPlanResult } from "@/components/UploadPlanMode"
 import LeftPanel from "@/components/LeftPanel"
+import ExploreSheet, { type ExploreFocus } from "@/components/ExploreSheet"
+import { FeedbackBar, FeedbackSheet, feedbackDue, markFeedbackAsked } from "@/components/FeedbackPrompt"
+import { addRecent, type PlaceRef } from "@/lib/places-memory"
+import { nearestHospitals, placeLine } from "@/lib/explore"
+import type { HospitalPin } from "@/components/FloorPlanMap"
 import MapControls from "@/components/MapControls"
 import ShareDialog from "@/components/ShareDialog"
 import SearchModal from "@/components/SearchModal"
@@ -299,6 +304,20 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // Whether the facility-asset overlay (plug sockets, data points…) is shown.
   const [showAssets, setShowAssets] = useState(true)
 
+  // The home sheet (ExploreSheet): what the map opens on, until a hospital is
+  // opened. A link to a place skips it. `exploreSelected` is the hospital whose
+  // card is showing; `exploreFocus` a city or address chosen in its search.
+  const [exploring, setExploring] = useState(true)
+  const exploringRef = useRef(true)
+  useEffect(() => {
+    exploringRef.current = exploring
+  }, [exploring])
+  const [exploreSelected, setExploreSelected] = useState<VenueSummary | null>(null)
+  const [exploreFocus, setExploreFocus] = useState<ExploreFocus | null>(null)
+  // Feedback: the bar that slides up on arrival, and the form.
+  const [feedbackBar, setFeedbackBar] = useState<string | null>(null)
+  const [feedbackForm, setFeedbackForm] = useState(false)
+
   // "/" focuses the search field (desktop convention), unless the user is
   // already typing somewhere or another overlay is open.
   useEffect(() => {
@@ -307,6 +326,14 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       const target = e.target as HTMLElement | null
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
       if (typing) return
+      if (exploringRef.current) {
+        const field = document.querySelector<HTMLInputElement>('input[aria-label="Search hospitals and places"]')
+        if (field) {
+          e.preventDefault()
+          field.focus()
+          return
+        }
+      }
       setOverlay((o) => {
         if (o !== "none") return o
         e.preventDefault()
@@ -323,7 +350,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // and straight away outside the home country, where the opening venue is
   // one of its hospitals rather than the bundled default.
   useEffect(() => {
-    const wanted = overlay === "venues" || overlay === "search" || overlay === "search-origin" || country !== HOME_COUNTRY
+    const wanted = exploring || overlay === "venues" || overlay === "search" || overlay === "search-origin" || country !== HOME_COUNTRY
     if (!wanted) return
     let active = true
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -342,7 +369,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     return () => {
       active = false
     }
-  }, [overlay, country])
+  }, [overlay, country, exploring])
 
   // The visitor searched for another country in the places list: show that
   // country's hospitals from now on, and open its nearest one to them.
@@ -587,6 +614,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     saveVenueChoice("user")
     applyVenue(v, opts)
     setOverlay("none")
+    setExploring(false)
+    setExploreSelected(null)
+    if (v.visibility === "public") {
+      const where = placeLine({ city: v.city, subtitle: v.subtitle })
+      addRecent({ venueId: v.id, venueName: v.name, name: v.name, ...(where ? { subtitle: where } : {}) })
+    }
     setFarRouteOverride(false)
     setNavState((s) => ({ ...s, origin: null, destination: null, route: null, currentStepIndex: 0, isNavigating: false }))
     mapHandleRef.current?.flyTo([v.center.lat, v.center.lng], v.defaultZoom)
@@ -650,7 +683,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     try {
       link = linkFromSearchParams(new URLSearchParams(window.location.search))
     } catch {}
-    if (link && (link.destinationId || link.venueId)) pendingLinkRef.current = link
+    if (link && (link.destinationId || link.venueId)) {
+      pendingLinkRef.current = link
+      setExploring(false)
+    }
     const floor = link?.anchor?.floor
 
     // The default venue's own data goes on screen synchronously so the map is
@@ -691,7 +727,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // arrives or the directory lands, and stops once they pick a place.
   const gpsFix = gpsStatus === "active" && navState.positionAccuracy > 0 ? navState.currentPosition : null
   useEffect(() => {
-    if (!autoVenueRef.current) return
+    if (!autoVenueRef.current || exploring) return
     // With a fix, outside the home country, one small query names the
     // nearest hospital — no need to download the country's whole list first
     // (the US list is over a megabyte). The list is the fallback.
@@ -751,7 +787,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     })
     // activeVenueId is read, not reacted to: a venue switch must not re-run this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalog, catalogReady, country, gpsFix, switchToVenueId])
+  }, [catalog, catalogReady, country, gpsFix, switchToVenueId, exploring])
 
   // Selecting a destination shows a route *preview* (overview + travel mode +
   // ETA) — the user taps Start to begin turn-by-turn, rather than jumping
@@ -761,7 +797,11 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // get it without changing the walker's own default.
     (waypoint: Waypoint, preferenceOverride?: RoutePreference) => {
       setOverlay("none")
+      setExploring(false)
       setFarRouteOverride(false)
+      if (!waypoint.id.startsWith("geo-") && venue.visibility === "public") {
+        addRecent({ venueId: venue.id, venueName: venue.name, waypointId: waypoint.id, name: waypoint.name, subtitle: floorLabel(waypoint.floor, venue.floorNaming) })
+      }
       // From the resolved start: the chosen place, the live position, or the
       // entrance standing in for it.
       const position = start.coordinates
@@ -1214,6 +1254,77 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     void switchToVenueId(venueId)
   }, [switchToVenueId])
 
+  // ── The home sheet ─────────────────────────────────────────────────────
+  // Back to the home sheet from a hospital: the route is dropped, the hospital
+  // stays loaded under the map.
+  const openExplore = useCallback(() => {
+    setOverlay("none")
+    setNavState((s) => (s.isNavigating ? s : { ...s, origin: null, destination: null, route: null, currentStepIndex: 0 }))
+    setExploreSelected(null)
+    setExploring(true)
+  }, [])
+
+  const selectExploreHospital = useCallback((v: VenueSummary | null) => {
+    setExploreSelected(v)
+    if (v) mapHandleRef.current?.flyTo([v.center.lat, v.center.lng], Math.min(v.defaultZoom, 17))
+  }, [])
+
+  const exploreGoInside = useCallback(
+    (v: VenueSummary, floor?: number) => {
+      void switchToVenueId(v.id, floor === undefined ? undefined : { floor })
+    },
+    [switchToVenueId]
+  )
+
+  const exploreOpenRecent = useCallback(
+    (p: PlaceRef) => {
+      if (p.waypointId) handleSelectRemote(p.venueId, p.waypointId)
+      else void switchToVenueId(p.venueId)
+    },
+    [handleSelectRemote, switchToVenueId]
+  )
+
+  const exploreFocusOn = useCallback(
+    (f: ExploreFocus | null, inCountry?: string) => {
+      setExploreFocus(f)
+      setExploreSelected(null)
+      if (f) mapHandleRef.current?.flyTo([f.center.lat, f.center.lng], 13)
+      if (f && inCountry && inCountry !== countryRef.current) handleCountryChange(inCountry)
+    },
+    [handleCountryChange]
+  )
+
+  // The hospitals on the map behind the home sheet: those nearest where the
+  // sheet is looking, as tappable pins.
+  const explorePins = useMemo<HospitalPin[] | undefined>(() => {
+    if (!exploring) return undefined
+    const at = exploreFocus?.center ?? gpsFix ?? venue.center
+    return nearestHospitals(allVenues, at, { limit: 30 }).map(({ venue: v }) => ({ id: v.id, name: v.name, center: v.center, mapped: v.mapped }))
+    // venue.center only matters until there is a fix or a focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exploring, exploreFocus, gpsFix, allVenues])
+
+  const onExplorePin = useCallback(
+    (id: string) => {
+      const v = allVenues.find((x) => x.id === id)
+      if (v) setExploreSelected(v)
+    },
+    [allVenues]
+  )
+
+  // Arriving asks, now and then, how it went (FeedbackPrompt).
+  const arrived =
+    navState.isNavigating && !!navState.route && navState.route.steps.length > 0 && navState.currentStepIndex >= navState.route.steps.length - 1
+  const [askedFor, setAskedFor] = useState<string | null>(null)
+  const arrivalKey = arrived ? `${venue.id}:${navState.destination?.id ?? ""}` : null
+  if (arrivalKey && arrivalKey !== askedFor) {
+    setAskedFor(arrivalKey)
+    if (feedbackDue()) {
+      markFeedbackAsked()
+      setFeedbackBar("You have arrived 🎉")
+    }
+  }
+
   // Finish acting on a link (shared URL, scanned poster): switch to its venue
   // once that venue is known — it may only arrive with the server's list — and
   // pick its destination once the venue's points are loaded. With an anchor,
@@ -1484,60 +1595,83 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         {announcement}
       </div>
       <ToastHost />
-      <LeftPanel
-        venue={venue}
-        userInitials={null}
-        onOpenVenues={() => setOverlay("venues")}
-        sharedBy={isServerVenueId(venue.id) ? (isOwnPlace(venue.id) ? "you" : "someone") : null}
-        onReportPlace={() => handleReportPlace({ id: venue.id, name: venue.name })}
-        onOpenSearch={() => setOverlay("search")}
-        quickAccess={quickAccessWaypoints}
-        onSelectDestination={handleDestinationSelect}
-        nearby={nearby}
-        currentFloor={navState.currentFloor}
-        start={start}
-        onEditOrigin={() => setOverlay("search-origin")}
-        onResetOrigin={handleResetOrigin}
-        onSwapEnds={handleSwapEnds}
-        destination={navState.destination}
-        route={navState.route}
-        routeLoading={routeLoading}
-        isNavigating={navState.isNavigating}
-        currentStepIndex={navState.currentStepIndex}
-        travelMode={navState.travelMode}
-        onTravelModeChange={handleTravelModeChange}
-        routePreference={routePreference}
-        onChangeRoutePreference={handleChangeRoutePreference}
-        alwaysStepFree={alwaysStepFree}
-        onChangeAlwaysStepFree={handleChangeAlwaysStepFree}
-        routeOptions={routeOptions}
-        onStart={handleStartNavigation}
-        onStop={handleStopNavigation}
-        onShare={() => setOverlay("share")}
-        showMapTools={initialMode === "map"}
-        onMapArea={() => setOverlay("survey")}
-        onUploadPlan={() => setOverlay("upload-plan")}
-        gpsStatus={gpsStatus}
-        positionAccuracy={navState.positionAccuracy}
-        heading={heading}
-        spokenDirections={spokenDirections}
-        speechSupported={speechSupported}
-        onChangeSpokenDirections={setSpokenDirections}
-        onUseDemo={activateDemoLocation}
-        farFromVenue={navState.isNavigating ? null : farFromVenue}
-        onPreviewFromVenue={handlePreviewFromVenue}
-        onRouteFromHereAnyway={() => setFarRouteOverride(true)}
-        onEditPlace={editingOfficial && navState.destination && !navState.isNavigating ? () => setEditingPlace(navState.destination) : undefined}
-        onScanQR={() => { enableSensors(); setOverlay("qr") }}
-        onStepChange={handleStepChange}
-        onOpenCamera={() => {
-          enableSensors()
-          // Prefer floor-anchored immersive AR when the device supports it and we
-          // have a route to draw; otherwise the compass overlay (which also
-          // prompts to pick a destination when there isn't one yet).
-          setOverlay(arSupported && navState.route && navState.destination ? "ar-camera" : "live-camera")
-        }}
-      />
+      {exploring ? (
+        <ExploreSheet
+          country={country}
+          venues={allVenues}
+          catalogReady={catalogReady}
+          position={gpsFix}
+          gpsStatus={gpsStatus}
+          focus={exploreFocus}
+          onFocus={exploreFocusOn}
+          selected={exploreSelected}
+          onSelect={selectExploreHospital}
+          onGoInside={exploreGoInside}
+          onPickPlace={handleSelectRemote}
+          onOpenRecent={exploreOpenRecent}
+          onSeeAll={() => setOverlay("venues")}
+          onScanQR={() => {
+            enableSensors()
+            setOverlay("qr")
+          }}
+          onFeedback={() => setFeedbackForm(true)}
+        />
+      ) : (
+        <LeftPanel
+          venue={venue}
+          userInitials={null}
+          onOpenVenues={openExplore}
+          sharedBy={isServerVenueId(venue.id) ? (isOwnPlace(venue.id) ? "you" : "someone") : null}
+          onReportPlace={() => handleReportPlace({ id: venue.id, name: venue.name })}
+          onOpenSearch={() => setOverlay("search")}
+          quickAccess={quickAccessWaypoints}
+          onSelectDestination={handleDestinationSelect}
+          nearby={nearby}
+          currentFloor={navState.currentFloor}
+          start={start}
+          onEditOrigin={() => setOverlay("search-origin")}
+          onResetOrigin={handleResetOrigin}
+          onSwapEnds={handleSwapEnds}
+          destination={navState.destination}
+          route={navState.route}
+          routeLoading={routeLoading}
+          isNavigating={navState.isNavigating}
+          currentStepIndex={navState.currentStepIndex}
+          travelMode={navState.travelMode}
+          onTravelModeChange={handleTravelModeChange}
+          routePreference={routePreference}
+          onChangeRoutePreference={handleChangeRoutePreference}
+          alwaysStepFree={alwaysStepFree}
+          onChangeAlwaysStepFree={handleChangeAlwaysStepFree}
+          routeOptions={routeOptions}
+          onStart={handleStartNavigation}
+          onStop={handleStopNavigation}
+          onShare={() => setOverlay("share")}
+          showMapTools={initialMode === "map"}
+          onMapArea={() => setOverlay("survey")}
+          onUploadPlan={() => setOverlay("upload-plan")}
+          gpsStatus={gpsStatus}
+          positionAccuracy={navState.positionAccuracy}
+          heading={heading}
+          spokenDirections={spokenDirections}
+          speechSupported={speechSupported}
+          onChangeSpokenDirections={setSpokenDirections}
+          onUseDemo={activateDemoLocation}
+          farFromVenue={navState.isNavigating ? null : farFromVenue}
+          onPreviewFromVenue={handlePreviewFromVenue}
+          onRouteFromHereAnyway={() => setFarRouteOverride(true)}
+          onEditPlace={editingOfficial && navState.destination && !navState.isNavigating ? () => setEditingPlace(navState.destination) : undefined}
+          onScanQR={() => { enableSensors(); setOverlay("qr") }}
+          onStepChange={handleStepChange}
+          onOpenCamera={() => {
+            enableSensors()
+            // Prefer floor-anchored immersive AR when the device supports it and we
+            // have a route to draw; otherwise the compass overlay (which also
+            // prompts to pick a destination when there isn't one yet).
+            setOverlay(arSupported && navState.route && navState.destination ? "ar-camera" : "live-camera")
+          }}
+        />
+      )}
 
       <div className="relative flex-1">
         {mapView === "2d" ? (
@@ -1552,7 +1686,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             center={venue.center}
             defaultZoom={venue.defaultZoom}
             floorPlans={allFloorPlans}
-            waypoints={allWaypoints}
+            waypoints={exploring ? [] : allWaypoints}
             trails={surveyTrails}
             assets={allAssets}
             showAssets={showAssets}
@@ -1561,6 +1695,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             mapStyle={mapStyle}
             siteOdsCode={venue.odsCode}
             onMapClick={movingPlace ? handleMoveTo : undefined}
+            hospitalPins={explorePins}
+            onHospitalPin={onExplorePin}
           />
         ) : (
           <Map3DView
@@ -1580,6 +1716,21 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             mapHandleRef={mapHandleRef}
             dark={mapStyle === "dark"}
           />
+        )}
+
+        {feedbackBar && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-[60] flex justify-center lg:bottom-6">
+            <div className="w-full max-w-[440px]">
+              <FeedbackBar
+                title={feedbackBar}
+                onClose={() => setFeedbackBar(null)}
+                onDown={() => {
+                  setFeedbackBar(null)
+                  setFeedbackForm(true)
+                }}
+              />
+            </div>
+          </div>
         )}
 
         {editingOfficial && (initialMode === "map" || movingPlace) && (
@@ -1759,6 +1910,15 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
       {overlay === "share" && navState.destination && (
         <ShareDialog venue={venue} waypoint={navState.destination} onClose={() => setOverlay("none")} />
+      )}
+
+      {feedbackForm && (
+        <FeedbackSheet
+          venueId={exploring ? undefined : venue.id}
+          venueName={exploring ? undefined : venue.name}
+          context={exploring ? undefined : floorLabel(navState.currentFloor, venue.floorNaming)}
+          onClose={() => setFeedbackForm(false)}
+        />
       )}
     </div>
   )

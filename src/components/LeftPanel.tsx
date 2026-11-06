@@ -171,7 +171,7 @@ export default function LeftPanel({
   const expandable = `${expanded ? "flex" : "hidden"} lg:flex`
 
   return (
-    <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col rounded-t-3xl bg-white pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]">
+    <div className="wf-sheet-glass pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[85dvh] flex-col overflow-hidden rounded-[28px] pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]">
       {/* Grab handle (phones): tap or swipe to expand/collapse */}
       <button
         type="button"
@@ -232,7 +232,8 @@ export default function LeftPanel({
         {/* Venue switcher */}
         <button
           onClick={onOpenVenues}
-          className={`${expandable} items-center gap-2.5 rounded-[14px] border border-wf-border bg-wf-surface px-3.5 py-3 text-left`}
+          aria-label={`${venue.name}. Change hospital`}
+          className="wf-glass-row flex items-center gap-2.5 rounded-[16px] px-3.5 py-3 text-left"
         >
           <span className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center overflow-hidden rounded-[11px] bg-[#E7F2FF]">
             {officialLogo ? (
