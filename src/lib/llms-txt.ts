@@ -40,6 +40,7 @@ export function llmsTxt(venues: Venue[], base: URL): string {
     "",
     `- [Open the map](${at("/navigate")}): search any mapped hospital and get directions`,
     ...stores,
+    `- [Findway in ChatGPT](${at("/ai")}): ask ChatGPT where a ward or clinic is, and connect other AI apps`,
     `- [Accessibility](${at("/accessibility")}): screen readers, keyboard use, step-free routes`,
     `- [Support](${at("/support")}): questions, corrections and reports`,
     `- [Privacy](${at("/privacy")}): what is collected and how to delete it`,

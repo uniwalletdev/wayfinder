@@ -4,6 +4,9 @@ import WayfinderApp from "@/components/WayfinderApp"
 import JsonLd from "@/components/JsonLd"
 import CoverageLine from "@/components/CoverageLine"
 import HeroShader from "@/components/HeroShader"
+import GetFindway from "@/components/GetFindway"
+import AppBar from "@/components/AppBar"
+import { AppStoreBadge, GooglePlayBadge } from "@/components/StoreBadges"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { Navigation, Map, ArrowRight, Search, ClipboardList } from "lucide-react"
 import { SEED_VENUES, DEFAULT_VENUE } from "@/lib/venues"
@@ -91,7 +94,7 @@ function Landing() {
     <main className="bg-white">
       <JsonLd data={graph(organizationNode(base), websiteNode(base), appNode(base))} />
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative min-h-[600px] overflow-hidden bg-wf-ink-hero pb-16 lg:h-[780px] lg:pb-0">
+      <section className="relative min-h-[600px] overflow-hidden bg-wf-ink-hero pb-16 lg:h-[860px] lg:pb-0">
         <HeroMap />
         <div
           className="pointer-events-none absolute inset-0"
@@ -113,6 +116,13 @@ function Landing() {
               </Link>
             ))}
           </div>
+          <div className="flex flex-shrink-0 items-center gap-2.5">
+          <a
+            href="#get-findway"
+            className="hidden flex-shrink-0 rounded-full border-[1.5px] border-white/40 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white/70 sm:inline-flex"
+          >
+            Get the app
+          </a>
           <Link
             href="/navigate"
             className="flex flex-shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-wf-ink transition-transform active:scale-95"
@@ -120,6 +130,7 @@ function Landing() {
             Open the map
             <ArrowRight size={15} />
           </Link>
+          </div>
         </nav>
 
         {/* Copy */}
@@ -154,6 +165,16 @@ function Landing() {
               Map your hospital
             </Link>
           </div>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <AppStoreBadge />
+            <GooglePlayBadge />
+          </div>
+          <p className="mt-3 text-[14px] text-white/65">
+            Free · no sign-up · also in{" "}
+            <Link href="/ai" className="font-semibold text-[#8FDFFF] hover:underline">
+              ChatGPT
+            </Link>
+          </p>
         </div>
 
         {/* Floating route card — a live route from the router, see HERO_ROUTE */}
@@ -246,6 +267,9 @@ function Landing() {
         </div>
       </section>
 
+      {/* ── Get Findway: the apps and ChatGPT ────────────────────────────── */}
+      <GetFindway />
+
       {/* ── Dark band: 2D · 3D · Every level ─────────────────────────────── */}
       <section className="grid grid-cols-1 gap-16 bg-wf-ink px-6 py-[88px] sm:px-10 lg:grid-cols-2 lg:items-center lg:px-16 xl:px-24">
         <div>
@@ -331,6 +355,8 @@ function Landing() {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13.5px] text-wf-muted">
           <Link href={HOSPITALS_PATH} className="transition-colors hover:text-wf-primary">Hospital maps</Link>
+          <a href="#get-findway" className="transition-colors hover:text-wf-primary">Get the app</a>
+          <Link href="/ai" className="transition-colors hover:text-wf-primary">ChatGPT</Link>
           {!IS_APP_SHELL && <Link href="/for-hospitals" className="transition-colors hover:text-wf-primary">For hospitals</Link>}
           <Link href="/support" className="transition-colors hover:text-wf-primary">Support</Link>
           <Link href="/privacy" className="transition-colors hover:text-wf-primary">Privacy</Link>
@@ -339,6 +365,7 @@ function Landing() {
           <span>© 2026 Findway</span>
         </div>
       </footer>
+      <AppBar />
     </main>
   )
 }

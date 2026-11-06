@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { requestMotionPermission } from "./motion-permission"
 import { Coordinates } from "./types"
 
 // Pedestrian dead-reckoning (PDR) for indoor positioning, where GPS is useless.
@@ -51,9 +52,6 @@ const MAX_DRIFT_M = 40
 
 const M_PER_LAT = 111320
 
-type PermissionCapableCtor = typeof DeviceMotionEvent & {
-  requestPermission?: () => Promise<"granted" | "denied" | "default">
-}
 
 export function usePedestrianPosition(heading: number | null) {
   const [position, setPosition] = useState<Coordinates | null>(null)
@@ -149,17 +147,8 @@ export function usePedestrianPosition(heading: number | null) {
   // Permission-gated on iOS and must be triggered from a user gesture, like the
   // compass — the caller unlocks both together from a tap.
   const enableMotion = useCallback(async () => {
-    if (motionEnabledRef.current || typeof window === "undefined") return
-    const Ctor = window.DeviceMotionEvent as PermissionCapableCtor | undefined
-    if (!Ctor) return
-    try {
-      if (typeof Ctor.requestPermission === "function") {
-        const result = await Ctor.requestPermission()
-        if (result !== "granted") return
-      }
-    } catch {
-      return
-    }
+    if (motionEnabledRef.current || typeof window === "undefined" || !window.DeviceMotionEvent) return
+    if (!(await requestMotionPermission()) || motionEnabledRef.current) return
     motionEnabledRef.current = true
     window.addEventListener("devicemotion", onMotion)
   }, [onMotion])
