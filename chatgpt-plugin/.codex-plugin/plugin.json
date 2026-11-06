@@ -8,21 +8,35 @@
   },
   "homepage": "https://findway.ai",
   "repository": "https://github.com/uniwalletdev/wayfinder",
-  "keywords": ["hospital", "wayfinding", "directions", "navigation", "nhs", "indoor maps", "accessibility"],
+  "license": "Proprietary",
+  "keywords": [
+    "hospital",
+    "wayfinding",
+    "directions",
+    "navigation",
+    "nhs",
+    "indoor maps",
+    "accessibility"
+  ],
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Findway",
     "shortDescription": "Indoor hospital navigation",
     "longDescription": "Findway maps NHS hospitals inside. Ask where a ward, clinic, department, entrance or facility is, and Findway says which building and floor it is on and gives a link to step-by-step walking directions from the entrance. It can also find a hospital by name, town or postcode and give directions there. Findway is read-only, needs no account, and gives directions only, not medical advice.",
     "developerName": "Universal Wallet LTD",
     "category": "Travel",
-    "capabilities": ["Read"],
+    "capabilities": [
+      "Read"
+    ],
     "websiteURL": "https://findway.ai",
     "brandColor": "#0A5DC2",
     "composerIcon": "./assets/findway-icon.png",
     "logo": "./assets/findway-icon.png",
     "supportURL": "https://findway.ai/support",
     "privacyPolicyURL": "https://findway.ai/privacy",
-    "termsOfServiceURL": "https://findway.ai/terms"
-  },
-  "mcpServers": "./mcp.json"
+    "termsOfServiceURL": "https://findway.ai/terms",
+    "defaultPrompt": [
+      "Where is the X-ray department at St George's Hospital?"
+    ]
+  }
 }

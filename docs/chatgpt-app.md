@@ -46,6 +46,10 @@ These menu names were current when this was written. ChatGPT renames them from t
 | Support / contact | `https://findway.ai/support` |
 | Countries | United Kingdom |
 
+### Domain verification
+
+The submission checks that findway.ai is ours. It gives a token and reads it back from `https://findway.ai/.well-known/openai-apps-challenge` (`src/app/.well-known/openai-apps-challenge/route.ts`). Put the token in the Vercel environment variable `OPENAI_APPS_CHALLENGE` (Production), redeploy, then click Verify. The **Challenge Base URL** is `https://findway.ai`.
+
 ### Test cases
 
 **Should work:**
