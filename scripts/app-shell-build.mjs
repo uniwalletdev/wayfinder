@@ -40,7 +40,8 @@ const HOLD = ".app-shell-excluded"
 // sign-up and account pages (/for-hospitals) need a server and a signed-in
 // person: web only, like the API. The hospital pages and llms.txt are there
 // for search engines and AI assistants reading the website, and /links is
-// the page social profiles link to: the apps open on the map.
+// the page social profiles link to: the apps open on the map. /.well-known
+// holds OpenAI's domain check for the MCP server, which the apps do not serve.
 const MOVES = [
   ["src/app/api", `${HOLD}/api`],
   ["src/proxy.ts", `${HOLD}/proxy.ts`],
@@ -50,6 +51,7 @@ const MOVES = [
   ["src/app/hospitals", `${HOLD}/hospitals`],
   ["src/app/llms.txt", `${HOLD}/llms.txt`],
   ["src/app/links", `${HOLD}/links`],
+  ["src/app/.well-known", `${HOLD}/.well-known`],
 ]
 mkdirSync(HOLD, { recursive: true })
 
