@@ -93,7 +93,8 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "Findway does not sell anything or take payments. It gives directions only."
+        "commerce_description": "Findway does not sell anything or take payments. It gives directions only.",
+        "demo_recording_url": "https://findway.ai/review/findway-demo.mp4"
       },
       "publication": {
         "countries": [
