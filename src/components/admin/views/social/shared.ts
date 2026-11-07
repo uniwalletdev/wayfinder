@@ -26,6 +26,8 @@ export interface SettingsData {
   accounts: ProviderStatus[]
   // SOCIAL_SECRET is set on the host.
   secret: boolean
+  // Where this site runs: settings added on the host reach it with the next deployment.
+  deployment?: { host: string; environment: string | null; commit: string | null; id: string | null }
 }
 
 // The platforms that can be posted to from here now.

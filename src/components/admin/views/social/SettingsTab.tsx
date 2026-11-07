@@ -137,6 +137,14 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
         <p className="mb-4 text-[13.5px] leading-relaxed text-wf-muted">
           Findway posts straight to each platform&apos;s own free API. Set up the platform&apos;s app once, then press Connect and sign in as Findway&apos;s account. The connection is kept encrypted and renewed by itself.
         </p>
+        {data.deployment && (
+          <p className="-mt-2 mb-4 rounded-xl bg-wf-surface px-3 py-2 text-[12.5px] leading-relaxed text-wf-muted">
+            This site runs on <span className="font-semibold text-wf-ink">{data.deployment.host}</span>
+            {data.deployment.environment && <> ({data.deployment.environment})</>}
+            {data.deployment.commit && <>, version {data.deployment.commit}</>}
+            {data.deployment.id && <>, deployment {data.deployment.id.slice(0, 14)}</>}. A key added there reaches the site only after the next deployment; this line changes when it has.
+          </p>
+        )}
         {!data.secret && (
           <div className="mb-4">
             <Notice tone="warning" title="First, set SOCIAL_SECRET">
