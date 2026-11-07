@@ -5,22 +5,23 @@ import { CHATGPT_APP_URL, MCP_PATH } from "@/lib/store-links"
 import { siteUrl } from "@/lib/site-url"
 
 export const metadata: Metadata = {
-  title: "Findway in ChatGPT",
-  description: "Ask ChatGPT where a ward, clinic or department is inside a hospital, and get a link to step-by-step directions from Findway.",
+  title: "Findway in ChatGPT and Claude",
+  description: "Ask ChatGPT or Claude where a ward, clinic or department is inside a hospital, and get a link to step-by-step directions from Findway.",
   alternates: { canonical: "/ai" },
 }
 
 // Where "Use in ChatGPT" on the home page leads: how to use Findway in
-// ChatGPT, and the address other AI apps connect to.
+// ChatGPT and in Claude, and the address other AI apps connect to. It is also
+// the documentation page Claude's connector directory links to.
 export default function AiPage() {
   const mcp = new URL(MCP_PATH, siteUrl()).toString()
   return (
     <InfoPage
-      eyebrow="Findway in ChatGPT"
-      title="Ask ChatGPT the way"
+      eyebrow="Findway in ChatGPT and Claude"
+      title="Ask your AI assistant the way"
       lead="Ask where a ward, clinic or department is inside a hospital. Findway answers with the building and floor, and a link to step-by-step directions."
     >
-      <h2>Using it</h2>
+      <h2>Findway in ChatGPT</h2>
       {CHATGPT_APP_URL ? (
         <ol>
           <li>
@@ -44,6 +45,22 @@ export default function AiPage() {
           </p>
         </>
       )}
+
+      <h2>Findway in Claude</h2>
+      <ol>
+        <li>
+          In Claude, open <strong>Settings → Connectors</strong> and choose <strong>Add custom connector</strong>.
+        </li>
+        <li>
+          Name it <strong>Findway</strong> and enter the address <code>{mcp}</code>. There is no sign-in.
+        </li>
+        <li>
+          In a chat, turn Findway on from the tools menu and ask in your own words, for example &ldquo;Where is Kangaroo Ward at Great Ormond Street
+          Hospital?&rdquo;.
+        </li>
+        <li>Open the directions link it gives you to be guided from the entrance.</li>
+      </ol>
+      <p>Once Findway is listed in Claude&apos;s connector directory, you can add it from there by searching for Findway instead.</p>
 
       <h2>Other AI apps</h2>
       <p>
