@@ -70,6 +70,11 @@ function getPool(): Pool | null {
       // connections drop between bursts.
       max: 3,
       idleTimeoutMillis: 10_000,
+      // Waiting for a connection (a new one, or a free one when all three are
+      // busy) gives up after 10 s. pg's default is to wait for ever, which
+      // left a visitor's "Loading hospitals…" spinning until the function
+      // itself timed out; a quick failure lets the app offer a retry.
+      connectionTimeoutMillis: 10_000,
     })
   }
   return pool

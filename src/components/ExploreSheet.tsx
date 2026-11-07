@@ -43,6 +43,8 @@ export default function ExploreSheet({
   country,
   venues,
   catalogReady,
+  catalogFailed = false,
+  onRetryCatalog,
   position,
   gpsStatus,
   focus,
@@ -59,6 +61,9 @@ export default function ExploreSheet({
   country: string
   venues: VenueSummary[]
   catalogReady: boolean
+  // The country's hospital list failed to load; onRetryCatalog tries again.
+  catalogFailed?: boolean
+  onRetryCatalog?: () => void
   position: Coordinates | null
   gpsStatus: "requesting" | "active" | "denied"
   focus: ExploreFocus | null
@@ -448,7 +453,22 @@ export default function ExploreSheet({
                         <Carousel items={nearby} distanceOf={distanceOf} onPick={chooseHospital} />
                       )
                     ) : (
-                      <p className="px-1 text-[14px] text-wf-muted">{catalogReady ? "No hospitals on the map near here yet." : "Finding hospitals…"}</p>
+                      catalogFailed && !catalogReady ? (
+                        <p className="flex items-center gap-3 px-1 text-[14px] text-wf-muted" role="status">
+                          <span className="min-w-0 flex-1">Couldn&apos;t load hospitals. Check your connection.</span>
+                          {onRetryCatalog && (
+                            <button
+                              type="button"
+                              onClick={onRetryCatalog}
+                              className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-[13px] font-semibold text-white"
+                            >
+                              Try again
+                            </button>
+                          )}
+                        </p>
+                      ) : (
+                        <p className="px-1 text-[14px] text-wf-muted">{catalogReady ? "No hospitals on the map near here yet." : "Finding hospitals…"}</p>
+                      )
                     )}
                   </>
                 ) : (

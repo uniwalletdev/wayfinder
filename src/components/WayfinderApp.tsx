@@ -8,7 +8,7 @@ import { Waypoint, NavigationState, SurveyTrail, Coordinates, Venue, VenueSummar
 import { getAvailableFloors, floorLabel } from "@/lib/waypoint-meta"
 import { venueBuildings, buildingAt } from "@/lib/buildings"
 import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/lib/venues/core"
-import { loadVenue, loadCatalog, catalogSnapshot, summaryOf } from "@/lib/venues/catalog"
+import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf } from "@/lib/venues/catalog"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
 import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
 import { apiUrl } from "@/lib/app-shell"
@@ -261,6 +261,11 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // whose opening venue comes from it.
   const [catalog, setCatalog] = useState<VenueSummary[]>(() => catalogSnapshot())
   const [catalogReady, setCatalogReady] = useState(false)
+  // The directory failed to load (no signal, a timeout, a server error): the
+  // lists say so and offer a retry, which bumps catalogAttempt.
+  const [catalogFailed, setCatalogFailed] = useState(false)
+  const [catalogAttempt, setCatalogAttempt] = useState(0)
+  const retryCatalog = useCallback(() => setCatalogAttempt((n) => n + 1), [])
   const catalogRef = useRef<VenueSummary[]>(catalog)
   useEffect(() => {
     catalogRef.current = catalog
@@ -376,7 +381,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     let active = true
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCatalog(catalogSnapshot(country))
-    setCatalogReady(false)
+    // Already loaded this session: no "Loading…" while the cached promise settles.
+    setCatalogReady(catalogLoaded(country))
+    setCatalogFailed(false)
     loadCatalog(country)
       .then((list) => {
         if (!active) return
@@ -384,13 +391,21 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         setCatalogReady(true)
       })
       .catch(() => {
-        // Offline on a first visit: the mapped venues still list; the directory
-        // appears next time the list opens with a connection.
+        // Offline, a timeout or a server error: the mapped venues still list,
+        // and the directory's place says it could not load, with a retry.
+        if (active) setCatalogFailed(true)
       })
     return () => {
       active = false
     }
-  }, [overlay, country, exploring])
+  }, [overlay, country, exploring, catalogAttempt])
+
+  // Back online after a failed load: try again without being asked.
+  useEffect(() => {
+    if (!catalogFailed) return
+    window.addEventListener("online", retryCatalog)
+    return () => window.removeEventListener("online", retryCatalog)
+  }, [catalogFailed, retryCatalog])
 
   // The visitor searched for another country in the places list: show that
   // country's hospitals from now on, and open its nearest one to them.
@@ -1632,6 +1647,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           country={country}
           venues={allVenues}
           catalogReady={catalogReady}
+          catalogFailed={catalogFailed}
+          onRetryCatalog={retryCatalog}
           position={gpsFix}
           gpsStatus={gpsStatus}
           focus={exploreFocus}
@@ -1824,7 +1841,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       {overlay === "venues" && (
         <VenuePicker
           venues={allVenues}
-          directoryLoading={!catalogReady}
+          directoryLoading={!catalogReady && !catalogFailed}
+          directoryFailed={catalogFailed}
+          onRetryDirectory={retryCatalog}
           country={country}
           onCountryChange={handleCountryChange}
           activeVenueId={activeVenueId}
