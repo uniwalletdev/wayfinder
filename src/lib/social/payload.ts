@@ -66,3 +66,15 @@ export function linkedinContent(kind: "image" | "video", ids: string[], title: s
 
 // The parts of a video LinkedIn asks for, each [firstByte, lastByte].
 export const slices = (instructions: { firstByte: number; lastByte: number }[]) => instructions.map((i) => [i.firstByte, i.lastByte + 1] as const)
+
+// A platform's refusal, with what to do about it where the cause is known.
+export function explainError(platform: string, message: string): string {
+  const meta = platform === "instagram" || platform === "facebook"
+  if (meta && /\(#10\)|\(#200\)|requires .*permission|permission(s)? (error|denied)|instagram_content_publish|pages_manage_posts/i.test(message)) {
+    return `${message} — Meta has not granted Findway permission to post here. In the Meta app, add the permission (Use cases, or Facebook Login for Business > Configurations), then press Reconnect in Settings and tick the Page and the Instagram account.`
+  }
+  if (meta && /\(#190\)|OAuthException|session has (expired|been invalidated)|access token/i.test(message)) {
+    return `${message} — The connection has expired or was removed. Press Reconnect in Settings.`
+  }
+  return message
+}

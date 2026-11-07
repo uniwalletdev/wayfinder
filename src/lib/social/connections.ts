@@ -1,7 +1,7 @@
 import "server-only"
 import { query } from "../db"
 import { siteUrl } from "../site-url"
-import { GRAPH_VERSION, PROVIDERS, PROVIDER_INFO, host, redirectUri, seal, secretOk, unseal, type Provider } from "./accounts"
+import { GRAPH_VERSION, PROVIDERS, PROVIDER_INFO, host, missingPermissions, redirectUri, seal, secretOk, unseal, type Provider } from "./accounts"
 
 // The accounts Findway posts from, connected in the back office (Social,
 // Settings, Connect): the tokens each platform hands back, kept encrypted in
@@ -66,6 +66,8 @@ export interface ProviderStatus {
   // The platforms that can be posted to now: a connection can leave one out
   // (Instagram, when no account is linked to the Facebook Page).
   ready: string[]
+  // Why a platform of this connection is not ready, in a sentence each.
+  issues: string[]
   // The app's id and secret are set on the host.
   appReady: boolean
   missing: string[]
@@ -97,15 +99,29 @@ export async function statuses(): Promise<ProviderStatus[]> {
     // Meta's sign-in can succeed without an Instagram account coming back
     // (none linked to the Page): only the Facebook Page can be posted to then.
     let ready: string[] = readable ? [...PROVIDER_INFO[p].platforms] : []
+    const issues: string[] = []
     if (readable && p === "meta") {
       const t = await tokens("meta")
-      if (!t?.igUserId) ready = ready.filter((x) => x !== "instagram")
+      if (!t?.igUserId) {
+        ready = ready.filter((x) => x !== "instagram")
+        issues.push("Instagram: no Instagram account came back with this Page. Link @findwaymap to the Page, then Reconnect and tick it.")
+      }
+      // What Meta actually granted: a sign-in can succeed without the
+      // posting permissions, and the post is refused later.
+      const granted = t ? await grantedPermissions(t.userToken) : null
+      for (const platform of ["instagram", "facebook"] as const) {
+        const missing = missingPermissions(platform, granted)
+        if (!missing.length || !ready.includes(platform)) continue
+        ready = ready.filter((x) => x !== platform)
+        issues.push(`${platform === "instagram" ? "Instagram" : "Facebook"}: Meta has not granted ${missing.join(", ")}.`)
+      }
     }
     out.push({
       provider: p,
       name: PROVIDER_INFO[p].name,
       platforms: PROVIDER_INFO[p].platforms,
       ready,
+      issues,
       appReady: appConfigured(p),
       missing: PROVIDER_INFO[p].env.filter((n) => !env(n)),
       connected: !!s && readable,
@@ -120,6 +136,23 @@ export async function statuses(): Promise<ProviderStatus[]> {
     })
   }
   return out
+}
+
+// The permissions Meta granted the connected account, asked of Meta and kept
+// for five minutes; null when Meta could not be asked.
+const grantedCache = new Map<string, { at: number; granted: string[] | null }>()
+export async function grantedPermissions(userToken: string): Promise<string[] | null> {
+  const hit = grantedCache.get(userToken)
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.granted
+  let granted: string[] | null = null
+  try {
+    const j = await json(await get(`${host("graph")}/${GRAPH_VERSION}/me/permissions?${new URLSearchParams({ access_token: userToken })}`), "Meta permissions")
+    granted = ((j.data as { permission: string; status: string }[]) ?? []).filter((x) => x.status === "granted").map((x) => x.permission)
+  } catch {
+    granted = null
+  }
+  grantedCache.set(userToken, { at: Date.now(), granted })
+  return granted
 }
 
 // The platforms that can be posted to now.

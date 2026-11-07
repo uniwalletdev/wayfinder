@@ -300,10 +300,13 @@ function AccountRow({ a, canEdit, onDisconnect }: { a: ProviderStatus; canEdit: 
                   Connected by {a.connectedBy} {fmtAgo(a.connectedAt)}
                   {a.expiresAt && <span className={a.expiresSoon ? "font-semibold text-amber-700" : ""}> · reconnect by {fmtDate(a.expiresAt, false)}</span>}
                 </span>
-                {a.platforms.some((p) => !a.ready.includes(p)) && (
-                  <span className="mt-1 block text-[12.5px] font-medium text-amber-800">
-                    Not ready: {a.platforms.filter((p) => !a.ready.includes(p)).map((p) => PLATFORM_LABELS[p] ?? p).join(", ")}.{" "}
-                    {a.provider === "meta" ? "No Instagram account came back with this Page: link @findwaymap to the Page, then Reconnect and tick it when Facebook asks." : ""}
+                {a.issues.length > 0 && (
+                  <span className="mt-1.5 block space-y-1">
+                    {a.issues.map((issue) => (
+                      <span key={issue} className="block text-[12.5px] font-medium text-amber-800">
+                        Not ready: {issue}
+                      </span>
+                    ))}
                   </span>
                 )}
               </p>

@@ -9,6 +9,7 @@ import { publishYouTube } from "./platforms/youtube"
 import { publishLinkedIn } from "./platforms/linkedin"
 import { publishTikTok } from "./platforms/tiktok"
 import type { Publish, PublishInput } from "./platforms/types"
+import { explainError } from "./payload"
 
 // Sends social posts straight to each platform's own free API, from the
 // accounts connected in the back office (connections.ts). A platform that is
@@ -60,7 +61,7 @@ async function sendOne(p: SocialPost, platform: string): Promise<PlatformResult>
     return await publish(input(p, platform))
   } catch (err) {
     const message = err instanceof PlatformError ? err.message : err instanceof Error ? `${platform}: ${err.message}` : "failed"
-    return { ok: false, error: message.slice(0, 300), at }
+    return { ok: false, error: explainError(platform, message).slice(0, 500), at }
   }
 }
 

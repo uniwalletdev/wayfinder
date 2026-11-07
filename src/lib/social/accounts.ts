@@ -80,6 +80,22 @@ export const SCOPES: Record<Provider, string[]> = {
   tiktok: ["user.info.basic", "video.publish"],
 }
 
+// What Meta must have granted before a platform can be posted to. A sign-in
+// can succeed with fewer (the app lacks a permission, or a box was unticked);
+// Meta then refuses the post itself with "(#10) Requires ... permission".
+export const META_REQUIRES: Record<"instagram" | "facebook", string[]> = {
+  instagram: ["instagram_basic", "instagram_content_publish", "pages_show_list"],
+  facebook: ["pages_manage_posts", "pages_show_list"],
+}
+
+// The permissions a platform still lacks; nothing when Meta's answer is not
+// known (it could not be asked), so an unknown is never treated as missing.
+export function missingPermissions(platform: string, granted: string[] | null | undefined): string[] {
+  const need = META_REQUIRES[platform as keyof typeof META_REQUIRES]
+  if (!need || !granted) return []
+  return need.filter((p) => !granted.includes(p))
+}
+
 // Posting as a company Page needs LinkedIn's approval and its own scope.
 export const linkedinScopes = (organisation: boolean) => (organisation ? [...SCOPES.linkedin, "w_organization_social"] : SCOPES.linkedin)
 

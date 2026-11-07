@@ -91,4 +91,20 @@ check("LinkedIn: a video with its title", P.linkedinContent("video", ["urn:li:vi
 check("LinkedIn: no media, no content", P.linkedinContent("image", [], "T") === null && !("content" in P.linkedinPost("a", "b", null)))
 check("LinkedIn: video parts as byte ranges", JSON.stringify(P.slices([{ firstByte: 0, lastByte: 99 }, { firstByte: 100, lastByte: 149 }])) === JSON.stringify([[0, 100], [100, 150]]))
 
+group("what Meta must have granted")
+const all = ["instagram_basic", "instagram_content_publish", "pages_show_list", "pages_manage_posts", "pages_read_engagement"]
+check("everything granted: nothing missing", A.missingPermissions("instagram", all).length === 0 && A.missingPermissions("facebook", all).length === 0)
+check("Instagram without publishing permission", JSON.stringify(A.missingPermissions("instagram", ["instagram_basic", "pages_show_list"])) === JSON.stringify(["instagram_content_publish"]))
+check("Facebook without posting permission", JSON.stringify(A.missingPermissions("facebook", ["pages_show_list", "instagram_content_publish"])) === JSON.stringify(["pages_manage_posts"]))
+check("an unknown answer is not treated as missing", A.missingPermissions("instagram", null).length === 0)
+check("other platforms have no Meta permissions", A.missingPermissions("youtube", []).length === 0)
+
+group("explaining a refusal")
+const ig = P.explainError("instagram", "Instagram Reel: (#10) Requires instagram_content_publish permission to manage the object")
+check("a permission refusal says to add it and reconnect", ig.startsWith("Instagram Reel: (#10)") && /Reconnect/.test(ig) && /permission/.test(ig))
+check("Facebook's too", /Reconnect/.test(P.explainError("facebook", "Facebook photo: (#200) The user hasn't authorized the application to perform this action")))
+check("an expired connection says to reconnect", /expired/.test(P.explainError("facebook", "Facebook post: Error validating access token: Session has expired")))
+check("anything else is left as it was", P.explainError("instagram", "Instagram media status: video too long") === "Instagram media status: video too long")
+check("other platforms are left as they were", P.explainError("tiktok", "TikTok: (#10) Requires permission") === "TikTok: (#10) Requires permission")
+
 report()

@@ -168,6 +168,9 @@ function PostRow({ post, visits, onOpen }: { post: SocialPost; visits: number; o
   const status = STATUS[post.status] ?? STATUS["needs-review"]
   const cover = coverOf(post)
   const publishing = publishingSummary(post)
+  // The first refusal, so the reason shows without opening the post.
+  const failedOn = post.platforms.find((pl) => post.publishResults[pl] && !post.publishResults[pl].ok)
+  const firstError = failedOn ? `${PLATFORM_LABELS[failedOn] ?? failedOn}: ${post.publishResults[failedOn].error ?? "failed"}` : null
   return (
     <button onClick={onOpen} className="flex w-full items-center gap-3.5 px-3.5 py-3 text-left hover:bg-wf-surface-2 sm:px-4">
       <span className="relative h-[68px] w-[54px] flex-none overflow-hidden rounded-lg border border-wf-border bg-wf-surface">
@@ -201,6 +204,11 @@ function PostRow({ post, visits, onOpen }: { post: SocialPost; visits: number; o
           })}
           {publishing && <span className={`ml-1 text-[12px] font-medium ${publishing.tone === "red" ? "text-red-700" : "text-amber-800"}`}>{publishing.text}</span>}
         </span>
+        {firstError && (
+          <span className="mt-1 line-clamp-2 block text-[12px] leading-snug text-red-700" title={firstError}>
+            {firstError}
+          </span>
+        )}
       </span>
       <span className="hidden flex-none text-right text-[12.5px] text-wf-muted sm:block">{visits ? `${fmtNumber(visits)} visits` : ""}</span>
       <span className="flex-none">
