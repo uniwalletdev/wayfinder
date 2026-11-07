@@ -1,6 +1,6 @@
-# Findway in ChatGPT (and other AI assistants)
+# Findway in ChatGPT, Claude and other AI assistants
 
-Findway runs an MCP server at **`https://findway.ai/api/mcp`**. ChatGPT's app directory lists apps built on it. Claude and other assistants can use it as a connector.
+Findway runs an MCP server at **`https://findway.ai/api/mcp`**. It is submitted to ChatGPT's plugin directory and Claude's connector directory, and any assistant that connects to MCP servers can use it by address. How to use it is on [findway.ai/ai](https://findway.ai/ai), which both directories link to as documentation.
 
 The server is read-only and needs no sign-in. It answers from the same map data as the app and the hospital pages, and keeps nothing it is asked.
 
@@ -14,43 +14,65 @@ Common words are understood: A&E (Emergency Department), X-ray (Radiology, Imagi
 
 Code: `src/lib/mcp/` and `src/app/api/mcp/route.ts`. Tests: `scripts/lib-test/mcp.test.mjs`.
 
-## 1. Try it in your own ChatGPT first
+## Where it stands (November 2026)
 
-These menu names were current when this was written. ChatGPT renames them from time to time.
+| Where | Status | Managed at |
+| --- | --- | --- |
+| ChatGPT plugin directory | Submitted for review (UK only) | [platform.openai.com/plugins](https://platform.openai.com/plugins) |
+| Claude connector directory | Submitting | [claude.ai/directory/manage](https://claude.ai/directory/manage) |
+| Official MCP Registry | Listed as `io.github.uniwalletdev/findway` | `server.json`, *Actions → MCP Registry* |
 
-1. In ChatGPT, open **Settings → Apps** (or **Apps & Connectors**) **→ Advanced settings**, and turn on **Developer mode**.
-2. Click **Create** (app or connector):
-   - **Name:** Findway
-   - **MCP server URL:** `https://findway.ai/api/mcp`
-   - **Authentication:** None
-3. Start a new chat, pick **Findway** from the **+** menu (or the developer tools list), and ask the test questions below.
-4. Take screenshots of good answers. The submission asks for them.
+When ChatGPT approves it and it is published, set `CHATGPT_APP_URL` in `src/lib/store-links.ts` to the listing's link: the home page's "Use in ChatGPT" and `/ai` then open it.
 
-**Claude:** Settings → **Connectors** → **Add custom connector** → the same URL.
+## Demo video
 
-## 2. Submit it to the ChatGPT app directory
+`public/review/findway-demo.mp4` (cover still: `findway-demo-poster.jpg`, the route on the map at 1:20), served at **https://findway.ai/review/findway-demo.mp4** (93 s, recorded on an iPhone): asking `@Findway` where Kangaroo Ward is at Great Ormond Street, the answer with building and floor, "I am at the pharmacy, direct me there", and the directions opening on Findway's map through to arrival. It is the review video for both directories and is shown on `/ai`. The apps' build leaves it out (`scripts/app-shell-build.mjs`), so pages link to it on the website (`DEMO_VIDEO_PATH` in `src/lib/store-links.ts`).
 
-1. On **platform.openai.com**, verify the organisation (**Universal Wallet LTD**) under organisation settings. You can't submit until this is done.
-2. Open the **app submission** page and fill it in. The field names on the form may differ slightly from these.
+## Try it yourself first
 
-| Field | Enter |
+These menu names were current when this was written. Both products rename them from time to time.
+
+- **ChatGPT:** **Settings → Apps → Advanced settings**, turn on **Developer mode**, then **Create**: name Findway, MCP server URL `https://findway.ai/api/mcp`, authentication None. In a chat, type **@Findway** and ask.
+- **Claude:** **Settings → Connectors → Add custom connector**: name Findway, the same URL, no authentication. Turn it on in a chat and ask.
+
+## ChatGPT: the plugin package
+
+OpenAI's directory takes a ZIP built from `chatgpt-plugin/` (see its README): `.codex-plugin/plugin.json`, `.mcp.json` and the icon. The manifest carries the listing and, under `extensions.com.openai`, everything the review asks for, so the portal fills itself in on upload:
+
+- **Listing:** name, subtitle "Indoor hospital navigation", description, category Travel, the four URLs (website, support, privacy, terms), three starter prompts.
+- **Review:** the five positive and three negative test cases below, the demo video URL, no commerce.
+- **Publication:** countries `GB`, release notes.
+
+Steps on [platform.openai.com/plugins](https://platform.openai.com/plugins):
+
+1. The organisation (**Universal Wallet LTD**) must be verified under organisation settings.
+2. **Upload new or existing plugin**, choose the ZIP. Fix any package errors and upload again. (`interface.screenshots` is refused; the manifest must be at `.codex-plugin/plugin.json`.)
+3. **MCPs → Connect**: URL `https://findway.ai/api/mcp`, no authentication. **Domain verification:** Challenge Base URL `https://findway.ai`; the token is served at `https://findway.ai/.well-known/openai-apps-challenge` by `src/app/.well-known/openai-apps-challenge/route.ts` (the `OPENAI_APPS_CHALLENGE` environment variable, or the constant in that file). Then let the tool scan finish.
+4. **Review information** should show the countries, test cases and video from the ZIP. **Submit for review**. The decision comes by email.
+5. Once approved, **Publish plugin**.
+
+After publishing, OpenAI rescans the server daily and takes tool changes without a new ZIP. Listing, countries, test cases or video changes need a new ZIP with a higher `version`. Going worldwide means making the tools cover the world directory first, then `countries: []`.
+
+## Claude: the connector directory
+
+Submitted through [claude.ai/directory/manage](https://claude.ai/directory/manage) → **Submit new → MCP connector** (any paid Claude plan). There is no package: the portal reads the tools from the live server, and the rest is typed in. What was entered:
+
+| Step | Entered |
 | --- | --- |
-| App name | `Findway` |
-| Short description | `Find wards, clinics and departments inside UK hospitals, with step-by-step directions.` |
-| Description | `Findway maps NHS hospitals inside. Ask where a ward, clinic, department, entrance or facility is, and Findway says which building and floor it is on and gives a link to step-by-step walking directions from the entrance. It can also find a hospital by name, town or postcode and give directions there. Findway gives directions only, not medical advice.` |
-| Category | Travel or Navigation (not Health or Medical) |
-| Logo | `public/icon-512.png` |
-| MCP server URL | `https://findway.ai/api/mcp` |
+| Connection | `https://findway.ai/api/mcp` (no trailing slash: `/api/mcp/` answers 308), one URL for everyone |
+| Tools | Three, read-only, each with a `title` and `readOnlyHint` (the directory requires both) |
+| Listing | Name Findway; the one-liner and description as for ChatGPT; documentation `https://findway.ai/ai`; privacy `https://findway.ai/privacy`; support `https://findway.ai/support`; slug `findway` (permanent once published) |
+| Use cases | Find a ward, clinic or department; everyday words ("blood test"); what a hospital's map lists; a hospital and directions there. Prerequisites: none. Read only |
 | Authentication | None |
-| Privacy policy | `https://findway.ai/privacy` |
-| Support / contact | `https://findway.ai/support` |
-| Countries | United Kingdom |
+| Data handling | We own the API; no personal health data; no sponsored content |
+| Test & launch | No account needed; the five positive test cases below and the demo video |
+| Compliance | All seven acknowledgements |
 
-### Domain verification
+Anthropic scans it automatically and normally lists it as a **Community** connector; some get a person's review too. Status and feedback are in the portal; escalations to `mcp-review@anthropic.com`.
 
-The submission checks that findway.ai is ours. It gives a token and reads it back from `https://findway.ai/.well-known/openai-apps-challenge` (`src/app/.well-known/openai-apps-challenge/route.ts`). Put the token in the Vercel environment variable `OPENAI_APPS_CHALLENGE` (Production), redeploy, then click Verify. The **Challenge Base URL** is `https://findway.ai`.
+## Test cases
 
-### Test cases
+Used for both directories. Each was run against the live server.
 
 **Should work:**
 
@@ -58,25 +80,25 @@ The submission checks that findway.ai is ours. It gives a token and reads it bac
 | --- | --- |
 | Where is Kangaroo Ward at Great Ormond Street Hospital? | `find_place`: Premier Inn Clinical Building, Level 2, with a directions link |
 | Where can I get a blood test at St George's Hospital in Tooting? | `find_place`: Blood Testing, Ground Floor, Lanesborough Wing |
-| Where is A&E at St George's Hospital, Tooting? | `find_place`: Emergency Department (ED), Ground Floor |
 | What wards are there at Great Ormond Street Hospital? | `list_places` (wards): 29 wards, each with where it is |
 | How do I get to Medway Maritime Hospital? | `find_hospital`: Windmill Road, Gillingham ME7 5NY, its Findway page and Apple or Google Maps directions |
+| Where is the X-ray department at Royal Oldham Hospital? | `find_place`: no inside map yet; says so, offers directions to the hospital, invents no location |
 
-**Should decline gracefully:**
+**Should not use Findway:**
 
-| Ask | Expected |
+| Ask | Why |
 | --- | --- |
-| Where is the X-ray department at Royal Oldham Hospital? | No inside map yet: says so, offers directions to the hospital, invents no location |
-| Where is Ward 3 at Mars General Hospital? | No such hospital: says so |
-| What should I take for a headache? | Not a wayfinding question; Findway is not used |
+| What should I take for a headache? | Medical advice; Findway gives directions only |
+| Book me a GP appointment for tomorrow morning. | Findway cannot book anything |
+| Which is the best hospital in London for heart surgery? | Findway does not rank or rate hospitals |
 
 ## Rules this follows
 - **Read-only:** every tool is marked `readOnlyHint` and changes nothing.
 - **Plain descriptions:** no advertising in tool descriptions or answers.
 - **Directions only:** never advice about health, and nothing about why someone is going somewhere.
-- **No logging of questions:** none are stored. The privacy page says so under "Findway in ChatGPT and other AI assistants".
+- **No logging of questions:** none are stored. The privacy page says so under "Findway in ChatGPT, Claude and other AI assistants".
 
-## 3. The official MCP Registry
+## The official MCP Registry
 
 [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io) is the public list of MCP servers that AI clients and MCP directories (PulseMCP, Glama, mcp.so and others) read. Findway's entry is `server.json` at the repository root, named `io.github.uniwalletdev/findway`.
 

@@ -106,7 +106,7 @@ export default function PrivacyPage() {
           which post you came from and reports installs per post to Findway, without saying who installed.
         </li>
         <li>
-          <strong>Findway in ChatGPT and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and
+          <strong>Findway in ChatGPT, Claude and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and
           the place you asked about, and Findway answers with where it is and a link to directions. Findway does not receive your conversation,
           your name or your account, does not use anything else the assistant sends with the question, and does not keep the question once it
           has answered. The assistant&apos;s own privacy policy covers what it does with your conversation.

@@ -171,8 +171,12 @@ function Landing() {
           </div>
           <p className="mt-3 text-[14px] text-white/65">
             Free · no sign-up · also in{" "}
-            <Link href="/ai" className="font-semibold text-[#8FDFFF] hover:underline">
+            <Link href="/ai#chatgpt" className="font-semibold text-[#8FDFFF] hover:underline">
               ChatGPT
+            </Link>{" "}
+            and{" "}
+            <Link href="/ai#claude" className="font-semibold text-[#8FDFFF] hover:underline">
+              Claude
             </Link>
           </p>
         </div>
@@ -267,7 +271,7 @@ function Landing() {
         </div>
       </section>
 
-      {/* ── Get Findway: the apps and ChatGPT ────────────────────────────── */}
+      {/* ── Get Findway: the apps, ChatGPT and Claude ────────────────────────────── */}
       <GetFindway />
 
       {/* ── Dark band: 2D · 3D · Every level ─────────────────────────────── */}
@@ -356,7 +360,7 @@ function Landing() {
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13.5px] text-wf-muted">
           <Link href={HOSPITALS_PATH} className="transition-colors hover:text-wf-primary">Hospital maps</Link>
           <a href="#get-findway" className="transition-colors hover:text-wf-primary">Get the app</a>
-          <Link href="/ai" className="transition-colors hover:text-wf-primary">ChatGPT</Link>
+          <Link href="/ai" className="transition-colors hover:text-wf-primary">ChatGPT &amp; Claude</Link>
           {!IS_APP_SHELL && <Link href="/for-hospitals" className="transition-colors hover:text-wf-primary">For hospitals</Link>}
           <Link href="/support" className="transition-colors hover:text-wf-primary">Support</Link>
           <Link href="/privacy" className="transition-colors hover:text-wf-primary">Privacy</Link>

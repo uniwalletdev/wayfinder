@@ -1,6 +1,6 @@
 import Link from "next/link"
 import QRCode from "qrcode"
-import { Smartphone, MonitorSmartphone, Sparkles, ArrowRight } from "lucide-react"
+import { Smartphone, MonitorSmartphone, Sparkles, ArrowRight, PlayCircle } from "lucide-react"
 import { AppStoreBadge, GooglePlayBadge } from "./StoreBadges"
 import CopyText from "./CopyText"
 import { APP_STORE_URL, CHATGPT_APP_URL, MCP_PATH, PLAY_STORE_URL } from "@/lib/store-links"
@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/site-url"
 
 // The home page's "Get Findway" section: the iPhone and Android apps, each
 // with its store badge and, on a computer, a QR code to scan with a phone; and
-// Findway in ChatGPT, with the MCP address other AI apps connect to. Rendered
+// Findway in ChatGPT and Claude, with the MCP address other AI apps connect to. Rendered
 // on the server, so the QR codes are plain SVG in the page.
 
 async function qr(url: string): Promise<string> {
@@ -40,7 +40,7 @@ export default async function GetFindway() {
           Findway, <span className="wf-accent text-wf-primary">wherever you are</span>
         </h2>
         <p className="mt-3 max-w-[620px] text-[17px] text-wf-muted">
-          On your phone, in your browser, or just ask ChatGPT. Free, with nothing to sign up for.
+          On your phone, in your browser, or just ask ChatGPT or Claude. Free, with nothing to sign up for.
         </p>
 
         <div className="mt-9 grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -70,7 +70,7 @@ export default async function GetFindway() {
           </div>
           <div className="flex flex-col gap-4 rounded-[24px] bg-gradient-to-br from-wf-ink to-[#10335a] p-7 text-white shadow-[0_10px_30px_rgba(11,27,46,0.12)]">
             <Sparkles size={28} className="text-wf-route-cyan" aria-hidden="true" />
-            <h3 className="font-display text-[22px] font-bold">Ask ChatGPT</h3>
+            <h3 className="font-display text-[22px] font-bold">Ask ChatGPT or Claude</h3>
             <div className="rounded-2xl bg-white/[0.08] p-3.5 text-[14px] leading-snug" aria-label="An example conversation">
               <p className="ml-auto max-w-[85%] rounded-[14px_14px_4px_14px] bg-wf-primary px-3 py-2">
                 Where&apos;s the X-ray department at St George&apos;s Hospital?
@@ -80,7 +80,7 @@ export default async function GetFindway() {
                 <span className="text-wf-route-cyan underline">Step-by-step directions ↗</span>
               </p>
             </div>
-            <div>
+            <div className="flex flex-wrap gap-2.5">
               {CHATGPT_APP_URL ? (
                 <a
                   href={CHATGPT_APP_URL}
@@ -91,11 +91,20 @@ export default async function GetFindway() {
                   <Sparkles size={17} aria-hidden="true" /> Use in ChatGPT
                 </a>
               ) : (
-                <Link href="/ai" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[14.5px] font-semibold text-wf-ink">
+                <Link href="/ai#chatgpt" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[14.5px] font-semibold text-wf-ink">
                   <Sparkles size={17} aria-hidden="true" /> Use in ChatGPT
                 </Link>
               )}
+              <Link
+                href="/ai#claude"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-[14.5px] font-semibold text-white hover:bg-white/10"
+              >
+                <Sparkles size={17} aria-hidden="true" /> Use in Claude
+              </Link>
             </div>
+            <Link href="/ai#demo" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-wf-route-cyan hover:underline">
+              <PlayCircle size={16} aria-hidden="true" /> Watch the 90-second demo
+            </Link>
             <p className="text-[12.5px] text-white/60">
               Other AI apps: connect <CopyText text={mcp} label="Copy the Findway connector address" />
             </p>
