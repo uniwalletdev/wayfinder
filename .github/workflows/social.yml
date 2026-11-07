@@ -25,6 +25,9 @@ on:
       ai:
         description: "Captions written by Claude (true or false)"
         default: "false"
+      ai_video:
+        description: "Add the ChatGPT demo as a Reel, Short and TikTok (true or false)"
+        default: "false"
       whats_new:
         description: "Add a \"What's new in Findway\" post with screenshots of the app (true or false)"
         default: "false"
@@ -70,8 +73,9 @@ jobs:
           WEEK: ${{ inputs.week }}
           AI: ${{ inputs.ai == 'true' && secrets.ANTHROPIC_API_KEY != '' && '--ai' || '' }}
           WHATS_NEW: ${{ inputs.whats_new == 'true' && '--whats-new' || '' }}
+          AI_VIDEO: ${{ inputs.ai_video == 'true' && '--ai-video' || '' }}
         run: |
-          node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI $WHATS_NEW | tee draft.log
+          node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI $WHATS_NEW $AI_VIDEO | tee draft.log
           echo "DIR=$(ls -d content/social/*/ | head -1)" >> "$GITHUB_ENV"
       # A push only checks the scripts still draft a week; the schedule and a
       # manual run publish.

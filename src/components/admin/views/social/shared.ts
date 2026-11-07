@@ -43,6 +43,8 @@ export const FORMAT_LABELS: Record<string, string> = {
   "ask-ai": "Ask AI",
   "whats-new": "What's new",
   quiz: "Quiz",
+  "ai-video": "ChatGPT video",
+  "map-next": "Map next?",
 }
 
 export const PLATFORM_LABELS: Record<string, string> = {

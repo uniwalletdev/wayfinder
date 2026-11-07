@@ -36,7 +36,7 @@ export interface Fact {
 }
 
 export interface Slide {
-  kind: "cover" | "place" | "quote" | "chat" | "steps" | "screen" | "quiz" | "cta"
+  kind: "cover" | "place" | "quote" | "chat" | "steps" | "list" | "screen" | "quiz" | "cta"
   eyebrow?: string
   title: string
   sub?: string

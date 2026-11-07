@@ -76,6 +76,8 @@ function css({ width, height }) {
                 border-radius: 999px; padding: 22px 36px 22px 22px; font-size: 46px; font-weight: 600; }
   .letter { width: 76px; height: 76px; border-radius: 50%; background: #22C9FF; color: #06336B; display: flex; align-items: center; justify-content: center; font-weight: 700; }
   .swipe { margin-top: 44px; font-size: 36px; font-weight: 600; color: #22C9FF; }
+  .pins li svg { flex: none; width: 56px; height: 56px; margin-top: 2px; }
+  .more { margin-top: 40px; font-size: 36px; font-weight: 600; color: var(--teal-text); }
   .steps-title { font-size: 72px; margin-top: 48px; }
   .steps { list-style: none; margin-top: 48px; display: flex; flex-direction: column; gap: 30px; }
   .steps li { display: flex; gap: 26px; align-items: flex-start; font-size: 40px; line-height: 1.3; color: var(--ink); }
@@ -166,6 +168,15 @@ export function slideHtml(slide, { index, total, brief, size = CAROUSEL }) {
           return `<li><span class="letter">${esc(letter)}</span><span>${esc(rest.join(" "))}</span></li>`
         }).join("")}</ul>
         ${slide.sub ? `<p class="swipe">${esc(slide.sub)} &rarr;</p>` : ""}
+        ${footer(index, total)}
+      </div>`
+      break
+    case "list":
+      inner = `<div class="slide tint">
+        ${slide.eyebrow ? `<span class="eyebrow">${esc(slide.eyebrow)}</span>` : ""}
+        <h1 class="steps-title">${esc(slide.title)}</h1>
+        <ul class="steps pins">${(slide.items ?? []).map((it) => `<li>${PIN}<span>${esc(it)}</span></li>`).join("")}</ul>
+        ${slide.sub ? `<p class="more">${esc(slide.sub)}</p>` : ""}
         ${footer(index, total)}
       </div>`
       break

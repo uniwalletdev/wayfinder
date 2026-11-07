@@ -12,6 +12,7 @@
 // Options:
 //   --site URL     the site the posts link to (default NEXT_PUBLIC_SITE_URL, else https://findway.ai)
 //   --app URL      the running app the demos are recorded from (default APP_URL, else http://localhost:3000)
+//   --ai-video     add the ChatGPT demo (public/review) as a Reel, Short and TikTok
 //   --whats-new    add a "What's new in Findway" post, with screenshots of the app taken from --app
 //   --include-unchecked   allow hospitals whose maps have not been checked by eye (their posts are blocked until checked)
 //   --out DIR      where to write (default content/social)
@@ -33,6 +34,7 @@ const { values: args } = parseArgs({
     "no-images": { type: "boolean", default: false },
     "include-unchecked": { type: "boolean", default: false },
     "whats-new": { type: "boolean", default: false },
+    "ai-video": { type: "boolean", default: false },
   },
 })
 
@@ -57,7 +59,7 @@ const { weekOfBriefs, hospitalsForSocial, startingPoint } = await import("./lib/
 const { scheduleWeek, scheduleCsv } = await import("./lib/schedule.mjs")
 const { reviewHtml } = await import("./lib/review.mjs")
 
-let briefs = scheduleWeek(weekOfBriefs(SEED_VENUES, { week, siteUrl, includeUnchecked: args["include-unchecked"], whatsNew: args["whats-new"] }), week).sort((a, b) =>
+let briefs = scheduleWeek(weekOfBriefs(SEED_VENUES, { week, siteUrl, includeUnchecked: args["include-unchecked"], whatsNew: args["whats-new"], aiVideo: args["ai-video"] }), week).sort((a, b) =>
   `${a.when.date} ${a.when.time}`.localeCompare(`${b.when.date} ${b.when.time}`),
 )
 console.log(`Week of ${week}: ${briefs.length} drafts, linking to ${siteUrl}`)
@@ -123,7 +125,27 @@ try {
         continue
       }
     }
-    if (R && wantImages && b.format !== "demo") {
+    // The ChatGPT demo: its cards around the existing recording.
+    if (b.format === "ai-video") {
+      const VV = await import("./lib/record.mjs")
+      if (!R || !VV.hasFfmpeg()) {
+        problems.push(`${b.id}: left out, it needs a browser and ffmpeg`)
+        b.dropped = true
+        rmSync(postDir, { recursive: true, force: true })
+        continue
+      }
+      const [title, end] = await R.renderSlides(browser, b, postDir, { size: R.VERTICAL, prefix: "card" })
+      b.media.slides = [join(postDir, title), join(postDir, end)]
+      try {
+        b.media.video = VV.makeClipVideo({ dir: postDir, titleCard: title, clip: b.clip, endCard: end })
+      } catch (err) {
+        problems.push(`${b.id}: left out, ${err instanceof Error ? err.message : "the video failed"}`)
+        b.dropped = true
+        rmSync(postDir, { recursive: true, force: true })
+        continue
+      }
+    }
+    if (R && wantImages && b.format !== "demo" && b.format !== "ai-video") {
       b.media.slides = (await R.renderSlides(browser, b, postDir)).map((f) => join(postDir, f))
     }
     if (R && b.format === "demo") {

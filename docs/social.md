@@ -122,6 +122,7 @@ Every change is in the audit log.
 | "First visit: what's where" carousel | 1 | visitors | Instagram, Facebook | Sat 10:00 |
 | Step-free at… | 1 | visitors | Instagram, Facebook, LinkedIn | Fri 18:00 |
 | Ask your AI assistant the way: a real question about a checked map, Findway's answer in ChatGPT or Claude, and how to add it | 1 | visitors | Instagram, Facebook, LinkedIn | Tue 19:00 |
+| "Which hospital should we map next?": a question for the comments, with three hospitals already mapped | 1 | visitors | Instagram, Facebook, LinkedIn | Thu 19:00 |
 | For hospitals (coverage, search gaps) | 2 | hospitals | LinkedIn, Facebook | Tue and Thu 08:15 |
 
 Hospitals rotate week by week. Demos prefer hospitals whose maps have floors.

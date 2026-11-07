@@ -8,7 +8,7 @@
 // it imports the app's own src/lib modules so a post can never say more about
 // a hospital than its page does.
 import { hospitalPages, hospitalPath, navigatePath, placeWhere, popularPlaces, placeCounts, hasFloors } from "../../../src/lib/hospital-pages.ts"
-import { appAvailability, CHATGPT_APP_URL } from "../../../src/lib/store-links.ts"
+import { appAvailability, CHATGPT_APP_URL, DEMO_VIDEO_PATH } from "../../../src/lib/store-links.ts"
 import { floorLabel } from "../../../src/lib/waypoint-meta.ts"
 import { checkBrief } from "../../../src/lib/social/checks.ts"
 
@@ -25,6 +25,8 @@ const FORMAT_PLATFORMS = {
   "ask-ai": ["instagram", "facebook", "linkedin"],
   "whats-new": ["instagram", "facebook", "linkedin"],
   quiz: ["instagram", "facebook"],
+  "ai-video": ["tiktok", "instagram", "youtube", "facebook"],
+  "map-next": ["instagram", "facebook", "linkedin"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
@@ -407,6 +409,75 @@ export function quizBrief(page, ctx) {
   )
 }
 
+// The 90-second recording of Findway in ChatGPT (public/review, the one on
+// /ai) as a Reel, Short and TikTok, between a title card and an end card.
+// Drafted when asked for (--ai-video): the same video every week would be a
+// repeat.
+export function aiVideoBrief(page, ctx) {
+  const v = page.venue
+  const ward = v.waypoints.find((w) => w.name === "Kangaroo Ward")
+  if (!ward) return null
+  const chatgpt = CHATGPT_APP_URL ? "Search for Findway in ChatGPT's apps to try it." : "Findway is in review for ChatGPT's app directory; findway.ai/ai shows how to add it today, in ChatGPT or Claude."
+  return finish(
+    base("ai-video", page, {
+      path: "/ai",
+      clip: `public${DEMO_VIDEO_PATH}`,
+      hook: `We asked ChatGPT where ${ward.name} is at ${v.name}. Watch.`,
+      slides: [
+        { kind: "cover", eyebrow: "Findway in ChatGPT", title: "Ask ChatGPT the way", sub: "A real question, the answer with the building and floor, and the directions on Findway's map." },
+        { kind: "cta", title: "Try it yourself", sub: CHATGPT_APP_URL ? "Search for Findway in ChatGPT's apps" : "How to add it: findway.ai/ai" },
+      ],
+      facts: [
+        fact(`${ward.name}: ${placeWhere(ward, v)}`, wpSource(v, ward)),
+        fact("The video is the recording shown on /ai: a question in ChatGPT, Findway's answer, the directions on the map", { page: "/ai" }),
+        fact(CHATGPT_APP_URL ? "Findway is listed in ChatGPT's apps" : "Findway is in review for ChatGPT's app directory", { computed: "CHATGPT_APP_URL in src/lib/store-links.ts" }),
+      ],
+      body:
+        `We asked ChatGPT "Where is ${ward.name} at ${v.name}?" Findway answered with the building and floor, and a link that opens step-by-step directions on its map. ` +
+        `${chatgpt} ${ON_THE_DAY}`,
+      hashtags: ["chatgpt", "ai", "hospital", "wayfinding", "findway"],
+    }),
+    ctx,
+  )
+}
+
+// "Which hospital should we map next?": a question for the comments, every
+// week, with what is already mapped. The answers show where people want
+// Findway; requests can also come through the support form.
+export function mapNextBrief(pages, ctx) {
+  const n = weekNumber(ctx.week)
+  const named = pages.filter((p) => p.tier !== "unchecked")
+  const shown = [0, 1, 2].map((i) => named[(n * 3 + i) % named.length]).filter(Boolean)
+  const title = rotate(ctx, ["Which hospital should we map next?", "Which hospital do you get lost in?", "Name a hospital you'd like mapped inside"])
+  return finish(
+    base("map-next", null, {
+      variant: "ask",
+      path: "/hospitals",
+      hook: `${title} Comment the hospital and its city below.`,
+      slides: [
+        { kind: "cover", eyebrow: "Your turn", title, sub: "Tell us in the comments: the hospital and its town or city, anywhere in the world." },
+        {
+          kind: "list",
+          eyebrow: "Already inside Findway",
+          title: `${pages.length} hospitals mapped floor by floor`,
+          items: shown.map((p) => p.venue.name),
+          sub: "And more at findway.ai/hospitals",
+        },
+        { kind: "cta", title: "Comment the hospital", sub: "Or tell us at findway.ai/support, under \"A map is wrong or missing\"." },
+      ],
+      facts: [
+        fact(`${pages.length} hospitals have a map inside`, { computed: "hospitalPages(SEED_VENUES)" }),
+        ...shown.map((p) => fact(`${p.venue.name} is mapped inside`, { venue: p.venue.id })),
+      ],
+      body:
+        `Findway maps hospitals floor by floor, from the maps hospitals publish, so you can find any ward or clinic from the entrance. ` +
+        `Which hospital would you like next, anywhere in the world? Your answers help us choose where to map.`,
+      hashtags: ["hospital", "wayfinding", "indoornavigation", "findway"],
+    }),
+    ctx,
+  )
+}
+
 // For the people who run hospitals: what Findway already covers, from the
 // shipped data, and what the Official listing adds (the for-hospitals page's
 // own claims).
@@ -462,7 +533,7 @@ export function forHospitalsBrief(pages, ctx, angle = 0) {
 // One week's drafts in the mix the plan sets out: 3 demo videos, 2 carousels,
 // 1 accessibility post, 1 about Findway in AI assistants and 2 for hospitals. Hospitals rotate by week so the
 // feed does not keep showing the same one.
-export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false, whatsNew = false }) {
+export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false, whatsNew = false, aiVideo = false }) {
   const pages = hospitalsForSocial(venues, { includeUnchecked })
   if (!pages.length) return []
   const n = weekNumber(week)
@@ -515,6 +586,14 @@ export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false, 
     }
   }
   out.push(forHospitalsBrief(hospitalPages(venues), ctx, n), forHospitalsBrief(hospitalPages(venues), ctx, n + 1))
+  // Every week: ask followers which hospital to map next.
+  out.push(mapNextBrief(hospitalPages(venues).map((p) => ({ ...p, tier: hospitalTier(p.venue) })), ctx))
+  // When asked for: the ChatGPT demo as a video.
+  if (aiVideo) {
+    const gosh = pages.find((p) => p.venue.id === "gosh")
+    const b = gosh ? aiVideoBrief(gosh, ctx) : null
+    if (b) out.push(b)
+  }
   // After a release: the app as it is now, shown at a checked hospital.
   if (whatsNew) {
     for (const p of [...pages.filter((x) => x.tier === "verified"), ...pages]) {

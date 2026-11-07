@@ -6,7 +6,7 @@
 // Needs the app running somewhere (APP_URL, `npm run dev` by default) and
 // ffmpeg on the PATH for the MP4; without ffmpeg the raw recording is kept.
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 // Guidance would send its walk to the database as a corridor trace, and a
@@ -134,4 +134,31 @@ export function makeVideo({ dir, titleCard, walk, endCard, seconds = 2.5 }) {
     { stdio: "inherit" },
   )
   return out
+}
+
+// An existing recording (the ChatGPT demo) between a title card and an end
+// card, as a 720 x 1280 MP4 with no sound (the recording's track is silent).
+// Instagram and Facebook fetch the file from the site in one piece, which a
+// serverless response keeps under about 4.5 MB, so it is compressed until it
+// fits.
+export function makeClipVideo({ dir, titleCard, clip, endCard, seconds = 2.5, maxBytes = 4_000_000 }) {
+  const out = join(dir, "video.mp4")
+  const v = "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=#0A1626,setsar=1,fps=30,format=yuv420p"
+  for (const crf of [26, 30, 34, 38]) {
+    execFileSync(
+      "ffmpeg",
+      [
+        "-loglevel", "error", "-y",
+        "-loop", "1", "-t", String(seconds), "-i", join(dir, titleCard),
+        "-i", clip,
+        "-loop", "1", "-t", String(seconds + 0.5), "-i", join(dir, endCard),
+        "-filter_complex", `[0:v]${v}[a];[1:v]${v}[b];[2:v]${v}[c];[a][b][c]concat=n=3:v=1:a=0[out]`,
+        "-map", "[out]", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-movflags", "+faststart",
+        out,
+      ],
+      { stdio: "inherit" },
+    )
+    if (statSync(out).size <= maxBytes) return out
+  }
+  throw new Error(`the video is still over ${Math.round(maxBytes / 1e6)} MB after compressing`)
 }

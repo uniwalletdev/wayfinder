@@ -37,9 +37,9 @@ check("a site being rebuilt is flagged", B.siteIsChanging(venue("st-marys-paddin
 
 group("a week of drafts")
 const count = (f) => briefs.filter((b) => b.format === f).length
-check("9 drafts", briefs.length === 9, `${briefs.length}`)
+check("10 drafts", briefs.length === 10, `${briefs.length}`)
 check("3 demos, 1 where-is, a quiz or a first-visit guide, 1 step-free, 1 ask-ai, 2 for hospitals",
-  count("demo") === 3 && count("where-is") === 1 && count("first-visit") + count("quiz") === 1 && count("step-free") === 1 && count("ask-ai") === 1 && count("for-hospitals") === 2)
+  count("demo") === 3 && count("where-is") === 1 && count("first-visit") + count("quiz") === 1 && count("step-free") === 1 && count("ask-ai") === 1 && count("map-next") === 1 && count("for-hospitals") === 2)
 const formatsOf = (w) => week(w).map((b) => b.format)
 check("the quiz and the first-visit guide take turns", formatsOf("2026-11-09").includes("quiz") !== formatsOf("2026-11-16").includes("quiz"))
 check("no What's new post unless asked for", !briefs.some((b) => b.format === "whats-new") && B.weekOfBriefs(SEED_VENUES, { week: WEEK, siteUrl: SITE, whatsNew: true }).some((b) => b.format === "whats-new"))
@@ -51,7 +51,7 @@ check("no unchecked hospital", briefs.every((b) => b.hospital?.tier !== "uncheck
 check("the same week gives the same drafts", JSON.stringify(week()) === JSON.stringify(briefs))
 const demosOf = (w) => week(w).filter((b) => b.format === "demo").map((b) => b.hospital.id)
 check("next week's demos are other hospitals", demosOf("2026-11-16").every((id) => !demosOf(WEEK).includes(id)))
-check("every visitor post tells people to follow the signs", briefs.filter((b) => b.audience === "visitors").every((b) => /follow the hospital's signs/i.test(b.body)))
+check("every post about getting somewhere tells people to follow the signs", briefs.filter((b) => b.audience === "visitors" && b.format !== "map-next").every((b) => /follow the hospital's signs/i.test(b.body)))
 
 group("what posts say about places")
 for (const b of briefs) {
@@ -96,6 +96,24 @@ check("every option is a floor of that hospital", quiz.quiz.options.every((o) =>
 check("the answer is the place's own floor", quiz.quiz.options[["A", "B", "C"].indexOf(quiz.quiz.answer)] === label(qplace.floor))
 check("the answer slide says so", quiz.slides[1].eyebrow === `Answer: ${quiz.quiz.answer}` && quiz.slides[1].title === qplace.name)
 check("the right answer moves week to week", new Set(["2026-11-09", "2026-11-23", "2026-12-07"].map((w) => week(w).find((b) => b.format === "quiz")?.quiz.answer)).size > 1)
+
+group("which hospital next")
+const next = briefs.find((b) => b.format === "map-next")
+check("asks a question, for the comments", /\?/.test(next.slides[0].title) && /Comment/.test(next.hook))
+check("names hospitals that really are mapped inside", next.slides[1].items.every((name) => SEED_VENUES.some((v) => v.name === name && v.waypoints.length > 0)))
+check("from checked or hand-drawn maps", next.facts.filter((f) => f.source.venue).every((f) => B.hospitalTier(venue(f.source.venue)) !== "unchecked"))
+check("the count is the hospitals with a map", new RegExp(`^${B.hospitalsForSocial(SEED_VENUES, { includeUnchecked: true }).length} hospitals`).test(next.slides[1].title))
+check("promises nothing about what gets mapped", !/(will|we'll) (map|add)|first in line|guarantee/i.test([next.body, next.hook, ...next.slides.map((x) => `${x.title} ${x.sub ?? ""}`)].join(" ")))
+check("different hospitals named next week", JSON.stringify(week("2026-11-16").find((b) => b.format === "map-next").slides[1].items) !== JSON.stringify(next.slides[1].items))
+
+group("the ChatGPT video")
+const withVideo = B.weekOfBriefs(SEED_VENUES, { week: WEEK, siteUrl: SITE, aiVideo: true })
+const av = withVideo.find((b) => b.format === "ai-video")
+check("only when asked for", !briefs.some((b) => b.format === "ai-video") && !!av)
+check("made from the recording on /ai", av.clip === "public/review/findway-demo.mp4" && new URL(av.links.youtube).pathname === "/ai")
+check("for the video platforms", ["tiktok", "instagram", "youtube", "facebook"].every((p) => av.platforms.includes(p)))
+check("says ChatGPT is in review while it is", /in review for ChatGPT's app directory/.test(av.body))
+check("the ward it asks about is on the map", av.facts.some((f) => f.source.waypoint === "kangaroo-ward"))
 
 group("hooks")
 check("visitor posts lead with a hook", briefs.filter((b) => b.audience === "visitors").every((b) => b.hook && Object.values(b.captions).every((c) => c.startsWith(b.hook))))

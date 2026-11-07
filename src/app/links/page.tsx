@@ -37,6 +37,7 @@ const LABELS: Record<string, string> = {
   "ask-ai": "Ask your AI assistant",
   "whats-new": "What's new in Findway",
   quiz: "Can you find it? Quiz",
+  "ai-video": "Watch: Findway in ChatGPT",
 }
 
 interface Item {
