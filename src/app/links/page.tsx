@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Findway: hospital maps and directions",
-  description: "Find any ward, clinic or department in a UK hospital, with step-by-step directions from the entrance. Free on the web, iPhone and Android.",
+  description: "Find any ward, clinic or department in a hospital, with step-by-step directions from the entrance. Free on the web, iPhone and Android.",
   alternates: { canonical: "/links" },
 }
 
