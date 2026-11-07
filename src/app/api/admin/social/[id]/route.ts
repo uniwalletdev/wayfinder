@@ -4,7 +4,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 import { isDatabaseConfigured } from "@/lib/db"
 import { audit, requireStaff } from "@/lib/backoffice/staff"
-import { changePost, type PostChange } from "@/lib/social/posts"
+import { changePost, deletePost, type PostChange } from "@/lib/social/posts"
 import { isAction } from "@/lib/social/status"
 import { readCappedJson } from "@/lib/rate-limit"
 import { ok, fail, failed } from "@/lib/backoffice/http"
@@ -45,5 +45,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return ok({ ok: true, post: result.post })
   } catch (err) {
     return failed("change a social post", err)
+  }
+}
+
+// Delete a post that has not gone out anywhere.
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { staff, response } = await requireStaff(request, "social.edit")
+  if (response) return response
+  if (!isDatabaseConfigured()) return fail(503, "no_database")
+  const { id } = await params
+  if (!ID.test(id)) return fail(404, "not_found")
+  try {
+    const result = await deletePost(id)
+    if (result === "not_found") return fail(404, "not_found")
+    if (result === "already_posted") return fail(409, "already_posted")
+    await audit(staff, "social.delete", id, { post: id })
+    return ok({ ok: true })
+  } catch (err) {
+    return failed("delete a social post", err)
   }
 }

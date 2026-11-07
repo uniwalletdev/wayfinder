@@ -140,6 +140,10 @@ export default function SocialView() {
           onWeek={pickWeek}
           onChange={update}
           onDraft={staff.can("social.generate") && data.workflow.canDispatch ? draftWeek : null}
+          onRemoved={() => {
+            setChanged({})
+            posts.reload()
+          }}
         />
       ) : (
         <ResultsTab data={data} posts={list} onWeek={pickWeek} />

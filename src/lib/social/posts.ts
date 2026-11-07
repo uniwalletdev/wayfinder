@@ -298,3 +298,24 @@ export async function recordPublishing(
 export async function resetAttempts(id: string): Promise<void> {
   await query("update public.social_posts set publish_attempts = 0, updated_at = now() where id = $1", [id])
 }
+
+// A post that nothing has been sent for: it can be deleted. One already out
+// on a platform stays, so its record and results are kept.
+const UNSENT = `status <> 'published' and not exists (
+  select 1 from jsonb_each(publish_results) r where coalesce((r.value->>'ok')::boolean, false)
+)`
+
+export async function deletePost(id: string): Promise<"deleted" | "not_found" | "already_posted"> {
+  const { rowCount } = await query(`delete from public.social_posts where id = $1 and ${UNSENT}`, [id])
+  if (rowCount) return "deleted"
+  const { rows } = await query("select 1 from public.social_posts where id = $1", [id])
+  return rows.length ? "already_posted" : "not_found"
+}
+
+// Every post of a week that has not gone out anywhere, so the week can be
+// drafted afresh. Returns how many went, and how many were kept.
+export async function clearWeek(week: string): Promise<{ deleted: number; kept: number }> {
+  const { rowCount } = await query(`delete from public.social_posts where week = $1 and ${UNSENT}`, [week])
+  const { rows } = await query("select count(*)::int as n from public.social_posts where week = $1", [week])
+  return { deleted: rowCount ?? 0, kept: rows[0]?.n ?? 0 }
+}

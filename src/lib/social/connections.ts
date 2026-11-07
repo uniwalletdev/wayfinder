@@ -100,6 +100,16 @@ export async function statuses(): Promise<ProviderStatus[]> {
     // (none linked to the Page): only the Facebook Page can be posted to then.
     let ready: string[] = readable ? [...PROVIDER_INFO[p].platforms] : []
     const issues: string[] = []
+    // LinkedIn's free product posts as the person who connected. Findway posts
+    // as its company Page, so without LINKEDIN_ORGANIZATION_ID (set once
+    // LinkedIn approves the Community Management API) nothing is posted there,
+    // unless LINKEDIN_ALLOW_PERSONAL=1 says a personal profile is wanted.
+    if (readable && p === "linkedin" && !env("LINKEDIN_ORGANIZATION_ID") && env("LINKEDIN_ALLOW_PERSONAL") !== "1") {
+      ready = []
+      issues.push(
+        "LinkedIn: connected as a personal profile, so Findway will not post there. Request the Community Management API for the app; once LinkedIn approves it, set LINKEDIN_ORGANIZATION_ID to the company Page's number, redeploy and Reconnect.",
+      )
+    }
     if (readable && p === "meta") {
       const t = await tokens("meta")
       if (!t?.igUserId) {

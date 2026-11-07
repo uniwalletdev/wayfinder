@@ -5,6 +5,8 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
   const s = (k: string) => (typeof detail[k] === "string" ? (detail[k] as string) : "")
   const role = (k: string) => ROLE_LABELS[(s(k) || "none") as RoleOrNone] ?? s(k)
   if (action === "social.settings") return `Social publishing set to ${s("to")}${Array.isArray(detail.platforms) ? ` (${(detail.platforms as string[]).join(", ")})` : ""}`
+  if (action === "social.delete") return `Social post “${s("post")}” deleted`
+  if (action === "social.clear") return `Social week of ${s("week")} cleared: ${String(detail.deleted ?? 0)} post(s) deleted, ${String(detail.kept ?? 0)} kept`
   if (action === "social.post_now") {
     const sent = Array.isArray(detail.sent) ? (detail.sent as string[]) : []
     const bad = Array.isArray(detail.failed) ? (detail.failed as string[]) : []

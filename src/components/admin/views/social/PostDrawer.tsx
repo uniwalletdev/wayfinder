@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { X, Check, Undo2, Send, ChevronLeft, ChevronRight, ExternalLink, Save, Rocket, RotateCw, Download, CircleCheck, CircleAlert, Clock } from "lucide-react"
+import { X, Check, Undo2, Send, Trash2, ChevronLeft, ChevronRight, ExternalLink, Save, Rocket, RotateCw, Download, CircleCheck, CircleAlert, Clock } from "lucide-react"
 import { adminSend, Badge, Button, errorText, fmtAgo, fmtNumber } from "../../ui"
 import { useStaff } from "../../AdminShell"
 import { toast } from "@/components/Toast"
@@ -30,6 +30,7 @@ export default function PostDrawer({
   mode,
   onOpen,
   onChange,
+  onDeleted,
 }: {
   posts: SocialPost[]
   openId: string | null
@@ -38,6 +39,7 @@ export default function PostDrawer({
   mode: Settings["mode"]
   onOpen: (id: string | null) => void
   onChange: (p: SocialPost) => void
+  onDeleted: (id: string) => void
 }) {
   const index = posts.findIndex((p) => p.id === openId)
   const post = index >= 0 ? posts[index] : null
@@ -105,7 +107,7 @@ export default function PostDrawer({
           </div>
         </header>
         {/* Keyed by post so the caption being edited never carries over to another post. */}
-        <Body key={post.id} post={post} visits={visits.filter((v) => v.campaign === post.id)} connected={connected} mode={mode} onChange={onChange} onDecided={() => onOpen(nextToReview()?.id ?? post.id)} />
+        <Body key={post.id} post={post} visits={visits.filter((v) => v.campaign === post.id)} connected={connected} mode={mode} onChange={onChange} onDecided={() => onOpen(nextToReview()?.id ?? post.id)} onDeleted={() => onDeleted(post.id)} />
       </div>
     </div>
   )
@@ -138,6 +140,7 @@ function Body({
   mode,
   onChange,
   onDecided,
+  onDeleted,
 }: {
   post: SocialPost
   visits: VisitCount[]
@@ -145,6 +148,7 @@ function Body({
   mode: Settings["mode"]
   onChange: (p: SocialPost) => void
   onDecided: () => void
+  onDeleted: () => void
 }) {
   const staff = useStaff()
   const canEdit = staff.can("social.edit")
@@ -168,6 +172,22 @@ function Body({
   const sendable = unsent.filter((p) => connected.has(p))
   const failed = post.platforms.filter((p) => post.publishResults[p] && !post.publishResults[p].ok)
   const editable = canEdit && post.status !== "published"
+  // Nothing has gone out anywhere: the post can be deleted.
+  const deletable = post.status !== "published" && !post.platforms.some((p) => post.publishResults[p]?.ok)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const remove = async () => {
+    if (!confirmDelete) return setConfirmDelete(true)
+    setBusy("delete")
+    try {
+      await adminSend("DELETE", `/api/admin/social/${encodeURIComponent(post.id)}`)
+      toast.success("Post deleted")
+      onDeleted()
+    } catch (err) {
+      toast.error("Could not delete the post", errorText(err))
+      setBusy(null)
+      setConfirmDelete(false)
+    }
+  }
   const text = drafts[tab] ?? ""
   const limit = CAPTION_LIMITS[tab] ?? 2200
 
@@ -418,6 +438,11 @@ function Body({
                   : ""}
           </p>
           <div className="flex flex-wrap gap-2">
+            {deletable && (
+              <Button tone={confirmDelete ? "danger" : "ghost"} busy={busy === "delete"} onClick={remove} onBlur={() => setConfirmDelete(false)}>
+                <Trash2 size={14} aria-hidden="true" /> {confirmDelete ? "Delete for good?" : "Delete"}
+              </Button>
+            )}
             {(post.status === "needs-review" || post.status === "blocked" || post.status === "approved") && (
               <Button busy={busy === "reject"} onClick={() => change("reject", { action: "reject" }, "Post rejected")}>
                 <X size={14} aria-hidden="true" /> Reject

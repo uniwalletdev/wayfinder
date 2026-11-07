@@ -1,7 +1,9 @@
 "use client"
 import { useState } from "react"
-import { Download, Play, ChevronRight, Eye, Sparkles, Loader2 } from "lucide-react"
-import { Badge, Button, Card, Empty, downloadCsv, fmtAgo, fmtNumber } from "../../ui"
+import { Download, Play, ChevronRight, Eye, Sparkles, Loader2, Trash2 } from "lucide-react"
+import { adminSend, Badge, Button, Card, ConfirmDialog, Empty, downloadCsv, fmtAgo, fmtNumber, type ConfirmRequest } from "../../ui"
+import { useStaff } from "../../AdminShell"
+import { toast } from "@/components/Toast"
 import WeekBar from "./WeekBar"
 import PostDrawer from "./PostDrawer"
 import { STATUS, PLATFORM_LABELS, PLATFORM_SHORT, coverOf, videoOf, slidesOf, mediaUrl, fmtDay, fmtTime, postTitle, publishingSummary, ukDate, type Run, type Settings, type SocialData, type SocialPost } from "./shared"
@@ -27,6 +29,7 @@ export default function PostsTab({
   onWeek,
   onChange,
   onDraft,
+  onRemoved,
 }: {
   data: SocialData
   posts: SocialPost[]
@@ -37,9 +40,12 @@ export default function PostsTab({
   onWeek: (w: string) => void
   onChange: (p: SocialPost) => void
   onDraft: (() => void) | null
+  onRemoved: () => void
 }) {
   const [filter, setFilter] = useState<Filter>("all")
   const [open, setOpen] = useState<string | null>(null)
+  const [confirm, setConfirm] = useState<ConfirmRequest | null>(null)
+  const staff = useStaff()
 
   if (!data.week) {
     return (
@@ -67,6 +73,7 @@ export default function PostsTab({
   }
   const firstToReview = posts.find((p) => p.status === "needs-review")
   const ready = posts.filter((p) => p.status === "approved" || p.status === "published")
+  const unsent = posts.filter((p) => p.status !== "published" && !p.platforms.some((pl) => p.publishResults[pl]?.ok))
 
   const exportSchedule = () =>
     downloadCsv(`findway-social-${data.week}.csv`, [
@@ -81,6 +88,36 @@ export default function PostsTab({
   return (
     <div className={loading ? "opacity-70" : ""}>
       <WeekBar weeks={data.weeks} week={data.week} onWeek={onWeek}>
+        {staff.can("social.edit") && (
+          <Button
+            tone="ghost"
+            disabled={!unsent.length}
+            onClick={() =>
+              setConfirm({
+                title: "Clear this week's unposted posts?",
+                body: (
+                  <>
+                    <p>
+                      Deletes the {unsent.length} {unsent.length === 1 ? "post" : "posts"} of this week that have not gone out anywhere, approved ones included, so the week can be drafted afresh. Posts already out on a platform are kept.
+                    </p>
+                    <p className="mt-2">Then draft the week again: run Social drafts on GitHub with this week&apos;s Monday ({data.week}), or press Draft a week.</p>
+                  </>
+                ),
+                confirmLabel: `Delete ${unsent.length} ${unsent.length === 1 ? "post" : "posts"}`,
+                danger: true,
+                run: async () => {
+                  const r = await adminSend<{ deleted: number; kept: number }>("POST", "/api/admin/social/clear", { week: data.week })
+                  toast.success(`${r.deleted} ${r.deleted === 1 ? "post" : "posts"} deleted`, r.kept ? `${r.kept} kept: already out on a platform` : undefined)
+                  setOpen(null)
+                  onRemoved()
+                },
+              })
+            }
+            title="Delete the posts that have not gone out anywhere"
+          >
+            <Trash2 size={14} aria-hidden="true" /> Clear unposted
+          </Button>
+        )}
         <Button disabled={!ready.length} onClick={exportSchedule} title="Approved and published posts, for a scheduler">
           <Download size={14} aria-hidden="true" /> Export schedule
         </Button>
@@ -159,7 +196,12 @@ export default function PostsTab({
         mode={mode}
         onOpen={setOpen}
         onChange={onChange}
+        onDeleted={() => {
+          setOpen(null)
+          onRemoved()
+        }}
       />
+      <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     </div>
   )
 }
