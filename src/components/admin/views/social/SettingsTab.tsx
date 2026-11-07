@@ -123,6 +123,12 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
           ) : (
             <Notice tone="error" title={`${returnedName} was not connected`}>
               {PROBLEMS[search.get("problem") ?? "failed"] ?? "Connecting failed."} {search.get("detail") ?? ""}
+              {/w_organization_social/.test(search.get("detail") ?? "") && (
+                <span className="mt-1 block font-medium">
+                  LinkedIn has not approved the Community Management API for this app yet, so it will not let Findway post as the company Page. Remove
+                  LINKEDIN_ORGANIZATION_ID on the host and redeploy until LinkedIn approves it, then add it back and Reconnect.
+                </span>
+              )}
             </Notice>
           )}
         </div>
