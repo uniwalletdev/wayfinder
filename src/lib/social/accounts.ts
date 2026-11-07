@@ -122,8 +122,10 @@ export function authorizeUrl(
       u.searchParams.set("scope", SCOPES.youtube.join(" "))
       u.searchParams.set("response_type", "code")
       // A refresh token, every time: without it posting stops within the hour.
+      // And always the account chooser, so a channel kept as a Brand Account
+      // can be picked rather than the personal account signed in.
       u.searchParams.set("access_type", "offline")
-      u.searchParams.set("prompt", "consent")
+      u.searchParams.set("prompt", "select_account consent")
       break
     case "linkedin":
       u = new URL(`${h("linkedinAuth")}/oauth/v2/authorization`)

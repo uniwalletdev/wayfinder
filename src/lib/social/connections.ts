@@ -249,7 +249,10 @@ export async function complete(p: Provider, code: string, by: string): Promise<s
       if (!tok.refresh_token) throw new PlatformError("Google gave no refresh token: remove Findway from your Google account's third-party access and connect again")
       const ch = await json(await get(`${host("google")}/youtube/v3/channels?part=snippet&mine=true`, String(tok.access_token)), "YouTube channel")
       const c = ((ch.items as Record<string, unknown>[]) ?? [])[0]
-      if (!c) throw new PlatformError("That Google account has no YouTube channel")
+      if (!c)
+        throw new PlatformError(
+          "That Google account has no YouTube channel. If Findway's channel is a Brand Account, press Connect again and choose the channel itself (not your personal account) when Google asks; otherwise sign in with the account that owns the channel, or create the channel at youtube.com first",
+        )
       const t: YouTubeTokens = {
         refreshToken: String(tok.refresh_token),
         accessToken: String(tok.access_token),

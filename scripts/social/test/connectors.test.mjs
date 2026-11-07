@@ -35,7 +35,7 @@ check("Meta with a login configuration: config_id, no scope list", metaCfg.searc
 check("Meta without one: the scope list", meta.searchParams.has("scope") && !meta.searchParams.has("config_id"))
 const yt = link("youtube")
 check("YouTube: Google's sign-in, upload scope", yt.origin === "https://accounts.google.com" && yt.searchParams.get("scope").includes("youtube.upload"))
-check("YouTube: always a refresh token", yt.searchParams.get("access_type") === "offline" && yt.searchParams.get("prompt") === "consent")
+check("YouTube: always a refresh token, and the account chooser", yt.searchParams.get("access_type") === "offline" && yt.searchParams.get("prompt") === "select_account consent")
 const li = link("linkedin")
 check("LinkedIn: posting as the person by default", li.searchParams.get("scope").split(" ").includes("w_member_social") && !li.searchParams.get("scope").includes("organization"))
 check("LinkedIn: as the company Page once approved", link("linkedin", { linkedinOrganisation: true }).searchParams.get("scope").includes("w_organization_social"))
