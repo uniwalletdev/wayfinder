@@ -121,11 +121,17 @@ export function worldVenueOf(country: string, row: WorldHospitalRow, generatedAt
   }
 }
 
+// How long a request may take before it counts as failed. A phone on a weak
+// signal can otherwise wait on a stalled download with no end, and the list
+// says "Loading…" for ever; failing lets it say so and offer a retry.
+const FETCH_TIMEOUT_MS = 20_000
+
 // null for what is not there (a country never published, a hospital with no
 // map). A deployment without the database answers 404 for everything, which
 // reads the same way: nothing listed yet.
 async function fetchJson<T>(url: string): Promise<T | null> {
-  const res = await fetch(url)
+  const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined
+  const res = await fetch(url, signal ? { signal } : undefined)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`${url}: ${res.status}`)
   if (!(res.headers.get("content-type") ?? "").includes("json")) return null
@@ -198,6 +204,12 @@ export function loadCatalog(country: string = HOME_COUNTRY): Promise<VenueSummar
 // directory too once it has loaded.
 export function catalogSnapshot(country: string = HOME_COUNTRY): VenueSummary[] {
   return catalogCache.get(country) ?? MAPPED_VENUE_SUMMARIES
+}
+
+// Whether the country's directory has already loaded in this session, so the
+// list can show it at once rather than flash "Loading…".
+export function catalogLoaded(country: string = HOME_COUNTRY): boolean {
+  return catalogCache.has(country)
 }
 
 const venueCache = new Map<string, Promise<Venue | null>>()

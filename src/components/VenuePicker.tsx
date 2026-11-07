@@ -29,6 +29,9 @@ interface Props {
   venues: VenueSummary[]
   // True until the directory half of the list has arrived.
   directoryLoading?: boolean
+  // The directory could not be loaded (no signal, a timeout, a server error).
+  directoryFailed?: boolean
+  onRetryDirectory?: () => void
   // The country whose public places are listed (ISO 3166-1 alpha-2). Public
   // venues elsewhere are not shown at all: a visitor sees their own country's
   // hospitals, and reaches another country only by searching for it, which
@@ -99,7 +102,7 @@ const inputClass =
   "w-full rounded-xl border border-wf-border bg-white px-4 py-3 text-sm text-wf-ink outline-none placeholder:text-wf-muted focus:border-wf-primary"
 
 export default function VenuePicker({
-  venues, directoryLoading = false, country, onCountryChange, activeVenueId, currentCenter, hasGps,
+  venues, directoryLoading = false, directoryFailed = false, onRetryDirectory, country, onCountryChange, activeVenueId, currentCenter, hasGps,
   onSelect, onCreate, onDelete, isOwnPlace, canReportPlace, onReportPlace, hiddenCount, onShowHidden, onClose,
 }: Props) {
   const [view, setView] = useState<"list" | "create">("list")
@@ -408,7 +411,25 @@ export default function VenuePicker({
           </p>
         )}
 
-        {!directoryLoading && mappedVenues.length === 0 && shownDirectory.length === 0 && countryMatches.length === 0 && (
+        {directoryFailed && (
+          <div className="flex items-center gap-3 px-4 py-3 lg:px-6" role="status">
+            <p className="min-w-0 flex-1 text-xs text-wf-muted">
+              Couldn&apos;t load {country === HOME_COUNTRY ? "the NHS hospital directory" : `hospitals in ${countryName(country)}`}. Check your
+              connection.
+            </p>
+            {onRetryDirectory && (
+              <button
+                type="button"
+                onClick={onRetryDirectory}
+                className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-xs font-semibold text-white"
+              >
+                Try again
+              </button>
+            )}
+          </div>
+        )}
+
+        {!directoryLoading && !directoryFailed && mappedVenues.length === 0 && shownDirectory.length === 0 && countryMatches.length === 0 && (
           <p className="px-4 py-6 text-center text-sm text-wf-muted">
             {query.trim()
               ? `No places match “${query}”.`
