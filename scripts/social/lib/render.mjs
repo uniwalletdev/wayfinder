@@ -25,6 +25,8 @@ const ROUTE = `<svg class="route" viewBox="0 0 600 300" aria-hidden="true">
 
 const PIN = `<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#0A5DC2"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>`
 
+const ARROW_SMALL = `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 11 22 2 13 21 11 13 3 11Z" fill="#0A5DC2" stroke="#0A5DC2" stroke-width="1.6" stroke-linejoin="round"/></svg>`
+
 const SEARCH = `<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#51627A" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="#51627A" stroke-width="2.4" stroke-linecap="round"/></svg>`
 
 function css({ width, height }) {
@@ -57,6 +59,15 @@ function css({ width, height }) {
             padding: 22px 22px 22px 36px; font-size: 36px; color: var(--ink); }
   .search span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .search b { background: var(--primary); color: #fff; font-weight: 600; font-size: 32px; padding: 16px 40px; border-radius: 999px; }
+  .steps-title { font-size: 72px; margin-top: 48px; }
+  .steps { list-style: none; margin-top: 48px; display: flex; flex-direction: column; gap: 30px; }
+  .steps li { display: flex; gap: 26px; align-items: flex-start; font-size: 40px; line-height: 1.3; color: var(--ink); }
+  .steps .n { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+  .chat { margin-top: 64px; display: flex; flex-direction: column; gap: 28px; }
+  .bubble { max-width: 860px; font-size: 42px; line-height: 1.35; padding: 34px 40px; border-radius: 40px; }
+  .bubble.me { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 12px; font-weight: 500; }
+  .bubble.them { align-self: flex-start; background: #fff; color: var(--ink); border: 2px solid var(--border); border-bottom-left-radius: 12px; }
+  .from { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 14px; }
   .quote { margin-top: 64px; font-size: 54px; line-height: 1.3; font-weight: 500; color: var(--ink); }
   .quote::before { content: "“"; display: block; font-family: "Instrument Serif", serif; font-size: 180px; line-height: .6; color: var(--teal); }
   .cta h1 { font-size: 96px; margin-top: auto; }
@@ -103,6 +114,25 @@ export function slideHtml(slide, { index, total, brief, size = CAROUSEL }) {
         <div class="card"><h1>${esc(slide.title)}</h1><p class="where">${PIN}<span>${esc(slide.sub)}</span></p></div>
         <div class="search">${SEARCH}<span>${esc(slide.title)}</span><b>Go</b></div>
         ${hospital ? `<p class="small source">From ${esc(hospital)}'s map in Findway. Follow the signs and ask staff on the day.</p>` : ""}
+        ${footer(index, total)}
+      </div>`
+      break
+    case "chat":
+      inner = `<div class="slide light">
+        <span class="eyebrow">Asked in an AI assistant</span>
+        <div class="chat">
+          <p class="bubble me">${esc(slide.title)}</p>
+          <div class="bubble them"><span class="from">${ARROW_SMALL} Findway</span>${esc(slide.sub)}</div>
+        </div>
+        <p class="small source">The answer comes from the hospital's map in Findway. Follow the signs and ask staff on the day.</p>
+        ${footer(index, total)}
+      </div>`
+      break
+    case "steps":
+      inner = `<div class="slide tint">
+        ${slide.eyebrow ? `<span class="eyebrow">${esc(slide.eyebrow)}</span>` : ""}
+        <h1 class="steps-title">${esc(slide.title)}</h1>
+        <ol class="steps">${(slide.items ?? []).map((it, i) => `<li><span class="n">${i + 1}</span><span>${esc(it)}</span></li>`).join("")}</ol>
         ${footer(index, total)}
       </div>`
       break

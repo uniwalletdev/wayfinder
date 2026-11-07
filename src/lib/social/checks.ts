@@ -36,10 +36,12 @@ export interface Fact {
 }
 
 export interface Slide {
-  kind: "cover" | "place" | "quote" | "cta"
+  kind: "cover" | "place" | "quote" | "chat" | "steps" | "cta"
   eyebrow?: string
   title: string
   sub?: string
+  // Numbered lines, for a "steps" slide.
+  items?: string[]
 }
 
 export type HospitalTier = "verified" | "hand-built" | "unchecked"
@@ -64,6 +66,7 @@ const RULES: { level: CheckLevel; id: string; re: RegExp; why: string }[] = [
   { level: "block", id: "partnership", re: /\b(in\s+partnership\s+with|partnered\s+with|working\s+with|endorsed\s+by|approved\s+by|backed\s+by)\b/i, why: "claims a partnership no record supports" },
   { level: "block", id: "medical-advice", re: /\b(diagnos\w*|symptom\w*|treat(ment|s|ing)?|cure\w*|medication|dosage|you\s+should\s+(take|see\s+a\s+doctor)|emergency\s+advice)\b/i, why: "reads as medical advice" },
   { level: "block", id: "overpromise", re: /\b(guarantee\w*|never\s+get\s+lost|always\s+(accurate|up\s+to\s+date)|100\s*%|real[-\s]?time|live\s+(wait|queue)\w*|wait\s+times?)\b/i, why: "promises more than the map can keep" },
+  { level: "block", id: "ai-endorsement", re: /\b(official\s+(chatgpt|openai|claude|anthropic)\s+(app|plugin|partner)|(approved|endorsed|certified|verified|recommended)\s+by\s+(openai|anthropic|chatgpt|claude)|(openai|anthropic)[-\s](approved|endorsed|partner(ed|ship)?))\b/i, why: "suggests OpenAI or Anthropic endorse Findway" },
   { level: "block", id: "nhs-logo", re: /\bNHS\s+logo\b/i, why: "the NHS identity may not be used" },
   { level: "warn", id: "superlative", re: /\b(best|fastest|only|first\s+ever|revolutionary)\b/i, why: "superlative: check it can be backed up" },
   { level: "warn", id: "people", re: /\b(patients?\s+(say|told|love)|staff\s+(say|told|love)|testimonial)\b/i, why: "quotes people: needs their written consent" },
@@ -73,7 +76,7 @@ const RULES: { level: CheckLevel; id: string; re: RegExp; why: string }[] = [
 function texts(brief: CheckablePost): [string, string][] {
   const out: [string, string][] = [["body", brief.body ?? ""]]
   for (const [p, c] of Object.entries(brief.captions ?? {})) out.push([`caption.${p}`, c])
-  for (const [i, s] of (brief.slides ?? []).entries()) out.push([`slide${i + 1}`, [s.eyebrow, s.title, s.sub].filter(Boolean).join(" ")])
+  for (const [i, s] of (brief.slides ?? []).entries()) out.push([`slide${i + 1}`, [s.eyebrow, s.title, s.sub, ...(s.items ?? [])].filter(Boolean).join(" ")])
   for (const [i, line] of (brief.script ?? []).entries()) out.push([`script${i + 1}`, line])
   return out
 }

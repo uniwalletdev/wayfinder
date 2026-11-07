@@ -21,6 +21,7 @@ const WEEK = "2026-11-09"
 const venue = (id) => SEED_VENUES.find((v) => v.id === id)
 const week = (w = WEEK) => B.weekOfBriefs(SEED_VENUES, { week: w, siteUrl: SITE })
 const briefs = week()
+const blocksAi = (text) => checkBrief({ ...briefs.find((b) => b.format === "ask-ai"), body: text, captions: {} }).some((c) => c.id === "ai-endorsement")
 const allText = (b) => [b.body, ...Object.values(b.captions), ...b.slides.flatMap((s) => [s.eyebrow, s.title, s.sub]), ...(b.script ?? [])].filter(Boolean).join("\n")
 
 group("which hospitals may appear")
@@ -36,9 +37,9 @@ check("a site being rebuilt is flagged", B.siteIsChanging(venue("st-marys-paddin
 
 group("a week of drafts")
 const count = (f) => briefs.filter((b) => b.format === f).length
-check("8 drafts", briefs.length === 8, `${briefs.length}`)
-check("3 demos, 1 where-is, 1 first-visit, 1 step-free, 2 for hospitals",
-  count("demo") === 3 && count("where-is") === 1 && count("first-visit") === 1 && count("step-free") === 1 && count("for-hospitals") === 2)
+check("9 drafts", briefs.length === 9, `${briefs.length}`)
+check("3 demos, 1 where-is, 1 first-visit, 1 step-free, 1 ask-ai, 2 for hospitals",
+  count("demo") === 3 && count("where-is") === 1 && count("first-visit") === 1 && count("step-free") === 1 && count("ask-ai") === 1 && count("for-hospitals") === 2)
 check("ids are unique", new Set(briefs.map((b) => b.id)).size === briefs.length)
 check("nothing is blocked", briefs.every((b) => b.status === "needs-review"), briefs.filter((b) => b.status === "blocked").map((b) => b.id).join(", "))
 check("no draft is marked approved", briefs.every((b) => b.status !== "approved"))
@@ -67,6 +68,18 @@ check("GOSH demo goes somewhere everyday, with a plain name", to && !B.isSensiti
 check("demo links are what a poster's QR carries", briefs.filter((b) => b.format === "demo").every((b) => /^\/navigate\?venue=[^&]+&to=[^&]+&floor=-?\d+&lat=[-\d.]+&lng=[-\d.]+$/.test(b.demo.url)))
 check("step-free posts quote the hospital's own notes", briefs.filter((b) => b.format === "step-free").every((b) => b.facts.some((f) => f.source.field === "accessibility.notes")))
 check("step-free is never drafted for an unchecked map", B.stepFreeBrief({ venue: generated, slug: "x", tier: "unchecked" }, { siteUrl: SITE, week: WEEK }) === null)
+
+group("Findway in AI assistants")
+const ai = briefs.find((b) => b.format === "ask-ai")
+const chat = ai.slides.find((s) => s.kind === "chat")
+check("asks about a real place at a real hospital", /^Where is .+ at .+\?$/.test(chat.title) && !!venue(ai.hospital.id).waypoints.find((w) => chat.title.startsWith(`Where is ${w.name} at `)))
+check("from a checked map", ai.hospital.tier !== "unchecked")
+check("the answer is the map's own words", ai.facts.some((f) => f.source.waypoint && chat.sub.startsWith(f.text)))
+check("links to the page that shows how", new URL(ai.links.linkedin).pathname === "/ai")
+check("says ChatGPT is in review while it is not listed", /in review for ChatGPT's app directory/.test(ai.body) && !/search for Findway in the apps/.test(ai.body))
+check("names both assistants", /ChatGPT/.test(ai.body) && /Claude/.test(ai.body))
+check("an OpenAI endorsement is blocked", blocksAi("Approved by OpenAI") && blocksAi("The official ChatGPT app for hospitals") && blocksAi("An Anthropic partner"))
+check("naming the assistants is fine", !checkBrief({ ...ai, body: "Ask ChatGPT or Claude the way", captions: {} }).some((c) => c.level === "block"))
 
 group("links")
 for (const b of briefs.slice(0, 3)) {

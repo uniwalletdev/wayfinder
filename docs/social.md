@@ -121,6 +121,7 @@ Every change is in the audit log.
 | "Finding your way at…" carousel | 1 | visitors | Instagram, Facebook, TikTok | Wed 19:00 |
 | "First visit: what's where" carousel | 1 | visitors | Instagram, Facebook | Sat 10:00 |
 | Step-free at… | 1 | visitors | Instagram, Facebook, LinkedIn | Fri 18:00 |
+| Ask your AI assistant the way: a real question about a checked map, Findway's answer in ChatGPT or Claude, and how to add it | 1 | visitors | Instagram, Facebook, LinkedIn | Tue 19:00 |
 | For hospitals (coverage, search gaps) | 2 | hospitals | LinkedIn, Facebook | Tue and Thu 08:15 |
 
 Hospitals rotate week by week. Demos prefer hospitals whose maps have floors.
@@ -138,6 +139,10 @@ its words change; a **warn** is for the reviewer.
 - **Warned:** superlatives; quoting patients or staff (needs written
   consent); maps that are hand-built but not verified; accessibility claims
   from an unverified map; hospitals whose notes say the site is changing.
+- **AI assistants:** posts may name ChatGPT and Claude, but never suggest
+  OpenAI or Anthropic endorse Findway, and say Findway is "in review" for
+  ChatGPT's app directory until `CHATGPT_APP_URL` (src/lib/store-links.ts)
+  is set, when they switch to "search for Findway in the apps".
 - **Never featured:** A&E and urgent care, intensive and critical care,
   maternity delivery, mortuary and bereavement, mental and sexual health, and
   similar places (`isSensitive` in `scripts/social/lib/briefs.mjs`). Someone

@@ -8,7 +8,7 @@
 // it imports the app's own src/lib modules so a post can never say more about
 // a hospital than its page does.
 import { hospitalPages, hospitalPath, navigatePath, placeWhere, popularPlaces, placeCounts } from "../../../src/lib/hospital-pages.ts"
-import { appAvailability } from "../../../src/lib/store-links.ts"
+import { appAvailability, CHATGPT_APP_URL } from "../../../src/lib/store-links.ts"
 import { checkBrief } from "../../../src/lib/social/checks.ts"
 
 export const PLATFORMS = ["instagram", "tiktok", "youtube", "facebook", "linkedin"]
@@ -21,6 +21,7 @@ const FORMAT_PLATFORMS = {
   "step-free": ["instagram", "facebook", "linkedin"],
   demo: ["tiktok", "instagram", "youtube", "facebook"],
   "for-hospitals": ["linkedin", "facebook"],
+  "ask-ai": ["instagram", "facebook", "linkedin"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
@@ -265,6 +266,51 @@ export function demoBrief(page, ctx) {
   )
 }
 
+// "Ask your AI assistant the way": Findway in ChatGPT and Claude, shown with a
+// real question about a real place and the answer the map gives. What it says
+// about ChatGPT follows CHATGPT_APP_URL (src/lib/store-links.ts): in review
+// until OpenAI lists Findway, then "search for Findway in ChatGPT's apps".
+export function askAiBrief(page, ctx) {
+  const v = page.venue
+  const place = featured(popularPlaces(v, 12)).find((w) => !/[\/;]/.test(w.name) && w.name.length <= 36 && placeWhere(w, v))
+  if (!place) return null
+  const where = placeWhere(place, v)
+  const question = `Where is ${place.name} at ${v.name}?`
+  const chatgpt = CHATGPT_APP_URL
+    ? "In ChatGPT, search for Findway in the apps and connect it."
+    : "Findway is in review for ChatGPT's app directory; until it is listed, findway.ai/ai shows how to add it yourself."
+  return finish(
+    base("ask-ai", page, {
+      path: "/ai",
+      slides: [
+        { kind: "cover", eyebrow: "Findway in ChatGPT and Claude", title: "Ask your AI assistant the way", sub: "Findway answers with the building, the floor and directions from the entrance." },
+        { kind: "chat", title: question, sub: `${place.name}: ${where}. Here are step-by-step directions from the entrance.` },
+        {
+          kind: "steps",
+          eyebrow: "How to add Findway",
+          title: "Two assistants, one question",
+          items: [
+            "Claude: Settings, Connectors, Add custom connector, address findway.ai/api/mcp",
+            CHATGPT_APP_URL ? "ChatGPT: search for Findway in the apps, then Connect" : "ChatGPT: in review for its app directory; findway.ai/ai shows how to add it today",
+            "Ask in your own words, then open the directions link",
+          ],
+        },
+        { kind: "cta", title: "See it working", sub: "A 90-second demo, and how to add it: findway.ai/ai" },
+      ],
+      facts: [
+        fact(`${place.name}: ${where}`, wpSource(v, place)),
+        fact("Findway answers in ChatGPT and Claude with where a place is and a directions link", { page: "/ai" }),
+        fact(CHATGPT_APP_URL ? "Findway is listed in ChatGPT's apps" : "Findway is in review for ChatGPT's app directory", { computed: "CHATGPT_APP_URL in src/lib/store-links.ts" }),
+      ],
+      body:
+        `Ask ChatGPT or Claude "${question}" and Findway answers with where it is and a link to step-by-step directions from the entrance. ` +
+        `In Claude, add Findway as a custom connector. ${chatgpt} ${ON_THE_DAY}`,
+      hashtags: ["chatgpt", "claude", "ai", "wayfinding", "hospital"],
+    }),
+    ctx,
+  )
+}
+
 // For the people who run hospitals: what Findway already covers, from the
 // shipped data, and what the Official listing adds (the for-hospitals page's
 // own claims).
@@ -318,7 +364,7 @@ export function forHospitalsBrief(pages, ctx, angle = 0) {
 }
 
 // One week's drafts in the mix the plan sets out: 3 demo videos, 2 carousels,
-// 1 accessibility post and 2 for hospitals. Hospitals rotate by week so the
+// 1 accessibility post, 1 about Findway in AI assistants and 2 for hospitals. Hospitals rotate by week so the
 // feed does not keep showing the same one.
 export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false }) {
   const pages = hospitalsForSocial(venues, { includeUnchecked })
@@ -354,6 +400,16 @@ export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false }
   tryEach(whereIsBrief, range(3), 1)
   tryEach(firstVisitBrief, range(4), 1)
   tryEach(stepFreeBrief, range(5), 1)
+  // The AI post uses the checked maps first (their answers read well),
+  // turning through them week by week.
+  const checked = pages.filter((p) => p.tier === "verified")
+  for (const p of [...checked.map((_, i) => checked[(n + i) % checked.length]), ...pages]) {
+    const b = askAiBrief(p, ctx)
+    if (b && !out.some((x) => x.id === b.id)) {
+      out.push(b)
+      break
+    }
+  }
   out.push(forHospitalsBrief(hospitalPages(venues), ctx, n), forHospitalsBrief(hospitalPages(venues), ctx, n + 1))
   return out
 }

@@ -21,6 +21,7 @@ Rules that cannot bend:
 - Never promise live or real-time information, wait times, or that the map is always right. Keep the line telling people to follow the hospital's signs and ask staff on the day.
 - No superlatives you cannot prove (best, fastest, only, first).
 - No quotes from patients or staff.
+- Never say or imply that OpenAI, Anthropic, ChatGPT or Claude endorse, partner with or approved Findway, and never say Findway is listed in ChatGPT's or Claude's directory unless the facts say so.
 
 Per platform:
 - tiktok: one short hook line first, then two or three short lines. End with "Link in bio."
