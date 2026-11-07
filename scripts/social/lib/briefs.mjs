@@ -7,8 +7,9 @@
 // Load the TypeScript hooks before importing this module (see week.mjs):
 // it imports the app's own src/lib modules so a post can never say more about
 // a hospital than its page does.
-import { hospitalPages, hospitalPath, navigatePath, placeWhere, popularPlaces, placeCounts } from "../../../src/lib/hospital-pages.ts"
+import { hospitalPages, hospitalPath, navigatePath, placeWhere, popularPlaces, placeCounts, hasFloors } from "../../../src/lib/hospital-pages.ts"
 import { appAvailability, CHATGPT_APP_URL } from "../../../src/lib/store-links.ts"
+import { floorLabel } from "../../../src/lib/waypoint-meta.ts"
 import { checkBrief } from "../../../src/lib/social/checks.ts"
 
 export const PLATFORMS = ["instagram", "tiktok", "youtube", "facebook", "linkedin"]
@@ -22,6 +23,8 @@ const FORMAT_PLATFORMS = {
   demo: ["tiktok", "instagram", "youtube", "facebook"],
   "for-hospitals": ["linkedin", "facebook"],
   "ask-ai": ["instagram", "facebook", "linkedin"],
+  "whats-new": ["instagram", "facebook", "linkedin"],
+  quiz: ["instagram", "facebook"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
@@ -69,17 +72,24 @@ function linksFor(base, path, platforms, campaign) {
 // Instagram and TikTok captions carry no clickable link.
 const LINK_IN_BIO = new Set(["instagram", "tiktok"])
 
-function captionsFor(platforms, body, links, hashtags) {
+// The first line is what stops the scroll, so a post leads with its hook; a
+// post worth keeping for the day of a visit ends by asking to be saved.
+function captionsFor(platforms, body, links, hashtags, hook, save) {
   const tags = hashtags.map((t) => `#${t}`).join(" ")
   return Object.fromEntries(
     platforms.map((p) => {
       const link = LINK_IN_BIO.has(p) ? "Link in bio." : links[p]
       // LinkedIn reads hashtag walls as spam; three is plenty.
       const t = p === "linkedin" ? hashtags.slice(0, 3).map((h) => `#${h}`).join(" ") : tags
-      return [p, `${body}\n\n${link}\n\n${t}`.trim()]
+      const parts = [hook, body, save && p !== "linkedin" ? "Save this for your visit." : "", link, t].filter(Boolean)
+      return [p, parts.join("\n\n").trim()]
     }),
   )
 }
+
+// One of a few ways to say a thing, turning week by week so the feed does not
+// repeat itself.
+const rotate = (ctx, options) => options[weekNumber(ctx.week) % options.length]
 
 // Places a marketing post should not send anyone to. Someone heading for A&E
 // needs the signs and the staff, not an app demo; the others are places of
@@ -126,7 +136,7 @@ function finish(brief, { siteUrl, week }) {
   const path = brief.path
   delete brief.path
   brief.links = linksFor(siteUrl, path, brief.platforms, brief.id)
-  brief.captions = captionsFor(brief.platforms, brief.body, brief.links, brief.hashtags)
+  brief.captions = captionsFor(brief.platforms, brief.body, brief.links, brief.hashtags, brief.hook, brief.save)
   brief.checks = checkBrief(brief)
   brief.status = brief.checks.some((c) => c.level === "block") ? "blocked" : "needs-review"
   return brief
@@ -138,8 +148,9 @@ export function whereIsBrief(page, ctx) {
   const v = page.venue
   const places = featured(popularPlaces(v, 10)).slice(0, 4)
   if (places.length < 2) return null
+  const hook = rotate(ctx, [`Off to ${v.name}? Save this.`, `Don't get lost at ${v.name}`, `Where's ${places[0].name} at ${v.name}?`])
   const slides = [
-    { kind: "cover", eyebrow: "Hospital guide", title: `Finding your way at ${v.name}`, sub: "Where the places people look for are." },
+    { kind: "cover", eyebrow: "Hospital guide", title: hook, sub: "Where the places people look for are." },
     ...places.map((w) => ({ kind: "place", title: w.name, sub: placeWhere(w, v) || "On the hospital map in Findway" })),
     { kind: "cta", title: "Directions from the entrance, free", sub: `Search any ward or clinic at ${v.name} in Findway.` },
   ]
@@ -149,6 +160,8 @@ export function whereIsBrief(page, ctx) {
       path: hospitalPath(page.slug),
       slides,
       facts,
+      hook,
+      save: true,
       body:
         `Visiting ${v.name}? Here's where to find ${places.map((w) => w.name).slice(0, 2).join(" and ")} and more. ` +
         `Search any ward, clinic or department in Findway and it walks you there from the entrance. Free ${appAvailability()}. ${ON_THE_DAY}`,
@@ -177,8 +190,10 @@ export function firstVisitBrief(page, ctx) {
   return finish(
     base("first-visit", page, {
       path: hospitalPath(page.slug),
+      hook: rotate(ctx, [`First time at ${v.name}? Here's what's where.`, `Your first visit to ${v.name}, sorted in one post.`]),
+      save: true,
       slides: [
-        { kind: "cover", eyebrow: "First visit?", title: `${v.name}: what's where`, sub: "The ways in and the places you'll need." },
+        { kind: "cover", eyebrow: "First visit?", title: rotate(ctx, [`First time at ${v.name}?`, `Your first visit to ${v.name}, sorted`]), sub: "The ways in and the places you'll need." },
         ...items.map(({ label, w }) => ({ kind: "place", eyebrow: label, title: w.name, sub: placeWhere(w, v) || "On the hospital map in Findway" })),
         { kind: "cta", title: "Save it before you go", sub: "Open the hospital in Findway and it's there on the day." },
       ],
@@ -202,8 +217,10 @@ export function stepFreeBrief(page, ctx) {
   return finish(
     base("step-free", page, {
       path: `${navigatePath(v)}&stepfree=1`,
+      hook: `Wheelchair, buggy or crutches? Here's how to avoid the stairs at ${v.name}.`,
+      save: true,
       slides: [
-        { kind: "cover", eyebrow: "Accessibility", title: `Step-free at ${v.name}`, sub: "Routes that avoid stairs, from the entrance." },
+        { kind: "cover", eyebrow: "Accessibility", title: rotate(ctx, [`Avoiding stairs at ${v.name}?`, `Step-free at ${v.name}`]), sub: "Routes that avoid stairs, from the entrance." },
         { kind: "quote", title: "From the hospital's map", sub: first },
         { kind: "cta", title: "Turn on Step-free in Findway", sub: "Routes then use lifts and ramps instead of stairs." },
       ],
@@ -246,9 +263,10 @@ export function demoBrief(page, ctx) {
   return finish(
     base("demo", page, {
       path: hospitalPath(page.slug),
+      hook: `Can't find ${to.name} at ${v.name}? Watch.`,
       demo: { url: `/navigate?${q}`, from: start.waypoint.name, to: to.name },
       slides: [
-        { kind: "cover", eyebrow: "Watch", title: `${start.waypoint.name} to ${to.name}`, sub: v.name },
+        { kind: "cover", eyebrow: "Watch", title: `Can't find ${to.name}?`, sub: `${start.waypoint.name} to ${to.name} · ${v.name}` },
         { kind: "cta", title: "Find your way, free", sub: "Search any ward or clinic in Findway." },
       ],
       facts: [fact(`${to.name}: ${placeWhere(to, v) || "on the map"}`, wpSource(v, to)), fact(`Route starts at ${start.waypoint.name}`, wpSource(v, start.waypoint))],
@@ -282,6 +300,7 @@ export function askAiBrief(page, ctx) {
   return finish(
     base("ask-ai", page, {
       path: "/ai",
+      hook: "Your AI assistant can now give you directions inside a hospital.",
       slides: [
         { kind: "cover", eyebrow: "Findway in ChatGPT and Claude", title: "Ask your AI assistant the way", sub: "Findway answers with the building, the floor and directions from the entrance." },
         { kind: "chat", title: question, sub: `${place.name}: ${where}. Here are step-by-step directions from the entrance.` },
@@ -306,6 +325,83 @@ export function askAiBrief(page, ctx) {
         `Ask ChatGPT or Claude "${question}" and Findway answers with where it is and a link to step-by-step directions from the entrance. ` +
         `In Claude, add Findway as a custom connector. ${chatgpt} ${ON_THE_DAY}`,
       hashtags: ["chatgpt", "claude", "ai", "wayfinding", "hospital"],
+    }),
+    ctx,
+  )
+}
+
+// "What's new in Findway": the app as it is now, in real screenshots taken
+// from the live app while drafting (screens.mjs): the home screen, a
+// hospital's card and a route ready to start. Drafted when asked for
+// (--whats-new), after a release.
+export function whatsNewBrief(page, ctx) {
+  const v = page.venue
+  const start = startingPoint(v)
+  const to = start ? demoDestination(v, start) : null
+  if (!start || !to) return null
+  return finish(
+    base("whats-new", page, {
+      path: "/",
+      hook: "Findway has a new look. Here's what's changed.",
+      screens: { venue: { id: v.id, name: v.name }, start: { lat: start.lat, lng: start.lng, floor: start.floor }, destination: { id: to.id, name: to.name } },
+      slides: [
+        { kind: "cover", eyebrow: "New in Findway", title: "A new way into every hospital", sub: "A new home screen, hospital cards, and directions from the entrance." },
+        { kind: "screen", image: "screen-home.png", eyebrow: "Home", title: "Search hospitals and places", sub: "In any country, with hospitals near you and Pharmacy and Parking a tap away." },
+        { kind: "screen", image: "screen-card.png", eyebrow: "Hospital cards", title: "Every hospital at a glance", sub: "Go inside, directions there, its floors and the places people look for most." },
+        { kind: "screen", image: "screen-route.png", eyebrow: "Inside", title: "From the entrance, step by step", sub: "Floor by floor, with the compass and step counter turning on by themselves." },
+        { kind: "cta", title: "Also in ChatGPT and Claude", sub: "Ask where a ward is and get a link to directions: findway.ai/ai" },
+      ],
+      facts: [
+        fact("The home screen searches hospitals and places in any country, with hospitals near you and Pharmacy and Parking filters", { feature: "home sheet" }),
+        fact("A hospital's card: Go inside, Directions, Save, Share, floors and popular places", { feature: "hospital card" }),
+        fact("The compass and step counter turn on by themselves (after one tap on iPhone)", { feature: "compass and step counter" }),
+        fact(`Screens show ${v.name}, route to ${to.name}`, wpSource(v, to)),
+        fact("Findway answers in ChatGPT and Claude", { page: "/ai" }),
+      ],
+      body:
+        `New in Findway: a home screen that searches hospitals and places in any country, hospital cards with the way inside, ` +
+        `and directions from the entrance, floor by floor. You can also ask ChatGPT or Claude the way. Free ${appAvailability()}. ${ON_THE_DAY}`,
+      hashtags: ["findway", "newfeatures", "wayfinding", "hospital", "indoornavigation"],
+    }),
+    ctx,
+  )
+}
+
+// "Can you find it?": which floor a place is on, A, B or C, the answer on the
+// next slide. People answer in the comments before they swipe. Every option
+// is a real floor of the hospital and the answer is the map's.
+export function quizBrief(page, ctx) {
+  const v = page.venue
+  if (!hasFloors(v)) return null
+  const short = (f) => floorLabel(f, v.floorNaming).replace(/ \(ground floor\)$/, "")
+  const floors = [...new Set(v.waypoints.map((w) => w.floor))].sort((a, b) => a - b)
+  const start = startingPoint(v)
+  const place = featured(popularPlaces(v, 12)).find((w) => !/[\/;]/.test(w.name) && w.name.length <= 36 && w.floor !== start?.floor) ??
+    featured(popularPlaces(v, 12)).find((w) => !/[\/;]/.test(w.name) && w.name.length <= 36)
+  if (!place || floors.length < 3) return null
+  // The two floors nearest the right one, so the question is not a giveaway.
+  const others = floors.filter((f) => f !== place.floor).sort((a, b) => Math.abs(a - place.floor) - Math.abs(b - place.floor)).slice(0, 2)
+  const options = [...others]
+  options.splice(weekNumber(ctx.week) % 3, 0, place.floor)
+  const letters = ["A", "B", "C"]
+  const answer = letters[options.indexOf(place.floor)]
+  const where = placeWhere(place, v)
+  return finish(
+    base("quiz", page, {
+      path: hospitalPath(page.slug),
+      hook: `Quick quiz: which floor is ${place.name} on at ${v.name}? Comment A, B or C, then swipe for the answer.`,
+      save: true,
+      quiz: { place: place.name, options: options.map(short), answer },
+      slides: [
+        { kind: "quiz", eyebrow: "Can you find it?", title: `Which floor is ${place.name} on at ${v.name}?`, items: options.map((f, i) => `${letters[i]}  ${short(f)}`), sub: "Swipe for the answer" },
+        { kind: "place", eyebrow: `Answer: ${answer}`, title: place.name, sub: where || short(place.floor) },
+        { kind: "cta", title: "Never guess again", sub: `Search any ward or clinic at ${v.name} and Findway walks you there.` },
+      ],
+      facts: [fact(`${place.name}: ${where || short(place.floor)}`, wpSource(v, place))],
+      body:
+        `Which floor is ${place.name} on at ${v.name}? Swipe for the answer. In Findway, search any ward or clinic and it walks you there from the entrance, ` +
+        `floor by floor. Free ${appAvailability()}. ${ON_THE_DAY}`,
+      hashtags: ["quiz", "hospitalvisit", "wayfinding", "indoornavigation", slugId(v.name).replace(/-/g, "")],
     }),
     ctx,
   )
@@ -366,7 +462,7 @@ export function forHospitalsBrief(pages, ctx, angle = 0) {
 // One week's drafts in the mix the plan sets out: 3 demo videos, 2 carousels,
 // 1 accessibility post, 1 about Findway in AI assistants and 2 for hospitals. Hospitals rotate by week so the
 // feed does not keep showing the same one.
-export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false }) {
+export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false, whatsNew = false }) {
   const pages = hospitalsForSocial(venues, { includeUnchecked })
   if (!pages.length) return []
   const n = weekNumber(week)
@@ -398,7 +494,15 @@ export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false }
     }
   }
   tryEach(whereIsBrief, range(3), 1)
-  tryEach(firstVisitBrief, range(4), 1)
+  // A quiz one week, a first-visit guide the next.
+  if (n % 2 === 0) {
+    const floored = pages.filter((p) => hasFloors(p.venue))
+    for (let i = 0; i < floored.length && !out.some((b) => b.format === "quiz"); i++) {
+      const b = quizBrief(floored[(n + i) % floored.length], ctx)
+      if (b) out.push(b)
+    }
+  }
+  if (!out.some((b) => b.format === "quiz")) tryEach(firstVisitBrief, range(4), 1)
   tryEach(stepFreeBrief, range(5), 1)
   // The AI post uses the checked maps first (their answers read well),
   // turning through them week by week.
@@ -411,6 +515,16 @@ export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false }
     }
   }
   out.push(forHospitalsBrief(hospitalPages(venues), ctx, n), forHospitalsBrief(hospitalPages(venues), ctx, n + 1))
+  // After a release: the app as it is now, shown at a checked hospital.
+  if (whatsNew) {
+    for (const p of [...pages.filter((x) => x.tier === "verified"), ...pages]) {
+      const b = whatsNewBrief(p, ctx)
+      if (b) {
+        out.push(b)
+        break
+      }
+    }
+  }
   return out
 }
 

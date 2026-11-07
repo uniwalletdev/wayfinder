@@ -59,6 +59,23 @@ function css({ width, height }) {
             padding: 22px 22px 22px 36px; font-size: 36px; color: var(--ink); }
   .search span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .search b { background: var(--primary); color: #fff; font-weight: 600; font-size: 32px; padding: 16px 40px; border-radius: 999px; }
+  .screen { padding-bottom: 0; overflow: hidden; }
+  .screen-head { display: flex; justify-content: space-between; align-items: center; }
+  .mini { font-size: 28px; font-weight: 600; color: rgba(255,255,255,.6); }
+  .screen-title { font-size: 76px; margin-top: 30px; color: #fff; }
+  .screen-sub { font-size: 34px; line-height: 1.3; color: rgba(255,255,255,.8); margin-top: 18px; max-width: 900px; }
+  .glow { position: absolute; left: 50%; top: 640px; width: 900px; height: 900px; transform: translateX(-50%); border-radius: 50%;
+          background: radial-gradient(circle, rgba(34,201,255,.45) 0%, rgba(34,201,255,0) 65%); }
+  .phone { position: absolute; left: 50%; transform: translateX(-50%) rotate(-3deg); top: 470px; width: 600px; height: 960px; border-radius: 80px;
+           background: #05101D; padding: 16px; box-shadow: 0 50px 100px -20px rgba(0,0,0,.6), 0 0 0 3px rgba(255,255,255,.08); }
+  /* The app's sheet (search, cards, the way in) is the lower part of the screen. */
+  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: bottom; border-radius: 66px; display: block; }
+  .quiz-title { font-size: 76px; margin-top: 44px; line-height: 1.08; }
+  .options { list-style: none; margin-top: 56px; display: flex; flex-direction: column; gap: 24px; }
+  .options li { display: flex; align-items: center; gap: 28px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.16);
+                border-radius: 999px; padding: 22px 36px 22px 22px; font-size: 46px; font-weight: 600; }
+  .letter { width: 76px; height: 76px; border-radius: 50%; background: #22C9FF; color: #06336B; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .swipe { margin-top: 44px; font-size: 36px; font-weight: 600; color: #22C9FF; }
   .steps-title { font-size: 72px; margin-top: 48px; }
   .steps { list-style: none; margin-top: 48px; display: flex; flex-direction: column; gap: 30px; }
   .steps li { display: flex; gap: 26px; align-items: flex-start; font-size: 40px; line-height: 1.3; color: var(--ink); }
@@ -125,6 +142,30 @@ export function slideHtml(slide, { index, total, brief, size = CAROUSEL }) {
           <div class="bubble them"><span class="from">${ARROW_SMALL} Findway</span>${esc(slide.sub)}</div>
         </div>
         <p class="small source">The answer comes from the hospital's map in Findway. Follow the signs and ask staff on the day.</p>
+        ${footer(index, total)}
+      </div>`
+      break
+    case "screen":
+      inner = `<div class="slide dark screen">
+        <div class="screen-head">
+          ${slide.eyebrow ? `<span class="eyebrow">${esc(slide.eyebrow)}</span>` : ""}
+          <span class="mini">${index + 1}/${total}</span>
+        </div>
+        <h1 class="screen-title">${esc(slide.title)}</h1>
+        ${slide.sub ? `<p class="screen-sub">${esc(slide.sub)}</p>` : ""}
+        <div class="glow"></div>
+        <div class="phone"><img src="${esc(slide.image ?? "")}" alt=""></div>
+      </div>`
+      break
+    case "quiz":
+      inner = `<div class="slide dark quiz">
+        ${slide.eyebrow ? `<span class="eyebrow">${esc(slide.eyebrow)}</span>` : ""}
+        <h1 class="quiz-title">${esc(slide.title)}</h1>
+        <ul class="options">${(slide.items ?? []).map((it) => {
+          const [letter, ...rest] = it.split(/\s+/)
+          return `<li><span class="letter">${esc(letter)}</span><span>${esc(rest.join(" "))}</span></li>`
+        }).join("")}</ul>
+        ${slide.sub ? `<p class="swipe">${esc(slide.sub)} &rarr;</p>` : ""}
         ${footer(index, total)}
       </div>`
       break

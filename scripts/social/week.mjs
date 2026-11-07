@@ -12,6 +12,7 @@
 // Options:
 //   --site URL     the site the posts link to (default NEXT_PUBLIC_SITE_URL, else https://findway.ai)
 //   --app URL      the running app the demos are recorded from (default APP_URL, else http://localhost:3000)
+//   --whats-new    add a "What's new in Findway" post, with screenshots of the app taken from --app
 //   --include-unchecked   allow hospitals whose maps have not been checked by eye (their posts are blocked until checked)
 //   --out DIR      where to write (default content/social)
 import { register, createRequire } from "node:module"
@@ -31,6 +32,7 @@ const { values: args } = parseArgs({
     "no-video": { type: "boolean", default: false },
     "no-images": { type: "boolean", default: false },
     "include-unchecked": { type: "boolean", default: false },
+    "whats-new": { type: "boolean", default: false },
   },
 })
 
@@ -55,7 +57,7 @@ const { weekOfBriefs, hospitalsForSocial, startingPoint } = await import("./lib/
 const { scheduleWeek, scheduleCsv } = await import("./lib/schedule.mjs")
 const { reviewHtml } = await import("./lib/review.mjs")
 
-let briefs = scheduleWeek(weekOfBriefs(SEED_VENUES, { week, siteUrl, includeUnchecked: args["include-unchecked"] }), week).sort((a, b) =>
+let briefs = scheduleWeek(weekOfBriefs(SEED_VENUES, { week, siteUrl, includeUnchecked: args["include-unchecked"], whatsNew: args["whats-new"] }), week).sort((a, b) =>
   `${a.when.date} ${a.when.time}`.localeCompare(`${b.when.date} ${b.when.time}`),
 )
 console.log(`Week of ${week}: ${briefs.length} drafts, linking to ${siteUrl}`)
@@ -97,24 +99,37 @@ try {
   // The app answers the first visit to a page slowly in development; check
   // it is there before recording three walks against it.
   let appUp = false
-  if (V && ffmpeg) {
+  const needScreens = !!R && briefs.some((b) => b.format === "whats-new")
+  if ((V && ffmpeg) || needScreens) {
     appUp = await fetch(new URL("/navigate", appUrl), { signal: AbortSignal.timeout(120_000) })
       .then((r) => r.ok)
       .catch(() => false)
-    if (!appUp) problems.push(`the app is not answering at ${appUrl}: demo videos skipped (start it with npm run dev, or pass --app)`)
+    if (!appUp) problems.push(`the app is not answering at ${appUrl}: demo videos and app screenshots skipped (start it with npm run dev, or pass --app)`)
   }
 
   for (const b of briefs) {
     const postDir = join(dir, b.id)
     mkdirSync(postDir, { recursive: true })
     b.media = {}
+    // "What's new" shows the app itself: without its screenshots there is no post.
+    if (b.format === "whats-new") {
+      const S = R && appUp ? await import("./lib/screens.mjs") : null
+      const shots = S ? await S.captureScreens(browser, { appUrl, dir: postDir, ...b.screens }) : { screens: {}, problems: ["the app could not be reached"] }
+      const missing = b.slides.filter((s) => s.kind === "screen" && !Object.values(shots.screens).includes(s.image))
+      if (missing.length) {
+        problems.push(`${b.id}: left out, its screenshots could not be taken (${[...shots.problems, ...missing.map((s) => s.image)].join("; ")})`)
+        b.dropped = true
+        rmSync(postDir, { recursive: true, force: true })
+        continue
+      }
+    }
     if (R && wantImages && b.format !== "demo") {
       b.media.slides = (await R.renderSlides(browser, b, postDir)).map((f) => join(postDir, f))
     }
     if (R && b.format === "demo") {
       const [title, end] = await R.renderSlides(browser, b, postDir, { size: R.VERTICAL, prefix: "card" })
       b.media.slides = [join(postDir, title), join(postDir, end)]
-      if (appUp) {
+      if (appUp && V && ffmpeg) {
         const page = hospitalsForSocial(SEED_VENUES, { includeUnchecked: true }).find((p) => p.venue.id === b.hospital.id)
         process.stdout.write(`  recording ${b.demo.from} → ${b.demo.to} at ${b.hospital.name}… `)
         const rec = await V.recordWalk(browser, { appUrl, demo: b.demo, start: startingPoint(page.venue), dir: postDir })
@@ -133,6 +148,7 @@ try {
   await browser?.close()
 }
 
+briefs = briefs.filter((b) => !b.dropped)
 writeFileSync(join(dir, "review.html"), reviewHtml(briefs, { week, dir }))
 writeFileSync(join(dir, "schedule.csv"), scheduleCsv(briefs, dir))
 

@@ -38,8 +38,11 @@ check("a site being rebuilt is flagged", B.siteIsChanging(venue("st-marys-paddin
 group("a week of drafts")
 const count = (f) => briefs.filter((b) => b.format === f).length
 check("9 drafts", briefs.length === 9, `${briefs.length}`)
-check("3 demos, 1 where-is, 1 first-visit, 1 step-free, 1 ask-ai, 2 for hospitals",
-  count("demo") === 3 && count("where-is") === 1 && count("first-visit") === 1 && count("step-free") === 1 && count("ask-ai") === 1 && count("for-hospitals") === 2)
+check("3 demos, 1 where-is, a quiz or a first-visit guide, 1 step-free, 1 ask-ai, 2 for hospitals",
+  count("demo") === 3 && count("where-is") === 1 && count("first-visit") + count("quiz") === 1 && count("step-free") === 1 && count("ask-ai") === 1 && count("for-hospitals") === 2)
+const formatsOf = (w) => week(w).map((b) => b.format)
+check("the quiz and the first-visit guide take turns", formatsOf("2026-11-09").includes("quiz") !== formatsOf("2026-11-16").includes("quiz"))
+check("no What's new post unless asked for", !briefs.some((b) => b.format === "whats-new") && B.weekOfBriefs(SEED_VENUES, { week: WEEK, siteUrl: SITE, whatsNew: true }).some((b) => b.format === "whats-new"))
 check("ids are unique", new Set(briefs.map((b) => b.id)).size === briefs.length)
 check("nothing is blocked", briefs.every((b) => b.status === "needs-review"), briefs.filter((b) => b.status === "blocked").map((b) => b.id).join(", "))
 check("no draft is marked approved", briefs.every((b) => b.status !== "approved"))
@@ -80,6 +83,25 @@ check("says ChatGPT is in review while it is not listed", /in review for ChatGPT
 check("names both assistants", /ChatGPT/.test(ai.body) && /Claude/.test(ai.body))
 check("an OpenAI endorsement is blocked", blocksAi("Approved by OpenAI") && blocksAi("The official ChatGPT app for hospitals") && blocksAi("An Anthropic partner"))
 check("naming the assistants is fine", !checkBrief({ ...ai, body: "Ask ChatGPT or Claude the way", captions: {} }).some((c) => c.level === "block"))
+
+group("quiz")
+const quiz = briefs.find((b) => b.format === "quiz")
+const qv = venue(quiz.hospital.id)
+const qplace = qv.waypoints.find((w) => w.name === quiz.quiz.place)
+const { floorLabel } = await import(fileURLToPath(new URL("../../../src/lib/waypoint-meta.ts", import.meta.url)))
+const label = (f) => floorLabel(f, qv.floorNaming).replace(/ \(ground floor\)$/, "")
+check("asks about a real place", !!qplace)
+check("three different floors", quiz.quiz.options.length === 3 && new Set(quiz.quiz.options).size === 3)
+check("every option is a floor of that hospital", quiz.quiz.options.every((o) => qv.waypoints.some((w) => label(w.floor) === o)))
+check("the answer is the place's own floor", quiz.quiz.options[["A", "B", "C"].indexOf(quiz.quiz.answer)] === label(qplace.floor))
+check("the answer slide says so", quiz.slides[1].eyebrow === `Answer: ${quiz.quiz.answer}` && quiz.slides[1].title === qplace.name)
+check("the right answer moves week to week", new Set(["2026-11-09", "2026-11-23", "2026-12-07"].map((w) => week(w).find((b) => b.format === "quiz")?.quiz.answer)).size > 1)
+
+group("hooks")
+check("visitor posts lead with a hook", briefs.filter((b) => b.audience === "visitors").every((b) => b.hook && Object.values(b.captions).every((c) => c.startsWith(b.hook))))
+check("guides ask to be saved", briefs.filter((b) => ["where-is", "quiz", "step-free", "first-visit"].includes(b.format)).every((b) => /Save this for your visit\./.test(b.captions.instagram)))
+check("but not on LinkedIn", briefs.filter((b) => b.captions.linkedin).every((b) => !/Save this/.test(b.captions.linkedin)))
+check("hooks change week to week", week("2026-11-09").find((b) => b.format === "where-is").slides[0].title !== week("2026-11-16").find((b) => b.format === "where-is").slides[0].title)
 
 group("links")
 for (const b of briefs.slice(0, 3)) {

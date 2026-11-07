@@ -36,12 +36,14 @@ export interface Fact {
 }
 
 export interface Slide {
-  kind: "cover" | "place" | "quote" | "chat" | "steps" | "cta"
+  kind: "cover" | "place" | "quote" | "chat" | "steps" | "screen" | "quiz" | "cta"
   eyebrow?: string
   title: string
   sub?: string
   // Numbered lines, for a "steps" slide.
   items?: string[]
+  // A screenshot of the app, for a "screen" slide (a file beside the slides).
+  image?: string
 }
 
 export type HospitalTier = "verified" | "hand-built" | "unchecked"

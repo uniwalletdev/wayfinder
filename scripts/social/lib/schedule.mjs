@@ -13,8 +13,10 @@ const SLOTS = {
   ],
   "where-is": [{ day: 2, time: "19:00" }],
   "first-visit": [{ day: 5, time: "10:00" }],
+  quiz: [{ day: 5, time: "10:00" }],
   "step-free": [{ day: 4, time: "18:00" }],
   "ask-ai": [{ day: 1, time: "19:00" }],
+  "whats-new": [{ day: 0, time: "19:00" }],
   "for-hospitals": [
     { day: 1, time: "08:15" },
     { day: 3, time: "08:15" },

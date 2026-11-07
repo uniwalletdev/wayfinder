@@ -41,6 +41,8 @@ export const FORMAT_LABELS: Record<string, string> = {
   "step-free": "Step-free",
   "for-hospitals": "For hospitals",
   "ask-ai": "Ask AI",
+  "whats-new": "What's new",
+  quiz: "Quiz",
 }
 
 export const PLATFORM_LABELS: Record<string, string> = {

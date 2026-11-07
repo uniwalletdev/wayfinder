@@ -25,6 +25,9 @@ on:
       ai:
         description: "Captions written by Claude (true or false)"
         default: "false"
+      whats_new:
+        description: "Add a \"What's new in Findway\" post with screenshots of the app (true or false)"
+        default: "false"
   push:
     paths:
       - "scripts/social/**"
@@ -66,8 +69,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           WEEK: ${{ inputs.week }}
           AI: ${{ inputs.ai == 'true' && secrets.ANTHROPIC_API_KEY != '' && '--ai' || '' }}
+          WHATS_NEW: ${{ inputs.whats_new == 'true' && '--whats-new' || '' }}
         run: |
-          node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI | tee draft.log
+          node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI $WHATS_NEW | tee draft.log
           echo "DIR=$(ls -d content/social/*/ | head -1)" >> "$GITHUB_ENV"
       # A push only checks the scripts still draft a week; the schedule and a
       # manual run publish.
