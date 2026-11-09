@@ -127,6 +127,10 @@ For each place return:
   reception"), or null. No medical information, no copied paragraphs.
 - source_url: the exact page on the organisation's website that states it
 
+Do NOT list whole hospitals, sites or buildings as places (put the building in
+the building field instead). Do NOT list generic lifts, stairs or toilets that
+a map key shows without saying where they are: only list them when the page
+gives a building or floor.
 Leave out anything you cannot point to on the organisation's own website.
 Return an empty list if you find nothing."""
 
@@ -226,6 +230,11 @@ def clean(places: list[dict], trust: dict) -> list[dict]:
             continue
         hospital = (p.get("hospital") or trust["name"]).strip()
         floor_text = (p.get("floor_text") or "").strip() or None
+        building = (p.get("building") or "").strip() or None
+        if p.get("type") in ("lift", "stairs", "toilet") and not floor_text and not building:
+            continue
+        if name.lower() == hospital.lower():
+            continue
         key = (hospital.lower(), name.lower(), floor_text or "")
         if key in seen:
             continue
@@ -235,7 +244,7 @@ def clean(places: list[dict], trust: dict) -> list[dict]:
             "city": (p.get("city") or trust["city"] or None),
             "country": trust["country"], "name": name,
             "type": p.get("type") if p.get("type") in PLACE_TYPES else "other",
-            "building": (p.get("building") or "").strip() or None,
+            "building": building,
             "floor_text": floor_text, "floor": parse_floor(floor_text),
             "notes": (p.get("notes") or "").strip() or None, "source_url": url,
         })
