@@ -12,11 +12,15 @@ Make a file called .env in the wayfinder folder:
     OPENAI_MODEL=the-model-id          # or pass --model
     DATABASE_URL=postgresql://...      # optional; without it, results go to the CSV only
 
-Run from the wayfinder folder:
-    python scripts/harvest/harvest_hospitals.py --limit 5 --dry-run
-    python scripts/harvest/harvest_hospitals.py --limit 5
-    python scripts/harvest/harvest_hospitals.py --only RAL
-    python scripts/harvest/harvest_hospitals.py --csv my_hospitals.csv   # hospital,city,country,website
+Run from the wayfinder folder. Choose where the hospital list comes from:
+    --countries US,CA   hospitals + websites from data/world/hospitals/<CC>.json
+                        (made by: node scripts/world/fetch-hospitals.mjs --countries US,CA)
+    --nhs               NHS trusts (data/trust-websites.json)
+    --csv FILE          your own CSV: hospital,city,country,website
+
+    python scripts/harvest/harvest_hospitals.py --countries US,CA --limit 5 --dry-run
+    python scripts/harvest/harvest_hospitals.py --countries US,CA --limit 5
+    python scripts/harvest/harvest_hospitals.py --countries US,CA
 
 Every row found is appended to harvest_output.csv (unless --dry-run). With
 DATABASE_URL set, rows also go into public.wf_place_imports, which the script
@@ -108,7 +112,7 @@ PROMPT = """You are collecting indoor locations for a hospital wayfinding app.
 
 Organisation: {name}
 Official website: {website}
-
+{known}
 Search ONLY this organisation's own website. Find every ward, clinic,
 department and visitor facility (reception, pharmacy, cafe/restaurant,
 toilets, main entrances, lifts) at each of its hospitals.
@@ -171,6 +175,61 @@ def load_trusts() -> list[dict]:
     return trusts
 
 
+SKIP_HOSTS = {"facebook.com", "google.com", "wikipedia.org", "wikidata.org", "youtube.com",
+              "instagram.com", "twitter.com", "x.com", "linkedin.com", "yelp.com",
+              "wordpress.com", "goo.gl", "maps.app.goo.gl"}
+
+
+def site_domain(url: str) -> str:
+    """The site to restrict search to: the host without www, cut to its
+    registrable domain (a.b.example.org -> example.org; x.co.uk stays x.co.uk)."""
+    parts = host_of(url).split(".")
+    if len(parts) <= 2:
+        return ".".join(parts)
+    keep = 3 if len(parts[-1]) == 2 and parts[-2] in {"co", "com", "org", "net", "gov", "edu", "ac", "nhs"} else 2
+    return ".".join(parts[-keep:])
+
+
+def load_world(codes: list[str]) -> list[dict]:
+    """Group the OpenStreetMap hospitals that record a website by that site, so a
+    health system running 30 hospitals on one website is searched once. Biggest
+    systems first: most places per search."""
+    names = {}
+    cf = DATA / "world" / "countries.json"
+    if cf.exists():
+        names = json.loads(cf.read_text())
+    out = []
+    for code in codes:
+        f = DATA / "world" / "hospitals" / f"{code}.json"
+        if not f.exists():
+            die(f"{f.name} is missing. Run:  node scripts/world/fetch-hospitals.mjs --countries {code}")
+        rows = json.loads(f.read_text()).get("hospitals", [])
+        groups: dict[str, list[dict]] = {}
+        for r in rows:
+            site = (r.get("website") or "").strip()
+            d = site_domain(site) if site else ""
+            if d and d not in SKIP_HOSTS and "." in d:
+                groups.setdefault(d, []).append(r)
+        if rows and not groups:
+            die(f"{f.name} records no websites. Refresh it:  node scripts/world/fetch-hospitals.mjs --countries {code}")
+        for d, hs in groups.items():
+            ops = [h["operator"] for h in hs if h.get("operator")]
+            label = max(set(ops), key=ops.count) if ops else (hs[0]["name"] if len(hs) == 1 else d)
+            out.append({"key": f"{code}|{d}", "ods_code": None, "name": label, "country": code,
+                        "website": hs[0]["website"], "domains": [d], "city": hs[0].get("city"),
+                        "known": [h["name"] for h in hs]})
+    out.sort(key=lambda t: -len(t["known"]))
+    return out
+
+
+def known_line(trust: dict) -> str:
+    known = trust.get("known") or []
+    if not known:
+        return ""
+    shown = "; ".join(known[:40])
+    return f"Hospitals recorded on this website (use as a guide, there may be others): {shown}\n"
+
+
 def load_csv(path: str) -> list[dict]:
     out = []
     with open(path, newline="", encoding="utf-8") as f:
@@ -213,7 +272,7 @@ def ask(client, model: str, trust: dict) -> tuple[list[dict], dict]:
     resp = client.responses.create(
         model=model,
         tools=[{"type": "web_search", "filters": {"allowed_domains": trust["domains"]}}],
-        input=PROMPT.format(name=trust["name"], website=trust["website"]),
+        input=PROMPT.format(name=trust["name"], website=trust["website"], known=known_line(trust)),
         text={"format": {"type": "json_schema", "name": "places", "schema": SCHEMA, "strict": True}},
     )
     usage = getattr(resp, "usage", None)
@@ -272,6 +331,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Harvest hospital places from official websites.")
     ap.add_argument("--limit", type=int, help="only this many trusts")
     ap.add_argument("--only", help="only this ODS code (or CSV hospital name)")
+    ap.add_argument("--countries", help="e.g. US,CA: use the hospitals in data/world/hospitals/")
+    ap.add_argument("--nhs", action="store_true", help="use the NHS trust list")
     ap.add_argument("--csv", help="read hospital,city,country,website from this CSV instead")
     ap.add_argument("--model", help="OpenAI model id (or set OPENAI_MODEL in .env)")
     ap.add_argument("--dry-run", action="store_true", help="print results, save nothing")
@@ -291,7 +352,14 @@ def main() -> None:
     if not model:
         die("no model chosen. Add OPENAI_MODEL=<model id> to .env, or pass --model <model id>.")
 
-    trusts = load_csv(args.csv) if args.csv else load_trusts()
+    if args.csv:
+        trusts = load_csv(args.csv)
+    elif args.countries:
+        trusts = load_world([c.strip().upper() for c in args.countries.split(",") if c.strip()])
+    elif args.nhs:
+        trusts = load_trusts()
+    else:
+        die("choose a list: --countries US,CA   or   --nhs   or   --csv FILE")
     if args.only:
         trusts = [t for t in trusts if args.only.lower() in (t["key"].lower(), t["name"].lower())]
         if not trusts:
