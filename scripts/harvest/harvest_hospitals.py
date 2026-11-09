@@ -150,8 +150,8 @@ def host_of(url: str) -> str:
 
 
 def load_trusts() -> list[dict]:
-    websites = json.loads((DATA / "trust-websites.json").read_text())
-    overrides = json.loads((DATA / "trust-website-overrides.json").read_text()).get("overrides", {})
+    websites = json.loads((DATA / "trust-websites.json").read_text(encoding="utf-8"))
+    overrides = json.loads((DATA / "trust-website-overrides.json").read_text(encoding="utf-8")).get("overrides", {})
     names = {}
     etr = DATA / "raw" / "ods" / "etr.csv"
     if etr.exists():
@@ -197,13 +197,13 @@ def load_world(codes: list[str]) -> list[dict]:
     names = {}
     cf = DATA / "world" / "countries.json"
     if cf.exists():
-        names = json.loads(cf.read_text())
+        names = json.loads(cf.read_text(encoding="utf-8"))
     out = []
     for code in codes:
         f = DATA / "world" / "hospitals" / f"{code}.json"
         if not f.exists():
             die(f"{f.name} is missing. Run:  node scripts/world/fetch-hospitals.mjs --countries {code}")
-        rows = json.loads(f.read_text()).get("hospitals", [])
+        rows = json.loads(f.read_text(encoding="utf-8")).get("hospitals", [])
         groups: dict[str, list[dict]] = {}
         for r in rows:
             site = (r.get("website") or "").strip()
@@ -364,7 +364,7 @@ def main() -> None:
         trusts = [t for t in trusts if args.only.lower() in (t["key"].lower(), t["name"].lower())]
         if not trusts:
             die(f"nothing matches --only {args.only}")
-    done = set(DONE_FILE.read_text().split("\n")) if DONE_FILE.exists() and not args.dry_run else set()
+    done = set(DONE_FILE.read_text(encoding="utf-8").split("\n")) if DONE_FILE.exists() and not args.dry_run else set()
     todo = [t for t in trusts if t["key"] not in done]
     if args.limit:
         todo = todo[:args.limit]
