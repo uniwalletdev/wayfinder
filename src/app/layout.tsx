@@ -2,42 +2,50 @@ import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import { ClerkProvider } from "@clerk/nextjs"
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar"
+import AppLinkListener from "@/components/AppLinkListener"
+import AiVisitBeacon from "@/components/AiVisitBeacon"
+import UsagePing from "@/components/UsagePing"
 import { siteUrl } from "@/lib/site-url"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { APP_STORE_ID } from "@/lib/store-links"
 import "./globals.css"
 
-// The two typefaces ship in the repo (src/app/fonts) rather than coming from
+// The typefaces ship in the repo (src/app/fonts) rather than coming from
 // next/font/google. That variant downloads the files from Google at build time,
 // and the download fails often enough on CI to take an app build down with it.
-// Both files are Google's own latin-subset variable fonts, covering weights
-// 400 to 700; the unicode-range matches what Google's stylesheet declares, so
-// other scripts fall through to the system font exactly as before. The range
-// is written out twice because next/font only accepts literal values.
+// They are Google's own latin-subset files; the unicode-range matches what
+// Google's stylesheet declares, so other scripts fall through to the system
+// font. The range is written out per font because next/font only accepts
+// literal values.
+//
+// Instrument Sans (variable, 400 to 700) sets everything: headings bold and
+// tight, body text at regular weight. Instrument Serif italic is an accent,
+// for a word or two in a headline.
 
-const spaceGrotesk = localFont({
-  src: "./fonts/space-grotesk-latin.woff2",
-  weight: "400 700",
-  variable: "--font-heading",
-  display: "swap",
-  declarations: [{ prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" }],
-})
-
-const ibmPlexSans = localFont({
-  src: "./fonts/ibm-plex-sans-latin.woff2",
+const instrumentSans = localFont({
+  src: "./fonts/instrument-sans-latin.woff2",
   weight: "400 700",
   variable: "--font-body",
   display: "swap",
   declarations: [{ prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" }],
 })
 
+const instrumentSerif = localFont({
+  src: "./fonts/instrument-serif-italic-latin.woff2",
+  weight: "400",
+  style: "italic",
+  variable: "--font-accent",
+  display: "swap",
+  declarations: [{ prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" }],
+})
+
 const DESCRIPTION =
-  "Findway maps NHS hospitals floor by floor and guides patients, visitors and staff from the front door to the right ward, clinic or bedside — one clear step at a time."
+  "Findway maps hospitals floor by floor and guides patients, visitors and staff from the front door to the right ward, clinic or bedside — one clear step at a time."
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: {
-    default: "Findway — NHS hospitals, mapped",
+    default: "Findway — find your way around any hospital",
     template: "%s · Findway",
   },
   description: DESCRIPTION,
@@ -48,14 +56,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Findway",
-    title: "Findway — NHS hospitals, mapped",
+    title: "Findway — find your way around any hospital",
     description: DESCRIPTION,
     locale: "en_GB",
     images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Findway" }],
   },
   twitter: {
     card: "summary",
-    title: "Findway — NHS hospitals, mapped",
+    title: "Findway — find your way around any hospital",
     description: DESCRIPTION,
     images: ["/icon-512.png"],
   },
@@ -92,9 +100,12 @@ const clerkEnabled = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`h-full ${spaceGrotesk.variable} ${ibmPlexSans.variable}`}>
+    <html lang="en" className={`h-full ${instrumentSans.variable} ${instrumentSerif.variable}`}>
       <body className="h-full">
         <ServiceWorkerRegistrar />
+        <AppLinkListener />
+        <AiVisitBeacon />
+        <UsagePing />
         {clerkEnabled ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>
     </html>

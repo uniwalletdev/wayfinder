@@ -2,7 +2,7 @@
   "id": "/navigate",
   "name": "Findway",
   "short_name": "Findway",
-  "description": "Find your way around NHS hospitals — search a ward or clinic and follow the route, floor by floor.",
+  "description": "Find your way around hospitals — search a ward or clinic and follow the route, floor by floor.",
   "start_url": "/navigate",
   "scope": "/",
   "display": "standalone",

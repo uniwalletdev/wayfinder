@@ -6,6 +6,7 @@ import { VenueSummary, VenueCategory, VenueVisibility, Coordinates } from "@/lib
 import { NewVenueInput } from "@/lib/venues/core"
 import { HOME_COUNTRY, countryName, matchCountries } from "@/lib/country"
 import Overlay from "@/components/Overlay"
+import { hospitalSignupUrl, showHospitalSignup, useOfficialListings } from "@/lib/official"
 import {
   X, Plus, Check, MapPin, ChevronRight, Globe, Lock, Link2,
   ShieldCheck, Accessibility, Trash2, BadgeCheck, Navigation,
@@ -28,6 +29,9 @@ interface Props {
   venues: VenueSummary[]
   // True until the directory half of the list has arrived.
   directoryLoading?: boolean
+  // The directory could not be loaded (no signal, a timeout, a server error).
+  directoryFailed?: boolean
+  onRetryDirectory?: () => void
   // The country whose public places are listed (ISO 3166-1 alpha-2). Public
   // venues elsewhere are not shown at all: a visitor sees their own country's
   // hospitals, and reaches another country only by searching for it, which
@@ -98,16 +102,18 @@ const inputClass =
   "w-full rounded-xl border border-wf-border bg-white px-4 py-3 text-sm text-wf-ink outline-none placeholder:text-wf-muted focus:border-wf-primary"
 
 export default function VenuePicker({
-  venues, directoryLoading = false, country, onCountryChange, activeVenueId, currentCenter, hasGps,
+  venues, directoryLoading = false, directoryFailed = false, onRetryDirectory, country, onCountryChange, activeVenueId, currentCenter, hasGps,
   onSelect, onCreate, onDelete, isOwnPlace, canReportPlace, onReportPlace, hiddenCount, onShowHidden, onClose,
 }: Props) {
   const [view, setView] = useState<"list" | "create">("list")
   // A published place is deleted for everyone, so the bin asks once more.
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+  const official = useOfficialListings()
   const row = (v: VenueSummary, mapped = false) => (
     <VenueRow
       key={v.id}
       venue={v}
+      officialBy={official[v.id]?.org}
       mapped={mapped}
       active={v.id === activeVenueId}
       own={isOwnPlace(v.id)}
@@ -405,7 +411,25 @@ export default function VenuePicker({
           </p>
         )}
 
-        {!directoryLoading && mappedVenues.length === 0 && shownDirectory.length === 0 && countryMatches.length === 0 && (
+        {directoryFailed && (
+          <div className="flex items-center gap-3 px-4 py-3 lg:px-6" role="status">
+            <p className="min-w-0 flex-1 text-xs text-wf-muted">
+              Couldn&apos;t load {country === HOME_COUNTRY ? "the NHS hospital directory" : `hospitals in ${countryName(country)}`}. Check your
+              connection.
+            </p>
+            {onRetryDirectory && (
+              <button
+                type="button"
+                onClick={onRetryDirectory}
+                className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-xs font-semibold text-white"
+              >
+                Try again
+              </button>
+            )}
+          </div>
+        )}
+
+        {!directoryLoading && !directoryFailed && mappedVenues.length === 0 && shownDirectory.length === 0 && countryMatches.length === 0 && (
           <p className="px-4 py-6 text-center text-sm text-wf-muted">
             {query.trim()
               ? `No places match “${query}”.`
@@ -434,6 +458,19 @@ export default function VenuePicker({
             <button onClick={onShowHidden} className="font-semibold text-wf-primary">
               Show them again
             </button>
+          </p>
+        )}
+
+        {showHospitalSignup() && (
+          <p className="px-4 py-4 text-center text-xs text-wf-muted">
+            Run a hospital?{" "}
+            <a
+              href={hospitalSignupUrl()}
+              {...(hospitalSignupUrl().startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+              className="font-semibold text-wf-primary"
+            >
+              List it as Official
+            </a>
           </p>
         )}
       </div>
@@ -482,6 +519,7 @@ function OptionRow({ label, Icon, on, onChange }: { label: string; Icon: typeof 
 
 function VenueRow({
   venue,
+  officialBy,
   active,
   mapped = false,
   own,
@@ -493,6 +531,8 @@ function VenueRow({
   onReport,
 }: {
   venue: VenueSummary
+  // The hospital that lists it as Official, if one does.
+  officialBy?: string
   active: boolean
   mapped?: boolean
   own: boolean
@@ -530,7 +570,13 @@ function VenueRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1 truncate text-[14.5px] font-semibold text-wf-ink">
             {venue.name}
-            {venue.verified && <BadgeCheck size={14} className="flex-shrink-0 text-wf-primary" aria-label="Verified" />}
+            {officialBy ? (
+              <span className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-[#E7F2FF] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-wf-primary" title={`Official: kept up to date by ${officialBy}`}>
+                <BadgeCheck size={11} aria-hidden="true" /> Official
+              </span>
+            ) : (
+              venue.verified && <BadgeCheck size={14} className="flex-shrink-0 text-wf-primary" aria-label="Verified" />
+            )}
           </span>
           <span className="flex items-center gap-1.5 truncate text-xs text-wf-muted">
             {mapped && (venue.illustrative ? (

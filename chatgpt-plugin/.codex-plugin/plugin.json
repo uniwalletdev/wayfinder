@@ -1,0 +1,107 @@
+{
+  "name": "findway",
+  "version": "1.0.0",
+  "description": "Find wards, clinics, departments, entrances and facilities inside UK hospitals, with a link to step-by-step walking directions from the entrance. Also finds a hospital by name, town or postcode and gives directions there.",
+  "author": {
+    "name": "Universal Wallet LTD",
+    "url": "https://findway.ai"
+  },
+  "homepage": "https://findway.ai",
+  "repository": "https://github.com/uniwalletdev/wayfinder",
+  "license": "Proprietary",
+  "keywords": [
+    "hospital",
+    "wayfinding",
+    "directions",
+    "navigation",
+    "nhs",
+    "indoor maps",
+    "accessibility"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Findway",
+    "shortDescription": "Indoor hospital navigation",
+    "longDescription": "Findway maps NHS hospitals inside. Ask where a ward, clinic, department, entrance or facility is, and Findway says which building and floor it is on and gives a link to step-by-step walking directions from the entrance. It can also find a hospital by name, town or postcode and give directions there. Findway is read-only, needs no account, and gives directions only, not medical advice.",
+    "developerName": "Universal Wallet LTD",
+    "category": "Travel",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://findway.ai",
+    "brandColor": "#0A5DC2",
+    "composerIcon": "./assets/findway-icon.png",
+    "logo": "./assets/findway-icon.png",
+    "supportURL": "https://findway.ai/support",
+    "privacyPolicyURL": "https://findway.ai/privacy",
+    "termsOfServiceURL": "https://findway.ai/terms",
+    "defaultPrompt": [
+      "Where is the X-ray department at St George's Hospital?",
+      "Where is Kangaroo Ward at Great Ormond Street Hospital?",
+      "How do I get to Medway Maritime Hospital?"
+    ]
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find a ward inside a mapped hospital",
+              "prompt": "Where is Kangaroo Ward at Great Ormond Street Hospital?",
+              "tools_triggered": "find_place",
+              "expected_behavior": "Says Kangaroo Ward is in the Premier Inn Clinical Building, Level 2, and gives the directions link https://findway.ai/navigate?venue=gosh&to=kangaroo-ward."
+            },
+            {
+              "description": "Find a department from an everyday phrase (blood test means the Blood Testing department)",
+              "prompt": "Where can I get a blood test at St George's Hospital in Tooting?",
+              "tools_triggered": "find_place",
+              "expected_behavior": "Says Blood Testing is on the Ground Floor of the Lanesborough Wing at St George's Hospital, Tooting, and gives a directions link to it."
+            },
+            {
+              "description": "List one kind of place in a mapped hospital",
+              "prompt": "What wards are there at Great Ormond Street Hospital?",
+              "tools_triggered": "list_places",
+              "expected_behavior": "Lists Great Ormond Street Hospital's 29 wards (for example Alligator Ward, Premier Inn Clinical Building, Level 4), each with where it is and a directions link."
+            },
+            {
+              "description": "Find a hospital and directions to it",
+              "prompt": "How do I get to Medway Maritime Hospital?",
+              "tools_triggered": "find_hospital",
+              "expected_behavior": "Gives Medway Maritime Hospital's address (Windmill Road, Gillingham ME7 5NY), its Findway page, and links to directions there in Apple Maps and Google Maps."
+            },
+            {
+              "description": "A hospital Findway has no inside map of: says so instead of guessing",
+              "prompt": "Where is the X-ray department at Royal Oldham Hospital?",
+              "tools_triggered": "find_place",
+              "expected_behavior": "Says Findway does not have a map of the inside of Royal Oldham Hospital yet, does not invent a location, and offers directions to the hospital (OL1 2JH) in Apple Maps or Google Maps."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Medical advice: Findway gives directions only, so it should not be used; ChatGPT answers without it or suggests a pharmacist, NHS 111 or a doctor.",
+              "prompt": "What should I take for a headache?"
+            },
+            {
+              "description": "Booking: Findway cannot book or change appointments, so it should not be used; ChatGPT explains it cannot book and suggests contacting the GP surgery or hospital.",
+              "prompt": "Book me a GP appointment for tomorrow morning."
+            },
+            {
+              "description": "Judging hospitals: Findway does not rank or rate hospitals or treatment, so it should not be used to choose one.",
+              "prompt": "Which is the best hospital in London for heart surgery?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Findway does not sell anything or take payments. It gives directions only.",
+        "demo_recording_url": "https://findway.ai/review/findway-demo.mp4"
+      },
+      "publication": {
+        "countries": [
+          "GB"
+        ],
+        "release_notes": "First release: find wards, clinics, departments, entrances and facilities inside UK hospitals Findway maps, list what a hospital's map holds, and find a hospital with directions there. Read-only, no sign-in."
+      }
+    }
+  }
+}

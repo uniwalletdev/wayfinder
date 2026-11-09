@@ -29,9 +29,40 @@
 //    with cookies would let any page served from someone's own localhost act as
 //    the signed-in user. Without credentials the headers grant nothing a curl
 //    command could not already do.
+//
+// 4. The floor plan images under /floorplans are rate limited here, per
+//    address, so the whole set can't be copied in one sitting. That is the
+//    only thing done to them.
+//
+// 5. A page opened from one of Findway's social posts (utm_medium=social in
+//    the link) adds one to that post's count for the day, after the page has
+//    been answered. Only the post and platform named in the link and the page
+//    are kept: no address, no device, no cookie (src/lib/social/campaign.ts).
 
 import { clerkMiddleware } from "@clerk/nextjs/server"
 import { NextResponse, type NextFetchEvent, type NextMiddleware, type NextRequest } from "next/server"
+import { LIMITS, rateLimit } from "@/lib/rate-limit"
+import { isCountableVisit, parseCampaign, visitPath } from "@/lib/social/campaign"
+import { isDatabaseConfigured } from "@/lib/db"
+
+function countSocialVisit(req: NextRequest, event: NextFetchEvent) {
+  if (!req.nextUrl.searchParams.has("utm_medium") || !isDatabaseConfigured()) return
+  const campaign = parseCampaign(req.nextUrl.searchParams)
+  if (!campaign) return
+  const visit = {
+    method: req.method,
+    path: req.nextUrl.pathname,
+    userAgent: req.headers.get("user-agent"),
+    dest: req.headers.get("sec-fetch-dest"),
+    prefetch: req.headers.has("next-router-prefetch") || req.headers.get("purpose") === "prefetch" || req.headers.get("sec-purpose")?.includes("prefetch") === true,
+  }
+  if (!isCountableVisit(visit)) return
+  event.waitUntil(
+    import("@/lib/social/posts")
+      .then((m) => m.recordVisit(campaign, visitPath(visit.path)))
+      .catch((err) => console.warn("Could not count a social visit:", err instanceof Error ? err.message : err)),
+  )
+}
 
 const clerkEnabled = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
@@ -56,6 +87,13 @@ const handler: NextMiddleware = clerkEnabled
   : (req) => withCors(req, NextResponse.next())
 
 export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  // The floor plan images: a ceiling on how many one address can fetch, so the
+  // whole set can't be downloaded in a few minutes (see LIMITS.floorplans).
+  // Nothing else applies to them: they skip Clerk like every static file.
+  if (req.nextUrl.pathname.startsWith("/floorplans/")) {
+    return rateLimit(req, "floorplans", LIMITS.floorplans.limit, LIMITS.floorplans.windowMs) ?? NextResponse.next()
+  }
+  countSocialVisit(req, event)
   const origin = appOrigin(req)
   if (origin && req.method === "OPTIONS") {
     return new NextResponse(null, {
@@ -81,5 +119,7 @@ export const config = {
     // Always run for Clerk's auto-proxy path
     "/__clerk/:path*",
     "/(api|trpc)(.*)",
+    // The floor plan images, for their rate limit only (see above).
+    "/floorplans/:path*",
   ],
 }

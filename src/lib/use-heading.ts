@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { requestMotionPermission } from "./motion-permission"
 
 // Reads the device's compass heading so the map can show which way the user is
 // facing — the single biggest cue for "where am I and which way am I going"
@@ -8,14 +9,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 //
 // Heading is degrees clockwise from north (0 = north, 90 = east). iOS exposes it
 // directly as `webkitCompassHeading`; elsewhere we derive it from an absolute
-// orientation event's alpha. iOS 13+ also gates the sensor behind an explicit
-// permission prompt that must be triggered from a user gesture, so the caller
-// invokes `enable()` from a tap (e.g. Start navigation).
+// orientation event's alpha. iOS 13+ also gates the sensor behind a
+// permission that only a tap can ask for; src/lib/motion-permission.ts asks
+// once for the compass and the step counter together.
 
 type OrientationEvent = DeviceOrientationEvent & { webkitCompassHeading?: number }
-type PermissionCapableCtor = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<"granted" | "denied" | "default">
-}
 
 // Shortest signed angular difference a→b, in (-180, 180]. Lets us smooth across
 // the 360°/0° wrap without the cone snapping all the way around.
@@ -47,19 +45,9 @@ export function useDeviceHeading() {
   }, [])
 
   const enable = useCallback(async () => {
-    if (enabledRef.current || typeof window === "undefined") return
-    const Ctor = window.DeviceOrientationEvent as PermissionCapableCtor | undefined
-    if (!Ctor) return
-    try {
-      if (typeof Ctor.requestPermission === "function") {
-        const result = await Ctor.requestPermission()
-        if (result !== "granted") return
-      }
-    } catch {
-      // Permission call can throw if not triggered by a gesture — fail quietly
-      // and leave heading off rather than breaking navigation.
-      return
-    }
+    if (enabledRef.current || typeof window === "undefined" || !window.DeviceOrientationEvent) return
+    // Refused or not from a tap: heading stays off, navigation carries on.
+    if (!(await requestMotionPermission()) || enabledRef.current) return
     enabledRef.current = true
     window.addEventListener("deviceorientationabsolute", handle, true)
     window.addEventListener("deviceorientation", handle, true)

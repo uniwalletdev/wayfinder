@@ -57,6 +57,20 @@ interface Props {
   // surveyed interior still shows which buildings on the street are the hospital
   // — a single pin never conveys that.
   siteOdsCode?: string
+  // Set while someone is choosing a spot by tapping the map (moving a place
+  // on a hospital's Official map). Called with where they tapped.
+  onMapClick?: (at: Coordinates) => void
+  // Other hospitals to mark on the map, from the home sheet. Tapping one calls
+  // onHospitalPin with its id.
+  hospitalPins?: HospitalPin[]
+  onHospitalPin?: (id: string) => void
+}
+
+export interface HospitalPin {
+  id: string
+  name: string
+  center: Coordinates
+  mapped: boolean
 }
 
 // Dedicated pane for a floor plan that is not drawn north-up. See the floor
@@ -83,8 +97,19 @@ export default function FloorPlanMap({
   leafletMapRef,
   mapStyle = "light",
   siteOdsCode,
+  onMapClick,
+  hospitalPins,
+  onHospitalPin,
 }: Props) {
   const mapRef = useRef<L.Map | null>(null)
+  // The latest tap handler, read by the listener added once at map creation.
+  const onMapClickRef = useRef(onMapClick)
+  useEffect(() => {
+    onMapClickRef.current = onMapClick
+    // Leaflet owns the container's classes, so this is toggled on it directly
+    // rather than through React.
+    mapRef.current?.getContainer().classList.toggle("wf-picking", !!onMapClick)
+  }, [onMapClick])
   const tileLayerRef = useRef<L.TileLayer | null>(null)
   const footprintLayerRef = useRef<L.GeoJSON | null>(null)
   const positionMarkerRef = useRef<L.Marker | null>(null)
@@ -153,6 +178,7 @@ export default function FloorPlanMap({
     map.on("zoomstart", () => {
       if (!programmaticRef.current) onUserInteract()
     })
+    map.on("click", (e: L.LeafletMouseEvent) => onMapClickRef.current?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
 
     mapRef.current = map
     if (leafletMapRef) leafletMapRef.current = map
@@ -354,6 +380,32 @@ export default function FloorPlanMap({
       clear()
     }
   }, [siteOdsCode, mapStyle])
+
+  // Other hospitals, as red H pins with their names. Read through a ref so a
+  // new handler doesn't redraw every pin.
+  const onHospitalPinRef = useRef(onHospitalPin)
+  useEffect(() => {
+    onHospitalPinRef.current = onHospitalPin
+  }, [onHospitalPin])
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !hospitalPins?.length) return
+    const group = L.layerGroup().addTo(map)
+    for (const pin of hospitalPins) {
+      const icon = L.divIcon({
+        html: `<div class="wf-hpin${pin.mapped ? " wf-hpin-mapped" : ""}"><span>H</span><b>${escapeHtml(pin.name)}</b></div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        className: "",
+      })
+      L.marker([pin.center.lat, pin.center.lng], { icon, title: pin.name, alt: pin.name, zIndexOffset: 500, riseOnHover: true })
+        .on("click", () => onHospitalPinRef.current?.(pin.id))
+        .addTo(group)
+    }
+    return () => {
+      group.remove()
+    }
+  }, [hospitalPins])
 
   // Update waypoint markers
   useEffect(() => {

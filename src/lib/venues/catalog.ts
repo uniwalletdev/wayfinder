@@ -1,5 +1,5 @@
 import type { Venue, VenueSummary } from "../types"
-import { DEFAULT_VENUE, slugify } from "./core"
+import { DEFAULT_VENUE, openingFloor, slugify } from "./core"
 import { HOME_COUNTRY, countryName } from "../country"
 import { apiUrl } from "../app-shell"
 import { MAPPED_VENUE_SUMMARIES, VENUE_LOADERS } from "./catalog-data"
@@ -36,7 +36,29 @@ export function summaryOf(v: Venue): VenueSummary {
     odsCode: v.odsCode,
     country: v.country,
     mapped: v.floorPlans.length > 0 || v.waypoints.length > 0,
+    ...previewOf(v),
   }
+}
+
+// City, A&E and the number of floors, for the cards that list venues, each
+// only when the venue has it. A shipped venue's card also gets a small
+// thumbnail of its plan (`preview`), which scripts/nhs/generate-venue-catalog.mjs
+// renders; summaryOf leaves that to it.
+export function previewOf(v: Venue): Pick<VenueSummary, "city" | "postcode" | "emergency" | "floors"> {
+  const floors = new Set(v.floorPlans.filter((p) => p.imageUrl).map((p) => p.floor)).size
+  return {
+    ...(v.city ? { city: v.city } : {}),
+    ...(v.postcode ? { postcode: v.postcode } : {}),
+    ...(v.emergency ? { emergency: true } : {}),
+    ...(floors ? { floors } : {}),
+  }
+}
+
+// The plan a venue opens on: what its preview thumbnail shows.
+export function openingPlan(v: Pick<Venue, "floorPlans">): Venue["floorPlans"][number] | undefined {
+  const plans = v.floorPlans.filter((p) => p.imageUrl)
+  const floor = openingFloor(v)
+  return plans.find((p) => p.floor === floor) ?? plans[0]
 }
 
 const NHS_PREFIX = "nhs-"
@@ -91,17 +113,25 @@ export function worldVenueOf(country: string, row: WorldHospitalRow, generatedAt
     visibility: "public",
     verified: false,
     country,
+    ...(row.city ? { city: row.city } : {}),
+    ...(row.emergency ? { emergency: true } : {}),
     ...(row.postcode ? { postcode: row.postcode } : {}),
     dataSource: OSM_ATTRIBUTION,
     ...(generatedAt ? { updatedAt: generatedAt } : {}),
   }
 }
 
+// How long a request may take before it counts as failed. A phone on a weak
+// signal can otherwise wait on a stalled download with no end, and the list
+// says "Loading…" for ever; failing lets it say so and offer a retry.
+const FETCH_TIMEOUT_MS = 20_000
+
 // null for what is not there (a country never published, a hospital with no
 // map). A deployment without the database answers 404 for everything, which
 // reads the same way: nothing listed yet.
 async function fetchJson<T>(url: string): Promise<T | null> {
-  const res = await fetch(url)
+  const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined
+  const res = await fetch(url, signal ? { signal } : undefined)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`${url}: ${res.status}`)
   if (!(res.headers.get("content-type") ?? "").includes("json")) return null
@@ -174,6 +204,12 @@ export function loadCatalog(country: string = HOME_COUNTRY): Promise<VenueSummar
 // directory too once it has loaded.
 export function catalogSnapshot(country: string = HOME_COUNTRY): VenueSummary[] {
   return catalogCache.get(country) ?? MAPPED_VENUE_SUMMARIES
+}
+
+// Whether the country's directory has already loaded in this session, so the
+// list can show it at once rather than flash "Loading…".
+export function catalogLoaded(country: string = HOME_COUNTRY): boolean {
+  return catalogCache.has(country)
 }
 
 const venueCache = new Map<string, Promise<Venue | null>>()

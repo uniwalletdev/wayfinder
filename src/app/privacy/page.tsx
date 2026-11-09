@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy"
       title="What Findway does with your data"
       lead="A plain description of what stays on your phone, what leaves it and why. It describes the software as built; the organisation running this copy of Findway is responsible for its own privacy notice."
-      updated="October 2026"
+      updated="November 2026"
     >
       <h2>No account needed</h2>
       <p>
@@ -33,8 +33,16 @@ export default function PrivacyPage() {
         <li>Any places, floor plans and corridors you have mapped yourself, unless you chose to publish them.</li>
         <li>Places someone else published that you chose to hide from your list.</li>
         <li>
+          The hospitals and places you opened recently, and the ones you saved, so the map can offer them again. Remove one with the cross beside
+          it, or clear your browser&apos;s data.
+        </li>
+        <li>
           A random identifier for this browser, used so that several people walking the same corridor can be counted as several people, and
           so that someone who publishes abusive places can be stopped from publishing more.
+        </li>
+        <li>
+          In the iPhone and Android apps only: the day you first opened Findway and the day you last opened it, so the app can tell the server
+          &ldquo;first open today&rdquo; without saying who you are (see &ldquo;Counting how Findway is used&rdquo; below).
         </li>
       </ul>
       <p>All of this is in your browser’s storage and goes when you clear it.</p>
@@ -73,6 +81,16 @@ export default function PrivacyPage() {
           to an AI model to read signs and room labels. Both are things you start deliberately; frames are not kept after they are read.
         </li>
         <li>
+          <strong>Voice search.</strong> Where your browser offers it, the microphone in the search box uses your browser&apos;s own speech
+          recognition. Chrome sends what you say to Google, and Safari may send it to Apple, to turn it into text; Findway only receives the text.
+          The apps don&apos;t offer it.
+        </li>
+        <li>
+          <strong>Feedback.</strong> If you tap a face, which one, and the hospital you were in; it is counted, not linked to you. If you
+          also write a note, the note, the hospital and its floor, and your email if you give one, so the team can reply. Both are kept like
+          support messages (below).
+        </li>
+        <li>
           <strong>Map tiles</strong> for the street map are fetched from a map tile provider, which sees the request like any web server does.
         </li>
         <li>
@@ -85,10 +103,29 @@ export default function PrivacyPage() {
           so the team can reply. Kept while the team deals with it and for 180 days after, and never more than a year.
         </li>
         <li>
-          <strong>Findway in ChatGPT and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and
+          <strong>Visits from Findway&apos;s social posts.</strong> A link in one of Findway&apos;s own posts names the platform and the post
+          (the <code>utm_</code> part of the address). When you open such a link, the server adds one to that post&apos;s count for the day, for
+          the page you opened. Nothing else is kept: not your address, your device or anything that could tell one visitor from another, and no
+          cookie is set. The counts are deleted after 400 days. If you go on to the App Store or Google Play from that page, the store is told
+          which post you came from and reports installs per post to Findway, without saying who installed.
+        </li>
+        <li>
+          <strong>Counting how Findway is used.</strong> So that we can see whether Findway is growing and helping people, the server counts,
+          per day: page views and app opens; whether an open is a phone&apos;s first that day, week or month, and the week it first opened
+          Findway; and how many hospitals were opened, routes planned, started and finished, QR codes scanned and routes shared. The app
+          works these answers out itself and sends only yes or no, so nothing identifies you or your phone. Each count carries the country
+          the request came from, not the address. On the website nothing is stored on your device for this: to count visitors, the address
+          and browser are turned into a code that lasts one day and is then deleted with that day&apos;s salt, and the address itself is not
+          kept. The counts are deleted after 400 days.
+        </li>
+        <li>
+          <strong>Findway in ChatGPT, Claude and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and
           the place you asked about, and Findway answers with where it is and a link to directions. Findway does not receive your conversation,
           your name or your account, does not use anything else the assistant sends with the question, and does not keep the question once it
-          has answered. The assistant&apos;s own privacy policy covers what it does with your conversation.
+          has answered. It counts, per day, how many questions it answered for each assistant (ChatGPT, Claude and so on) and how many visits
+          came from one, on the website or in the app: only the assistant&apos;s name, the kind of question and the day, never the question or
+          anything about you. For that, the links in its answers name the assistant (<code>via=</code>), which is taken out of the address once
+          counted. The counts are deleted after 400 days. The assistant&apos;s own privacy policy covers what it does with your conversation.
         </li>
       </ul>
 

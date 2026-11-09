@@ -18,8 +18,8 @@ export function llmsTxt(venues: Venue[], base: URL): string {
   return [
     "# Findway",
     "",
-    "> Findway is a free hospital wayfinding app for NHS hospitals in the UK. It shows where wards, clinics and departments are inside a hospital and gives step-by-step walking directions from the entrance, avoiding stairs unless you choose otherwise. " +
-      `It works ${appAvailability()}, with no account.`,
+    "> Findway is a free hospital wayfinding app. It shows where wards, clinics and departments are inside a hospital and gives step-by-step walking directions from the entrance, avoiding stairs unless you choose otherwise. " +
+      `It works ${appAvailability()}, with no account. The detailed inside maps today are of NHS hospitals in the UK; hospitals in other countries are located on the map, with directions to the site.`,
     "",
     `- ${pages.length} hospitals are mapped inside, each with a page listing its wards, departments, clinics and entrances.`,
     ...(located > 0 ? [`- ${located.toLocaleString("en-GB")} more NHS hospitals and clinics are located on the map, with directions to the site.`] : []),
@@ -40,13 +40,15 @@ export function llmsTxt(venues: Venue[], base: URL): string {
     "",
     `- [Open the map](${at("/navigate")}): search any mapped hospital and get directions`,
     ...stores,
+    `- [Findway in ChatGPT and Claude](${at("/ai")}): ask ChatGPT or Claude where a ward or clinic is, with a demo video, and connect other AI apps`,
     `- [Accessibility](${at("/accessibility")}): screen readers, keyboard use, step-free routes`,
     `- [Support](${at("/support")}): questions, corrections and reports`,
     `- [Privacy](${at("/privacy")}): what is collected and how to delete it`,
+    `- [Terms of Use](${at("/terms")}): how Findway may be used; its maps and data may not be copied in bulk`,
     "",
     "## Optional",
     "",
-    `- [Map your hospital](${at("/map")}): for NHS estates teams adding or correcting a hospital's map`,
+    `- [Map your hospital](${at("/map")}): for hospital estates teams adding or correcting a hospital's map`,
     "",
   ].join("\n")
 }

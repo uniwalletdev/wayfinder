@@ -1,2 +1,3 @@
-The street map now loads reliably on a weak phone signal.
-Small fixes and improvements.
+A new home screen: search for any hospital, city or address, see the hospitals near you with a preview of their maps, and pick up where you left off with your recent and saved places.
+Tap a hospital for its card: go inside, get directions, save or share it, and jump to its busiest places.
+Emergency button with your local number, and an easy way to tell us how your visit went.

@@ -20,7 +20,7 @@ import { APP_STORE_URL, PLAY_STORE_URL } from "./store-links"
 type Json = Record<string, unknown>
 
 export const SITE_DESCRIPTION =
-  "Findway maps NHS hospitals floor by floor and gives patients, visitors and staff step-by-step directions from the entrance to the right ward, clinic or department."
+  "Findway maps hospitals floor by floor and gives patients, visitors and staff step-by-step directions from the entrance to the right ward, clinic or department."
 
 const at = (base: URL, path: string) => new URL(path, base).toString()
 

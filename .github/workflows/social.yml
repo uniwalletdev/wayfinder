@@ -1,0 +1,98 @@
+# A week of social drafts (scripts/social), put in the back office for review
+# (/admin/social). Nothing is posted: a person approves every post there.
+#
+# Each run drafts the posts from the hospital maps, records the demo videos
+# from the live site (it needs the internet for the street map behind the
+# floor plans), draws the images, and publishes them to the shared database.
+# Posts already decided for that week are kept as they were.
+#
+# Runs every Wednesday for the week after, and from the back office's
+# "Draft a week" button (GITHUB_DISPATCH_TOKEN) or the Actions tab.
+#
+# Needs: the DATABASE_URL secret (the same as world-data.yml). Optional:
+# ANTHROPIC_API_KEY for captions written by Claude; FINDWAY_SITE_URL (a
+# repository variable) when the site is not https://findway.ai.
+name: Social drafts
+
+on:
+  schedule:
+    - cron: "17 5 * * 3"
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "The Monday of the week to draft (YYYY-MM-DD); empty for next week"
+        default: ""
+      ai:
+        description: "Captions written by Claude (true or false)"
+        default: "false"
+      ai_video:
+        description: "Add the ChatGPT demo as a Reel, Short and TikTok (true or false)"
+        default: "false"
+      whats_new:
+        description: "Add a \"What's new in Findway\" post with screenshots of the app (true or false)"
+        default: "false"
+  push:
+    paths:
+      - "scripts/social/**"
+      - "src/lib/social/**"
+      - ".github/workflows/social.yml"
+
+concurrency:
+  group: social-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://findway.ai' }}
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      # Not a project dependency: only the drafts and the store screenshots need a browser.
+      - name: Install Playwright and Chromium
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Check the drafts' rules
+        run: npm run social:test
+      - name: Draft the week
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WEEK: ${{ inputs.week }}
+          AI: ${{ inputs.ai == 'true' && secrets.ANTHROPIC_API_KEY != '' && '--ai' || '' }}
+          WHATS_NEW: ${{ inputs.whats_new == 'true' && '--whats-new' || '' }}
+          AI_VIDEO: ${{ inputs.ai_video == 'true' && '--ai-video' || '' }}
+        run: |
+          node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI $WHATS_NEW $AI_VIDEO | tee draft.log
+          echo "DIR=$(ls -d content/social/*/ | head -1)" >> "$GITHUB_ENV"
+      # A push only checks the scripts still draft a week; the schedule and a
+      # manual run publish.
+      - name: Publish to the back office
+        if: github.event_name != 'push'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::warning::Add the DATABASE_URL repository secret to put the drafts in the back office"; exit 0; fi
+          node scripts/social/publish.mjs "$DIR"
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Social drafts"; echo; echo '```'; tail -n 20 draft.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-drafts
+          path: content/social/
+          retention-days: 14
+          if-no-files-found: warn

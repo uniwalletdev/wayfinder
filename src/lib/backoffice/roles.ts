@@ -6,9 +6,10 @@
 //   viewer — reads every page except the inbox, the account list and the
 //            audit log
 //   editor — viewer, plus moderating shared venues, reports, support messages
-//            and search misses
+//            and search misses, and approving social posts
 //   admin  — editor, plus accounts (ban, unban, give or take editor/viewer),
-//            the audit log, data retention and starting a data refresh
+//            the audit log, data retention, starting a data refresh and the
+//            hospitals that pay for a listing
 //   owner  — admin, plus granting and revoking admin and owner, and deleting
 //            accounts
 // Everyone else who signs in is an ordinary Findway user and sees no back
@@ -32,8 +33,8 @@ export const ROLE_LABELS: Record<RoleOrNone, string> = {
 
 export const ROLE_SUMMARIES: Record<Role, string> = {
   owner: "Everything, including who is an admin or owner, and deleting accounts",
-  admin: "Accounts, the audit log, data retention and data refreshes",
-  editor: "Moderates shared venues, reports, messages and search misses",
+  admin: "Accounts, the audit log, data retention, data refreshes and paying hospitals",
+  editor: "Moderates shared venues, reports, messages and search misses, and approves social posts",
   viewer: "Reads the back office except the inbox and accounts; changes nothing",
 }
 
@@ -44,8 +45,17 @@ export const PERMISSIONS = {
   "searches.view": "viewer",
   "activity.view": "viewer",
   "system.view": "viewer",
+  // The apps on the App Store and Google Play: versions, review, ratings.
+  "apps.view": "viewer",
+  // Downloads, active users, journeys and retention: the Growth page.
+  "growth.view": "viewer",
+  // Social posts: everyone reads them, editors approve and edit them, and
+  // starting a week's drafts (a GitHub workflow) is an admin's, like a data
+  // refresh.
+  "social.view": "viewer",
   "venues.edit": "editor",
   "searches.edit": "editor",
+  "social.edit": "editor",
   // Reports about places and support messages. Editors answer them, so they
   // see the email someone typed in to get a reply.
   "inbox.view": "editor",
@@ -55,6 +65,14 @@ export const PERMISSIONS = {
   "audit.view": "admin",
   "data.purge": "admin",
   "pipeline.run": "admin",
+  "social.generate": "admin",
+  // Whether approved posts go out by themselves, and where.
+  "social.settings": "admin",
+  // Hospitals that pay for an Official listing: who they are, what they pay
+  // and when they renew, and approving the sign-ups whose email did not
+  // prove they work there.
+  "customers.view": "admin",
+  "customers.edit": "admin",
   "roles.admin": "owner",
   "users.delete": "owner",
 } as const satisfies Record<string, Role>

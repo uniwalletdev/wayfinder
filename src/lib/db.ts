@@ -70,6 +70,11 @@ function getPool(): Pool | null {
       // connections drop between bursts.
       max: 3,
       idleTimeoutMillis: 10_000,
+      // Waiting for a connection (a new one, or a free one when all three are
+      // busy) gives up after 10 s. pg's default is to wait for ever, which
+      // left a visitor's "Loading hospitals…" spinning until the function
+      // itself timed out; a quick failure lets the app offer a retry.
+      connectionTimeoutMillis: 10_000,
     })
   }
   return pool
@@ -244,6 +249,228 @@ do $fb$ begin
     alter table public.wf_venues add column publisher_key text;
   end if;
 end $fb$;
+
+-- Hospital subscriptions ("Official" listings). Mirrored in
+-- db/migrations/0008_subscriptions.sql.
+create table if not exists public.wf_orgs (
+  id                 uuid primary key default gen_random_uuid(),
+  name               text not null,
+  kind               text not null default 'other' check (kind in ('nhs','public','private','other')),
+  country            text not null default 'GB',
+  stripe_customer_id text unique,
+  billing_email      text,
+  brand_color        text,
+  logo_type          text,
+  logo_data          text,
+  created_by         text,
+  created_at         timestamptz not null default now(),
+  updated_at         timestamptz not null default now(),
+  constraint wf_orgs_name_len check (char_length(name) between 1 and 160)
+);
+create table if not exists public.wf_org_sites (
+  id                     uuid primary key default gen_random_uuid(),
+  org_id                 uuid not null references public.wf_orgs(id) on delete cascade,
+  venue_id               text not null,
+  venue_name             text not null,
+  tier                   text not null check (tier in ('small','medium','large')),
+  billing_interval       text not null check (billing_interval in ('month','year')),
+  currency               text not null check (currency in ('gbp','eur','usd')),
+  billing                text not null check (billing in ('invoice','online')),
+  status                 text not null default 'pending' check (status in ('pending','review','trial','active','past_due','lapsed')),
+  stripe_subscription_id text unique,
+  renews_on              date,
+  po_number              text,
+  claim_email            text not null,
+  terms_version          text not null,
+  terms_accepted_at      timestamptz not null default now(),
+  terms_accepted_by      text not null,
+  created_at             timestamptz not null default now(),
+  updated_at             timestamptz not null default now()
+);
+create unique index if not exists wf_org_sites_live_venue on public.wf_org_sites (venue_id) where status <> 'lapsed';
+create index if not exists wf_org_sites_org_idx on public.wf_org_sites (org_id);
+create table if not exists public.wf_org_members (
+  org_id     uuid not null references public.wf_orgs(id) on delete cascade,
+  email      text not null,
+  role       text not null check (role in ('manager','viewer')),
+  user_id    text,
+  added_by   text,
+  created_at timestamptz not null default now(),
+  primary key (org_id, email)
+);
+create index if not exists wf_org_members_email_idx on public.wf_org_members (email);
+create table if not exists public.wf_billing_events (
+  id          text primary key,
+  type        text not null,
+  received_at timestamptz not null default now()
+);
+-- Hospitals' own edits to their Official maps. Mirrored in
+-- db/migrations/0009_official_edits.sql.
+create table if not exists public.wf_official_places (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    text not null,
+  base_id     text,
+  hidden      boolean not null default false,
+  name        text not null,
+  type        text not null,
+  lat         double precision not null,
+  lng         double precision not null,
+  floor       int not null,
+  description text,
+  updated_by  text not null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  removed_at  timestamptz,
+  constraint wf_official_places_name_len check (char_length(name) between 1 and 200)
+);
+create index if not exists wf_official_places_venue_idx on public.wf_official_places (venue_id) where removed_at is null;
+create unique index if not exists wf_official_places_base_idx on public.wf_official_places (venue_id, base_id) where removed_at is null and base_id is not null;
+create table if not exists public.wf_official_plans (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    text not null,
+  floor       int not null,
+  label       text not null,
+  image_type  text not null,
+  image_data  text not null,
+  bounds      jsonb not null,
+  updated_by  text not null,
+  created_at  timestamptz not null default now(),
+  removed_at  timestamptz
+);
+create index if not exists wf_official_plans_venue_idx on public.wf_official_plans (venue_id) where removed_at is null;
+create table if not exists public.wf_official_trails (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    text not null,
+  floor       int not null,
+  points      jsonb not null,
+  created_by  text not null,
+  created_at  timestamptz not null default now(),
+  removed_at  timestamptz
+);
+create index if not exists wf_official_trails_venue_idx on public.wf_official_trails (venue_id) where removed_at is null;
+-- Social posts and the visits their links bring. Mirrored in
+-- db/migrations/0010_social.sql.
+create table if not exists public.social_posts (
+  id                text primary key,
+  week              date not null,
+  format            text not null,
+  audience          text not null,
+  hospital          jsonb,
+  platforms         text[] not null,
+  body              text not null default '',
+  captions          jsonb not null,
+  template_captions jsonb,
+  links             jsonb not null,
+  hashtags          jsonb not null default '[]'::jsonb,
+  slides            jsonb not null default '[]'::jsonb,
+  facts             jsonb not null default '[]'::jsonb,
+  script            jsonb,
+  demo              jsonb,
+  site_changing     boolean not null default false,
+  checks            jsonb not null default '[]'::jsonb,
+  status            text not null default 'needs-review',
+  scheduled_at      timestamptz,
+  copy              text,
+  copy_note         text,
+  notes             text,
+  decided_by        text,
+  decided_at        timestamptz,
+  published_at      timestamptz,
+  publish_results   jsonb not null default '{}'::jsonb,
+  publish_attempts  int not null default 0,
+  last_attempt_at   timestamptz,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  constraint social_posts_status_chk check (status in ('needs-review','blocked','approved','rejected','published'))
+);
+create index if not exists social_posts_week_idx on public.social_posts (week desc, scheduled_at);
+
+create table if not exists public.social_media (
+  post_id      text not null references public.social_posts (id) on delete cascade,
+  name         text not null,
+  content_type text not null,
+  size         int not null,
+  bytes        bytea not null,
+  created_at   timestamptz not null default now(),
+  primary key (post_id, name)
+);
+
+create table if not exists public.social_settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.social_visits (
+  day      date not null,
+  source   text not null,
+  campaign text not null,
+  path     text not null,
+  visits   int not null default 0,
+  primary key (day, source, campaign, path)
+);
+
+-- Visits and questions from AI assistants, per day: the assistant's name and
+-- what it was (a visit on the web or in the app, or which tool answered), and
+-- nothing about the person or the question (src/lib/ai-counts.ts).
+-- How Findway is used, for the back office's Growth page (src/lib/usage.ts):
+-- counts per day, surface (web, ios, android), what was counted and the
+-- country the request came from. No identifier: the apps send yes/no flags
+-- they work out themselves, and the website's visitor codes below last a day.
+create table if not exists public.usage_counts (
+  day     date not null,
+  surface text not null,
+  metric  text not null,
+  country text not null default 'ZZ',
+  count   int  not null default 0,
+  primary key (day, surface, metric, country)
+);
+-- Phones active in a week, by the week they first opened Findway: retention.
+create table if not exists public.usage_cohorts (
+  week    date not null,
+  surface text not null,
+  cohort  date not null,
+  count   int  not null default 0,
+  primary key (week, surface, cohort)
+);
+-- The website's visitors, counted without storing anything on their device:
+-- a code from a salt that exists for one day, the address and the browser.
+-- Both tables are emptied of anything older than yesterday.
+create table if not exists public.web_visitor_salts (
+  day  date primary key,
+  salt text not null
+);
+create table if not exists public.web_visitors (
+  day  date not null,
+  code text not null,
+  primary key (day, code)
+);
+-- Downloads and installs as the stores report them (src/lib/backoffice/store-stats.ts).
+create table if not exists public.store_stats (
+  period      date not null,
+  granularity text not null check (granularity in ('day','month')),
+  store       text not null check (store in ('app_store','google_play')),
+  metric      text not null,
+  country     text not null default 'ZZ',
+  value       int  not null default 0,
+  primary key (period, granularity, store, metric, country)
+);
+-- When each store report was last fetched, so each is fetched once.
+create table if not exists public.store_stats_fetched (
+  source     text primary key,
+  fetched_at timestamptz not null default now(),
+  ok         boolean not null default true,
+  note       text
+);
+
+create table if not exists public.ai_counts (
+  day       date not null,
+  assistant text not null,
+  kind      text not null,
+  count     int not null default 0,
+  primary key (day, assistant, kind)
+);
 `
 
 // Run the schema once per process. Cheap, and keeps setup zero-touch: a fresh

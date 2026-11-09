@@ -28,8 +28,16 @@ group("the catalog lists every mapped seed venue, in registry order")
 {
   check("same count", MAPPED_VENUE_SUMMARIES.length === mapped.length, `${MAPPED_VENUE_SUMMARIES.length} vs ${mapped.length}`)
   check("same ids in the same order", json(MAPPED_VENUE_SUMMARIES.map((v) => v.id)) === json(mapped.map((v) => v.id)))
-  const stale = mapped.filter((v, i) => json(MAPPED_VENUE_SUMMARIES[i]) !== json(summaryOf(v)))
+  // The generator adds a thumbnail (`preview`) that summaryOf leaves out.
+  const withoutPreview = (summary) => Object.fromEntries(Object.entries(summary).filter(([key]) => key !== "preview"))
+  const stale = mapped.filter((v, i) => json(withoutPreview(MAPPED_VENUE_SUMMARIES[i])) !== json(summaryOf(v)))
   check("every summary matches its module (run npm run nhs:catalog if not)", stale.length === 0, stale.map((v) => v.id).join(", "))
+  {
+    const { existsSync } = await import("node:fs")
+    const missing = MAPPED_VENUE_SUMMARIES.filter((v) => v.preview && !existsSync(new URL(`../../public${v.preview}`, import.meta.url)))
+    check("every preview thumbnail exists (run npm run nhs:catalog if not)", missing.length === 0, missing.map((v) => v.id).join(", "))
+    check("a venue with floor plans has a thumbnail", MAPPED_VENUE_SUMMARIES.filter((v) => v.floors).every((v) => v.preview?.startsWith("/venue-previews/")))
+  }
   check("a summary never carries an interior", MAPPED_VENUE_SUMMARIES.every((v) => !("waypoints" in v) && !("floorPlans" in v)))
   check("the default venue is one of them", MAPPED_VENUE_SUMMARIES.some((v) => v.id === DEFAULT_VENUE.id))
 }

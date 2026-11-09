@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic"
 import { isDatabaseConfigured, query } from "@/lib/db"
 import { rateLimit, readCappedJson, LIMITS, BODY_LIMITS } from "@/lib/rate-limit"
 import { sweepExpiredData } from "@/lib/retention"
-import { FEEDBACK_MESSAGE_MAX, isEmail, isTopic, type FeedbackKind, type FeedbackSource } from "@/lib/feedback"
+import { FEEDBACK_MESSAGE_MAX, isEmail, isTopic, type FeedbackKind, type FeedbackSource, RATING_TOPIC, isRating } from "@/lib/feedback"
 
 const SOURCES: FeedbackSource[] = ["web", "ios", "android"]
 
@@ -39,7 +39,9 @@ export async function POST(request: Request) {
   const source = SOURCES.includes(b.source as FeedbackSource) ? (b.source as FeedbackSource) : "web"
   // A support message is the message; a report is the place and the reason,
   // with anything more optional.
-  if (kind === "support" && message.length < 5) return Response.json({ ok: false, error: "message_required" }, { status: 400 })
+  const rating = kind === "support" && b.topic === RATING_TOPIC
+  if (rating && !isRating(message)) return Response.json({ ok: false, error: "bad_request" }, { status: 400 })
+  if (kind === "support" && !rating && message.length < 5) return Response.json({ ok: false, error: "message_required" }, { status: 400 })
   if (kind === "report" && !venueId) return Response.json({ ok: false, error: "bad_request" }, { status: 400 })
   if (email && !isEmail(email)) return Response.json({ ok: false, error: "bad_email" }, { status: 400 })
 
@@ -48,9 +50,11 @@ export async function POST(request: Request) {
   sweepExpiredData()
   try {
     await query(
-      `insert into public.feedback (kind, topic, venue_id, venue_name, message, contact_email, source)
-       values ($1, $2, $3, $4, $5, $6, $7)`,
-      [kind, b.topic, venueId || null, venueName || null, message, email || null, source]
+      // A rating is counted, not answered: stored already resolved, so it
+      // stays out of the Inbox and is deleted on the usual schedule.
+      `insert into public.feedback (kind, topic, venue_id, venue_name, message, contact_email, source, resolved_at, resolved_by, resolution)
+       values ($1, $2, $3, $4, $5, $6, $7, case when $8 then now() end, case when $8 then 'visitor' end, case when $8 then 'rating' end)`,
+      [kind, b.topic, venueId || null, venueName || null, message, rating ? null : email || null, source, rating]
     )
   } catch (err) {
     console.warn("Could not store feedback:", err instanceof Error ? err.message : err)

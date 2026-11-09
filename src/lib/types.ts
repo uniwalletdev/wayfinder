@@ -182,6 +182,11 @@ export interface Venue {
   country?: string
   createdAt?: string
   updatedAt?: string
+  // Town or city, where the data gives one (the world directory does).
+  city?: string
+  // Has an emergency department (A&E), where the data says so. Absent means
+  // unknown, not "no".
+  emergency?: boolean
 }
 
 // What the app needs to know about a venue before opening it: enough to list
@@ -204,6 +209,13 @@ export interface VenueSummary {
   country?: string
   // True when it can be walked inside: it ships a floor plan or mapped points.
   mapped: boolean
+  city?: string
+  postcode?: string
+  emergency?: boolean
+  // Floor plans it ships, and the opening floor's plan image, for a preview
+  // card before the venue is opened.
+  floors?: number
+  preview?: string
 }
 
 export interface Route {

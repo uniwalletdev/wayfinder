@@ -160,7 +160,7 @@ jobs:
 
   ios:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 130
     env:
       HAS_SIGNING: ${{ secrets.APP_STORE_CONNECT_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -192,6 +192,24 @@ jobs:
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
+      # Every Capacitor plugin depends on capacitor-swift-pm, and Swift Package
+      # Manager can download its two xcframeworks twice at once and fail on
+      # its own copy ("…xcframework.zip already exists in file system").
+      # Resolve once, retrying (a retry finds the files already there), into
+      # one folder that every build below reuses.
+      - name: Resolve Swift packages
+        run: |
+          for attempt in 1 2 3 4; do
+            if xcodebuild -resolvePackageDependencies \
+                 -project ios/App/App.xcodeproj -scheme App \
+                 -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"; then
+              exit 0
+            fi
+            echo "Package resolution failed (attempt $attempt); trying again."
+            sleep 5
+          done
+          exit 1
+
       # A simulator build needs no signing, so it proves the project compiles
       # on every change and gives reviewers something to run.
       - name: Build for the iOS Simulator
@@ -203,6 +221,8 @@ jobs:
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
             CODE_SIGNING_ALLOWED=NO \
             build
           cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator"
@@ -243,11 +263,27 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/Findway.xcarchive" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             archive
+
+      # The unsigned archive carries no entitlements, and the export signs
+      # with the entitlements it finds on the app. An ad-hoc signature with
+      # App.entitlements gives it Universal Links (applinks:findway.ai) to
+      # carry over; the export then replaces this signature with Apple's.
+      - name: Give the archive its entitlements
+        if: env.HAS_SIGNING == 'true'
+        # A release without Universal Links beats no release.
+        continue-on-error: true
+        run: |
+          app="$RUNNER_TEMP/Findway.xcarchive/Products/Applications/App.app"
+          codesign --force --deep --sign - "$app"
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$app"
+          codesign -d --entitlements :- "$app" | grep -A3 associated-domains
 
       - name: Export the signed .ipa
         if: env.HAS_SIGNING == 'true'
@@ -280,6 +316,20 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           cp "$RUNNER_TEMP"/export/*.ipa "$GITHUB_WORKSPACE/findway-ios-release.ipa"
 
+      # Universal Links work only if the store build is signed with
+      # applinks:findway.ai. Say so plainly if it is not, without failing the
+      # release over it.
+      - name: Check the .ipa opens findway.ai links
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa" && cd "$RUNNER_TEMP/ipa"
+          unzip -q "$GITHUB_WORKSPACE/findway-ios-release.ipa"
+          if codesign -d --entitlements :- Payload/App.app 2>/dev/null | grep -q "applinks:findway.ai"; then
+            echo "Universal Links: signed with applinks:findway.ai"
+          else
+            echo "::warning::The iOS build is not signed with applinks:findway.ai, so findway.ai links will open the website, not the app. Turn on Associated Domains for ai.findway.app at developer.apple.com (Identifiers)."
+          fi
+
       - uses: actions/upload-artifact@v4
         if: env.HAS_SIGNING == 'true'
         with:
@@ -297,14 +347,14 @@ jobs:
             --apiIssuer "$ASC_ISSUER_ID"
 
       # Submits the build just uploaded for App Store review, released
-      # automatically once Apple approves it. fastlane waits for Apple to
-      # finish processing the build first (often 10 to 30 minutes). The
+      # automatically once Apple approves it. The lane first waits for Apple
+      # to finish processing the build (often 10 to 30 minutes). The
       # version comes from MARKETING_VERSION in the Xcode project; bump it
       # (and android/app/build.gradle) for each release. A version already
       # waiting for review is withdrawn and resubmitted with this build.
       - name: Submit for App Store review
         if: env.HAS_SIGNING == 'true' && env.TO_STORES == 'true'
-        timeout-minutes: 90
+        timeout-minutes: 85
         env:
           ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
         run: |
@@ -315,13 +365,35 @@ jobs:
           ruby -rjson -e 'puts({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: ENV["ASC_KEY_P8"], in_house: false}.to_json)' > "$RUNNER_TEMP/asc/key.json"
           cat > "$RUNNER_TEMP/asc/fastlane/Fastfile" <<'RUBY'
           lane :submit do
+            # deliver doesn't wait for Apple to process a new build, so wait
+            # here until build BUILD_NUMBER of APP_VERSION is ready.
+            Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ENV["ASC_KEY_JSON"])
+            app = Spaceship::ConnectAPI::App.find("ai.findway.app")
+            deadline = Time.now + 80 * 60
+            loop do
+              build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: ENV["APP_VERSION"], build_number: ENV["BUILD_NUMBER"]).first
+              state = build&.processing_state
+              UI.message("Build #{ENV["BUILD_NUMBER"]}: #{state || "not on App Store Connect yet"}")
+              break if state == "VALID"
+              UI.user_error!("Apple could not process build #{ENV["BUILD_NUMBER"]} (#{state}). Check the email from App Store Connect.") if %w[FAILED INVALID].include?(state)
+              UI.user_error!("Build #{ENV["BUILD_NUMBER"]} was still processing after 80 minutes. Add it to the version in App Store Connect by hand and submit.") if Time.now > deadline
+              sleep 30
+            end
+            # "What's New" for each language the app's store page has: given
+            # only a "default", deliver sends none and Apple refuses the
+            # submission ("You must provide a value for the attribute
+            # 'whatsNew'").
+            notes = File.read(ENV["RELEASE_NOTES"]).strip
+            latest = app.get_latest_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+            locales = latest.get_app_store_version_localizations.map(&:locale)
+            UI.message("What's New for: #{locales.join(", ")}")
             begin
             deliver(
               api_key_path: ENV["ASC_KEY_JSON"],
               app_identifier: "ai.findway.app",
               app_version: ENV["APP_VERSION"],
               build_number: ENV["BUILD_NUMBER"],
-              release_notes: { "default" => File.read(ENV["RELEASE_NOTES"]).strip },
+              release_notes: locales.to_h { |locale| [locale, notes] },
               skip_binary_upload: true,
               skip_screenshots: true,
               skip_app_version_update: false,

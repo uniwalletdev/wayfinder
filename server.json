@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.uniwalletdev/findway",
+  "title": "Findway",
+  "description": "Find wards, clinics and departments inside UK hospitals, with step-by-step walking directions.",
+  "version": "1.0.0",
+  "websiteUrl": "https://findway.ai",
+  "repository": {
+    "url": "https://github.com/uniwalletdev/wayfinder",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://findway.ai/api/mcp"
+    }
+  ]
+}

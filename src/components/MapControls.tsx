@@ -32,6 +32,9 @@ interface Props {
   buildings: Building[]
   currentBuilding: string | null
   destinationFloor: number | null
+  // Anything else that belongs in the rail, after the re-centre button: the
+  // "Feedback" button.
+  extra?: React.ReactNode
 }
 
 // All floating map furniture lives in ONE flex column pinned to the right edge
@@ -65,6 +68,7 @@ export default function MapControls({
   buildings,
   currentBuilding,
   destinationFloor,
+  extra,
 }: Props) {
   return (
     <>
@@ -155,6 +159,7 @@ export default function MapControls({
             <Navigation size={18} />
           </button>
         )}
+        {extra}
       </div>
 
       {/* Status pill: top-left on phones (the bottom sheet owns the bottom of

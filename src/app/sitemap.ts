@@ -18,8 +18,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: at(HOSPITALS_PATH), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: at("/map"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: at("/support"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: at("/for-hospitals"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: at("/for-hospitals/terms"), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: at("/accessibility"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: at("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: at("/terms"), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: at("/ai"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     ...hospitalPages(SEED_VENUES).map((p) => ({
       url: at(hospitalPath(p.slug)),
       lastModified: p.venue.updatedAt ? new Date(p.venue.updatedAt) : now,

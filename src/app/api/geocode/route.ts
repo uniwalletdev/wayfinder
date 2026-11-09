@@ -19,6 +19,12 @@ interface GeocodeResult {
   description: string
   lat: number
   lng: number
+  // What it is: "place" is a city or town, "locality" and "neighborhood" parts
+  // of one, "address" and "poi" a street address or a named place.
+  kind?: string
+  // Its country, as an upper-case ISO code, so choosing a city in another
+  // country can show that country's hospitals.
+  country?: string
 }
 
 interface MapboxFeature {
@@ -26,6 +32,17 @@ interface MapboxFeature {
   text: string
   place_name: string
   center: [number, number] // [lng, lat]
+  place_type?: string[]
+  properties?: { short_code?: string }
+  context?: { id: string; short_code?: string }[]
+}
+
+// The feature's country code: from its context, or the feature itself when it
+// is a country.
+function countryOf(f: MapboxFeature): string | undefined {
+  const own = f.id.startsWith("country.") ? f.properties?.short_code : undefined
+  const code = own ?? f.context?.find((c) => c.id.startsWith("country."))?.short_code
+  return code && /^[a-z]{2}$/i.test(code) ? code.toUpperCase() : undefined
 }
 
 export async function GET(request: Request) {
@@ -80,9 +97,11 @@ export async function GET(request: Request) {
           description: f.place_name,
           lat,
           lng,
+          ...(f.place_type?.[0] ? { kind: f.place_type[0] } : {}),
+          ...(countryOf(f) ? { country: countryOf(f) } : {}),
         }
       })
-      .filter((r): r is GeocodeResult => r !== null)
+      .filter((r): r is NonNullable<typeof r> => r !== null)
 
     return Response.json({ results }, { status: 200 })
   } catch (err) {

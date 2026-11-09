@@ -15,6 +15,7 @@ import { formatMinutes, startIsReal, UNKNOWN, type RouteStart } from "@/lib/rout
 import { MAPS_PROVIDER_NAMES, mapsDirectionsUrl, preferredMapsProvider, type MapsProvider } from "@/lib/maps-handoff"
 import Toggle from "@/components/Toggle"
 import AuthButton from "@/components/AuthButton"
+import { hospitalSignupUrl, officialLogoUrl, showHospitalSignup, useOfficialListings } from "@/lib/official"
 
 interface NearbyItem extends Waypoint {
   distanceM: number
@@ -81,6 +82,9 @@ interface Props {
   farFromVenue: { distanceM: number } | null
   onPreviewFromVenue: () => void
   onRouteFromHereAnyway: () => void
+  // Set for a manager of this hospital's Official listing: opens Edit place
+  // for the chosen destination.
+  onEditPlace?: () => void
 }
 
 function fmtDistance(m: number): string {
@@ -138,6 +142,7 @@ export default function LeftPanel({
   farFromVenue,
   onPreviewFromVenue,
   onRouteFromHereAnyway,
+  onEditPlace,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const touchY = useRef<number | null>(null)
@@ -154,11 +159,19 @@ export default function LeftPanel({
     setExpanded(false)
   }
 
+  // Listed and kept up to date by the hospital itself.
+  const official = useOfficialListings()[venue.id]
+  const officialLogo = official ? officialLogoUrl(official) : null
+  // Hospital staff use the map like everyone else, so the invitation to make
+  // it Official is here, on their own hospital: one quiet line, expanded
+  // panel only.
+  const inviteHospital = !official && venue.category === "hospital" && !venue.illustrative && sharedBy !== "you" && showHospitalSignup()
+
   // Peek-state sections only hide on phones; lg+ always shows everything.
   const expandable = `${expanded ? "flex" : "hidden"} lg:flex`
 
   return (
-    <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col rounded-t-3xl bg-white pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]">
+    <div className="wf-sheet-glass pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[85dvh] flex-col overflow-hidden rounded-[28px] pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]">
       {/* Grab handle (phones): tap or swipe to expand/collapse */}
       <button
         type="button"
@@ -219,14 +232,25 @@ export default function LeftPanel({
         {/* Venue switcher */}
         <button
           onClick={onOpenVenues}
-          className={`${expandable} items-center gap-2.5 rounded-[14px] border border-wf-border bg-wf-surface px-3.5 py-3 text-left`}
+          aria-label={`${venue.name}. Change hospital`}
+          className="wf-glass-row flex items-center gap-2.5 rounded-[16px] px-3.5 py-3 text-left"
         >
-          <span className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center rounded-[11px] bg-[#E7F2FF]">
-            <Building size={17} className="text-wf-primary" />
+          <span className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center overflow-hidden rounded-[11px] bg-[#E7F2FF]">
+            {officialLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- served by our own API, sized here
+              <img src={officialLogo} alt="" className="h-full w-full bg-white object-contain p-0.5" />
+            ) : (
+              <Building size={17} className="text-wf-primary" />
+            )}
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14.5px] font-semibold text-wf-ink">{venue.name}</p>
-            {venue.illustrative ? (
+            {official && !venue.illustrative ? (
+              <p className="flex items-center gap-1 truncate text-xs text-wf-muted" title={`Kept up to date by ${official.org}`}>
+                <BadgeCheck size={12} style={{ color: official.brandColor ?? undefined }} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+                <span className="font-semibold text-wf-ink">Official</span> · {official.org}
+              </p>
+            ) : venue.illustrative ? (
               <p className="truncate text-xs font-medium text-amber-700">Illustrative layout · not the real building</p>
             ) : venue.visibility === "public" && venue.verified && (
               <p className="flex items-center gap-1 truncate text-xs text-wf-muted">
@@ -247,6 +271,17 @@ export default function LeftPanel({
               </button>
             )}
           </div>
+        )}
+
+        {inviteHospital && (
+          <a
+            href={hospitalSignupUrl(venue.id)}
+            {...(hospitalSignupUrl(venue.id).startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+            className={`${expandable} -mt-1.5 items-center gap-1 px-1 text-xs text-wf-muted hover:text-wf-primary`}
+          >
+            Work here? <span className="font-semibold text-wf-primary">Make this map Official</span>
+            <ChevronRight size={12} className="text-wf-primary" aria-hidden="true" />
+          </a>
         )}
 
         {!isNavigating && (
@@ -325,6 +360,18 @@ export default function LeftPanel({
             onStop={onStop}
           />
         ) : destination && route ? (
+          <>
+          {onEditPlace && (
+            <button
+              onClick={onEditPlace}
+              className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-wf-primary/40 bg-[#F4F8FD] px-3.5 py-2.5 text-left text-[13px] text-wf-body hover:border-wf-primary"
+            >
+              <span>
+                <span className="font-semibold text-wf-primary">Edit this place</span> · on your Official map
+              </span>
+              <ChevronRight size={14} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+            </button>
+          )}
           <RoutePreviewCard
             start={start}
             onEditOrigin={onEditOrigin}
@@ -348,6 +395,7 @@ export default function LeftPanel({
             onStop={onStop}
             onShare={onShare}
           />
+          </>
         ) : (
           <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
         )}

@@ -97,6 +97,12 @@ export const LIMITS = {
   // The worldwide hospital data: a country's list, a venue, and one request
   // per floor plan image, all cached at the edge after the first hit.
   world: { limit: 240, windowMs: 60 * 1000 }, // 240/min
+  // One per visit from an AI assistant (src/app/api/ai-visits): a person
+  // opens a few links a minute at most.
+  aiVisits: { limit: 20, windowMs: 60 * 1000 }, // 20/min
+  // Usage counts (src/app/api/usage): a page view, an open, a batch of
+  // moments every few seconds while someone is guided.
+  usage: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   directions: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // Street map tiles through the server (src/lib/basemap.ts). A screen of map
   // is a few dozen tiles and panning loads more, so this is generous; the CDN
@@ -132,12 +138,44 @@ export const LIMITS = {
   // Across-every-hospital search: read-only, from shipped data, but it ranks
   // several thousand rows per call.
   search: { limit: 120, windowMs: 60 * 1000 }, // 120/min
+  // Hospital sign-up and account changes (/api/billing): each can call
+  // Stripe, so a person clicking through is fine and a loop is not.
+  billing: { limit: 60, windowMs: 60 * 60 * 1000 }, // 60/hour
+  // Finding a hospital to list, as someone types.
+  billingSearch: { limit: 120, windowMs: 60 * 1000 }, // 120/min
+  // A hospital's staff editing its Official map: a person working through a
+  // building makes a few hundred changes in an hour, not thousands.
+  officialEdit: { limit: 600, windowMs: 60 * 60 * 1000 }, // 600/hour
+  // Reading a hospital's edits: once each time its map is opened, cached at
+  // the edge after that.
+  officialRead: { limit: 240, windowMs: 60 * 1000 }, // 240/min
   // The MCP endpoint (the Findway app in ChatGPT): read-only, from shipped
   // data. Every ChatGPT user's questions arrive from OpenAI's servers, a few
   // addresses shared by everyone, so this is per those addresses, not per
   // person, and generous accordingly.
   mcp: { limit: 600, windowMs: 60 * 1000 }, // 600/min
+  // Asking for a whole hospital's list of places (MCP list_places) is the one
+  // MCP question that hands over a map's contents in one go, so it has its
+  // own hourly ceiling; the per-minute one above would let a script walk
+  // every hospital in minutes. Still per address, so set for many people's
+  // questions arriving through the same AI provider.
+  mcpList: { limit: 300, windowMs: 60 * 60 * 1000 }, // 300/hour
+  // The worldwide data has a burst limit (world, above) for browsing a map;
+  // this sustained one stops one address copying country after country.
+  worldHour: { limit: 2000, windowMs: 60 * 60 * 1000 }, // 2000/hour
+  // The floor plan images under /floorplans, checked in src/proxy.ts. A
+  // hospital has a handful of floors and someone browsing opens several
+  // hospitals; downloading every plan is a script.
+  floorplans: { limit: 400, windowMs: 10 * 60 * 1000 }, // 400 per 10 min
 } as const
+
+// The worldwide data routes: the burst limit, then the sustained one.
+export function limitWorld(request: Request): Response | null {
+  return (
+    rateLimit(request, "world", LIMITS.world.limit, LIMITS.world.windowMs) ??
+    rateLimit(request, "world-hour", LIMITS.worldHour.limit, LIMITS.worldHour.windowMs)
+  )
+}
 
 // ── Request body caps ───────────────────────────────────────────────────────
 // `await request.json()` buffers the whole body before any validation runs, so
@@ -171,6 +209,17 @@ export const BODY_LIMITS = {
   cspReport: 16 * 1024,
   // Up to MAX_TRAIL_POINTS (400) trail points plus their keys.
   signals: 64 * 1024,
+  // A sign-up or account change: a few short fields.
+  billing: 8 * 1024,
+  // A hospital's logo, up to 100 KB, base64-encoded in a data URL.
+  billingLogo: 160 * 1024,
+  // A Stripe webhook event. Stripe's are a few kilobytes; an invoice with
+  // many lines can be more.
+  stripeWebhook: 512 * 1024,
+  // Official map edits: up to 500 places, or a walked route of 2,000 points.
+  officialEdit: 512 * 1024,
+  // One floor plan image, up to 5 MB, base64-encoded in a data URL.
+  officialPlan: 7 * 1024 * 1024,
   // A JSON-RPC message, or a small batch: a tool name and two short strings.
   mcp: 64 * 1024,
 } as const

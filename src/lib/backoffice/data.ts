@@ -1,3 +1,4 @@
+import { aiSummary, type AiSummary } from "../ai-counts"
 import "server-only"
 import { isDatabaseConfigured, query } from "../db"
 import { MAPPED_VENUE_SUMMARIES } from "../venues/catalog-data"
@@ -14,7 +15,7 @@ export const isUuid = (s: string) => UUID.test(s)
 // For ILIKE: the user's text as a literal, never as a pattern.
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
 
-async function tableExists(name: string): Promise<boolean> {
+export async function tableExists(name: string): Promise<boolean> {
   const { rows } = await query<{ ok: boolean }>("select to_regclass($1) is not null as ok", [`public.${name}`])
   return !!rows[0]?.ok
 }
@@ -51,6 +52,10 @@ export interface Overview {
   venues: { total: number; public: number; unlisted: number; private: number; verified: number; newThisWeek: number }
   searches: { openGroups: number; lastWeek: number }
   inbox: { reports: number; messages: number }
+  // Faces tapped on "Feedback" in the last 30 days.
+  ratings: { lost: number; tricky: number; good: number; loved: number }
+  // Visits from AI assistants and the questions Findway answered for them, 30 days.
+  ai: AiSummary
   signals: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff: number
   world: { countries: number; hospitals: number; siteMaps: number; indoorMaps: number; lastPublished: string | null } | null
@@ -59,7 +64,7 @@ export interface Overview {
 }
 
 export async function overview(): Promise<Overview> {
-  const [v, s, n, m, recent, top, inbox] = await Promise.all([
+  const [v, s, n, m, recent, top, inbox, ratings, ai] = await Promise.all([
     query<{ total: number; public: number; unlisted: number; private: number; verified: number; new_week: number }>(
       `select count(*)::int as total,
               count(*) filter (where visibility = 'public')::int as public,
@@ -94,6 +99,12 @@ export async function overview(): Promise<Overview> {
       `select count(*) filter (where kind = 'report')::int as reports, count(*) filter (where kind = 'support')::int as messages
          from public.feedback where resolved_at is null`
     ),
+    query<{ lost: number; tricky: number; good: number; loved: number }>(
+      `select count(*) filter (where message = 'lost')::int as lost, count(*) filter (where message = 'tricky')::int as tricky,
+              count(*) filter (where message = 'good')::int as good, count(*) filter (where message = 'loved')::int as loved
+         from public.feedback where topic = 'rating' and created_at > now() - interval '30 days'`
+    ),
+    aiSummary(30),
   ])
   let world: Overview["world"] = null
   if (await tableExists("world_countries")) {
@@ -114,6 +125,8 @@ export async function overview(): Promise<Overview> {
     venues: { total: vr.total, public: vr.public, unlisted: vr.unlisted, private: vr.private, verified: vr.verified, newThisWeek: vr.new_week },
     searches: { openGroups: s.rows[0].open_groups, lastWeek: s.rows[0].last_week },
     inbox: inbox.rows[0] ?? { reports: 0, messages: 0 },
+    ratings: ratings.rows[0] ?? { lost: 0, tricky: 0, good: 0, loved: 0 },
+    ai,
     signals: { lastWeek: n.rows[0].week, lastMonth: n.rows[0].month, devicesLastMonth: n.rows[0].devices },
     staff: m.rows[0].n,
     world,
@@ -288,6 +301,7 @@ export async function listInbox(opts: {
          left join public.wf_venues v on f.kind = 'report' and v.id::text = lower(f.venue_id)
         where (case when $1 = 'open' then f.resolved_at is null else f.resolved_at is not null end)
           and ($2::text is null or f.kind = $2)
+          and f.topic <> 'rating'
           and ($3::text is null or f.message ilike $3 or coalesce(f.venue_name, '') ilike $3 or coalesce(f.contact_email, '') ilike $3)
         order by coalesce(f.resolved_at, f.created_at) desc
         limit $4 offset $5`,

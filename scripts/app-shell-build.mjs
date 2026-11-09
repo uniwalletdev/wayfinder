@@ -36,17 +36,24 @@ if (!explicitApiUrl) console.log(`FINDWAY_API_URL is not set; the apps will call
 const siteUrl = process.env.FINDWAY_SITE_URL?.trim().replace(/\/+$/, "") || apiUrl
 
 const HOLD = ".app-shell-excluded"
-// The back office (and /coverage, which leads into it) needs a server and a
-// signed-in person: web only, like the API. The hospital pages and llms.txt are
-// there for search engines and AI assistants reading the website; the apps open
-// on the map.
+// The back office (and /coverage, which leads into it) and the hospitals'
+// sign-up and account pages (/for-hospitals) need a server and a signed-in
+// person: web only, like the API. The hospital pages and llms.txt are there
+// for search engines and AI assistants reading the website, and /links is
+// the page social profiles link to: the apps open on the map. /.well-known
+// holds OpenAI's domain check for the MCP server, which the apps do not serve,
+// and public/review the demo video for OpenAI's reviewers (7 MB the apps don't need).
 const MOVES = [
   ["src/app/api", `${HOLD}/api`],
   ["src/proxy.ts", `${HOLD}/proxy.ts`],
   ["src/app/admin", `${HOLD}/admin`],
   ["src/app/coverage", `${HOLD}/coverage`],
+  ["src/app/for-hospitals", `${HOLD}/for-hospitals`],
   ["src/app/hospitals", `${HOLD}/hospitals`],
   ["src/app/llms.txt", `${HOLD}/llms.txt`],
+  ["src/app/links", `${HOLD}/links`],
+  ["src/app/.well-known", `${HOLD}/.well-known`],
+  ["public/review", `${HOLD}/review`],
 ]
 mkdirSync(HOLD, { recursive: true })
 

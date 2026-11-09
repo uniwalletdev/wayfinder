@@ -13,6 +13,7 @@ export const REPOSITORY =
 
 export const WORKFLOWS = [
   { file: "world-data.yml", name: "World hospital data" },
+  { file: "social.yml", name: "Social drafts" },
   { file: "mobile.yml", name: "Mobile apps" },
   { file: "ci.yml", name: "CI" },
 ] as const
@@ -93,6 +94,23 @@ export async function startDataRefresh(countries: string): Promise<{ ok: boolean
   })
   if (res.status === 204) {
     cache.delete("world-data.yml")
+    return { ok: true }
+  }
+  return { ok: false, error: `GitHub answered ${res.status}` }
+}
+
+// Drafts a week of social posts (scripts/social, .github/workflows/social.yml)
+// and publishes them to the back office. `week` is its Monday.
+export async function startSocialDrafts(week: string, ai: boolean): Promise<{ ok: boolean; error?: string }> {
+  if (!canDispatch()) return { ok: false, error: "not_configured" }
+  const res = await fetch(`https://api.github.com/repos/${REPOSITORY}/actions/workflows/social.yml/dispatches`, {
+    method: "POST",
+    headers: { ...headers(true), "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main", inputs: { week, ai: ai ? "true" : "false" } }),
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (res.status === 204) {
+    cache.delete("social.yml")
     return { ok: true }
   }
   return { ok: false, error: `GitHub answered ${res.status}` }
