@@ -206,7 +206,13 @@ export async function json(res: Response, what: string): Promise<Record<string, 
   const bad = !res.ok || (typeof e0 === "string" && e0.length > 0) || (!!e0 && typeof e0 === "object" && e0.code !== "ok")
   if (bad) {
     const e = j.error as Record<string, unknown> | string | undefined
-    const message = typeof e === "string" ? `${e}${j.error_description ? `: ${j.error_description}` : ""}` : (e?.message as string) ?? (j.message as string) ?? `HTTP ${res.status}`
+    // TikTok's code ("unaudited_client_can_only_post_to_private_accounts")
+    // says more than its message ("Please review our integration
+    // guidelines"), so a text code goes first. Meta's are numbers, and its
+    // message already carries them as "(#10)".
+    const code = e && typeof e === "object" && typeof e.code === "string" && e.code !== "ok" ? `${e.code}: ` : ""
+    const message =
+      typeof e === "string" ? `${e}${j.error_description ? `: ${j.error_description}` : ""}` : `${code}${(e?.message as string) ?? (j.message as string) ?? `HTTP ${res.status}`}`
     throw new PlatformError(`${what}: ${String(message).slice(0, 240)}`)
   }
   return j

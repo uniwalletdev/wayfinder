@@ -76,5 +76,11 @@ export function explainError(platform: string, message: string): string {
   if (meta && /\(#190\)|OAuthException|session has (expired|been invalidated)|access token/i.test(message)) {
     return `${message} — The connection has expired or was removed. Press Reconnect in Settings.`
   }
+  if (platform === "tiktok" && /unaudited_client_can_only_post_to_private_accounts|integration guidelines|private account/i.test(message)) {
+    return `${message} — TikTok lets an app it has not audited post only to a private account. In the TikTok app: Profile, Menu, Settings and privacy, Privacy, turn on Private account; then press Retry. Once TikTok has audited the app, turn it off and set TIKTOK_AUDITED=1.`
+  }
+  if (platform === "tiktok" && /spam_risk|too many/i.test(message)) {
+    return `${message} — TikTok limits how often an account can post: try again later.`
+  }
   return message
 }

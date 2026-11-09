@@ -106,5 +106,9 @@ check("Facebook's too", /Reconnect/.test(P.explainError("facebook", "Facebook ph
 check("an expired connection says to reconnect", /expired/.test(P.explainError("facebook", "Facebook post: Error validating access token: Session has expired")))
 check("anything else is left as it was", P.explainError("instagram", "Instagram media status: video too long") === "Instagram media status: video too long")
 check("other platforms are left as they were", P.explainError("tiktok", "TikTok: (#10) Requires permission") === "TikTok: (#10) Requires permission")
+const ttPrivate = P.explainError("tiktok", "TikTok video: unaudited_client_can_only_post_to_private_accounts: Please review our integration guidelines")
+check("TikTok before its audit: make the account private, then Retry", /Private account/.test(ttPrivate) && /Retry/.test(ttPrivate) && /TIKTOK_AUDITED/.test(ttPrivate))
+check("the same when TikTok gives only its message", /Private account/.test(P.explainError("tiktok", "TikTok video: Please review our integration guidelines at https://developers.tiktok.com/doc/content-sharing-guidelines/")))
+check("TikTok's posting limit says to wait", /try again later/.test(P.explainError("tiktok", "TikTok video: spam_risk_too_many_posts")))
 
 report()

@@ -53,7 +53,19 @@ export async function publishInstagram(input: PublishInput): Promise<PlatformRes
     throw new PlatformError("Instagram needs an image or a video")
   }
   await ready(container, token)
-  const published = await post(`${base}/media_publish`, { creation_id: container, access_token: token }, "Instagram publish")
+  // Meta can say a container is finished a moment before it will publish it
+  // ("Media ID is not available"): wait and try again a few times.
+  let published: Record<string, unknown> | null = null
+  for (let attempt = 0; ; attempt++) {
+    try {
+      published = await post(`${base}/media_publish`, { creation_id: container, access_token: token }, "Instagram publish")
+      break
+    } catch (err) {
+      const notYet = err instanceof Error && /not available|not ready|\(#9007\)|2207027/i.test(err.message)
+      if (!notYet || attempt >= 4) throw err
+      await wait(5000 * (attempt + 1))
+    }
+  }
   const id = String(published.id)
   const link = await get(`${g()}/${id}?${new URLSearchParams({ fields: "permalink", access_token: token })}`).then((r) => r.json()).catch(() => ({}))
   return { ok: true, id, url: (link as { permalink?: string }).permalink, at: now() }
