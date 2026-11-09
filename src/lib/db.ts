@@ -414,6 +414,56 @@ create table if not exists public.social_visits (
 -- Visits and questions from AI assistants, per day: the assistant's name and
 -- what it was (a visit on the web or in the app, or which tool answered), and
 -- nothing about the person or the question (src/lib/ai-counts.ts).
+-- How Findway is used, for the back office's Growth page (src/lib/usage.ts):
+-- counts per day, surface (web, ios, android), what was counted and the
+-- country the request came from. No identifier: the apps send yes/no flags
+-- they work out themselves, and the website's visitor codes below last a day.
+create table if not exists public.usage_counts (
+  day     date not null,
+  surface text not null,
+  metric  text not null,
+  country text not null default 'ZZ',
+  count   int  not null default 0,
+  primary key (day, surface, metric, country)
+);
+-- Phones active in a week, by the week they first opened Findway: retention.
+create table if not exists public.usage_cohorts (
+  week    date not null,
+  surface text not null,
+  cohort  date not null,
+  count   int  not null default 0,
+  primary key (week, surface, cohort)
+);
+-- The website's visitors, counted without storing anything on their device:
+-- a code from a salt that exists for one day, the address and the browser.
+-- Both tables are emptied of anything older than yesterday.
+create table if not exists public.web_visitor_salts (
+  day  date primary key,
+  salt text not null
+);
+create table if not exists public.web_visitors (
+  day  date not null,
+  code text not null,
+  primary key (day, code)
+);
+-- Downloads and installs as the stores report them (src/lib/backoffice/store-stats.ts).
+create table if not exists public.store_stats (
+  period      date not null,
+  granularity text not null check (granularity in ('day','month')),
+  store       text not null check (store in ('app_store','google_play')),
+  metric      text not null,
+  country     text not null default 'ZZ',
+  value       int  not null default 0,
+  primary key (period, granularity, store, metric, country)
+);
+-- When each store report was last fetched, so each is fetched once.
+create table if not exists public.store_stats_fetched (
+  source     text primary key,
+  fetched_at timestamptz not null default now(),
+  ok         boolean not null default true,
+  note       text
+);
+
 create table if not exists public.ai_counts (
   day       date not null,
   assistant text not null,

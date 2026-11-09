@@ -5,6 +5,7 @@ import { useAdmin, PageHeader, Card, Stat, Badge, Button, Loading, ErrorState, N
 import { useStaff } from "../AdminShell"
 import { actionLabel } from "./audit-labels"
 import { ASSISTANT_LABELS, type Assistant } from "@/lib/ai-visits"
+import type { AppStoresReport } from "@/lib/app-stores"
 
 interface OverviewData {
   database: boolean
@@ -27,6 +28,9 @@ const VIS_TONE: Record<string, "green" | "amber" | "neutral"> = { public: "green
 export default function OverviewView() {
   const staff = useStaff()
   const { data, error, loading, reload } = useAdmin<OverviewData>("/api/admin/overview")
+  // The stores answer separately (and more slowly), so the rest of the page
+  // never waits for Apple or Google.
+  const stores = useAdmin<AppStoresReport>(staff.can("apps.view") ? "/api/admin/apps" : null).data
   return (
     <>
       <PageHeader
@@ -98,6 +102,26 @@ export default function OverviewView() {
                   : "Visits and questions from ChatGPT, Claude and other AI apps"
               }
             />
+            {staff.can("apps.view") && (
+              <Stat
+                label="App stores"
+                value={stores ? `iOS ${stores.appStore.live?.version ?? "—"} · Android ${stores.googlePlay.live?.version ?? "—"}` : "…"}
+                hint={
+                  <Link href="/admin/apps" className="font-semibold text-wf-primary">
+                    {stores
+                      ? [
+                          stores.appStore.rating && `★ ${stores.appStore.rating.average.toFixed(1)} (${stores.appStore.rating.count}) on the App Store`,
+                          stores.appStore.live?.version !== stores.codeVersion || stores.googlePlay.live?.version !== stores.codeVersion
+                            ? `${stores.codeVersion} in the code`
+                            : "Both stores up to date",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : "Checking the stores…"}
+                  </Link>
+                }
+              />
+            )}
             <Stat label="Navigation signals" value={fmtNumber(data.signals?.lastWeek)} hint={`this week · ${fmtNumber(data.signals?.devicesLastMonth)} devices in 30 days`} />
           </div>
 

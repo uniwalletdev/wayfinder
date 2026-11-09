@@ -134,3 +134,31 @@ BACKOFFICE_DEV=1 DATABASE_URL=postgres://… npm run dev
 
 With `BACKOFFICE_DEV=1` under `next dev`, the back office opens as an owner
 without signing in. Production builds ignore the variable.
+
+## App stores
+
+**App stores** (`/admin/apps`, everyone with a role) shows Findway on the App Store and Google Play: the version in the code, the version live in each store, what is in review or rolling out, uploaded builds, ratings, the latest reviews, and the release workflow's recent runs. The Overview has a one-line summary. Answers are kept for ten minutes; the page refreshes itself every five, and **Check now** asks the stores straight away. Code: `src/lib/app-stores.ts` (reading the stores' answers), `src/lib/backoffice/stores.ts` (fetching), tests in `scripts/lib-test/app-stores.test.mjs`.
+
+Each source is optional, and the page says which are connected:
+
+| Source | Shows | Needs, on the Vercel deployment |
+| --- | --- | --- |
+| App Store listing | Live version and date, rating | Nothing |
+| App Store Connect | Versions in review, builds, recent reviews | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`: the same values as the GitHub secrets of those names |
+| Google Play Console | Each track's release and rollout, last week's reviews | `PLAY_SERVICE_ACCOUNT_JSON`, as the GitHub secret |
+
+Google's API has no rating total, so for Google Play the page averages the last week's reviews and says so. When the version in the code (`APP_VERSION` in `src/lib/app-stores.ts`, kept equal to the iOS and Android projects by the tests) is in neither store, the page says to run the release.
+
+## Growth
+
+**Growth** (`/admin/growth`, everyone with a role) is the page for the team, hospitals and investors: downloads, active users, journeys, retention, countries and coverage, each compared with the period before, with a CSV of the twelve months and an **Investor snapshot** (prints the page cleanly, or saves it as a PDF from the print dialog).
+
+| Number | From |
+| --- | --- |
+| Downloads per month and country | **App Store:** Sales and Trends reports (daily for this month and last, monthly before), with the App Store Connect key and vendor number `94854599` (`APPLE_VENDOR_NUMBER` overrides it). **Google Play:** the monthly installs files in Play's Cloud Storage bucket, with `PLAY_SERVICE_ACCOUNT_JSON`. Fetched in the background at most every six hours (`src/lib/backoffice/store-stats.ts`), or now with **Fetch store reports**. |
+| Active users (daily, monthly), journeys, website visitors | Counted by Findway itself (`src/lib/usage.ts`, `/api/usage`), from the day this went live. The apps send only yes/no flags they work out themselves; the website counts visitors by a code that lasts a day. No identifiers. |
+| Retention | Weekly cohorts: phones first used in a week, and the share back in each week after. |
+| AI | `public.ai_counts` (see `docs/chatgpt-app.md`). |
+| Coverage | Hospitals mapped inside, and the worldwide directory. |
+
+**Google Play's reports bucket.** The service account must be allowed to read reports: Play Console → Users and permissions → the service account → **View app information and download bulk reports (read-only)**. The bucket is found from the developer account id (`6681285532376495998`, `PLAY_DEVELOPER_ID` overrides it); if Play gives it another name, copy it from Play Console → Download reports → Statistics → **Copy Cloud Storage URI** into `PLAY_REPORTS_BUCKET`. The page's "Where the numbers come from" says whether each store connected and why not.

@@ -45,6 +45,10 @@ export const PERMISSIONS = {
   "searches.view": "viewer",
   "activity.view": "viewer",
   "system.view": "viewer",
+  // The apps on the App Store and Google Play: versions, review, ratings.
+  "apps.view": "viewer",
+  // Downloads, active users, journeys and retention: the Growth page.
+  "growth.view": "viewer",
   // Social posts: everyone reads them, editors approve and edit them, and
   // starting a week's drafts (a GitHub workflow) is an admin's, like a data
   // refresh.

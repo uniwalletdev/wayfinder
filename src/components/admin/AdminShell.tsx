@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, useContext, useState, type ReactNode } from "react"
 import { UserButton } from "@clerk/nextjs"
-import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone } from "lucide-react"
+import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp } from "lucide-react"
 import ToastHost from "@/components/Toast"
 import { Badge } from "./ui"
 import { ROLE_LABELS, type Permission, type Role } from "@/lib/backoffice/roles"
@@ -37,6 +37,8 @@ export const SECTIONS: { href: string; label: string; icon: typeof LayoutDashboa
   { href: "/admin/searches", label: "Searches", icon: SearchX, permission: "searches.view" },
   { href: "/admin/activity", label: "Activity", icon: Activity, permission: "activity.view" },
   { href: "/admin/social", label: "Social", icon: Megaphone, permission: "social.view" },
+  { href: "/admin/growth", label: "Growth", icon: TrendingUp, permission: "growth.view" },
+  { href: "/admin/apps", label: "App stores", icon: Smartphone, permission: "apps.view" },
   { href: "/admin/customers", label: "Customers", icon: CreditCard, permission: "customers.view" },
   { href: "/admin/users", label: "Users & roles", icon: Users, permission: "users.view" },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText, permission: "audit.view" },
@@ -115,8 +117,8 @@ export default function AdminShell({ staff, children }: { staff: ClientStaff; ch
       <ToastHost />
       {/* Scrolls itself, like the reading pages: a page that relied on body
           scrolling froze in the iOS app. */}
-      <div className="flex h-dvh flex-col bg-wf-surface-2 lg:flex-row">
-        <aside className="hidden w-[248px] flex-shrink-0 flex-col border-r border-wf-border bg-white lg:flex">
+      <div className="flex h-dvh flex-col bg-wf-surface-2 lg:flex-row print:block print:h-auto print:bg-white">
+        <aside className="hidden w-[248px] flex-shrink-0 flex-col border-r border-wf-border bg-white lg:flex print:!hidden">
           <div className="px-5 pb-4 pt-5">
             <Brand />
           </div>
@@ -143,7 +145,7 @@ export default function AdminShell({ staff, children }: { staff: ClientStaff; ch
           </div>
         </aside>
 
-        <header className="flex-shrink-0 border-b border-wf-border bg-white lg:hidden">
+        <header className="flex-shrink-0 border-b border-wf-border bg-white lg:hidden print:!hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <Brand />
             <Who staff={staff} />
@@ -164,7 +166,7 @@ export default function AdminShell({ staff, children }: { staff: ClientStaff; ch
           </nav>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain print:overflow-visible">
           <div className="mx-auto max-w-[1180px] px-4 pb-20 pt-6 sm:px-8 lg:pt-8">{children}</div>
         </main>
       </div>

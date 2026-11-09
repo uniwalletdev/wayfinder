@@ -9,6 +9,7 @@ import { getAvailableFloors, floorLabel } from "@/lib/waypoint-meta"
 import { venueBuildings, buildingAt } from "@/lib/buildings"
 import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/lib/venues/core"
 import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf } from "@/lib/venues/catalog"
+import { track } from "@/lib/usage-client"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
 import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
 import { apiUrl } from "@/lib/app-shell"
@@ -646,6 +647,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // Switching place clears the current route and re-centres on the new venue, so
   // navigation state never leaks across venues.
   const goToVenue = useCallback((v: Venue, opts?: { floor?: number }) => {
+    track("hospital_open")
     autoVenueRef.current = false
     saveVenueChoice("user")
     applyVenue(v, opts)
@@ -832,6 +834,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // `preferenceOverride` lets a shared link that asks for the step-free route
     // get it without changing the walker's own default.
     (waypoint: Waypoint, preferenceOverride?: RoutePreference) => {
+      track("route_planned")
       setOverlay("none")
       setExploring(false)
       setFarRouteOverride(false)
@@ -961,6 +964,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   }, [])
 
   const handleStartNavigation = useCallback(() => {
+    track("route_start")
     enableSensors()
     setNavState((s) => (s.route ? { ...s, isNavigating: true } : s))
   }, [enableSensors])
@@ -1090,6 +1094,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       toast.warning("That isn’t a Findway code", "Look for a Findway poster at an entrance or lift lobby.")
       return
     }
+    track("qr_scan")
     if (link.anchor) {
       const { floor, lat, lng } = link.anchor
       setGpsStatus("active")
@@ -1364,6 +1369,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     navState.isNavigating && !!navState.route && navState.route.steps.length > 0 && navState.currentStepIndex >= navState.route.steps.length - 1
   const [askedFor, setAskedFor] = useState<string | null>(null)
   const arrivalKey = arrived ? `${venue.id}:${navState.destination?.id ?? ""}` : null
+  // Counted once per arrival, for the Growth page (src/lib/usage.ts).
+  useEffect(() => {
+    if (arrivalKey) track("arrival")
+  }, [arrivalKey])
   if (arrivalKey && arrivalKey !== askedFor) {
     setAskedFor(arrivalKey)
     if (helpNudgeDue()) {
@@ -1695,7 +1704,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           routeOptions={routeOptions}
           onStart={handleStartNavigation}
           onStop={handleStopNavigation}
-          onShare={() => setOverlay("share")}
+          onShare={() => {
+            track("share")
+            setOverlay("share")
+          }}
           showMapTools={initialMode === "map"}
           onMapArea={() => setOverlay("survey")}
           onUploadPlan={() => setOverlay("upload-plan")}

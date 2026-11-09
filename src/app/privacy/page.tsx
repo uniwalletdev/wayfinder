@@ -40,6 +40,10 @@ export default function PrivacyPage() {
           A random identifier for this browser, used so that several people walking the same corridor can be counted as several people, and
           so that someone who publishes abusive places can be stopped from publishing more.
         </li>
+        <li>
+          In the iPhone and Android apps only: the day you first opened Findway and the day you last opened it, so the app can tell the server
+          &ldquo;first open today&rdquo; without saying who you are (see &ldquo;Counting how Findway is used&rdquo; below).
+        </li>
       </ul>
       <p>All of this is in your browser’s storage and goes when you clear it.</p>
 
@@ -104,6 +108,15 @@ export default function PrivacyPage() {
           the page you opened. Nothing else is kept: not your address, your device or anything that could tell one visitor from another, and no
           cookie is set. The counts are deleted after 400 days. If you go on to the App Store or Google Play from that page, the store is told
           which post you came from and reports installs per post to Findway, without saying who installed.
+        </li>
+        <li>
+          <strong>Counting how Findway is used.</strong> So that we can see whether Findway is growing and helping people, the server counts,
+          per day: page views and app opens; whether an open is a phone&apos;s first that day, week or month, and the week it first opened
+          Findway; and how many hospitals were opened, routes planned, started and finished, QR codes scanned and routes shared. The app
+          works these answers out itself and sends only yes or no, so nothing identifies you or your phone. Each count carries the country
+          the request came from, not the address. On the website nothing is stored on your device for this: to count visitors, the address
+          and browser are turned into a code that lasts one day and is then deleted with that day&apos;s salt, and the address itself is not
+          kept. The counts are deleted after 400 days.
         </li>
         <li>
           <strong>Findway in ChatGPT, Claude and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and

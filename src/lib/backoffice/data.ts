@@ -15,7 +15,7 @@ export const isUuid = (s: string) => UUID.test(s)
 // For ILIKE: the user's text as a literal, never as a pattern.
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
 
-async function tableExists(name: string): Promise<boolean> {
+export async function tableExists(name: string): Promise<boolean> {
   const { rows } = await query<{ ok: boolean }>("select to_regclass($1) is not null as ok", [`public.${name}`])
   return !!rows[0]?.ok
 }
