@@ -16,7 +16,7 @@ $Countries = "US,CA"
 function Log($m) { $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"; Write-Host $line; Add-Content $log $line }
 
 Add-Type -Namespace Win -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
-[Win.Power]::SetThreadExecutionState(0x80000001) | Out-Null   # stay awake until this script ends
+[Win.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null   # stay awake until this script ends
 
 function Stage($name, $attempts, $scriptArgs) {
   for ($i = 1; $i -le $attempts; $i++) {
@@ -41,4 +41,4 @@ Stage "2b retry failed sites"           10 @("scripts/world/discover-plans.mjs",
 
 $venues = @(Get-ChildItem "public/world/venues" -Filter "*.json" -ErrorAction SilentlyContinue).Count
 Log "=== all done. Maps built from PDFs: $venues (public\world\venues). Document list: plan-candidates.csv. Log: overnight-log.txt ==="
-[Win.Power]::SetThreadExecutionState(0x80000000) | Out-Null
+[Win.Power]::SetThreadExecutionState([uint32]2147483648) | Out-Null
