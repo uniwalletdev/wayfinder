@@ -91,6 +91,9 @@ create unique index if not exists wf_place_imports_dedupe_idx
 MAP_KINDS = ["floor_plan", "site_map", "directions_map", "other"]
 MAP_COLUMNS = ["country", "hospital", "city", "kind", "title", "url"]
 MAPS_CSV = Path("harvest_maps.csv")
+# Documents that mention a map but are not one: reports, slides, the website's own page index.
+JUNK_MAP_WORDS = ("annual", "report", "presentation", "performance", "minutes", "agenda",
+                  "newsletter", "budget", "sitemap", "site-map", "sitemap.xml", "press")
 NULLABLE = {"type": ["string", "null"]}
 SCHEMA = {
     "type": "object",
@@ -335,6 +338,7 @@ def ask(client, model: str, trust: dict, maps_only: bool) -> tuple[list[dict], l
                 kwargs["tools"][0].pop("search_context_size", None)
             else:
                 kwargs.pop(extra, None)
+            print(f"[note: this model rejected '{extra}', continuing without it] ", end="")
     usage = getattr(resp, "usage", None)
     tokens = {"in": getattr(usage, "input_tokens", 0) or 0, "out": getattr(usage, "output_tokens", 0) or 0}
     data = json.loads(resp.output_text)
@@ -346,6 +350,9 @@ def clean_maps(maps: list[dict], trust: dict) -> list[dict]:
     for m in maps:
         url = (m.get("url") or "").strip()
         if not url or url in seen or not on_domain(url, trust["domains"]):
+            continue
+        low = (url + " " + (m.get("title") or "")).lower()
+        if any(w in low for w in JUNK_MAP_WORDS):
             continue
         seen.add(url)
         rows.append({"country": trust["country"], "hospital": trust["name"], "city": trust["city"],
