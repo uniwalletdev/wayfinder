@@ -99,3 +99,4 @@ next-env.d.ts
 harvest_output.csv
 harvest_done.txt
 harvest_errors.txt
+__pycache__/
