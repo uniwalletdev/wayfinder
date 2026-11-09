@@ -134,3 +134,17 @@ BACKOFFICE_DEV=1 DATABASE_URL=postgres://… npm run dev
 
 With `BACKOFFICE_DEV=1` under `next dev`, the back office opens as an owner
 without signing in. Production builds ignore the variable.
+
+## App stores
+
+**App stores** (`/admin/apps`, everyone with a role) shows Findway on the App Store and Google Play: the version in the code, the version live in each store, what is in review or rolling out, uploaded builds, ratings, the latest reviews, and the release workflow's recent runs. The Overview has a one-line summary. Answers are kept for ten minutes; the page refreshes itself every five, and **Check now** asks the stores straight away. Code: `src/lib/app-stores.ts` (reading the stores' answers), `src/lib/backoffice/stores.ts` (fetching), tests in `scripts/lib-test/app-stores.test.mjs`.
+
+Each source is optional, and the page says which are connected:
+
+| Source | Shows | Needs, on the Vercel deployment |
+| --- | --- | --- |
+| App Store listing | Live version and date, rating | Nothing |
+| App Store Connect | Versions in review, builds, recent reviews | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`: the same values as the GitHub secrets of those names |
+| Google Play Console | Each track's release and rollout, last week's reviews | `PLAY_SERVICE_ACCOUNT_JSON`, as the GitHub secret |
+
+Google's API has no rating total, so for Google Play the page averages the last week's reviews and says so. When the version in the code (`APP_VERSION` in `src/lib/app-stores.ts`, kept equal to the iOS and Android projects by the tests) is in neither store, the page says to run the release.
