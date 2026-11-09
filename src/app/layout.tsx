@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs"
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar"
 import AppLinkListener from "@/components/AppLinkListener"
 import AiVisitBeacon from "@/components/AiVisitBeacon"
+import UsagePing from "@/components/UsagePing"
 import { siteUrl } from "@/lib/site-url"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { APP_STORE_ID } from "@/lib/store-links"
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ServiceWorkerRegistrar />
         <AppLinkListener />
         <AiVisitBeacon />
+        <UsagePing />
         {clerkEnabled ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>
     </html>

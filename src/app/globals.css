@@ -277,7 +277,8 @@ html, body {
 /* Isolates the QR poster (see ShareDialog) when the user prints/downloads it,
    so the app chrome behind it doesn't also end up on the page. */
 @media print {
-  body * { visibility: hidden; }
+  /* Printing a poster prints only the poster; any other page prints as is. */
+  body:has(.wf-poster-print) * { visibility: hidden; }
   .wf-poster-print, .wf-poster-print * { visibility: visible; }
   .wf-poster-print { position: fixed; inset: 0; box-shadow: none !important; }
 }

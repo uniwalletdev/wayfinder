@@ -35,7 +35,7 @@ const TTL_MS = 10 * 60_000
 const TIMEOUT_MS = 10_000
 let cache: { at: number; report: AppStoresReport } | null = null
 
-async function getJson(url: string, init: RequestInit = {}): Promise<unknown> {
+export async function getJson(url: string, init: RequestInit = {}): Promise<unknown> {
   const res = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })
   if (!res.ok) {
     const text = await res.text().catch(() => "")
@@ -47,6 +47,18 @@ async function getJson(url: string, init: RequestInit = {}): Promise<unknown> {
 const short = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 160)
 
 // ---- App Store ---------------------------------------------------------------
+
+export function ascCredentials(): { keyId: string; issuer: string; p8: string } | null {
+  const keyId = process.env.APP_STORE_CONNECT_KEY_ID?.trim()
+  const issuer = process.env.APP_STORE_CONNECT_ISSUER_ID?.trim()
+  const p8 = process.env.APP_STORE_CONNECT_KEY_P8
+  return keyId && issuer && p8?.trim() ? { keyId, issuer, p8 } : null
+}
+
+export function ascToken(keyId: string, issuer: string, p8: string): string {
+  const now = Math.floor(Date.now() / 1000)
+  return signJwt({ alg: "ES256", kid: keyId, typ: "JWT" }, { iss: issuer, iat: now, exp: now + 15 * 60, aud: "appstoreconnect-v1" }, normalisePem(p8), "ES256")
+}
 
 async function appStore(): Promise<StoreSide> {
   const side: StoreSide = { sources: [], url: APP_STORE_URL ?? `https://apps.apple.com/app/id${APP_STORE_ID}`, live: null, rating: null, releases: [], builds: [], reviews: [] }
@@ -76,8 +88,7 @@ async function appStore(): Promise<StoreSide> {
     return side
   }
   try {
-    const now = Math.floor(Date.now() / 1000)
-    const token = signJwt({ alg: "ES256", kid: keyId, typ: "JWT" }, { iss: issuer, iat: now, exp: now + 15 * 60, aud: "appstoreconnect-v1" }, normalisePem(p8), "ES256")
+    const token = ascToken(keyId, issuer, p8)
     const api = (path: string) => getJson(`https://api.appstoreconnect.apple.com${path}`, { headers: { Authorization: `Bearer ${token}` } })
     const apps = (await api(`/v1/apps?filter[bundleId]=${BUNDLE_ID}&fields[apps]=name`)) as { data?: { id: string }[] }
     const appId = apps.data?.[0]?.id
@@ -99,12 +110,14 @@ async function appStore(): Promise<StoreSide> {
 
 // ---- Google Play -------------------------------------------------------------
 
-async function googleToken(sa: { client_email: string; private_key: string; token_uri?: string }): Promise<string> {
+export type ServiceAccount = { client_email: string; private_key: string; token_uri?: string }
+
+export async function googleToken(sa: ServiceAccount, scope = "https://www.googleapis.com/auth/androidpublisher"): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
   const aud = sa.token_uri || "https://oauth2.googleapis.com/token"
   const assertion = signJwt(
     { alg: "RS256", typ: "JWT" },
-    { iss: sa.client_email, scope: "https://www.googleapis.com/auth/androidpublisher", aud, iat: now, exp: now + 3600 },
+    { iss: sa.client_email, scope, aud, iat: now, exp: now + 3600 },
     normalisePem(sa.private_key),
     "RS256",
   )
