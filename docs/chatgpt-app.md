@@ -24,6 +24,15 @@ Code: `src/lib/mcp/` and `src/app/api/mcp/route.ts`. Tests: `scripts/lib-test/mc
 
 When ChatGPT approves it and it is published, set `CHATGPT_APP_URL` in `src/lib/store-links.ts` to the listing's link: the home page's "Use in ChatGPT" and `/ai` then open it.
 
+## Counting what AI assistants bring
+
+The back office's Overview shows **From AI assistants, 30 days**: visits that came from an assistant (on the website or in the app) and the questions Findway answered for one, per assistant. Only the assistant, the kind and the day are kept (`public.ai_counts`, 400 days), as the Privacy page says.
+
+- **Questions:** each `tools/call` to `/api/mcp` adds one for its tool, the assistant told apart by its User-Agent.
+- **Visits:** the links in an answer carry `via=<assistant>`; ChatGPT also adds `utm_source=chatgpt.com`, and the page an assistant opens a link from counts too. `src/components/AiVisitBeacon.tsx` sends one count per link (`/api/ai-visits`) and takes the tags out of the address.
+
+Code: `src/lib/ai-visits.ts`, `src/lib/ai-counts.ts`. Tests: `scripts/lib-test/ai-links.test.mjs`.
+
 ## Demo video
 
 `public/review/findway-demo.mp4` (cover still: `findway-demo-poster.jpg`, the route on the map at 1:20), served at **https://findway.ai/review/findway-demo.mp4** (93 s, recorded on an iPhone): asking `@Findway` where Kangaroo Ward is at Great Ormond Street, the answer with building and floor, "I am at the pharmacy, direct me there", and the directions opening on Findway's map through to arrival. It is the review video for both directories and is shown on `/ai`. The apps' build leaves it out (`scripts/app-shell-build.mjs`), so pages link to it on the website (`DEMO_VIDEO_PATH` in `src/lib/store-links.ts`).

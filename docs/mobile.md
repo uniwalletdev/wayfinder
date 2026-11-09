@@ -243,3 +243,21 @@ screens.
   first store upload.
 - Display name: *Findway*.
 - Orientation: portrait on phones.
+
+## App links: findway.ai links open the app
+
+A `https://findway.ai/navigate…` link (from ChatGPT, Claude, a QR code, a message) opens the Findway app when it is installed, at the hospital and destination in the link; without the app it opens the website as before. Hospital pages and everything else stay on the website. Code: `src/lib/app-links.ts`, `src/components/AppLinkListener.tsx` (uses `@capacitor/app`).
+
+The website says which app may open the links, and each needs one value on the Vercel deployment (Settings → Environment Variables, Production, then redeploy):
+
+| Platform | File | Variable |
+| --- | --- | --- |
+| iOS (Universal Links) | `/.well-known/apple-app-site-association` | `APPLE_TEAM_ID`: the 10-character Team ID (developer.apple.com → Membership details; the same value as the `APPLE_TEAM_ID` GitHub secret) |
+| Android (App Links) | `/.well-known/assetlinks.json` | `ANDROID_APP_LINK_SHA256`: the SHA-256 fingerprints, comma-separated, of Play Console → Test and release → App integrity → **App signing key certificate**, and of the **Upload key certificate** |
+
+On the app side:
+
+- **iOS:** `ios/App/App/App.entitlements` asks for `applinks:findway.ai`. Turn on **Associated Domains** for the identifier `ai.findway.app` at developer.apple.com → Certificates, IDs & Profiles → Identifiers, once. The release workflow signs the archive with these entitlements before export and then checks the `.ipa`; a warning in its log means the store build cannot open the links.
+- **Android:** the `autoVerify` intent filter in `AndroidManifest.xml`. Android checks `assetlinks.json` when the app is installed or updated.
+
+Both take effect with the next store release. Apple and Google cache the files, so a change can take a day to be noticed.

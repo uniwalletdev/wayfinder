@@ -249,6 +249,20 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             archive
 
+      # The unsigned archive carries no entitlements, and the export signs
+      # with the entitlements it finds on the app. An ad-hoc signature with
+      # App.entitlements gives it Universal Links (applinks:findway.ai) to
+      # carry over; the export then replaces this signature with Apple's.
+      - name: Give the archive its entitlements
+        if: env.HAS_SIGNING == 'true'
+        # A release without Universal Links beats no release.
+        continue-on-error: true
+        run: |
+          app="$RUNNER_TEMP/Findway.xcarchive/Products/Applications/App.app"
+          codesign --force --deep --sign - "$app"
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$app"
+          codesign -d --entitlements :- "$app" | grep -A3 associated-domains
+
       - name: Export the signed .ipa
         if: env.HAS_SIGNING == 'true'
         run: |
@@ -279,6 +293,20 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           cp "$RUNNER_TEMP"/export/*.ipa "$GITHUB_WORKSPACE/findway-ios-release.ipa"
+
+      # Universal Links work only if the store build is signed with
+      # applinks:findway.ai. Say so plainly if it is not, without failing the
+      # release over it.
+      - name: Check the .ipa opens findway.ai links
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa" && cd "$RUNNER_TEMP/ipa"
+          unzip -q "$GITHUB_WORKSPACE/findway-ios-release.ipa"
+          if codesign -d --entitlements :- Payload/App.app 2>/dev/null | grep -q "applinks:findway.ai"; then
+            echo "Universal Links: signed with applinks:findway.ai"
+          else
+            echo "::warning::The iOS build is not signed with applinks:findway.ai, so findway.ai links will open the website, not the app. Turn on Associated Domains for ai.findway.app at developer.apple.com (Identifiers)."
+          fi
 
       - uses: actions/upload-artifact@v4
         if: env.HAS_SIGNING == 'true'

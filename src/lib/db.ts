@@ -410,6 +410,17 @@ create table if not exists public.social_visits (
   visits   int not null default 0,
   primary key (day, source, campaign, path)
 );
+
+-- Visits and questions from AI assistants, per day: the assistant's name and
+-- what it was (a visit on the web or in the app, or which tool answered), and
+-- nothing about the person or the question (src/lib/ai-counts.ts).
+create table if not exists public.ai_counts (
+  day       date not null,
+  assistant text not null,
+  kind      text not null,
+  count     int not null default 0,
+  primary key (day, assistant, kind)
+);
 `
 
 // Run the schema once per process. Cheap, and keeps setup zero-touch: a fresh

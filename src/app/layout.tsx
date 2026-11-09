@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import { ClerkProvider } from "@clerk/nextjs"
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar"
+import AppLinkListener from "@/components/AppLinkListener"
+import AiVisitBeacon from "@/components/AiVisitBeacon"
 import { siteUrl } from "@/lib/site-url"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { APP_STORE_ID } from "@/lib/store-links"
@@ -100,6 +102,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`h-full ${instrumentSans.variable} ${instrumentSerif.variable}`}>
       <body className="h-full">
         <ServiceWorkerRegistrar />
+        <AppLinkListener />
+        <AiVisitBeacon />
         {clerkEnabled ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>
     </html>

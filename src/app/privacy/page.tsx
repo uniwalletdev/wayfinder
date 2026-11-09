@@ -109,7 +109,10 @@ export default function PrivacyPage() {
           <strong>Findway in ChatGPT, Claude and other AI assistants.</strong> When you ask an assistant to use Findway, it sends Findway the hospital and
           the place you asked about, and Findway answers with where it is and a link to directions. Findway does not receive your conversation,
           your name or your account, does not use anything else the assistant sends with the question, and does not keep the question once it
-          has answered. The assistant&apos;s own privacy policy covers what it does with your conversation.
+          has answered. It counts, per day, how many questions it answered for each assistant (ChatGPT, Claude and so on) and how many visits
+          came from one, on the website or in the app: only the assistant&apos;s name, the kind of question and the day, never the question or
+          anything about you. For that, the links in its answers name the assistant (<code>via=</code>), which is taken out of the address once
+          counted. The counts are deleted after 400 days. The assistant&apos;s own privacy policy covers what it does with your conversation.
         </li>
       </ul>
 

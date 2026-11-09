@@ -4,6 +4,7 @@ import { RefreshCw, ChevronRight } from "lucide-react"
 import { useAdmin, PageHeader, Card, Stat, Badge, Button, Loading, ErrorState, Notice, fmtNumber, fmtAgo, fmtDate } from "../ui"
 import { useStaff } from "../AdminShell"
 import { actionLabel } from "./audit-labels"
+import { ASSISTANT_LABELS, type Assistant } from "@/lib/ai-visits"
 
 interface OverviewData {
   database: boolean
@@ -12,6 +13,7 @@ interface OverviewData {
   searches?: { openGroups: number; lastWeek: number }
   inbox?: { reports: number; messages: number }
   ratings?: { lost: number; tricky: number; good: number; loved: number }
+  ai?: { visits: number; appVisits: number; questions: number; byAssistant: { assistant: Assistant; visits: number; questions: number }[] }
   signals?: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff?: number
   world?: { countries: number; hospitals: number; siteMaps: number; indoorMaps: number; lastPublished: string | null } | null
@@ -83,6 +85,18 @@ export default function OverviewView() {
                   : "From the Feedback button"
               }
               tone={data.ratings && data.ratings.lost + data.ratings.tricky > data.ratings.good + data.ratings.loved ? "attention" : "default"}
+            />
+            <Stat
+              label="From AI assistants, 30 days"
+              value={data.ai ? `${fmtNumber(data.ai.visits)} visits` : "—"}
+              hint={
+                data.ai && (data.ai.visits || data.ai.questions)
+                  ? [
+                      data.ai.byAssistant.map((a) => `${ASSISTANT_LABELS[a.assistant]} ${fmtNumber(a.visits)}`).join(" · "),
+                      `${fmtNumber(data.ai.questions)} questions answered · ${fmtNumber(data.ai.appVisits)} opened in the app`,
+                    ].join(" — ")
+                  : "Visits and questions from ChatGPT, Claude and other AI apps"
+              }
             />
             <Stat label="Navigation signals" value={fmtNumber(data.signals?.lastWeek)} hint={`this week · ${fmtNumber(data.signals?.devicesLastMonth)} devices in 30 days`} />
           </div>

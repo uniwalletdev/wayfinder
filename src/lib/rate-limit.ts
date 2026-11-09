@@ -97,6 +97,9 @@ export const LIMITS = {
   // The worldwide hospital data: a country's list, a venue, and one request
   // per floor plan image, all cached at the edge after the first hit.
   world: { limit: 240, windowMs: 60 * 1000 }, // 240/min
+  // One per visit from an AI assistant (src/app/api/ai-visits): a person
+  // opens a few links a minute at most.
+  aiVisits: { limit: 20, windowMs: 60 * 1000 }, // 20/min
   directions: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // Street map tiles through the server (src/lib/basemap.ts). A screen of map
   // is a few dozen tiles and panning loads more, so this is generous; the CDN
