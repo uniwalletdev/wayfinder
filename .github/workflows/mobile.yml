@@ -192,6 +192,13 @@ jobs:
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
+      # Swift Package Manager refuses to unpack Capacitor's xcframeworks when
+      # the runner's cache already holds them ("…xcframework.zip already
+      # exists in file system"), which fails the build before it starts.
+      # Starting from an empty cache costs a few seconds of download.
+      - name: Clear the Swift package cache
+        run: rm -rf "$HOME/Library/Caches/org.swift.swiftpm" "$HOME/Library/org.swift.swiftpm"
+
       # A simulator build needs no signing, so it proves the project compiles
       # on every change and gives reviewers something to run.
       - name: Build for the iOS Simulator
