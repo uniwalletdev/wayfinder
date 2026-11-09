@@ -176,6 +176,43 @@ function loadDirectory(country: string): Promise<Venue[]> {
 // summaryOf() reports it as mapped; never rendered.
 const MAPPED_PLACEHOLDER = { id: "mapped", floor: 0, label: "", imageUrl: "", bounds: [[0, 0], [0, 0]] as [[number, number], [number, number]] }
 
+// A name reduced to what two listings of one hospital share: "The Johns
+// Hopkins Hospital" and "Johns Hopkins Hospital" are one place.
+function nameKey(name: string): string {
+  return ` ${name.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\bthe\b/g, " ").replace(/\s+/g, " ").trim()} `
+}
+
+function metresBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const dLat = (a.lat - b.lat) * 111320
+  const dLng = (a.lng - b.lng) * 111320 * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180)
+  return Math.hypot(dLat, dLng)
+}
+
+// How far apart a mapped venue's centre and its directory row can be and still
+// be one hospital: a campus centre and an OSM outline's centroid can sit a few
+// hundred metres apart on a large site.
+const TWIN_M = 400
+
+// A country's directory without the hospitals a mapped venue already covers.
+// The NHS directory is built without them (scripts/nhs/build-sites.mjs); a
+// world directory comes from OpenStreetMap, which knows nothing of our maps, so
+// without this a visitor sees Johns Hopkins twice, once with a map and once
+// without. A row is a twin when it is in the same country, near, and its name
+// is the mapped venue's or contains it (or the other way round).
+export function withoutMappedTwins(directory: VenueSummary[], mapped: VenueSummary[]): VenueSummary[] {
+  const keys = mapped.map((m) => ({ m, key: nameKey(m.name) }))
+  return directory.filter((d) => {
+    const key = nameKey(d.name)
+    // A one-word name ("Hospital") says nothing about which hospital it is.
+    const words = (k: string) => k.trim().split(" ").length
+    return !keys.some(({ m, key: mk }) =>
+      m.country === d.country &&
+      Math.min(words(key), words(mk)) >= 2 &&
+      (key.includes(mk) || mk.includes(key)) &&
+      metresBetween(m.center, d.center) <= TWIN_M)
+  })
+}
+
 const catalogByCountry = new Map<string, Promise<VenueSummary[]>>()
 const catalogCache = new Map<string, VenueSummary[]>()
 
@@ -188,7 +225,8 @@ export function loadCatalog(country: string = HOME_COUNTRY): Promise<VenueSummar
   if (cached) return cached
   const p = loadDirectory(country)
     .then((directory) => {
-      const list = [...MAPPED_VENUE_SUMMARIES, ...directory.map(summaryOf)]
+      const entries = directory.map(summaryOf)
+      const list = [...MAPPED_VENUE_SUMMARIES, ...(country === HOME_COUNTRY ? entries : withoutMappedTwins(entries, MAPPED_VENUE_SUMMARIES))]
       catalogCache.set(country, list)
       return list
     })

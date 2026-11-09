@@ -1,0 +1,132 @@
+# Check every venue's named places against OpenStreetMap.
+#
+# The street map under every venue is drawn from OpenStreetMap, so a pin that
+# disagrees with it is visibly wrong to anyone looking: GOSH's Barclay House pin
+# sat 119 m from the building the map labels Barclay House. This compares each
+# venue's named pins with the OpenStreetMap feature of the same name and writes
+# data/osm-check.json (scripts/maps/osm-check.mjs; docs/map-placement.md).
+#
+# Overpass is not reachable from sandboxed development machines, which is why
+# this runs here. The report keeps the outline of every matched feature, so a
+# venue can be re-checked offline after an edit:
+#   node scripts/maps/osm-check.mjs --offline --venue <slug>
+#
+# A push to a branch that changes a venue checks the venues and commits the
+# report to that branch. The monthly run on main opens a pull request.
+#
+# Map data © OpenStreetMap contributors, ODbL 1.0.
+name: Venues against OpenStreetMap
+
+on:
+  schedule:
+    - cron: "23 4 3 * *"
+  workflow_dispatch:
+    inputs:
+      venue:
+        description: "One venue's slug, or blank for every venue"
+        default: ""
+  push:
+    branches-ignore: [main]
+    paths:
+      - "src/lib/venues/**"
+      - "scripts/maps/osm-check.mjs"
+      - "scripts/maps/lib/osm-match.mjs"
+      - ".github/workflows/osm-check.yml"
+
+concurrency:
+  group: osm-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # The check and its tests use nothing outside the repository and Node's
+      # own modules, so there is no npm install.
+      - name: Test the matching
+        run: node scripts/maps/test/osm-match.test.mjs
+
+      - name: Check the venues
+        env:
+          VENUE: ${{ inputs.venue }}
+        run: |
+          # Saved after every venue, and stopped in time for the commit below:
+          # a run Overpass slows down keeps what it checked, and the next run
+          # starts with the venues this one did not reach.
+          if [ -n "$VENUE" ]; then node scripts/maps/osm-check.mjs --write --budget-min 40 --venue "$VENUE"
+          else node scripts/maps/osm-check.mjs --write --budget-min 40; fi
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "## Venues against OpenStreetMap"
+            echo
+            if [ ! -f data/osm-check.json ]; then echo "No report was written — see the check step."; exit 0; fi
+            node -e '
+              const r = require("./data/osm-check.json");
+              console.log("Pins more than " + r.flagM + " m from the OpenStreetMap feature of the same name. " +
+                Object.entries(r.summary).map(([k, v]) => `**${v}** ${k}`).join(", ") + ".");
+              console.log("");
+              const bad = r.venues.filter((v) => v.verdict === "pins-off" || v.verdict === "plan-off");
+              if (!bad.length) { console.log("Every matched pin is on or beside its feature."); process.exit(0) }
+              console.log("| Venue | Verdict | Pins out |");
+              console.log("|---|---|---|");
+              for (const v of bad) {
+                const off = v.matches.filter((m) => m.flagged).map((m) => `${m.name} ${Math.round(m.distanceM)} m`).join("; ");
+                const fit = v.verdict === "plan-off" ? ` (plan ${v.fit.shiftM} m out towards ${v.fit.shiftBearing}°, turn ${v.fit.turnDeg}°)` : "";
+                console.log(`| ${v.slug} | ${v.verdict}${fit} | ${off.replace(/\|/g, "\\|")} |`);
+              }
+            '
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Pushes made with the workflow token do not start further runs, so this
+      # cannot loop.
+      - name: Commit the report to the branch
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('data/osm-check.json') != ''
+        run: |
+          git config user.name "Findway data"
+          git config user.email "data@findway.invalid"
+          # Another run may have committed its own report since this one began
+          # (a cancelled run commits what it had). Start from the branch as it
+          # is now and fold this run's report into it, the newer check of each
+          # venue winning, instead of rebasing two versions of one file.
+          cp data/osm-check.json "$RUNNER_TEMP/osm-check.json"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          if [ -f data/osm-check.json ]; then node scripts/maps/osm-check.mjs --merge-from "$RUNNER_TEMP/osm-check.json"
+          else cp "$RUNNER_TEMP/osm-check.json" data/osm-check.json; fi
+          git add data/osm-check.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Check venues against OpenStreetMap" -m "Map data © OpenStreetMap contributors, ODbL 1.0."
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Open a pull request
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data/osm-check.json') != ''
+        continue-on-error: true
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/osm-check
+          base: main
+          add-paths: data/osm-check.json
+          commit-message: "Check venues against OpenStreetMap"
+          title: "Venues against OpenStreetMap"
+          body: |
+            Each venue's named pins compared with the OpenStreetMap feature of
+            the same name, from `.github/workflows/osm-check.yml`. The run
+            summary lists the venues with pins on the wrong block. Map data ©
+            OpenStreetMap contributors, ODbL 1.0.
+          labels: automated, data
+          delete-branch: true

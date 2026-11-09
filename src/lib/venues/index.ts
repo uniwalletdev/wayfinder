@@ -3,6 +3,7 @@ import { GOSH_VENUE } from "./gosh"
 import { ST_GEORGES_VENUE } from "./st-georges"
 import { CUH_VENUE } from "./cuh"
 import { CANNERY_TRAILS_VENUE } from "./cannery-trails"
+import { JOHNS_HOPKINS_HOSPITAL_VENUE } from "./johns-hopkins-hospital"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -69,6 +70,9 @@ export const SEED_VENUES: Venue[] = [
   TRAFFORD_VENUE,
   WYTHENSHAWE_VENUE,
   CANNERY_TRAILS_VENUE,
+  // Built from the hospital's own map by scripts/maps/curated-sheet.mjs
+  // (data/curated/): the first mapped hospital outside the UK.
+  JOHNS_HOPKINS_HOSPITAL_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the

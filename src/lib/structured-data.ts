@@ -108,6 +108,7 @@ export function hospitalNode(base: URL, page: HospitalPage): Json {
           "@type": "PostalAddress",
           streetAddress: a.street,
           addressLocality: a.locality,
+          addressRegion: a.region,
           postalCode: a.postcode,
           addressCountry: v.country ?? "GB",
         }

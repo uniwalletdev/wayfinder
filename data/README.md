@@ -296,10 +296,32 @@ fix `spanM` and `plan` in `mapped-sites.json` and re-run `build-venues.mjs`.
 | `plan-rejected.json` | `draft-sheets` | sheets refused, with the reason |
 | `previews/*.jpg` | `preview-sheets` | rendered sheets for visual review |
 | `venue-aliases.json` | hand-maintained | other names a mapped venue is known by, optionally scoped to a trust |
+| `curated/<slug>.json` | hand-maintained | a venue whose destinations were read off the hospital's map by a person (see below) |
 
 `mapped-sites.json` is the single source of truth for both
 `scripts/maps/generate-all.mjs` and `scripts/maps/build-venues.mjs`, which
 previously each carried their own copy of the same list.
+
+### Curated venues
+
+The pipeline above turns every label on a sheet into a pin. On a well-drawn
+campus map, such as Johns Hopkins' visitor's guide, that is wrong. Street
+names, the key and the building index become destinations, and the services
+people ask for (guest services, pharmacies, the chapel) sit on the leaflet's
+other page or are icons with no text. `data/curated/<slug>.json` lists each
+destination by hand, with its position on the drawing (in pixels of the page
+rendered 2000 px wide) and its description and hours. It also gives:
+
+- the colours that mark corridors and streets, which are traced into walking
+  routes;
+- the control points that place the drawing on the world.
+
+`node scripts/maps/curated-sheet.mjs data/curated/<slug>.json` writes the
+cropped drawing to `public/floorplans/<slug>/` and the venue module to
+`src/lib/venues/<slug>.ts`. It then reports the placement residuals and any
+destination it could not join to a route. The PDF stays in the untracked
+`map/` folder, because it is the hospital's copyright. After a build, register
+the venue in `src/lib/venues/index.ts` and run `npm run nhs:catalog`.
 
 ## The trust-site register is not a list of hospitals
 

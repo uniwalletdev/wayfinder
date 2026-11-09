@@ -17,7 +17,7 @@ const SRC = new URL("../../src/lib/venues/", import.meta.url)
 const { SEED_VENUES, DEFAULT_VENUE } = await import(fileURLToPath(new URL("index.ts", SRC)))
 const { NHS_HOSPITAL_VENUES } = await import(fileURLToPath(new URL("nhs-hospitals.ts", SRC)))
 const { MAPPED_VENUE_SUMMARIES, VENUE_LOADERS } = await import(fileURLToPath(new URL("catalog-data.ts", SRC)))
-const { summaryOf, loadVenue, loadCatalog, isSeedVenueId } = await import(fileURLToPath(new URL("catalog.ts", SRC)))
+const { summaryOf, loadVenue, loadCatalog, isSeedVenueId, withoutMappedTwins } = await import(fileURLToPath(new URL("catalog.ts", SRC)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
 
 const directoryIds = new Set(NHS_HOSPITAL_VENUES.map((v) => v.id))
@@ -64,6 +64,26 @@ group("resolving a venue by id")
   const catalog = await loadCatalog()
   check("the full catalog is the mapped venues then the directory", catalog.length === mapped.length + NHS_HOSPITAL_VENUES.length && catalog[0].id === mapped[0].id)
   check("directory entries are marked as not mapped", catalog.slice(mapped.length).every((v) => v.mapped === false))
+}
+
+group("a world directory row for a hospital we have mapped is dropped")
+{
+  const jh = MAPPED_VENUE_SUMMARIES.find((v) => v.id === "johns-hopkins-hospital")
+  check("Johns Hopkins is a mapped venue, listed under the US", jh?.country === "US")
+  const row = (id, name, dLat = 0, country = "US") => ({ id, name, country, center: { lat: jh.center.lat + dLat, lng: jh.center.lng } })
+  const directory = [
+    row("osm-us-w1", "Johns Hopkins Hospital", 0.001), // OSM's name for it, ~110 m off
+    row("osm-us-w2", "Johns Hopkins Children's Center"), // a different hospital on the same campus
+    row("osm-us-w3", "Johns Hopkins Hospital", 0.05), // same name, 5.5 km away
+    row("osm-us-w4", "Hospital"), // a name that says nothing
+    row("osm-ca-w5", "Johns Hopkins Hospital", 0, "CA"), // another country
+  ]
+  const kept = withoutMappedTwins(directory, MAPPED_VENUE_SUMMARIES).map((v) => v.id)
+  check("the twin is dropped", !kept.includes("osm-us-w1"))
+  check("a different name on the campus stays", kept.includes("osm-us-w2"))
+  check("the same name far away stays", kept.includes("osm-us-w3"))
+  check("a one-word name stays", kept.includes("osm-us-w4"))
+  check("another country's row stays", kept.includes("osm-ca-w5"))
 }
 
 report()

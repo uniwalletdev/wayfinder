@@ -153,6 +153,16 @@ const SVG_DIR = path.join(REPO, "public", "floorplans", "gosh")
 // stay what they are worth more as — an independent answer key.
 const W = 1000, H = 706
 const LAT_N = 51.52325, LAT_S = 51.5221, LNG_W = -0.1212, LNG_E = -0.1186
+// What the overlay image covers, in the same pixel space. Wider than the
+// 1000 x 706 page because the buildings GOSH uses on Queen Square — the Royal
+// London Hospital for Integrated Medicine, Weston House, Barclay House and the
+// Sight and Sound Centre — reach up to 65 m west and 45 m south of the page.
+// They used to be squeezed onto the page, east of where they stand, which put
+// their pins 60-120 m from the buildings the street map labels; see
+// "THE QUEEN SQUARE BUILDINGS" below. Coordinates west of the page are simply
+// negative x, and south of it y > 706: the fitted transform is defined
+// everywhere, so nothing else changes.
+const FRAME = { x0: -350, y0: 0, x1: W, y1: 900 }
 // Fallback scale for the unfitted DEFAULT path only. A fit supplies its own
 // measured metres-per-pixel per axis (MX/MY below), which is what any distance
 // in this script should be measured with.
@@ -330,7 +340,7 @@ const ll = TF
 // lands every feature at its true bearing.
 const BB = TF
   ? (() => {
-      const c = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => TF.toLL(x, y))
+      const c = [[FRAME.x0, FRAME.y0], [FRAME.x1, FRAME.y0], [FRAME.x0, FRAME.y1], [FRAME.x1, FRAME.y1]].map(([x, y]) => TF.toLL(x, y))
       return {
         S: Math.min(...c.map((p) => p.lat)), N: Math.max(...c.map((p) => p.lat)),
         W: Math.min(...c.map((p) => p.lng)), E: Math.max(...c.map((p) => p.lng)),
@@ -408,9 +418,15 @@ const BUILDINGS = {
   //
   // No fire-drawing letter code exists for it: the Sight and Sound Centre
   // postdates the boards the rest of this file's geometry comes from.
+  //
+  // It is the former Italian Hospital, 40-41 Queen Square: the south side of the
+  // square on the corner of Boswell Street (Historic England list entry 1245486,
+  // 51.5209, -0.1215). It was drawn on the south side of Great Ormond Street at
+  // the foot of Powis Place, with its entrance pin 99 m from the building. See
+  // "THE QUEEN SQUARE BUILDINGS".
   sightAndSound: {
-    name: "Sight and Sound Centre", axis: "ew", levels: [1, 3],
-    rect: { x0: 60, y0: 632, x1: 162, y1: 700 },
+    name: "Sight and Sound Centre", axis: "ns", levels: [1, 3],
+    rect: { x0: -296, y0: 760, x1: -216, y1: 880 },
     cores: [
       { kind: "stairs", name: "Stairs", at: 0.14 },
       { kind: "lift", name: "Lifts", at: 0.34 },
@@ -471,22 +487,71 @@ const BUILDINGS = {
     rect: { x0: 758, y0: 248, x1: 852, y1: 330 },
     cores: [{ kind: "lift", name: "Lifts", at: 0.5 }],
   },
+  // Home of the Paul O'Gorman Patient Hotel, on the south side of Great Ormond
+  // Street at the Queen Square end. It was drawn 74 m further east, opposite the
+  // Children's Cancer Centre site; the street map's patient-hotel marker is the
+  // anchor.
   westonHouse: {
-    name: "Weston House", axis: "ns", levels: [1, 8],
-    rect: { x0: 300, y0: 628, x1: 388, y1: 700 },
+    name: "Weston House", axis: "ew", levels: [1, 8],
+    rect: { x0: -90, y0: 634, x1: 40, y1: 712 },
     cores: [{ kind: "stairs", name: "Stairs", at: 0.8 }],
   },
 }
 
 // Buildings drawn as context only - no internal mapping, one waypoint each on
 // Level 2. Several sit across a public street from the main site.
+//
+// `pin` is where the waypoint goes when it should not be the middle of the
+// drawn outline: the outline is approximate, and the pin is put where the street
+// map marks the building, so the two agree on the screen a visitor looks at.
+//
+// ── THE QUEEN SQUARE BUILDINGS ───────────────────────────────────────────────
+// Four of GOSH's buildings are not on the main site but round the corner on
+// Queen Square, and all four were drawn in the wrong place. The page used to end
+// 25 m west of Powis Place, so they were squeezed onto it, east of where they
+// stand: the Royal London Hospital for Integrated Medicine inside the main block
+// east of Powis Place, and Weston House, Barclay House and the Sight and Sound
+// Centre in a row along the south side of Great Ormond Street. Laid over the street map, Barclay House's pin was 119 m
+// from the building of that name, the RLHIM's 63 m, the patient hotel's 74 m and
+// the Sight and Sound Centre's entrance 99 m.
+//
+// Where they are, and how that is known:
+//
+//   * Royal London Hospital for Integrated Medicine, 60 Great Ormond Street.
+//     North side of the street, on the corner of Queen Square, west of Powis
+//     Place; its 1911 wing faces the square. Street-map marker at
+//     51.521753, -0.121471.
+//   * Weston House (the Paul O'Gorman Patient Hotel). South side of Great
+//     Ormond Street at the Queen Square end. Street-map marker at
+//     51.521448, -0.121178.
+//   * Barclay House, 37 Queen Square (GOSH offices and archives). Behind
+//     Weston House, off Boswell Street. Street-map marker at
+//     51.521236, -0.121234.
+//   * Sight and Sound Centre, 40-41 Queen Square, the former Italian Hospital.
+//     South side of the square on the corner of Boswell Street. Historic
+//     England gives 51.5209, -0.1215, and that agrees with the street map.
+//
+// The street-map positions were read off a screenshot of this map over the
+// Mapbox basemap, which is drawn from OpenStreetMap. The screenshot's scale and
+// orientation came from the pins themselves: Barclay House's and the RLHIM's old
+// pins share a latitude 160 px apart, and that mapping put three other pins
+// within 2 px of where they appear. The same reading puts Great Ormond Street
+// within 3 m of the street drawn here, and Queen Square's east side, which runs
+// on south as Boswell Street, at x ≈ -210 — that is where the street is drawn.
+//
+// scripts/maps/osm-check.mjs makes this check for every venue against
+// OpenStreetMap directly, and will say if any of these is still out.
 const CONTEXT_BUILDINGS = [
-  { id: "school", name: "School", rect: { x0: 56, y0: 214, x1: 144, y1: 300 } },
+  // Off Powis Place on its west side. It used to straddle the street; the
+  // street map's marker for the Children's Hospital School is 18 m north-west of
+  // where it was.
+  { id: "school", name: "School", rect: { x0: 32, y0: 152, x1: 100, y1: 234 } },
   { id: "boiler-house", name: "Boiler House", rect: { x0: 246, y0: 176, x1: 300, y1: 196 } },
   { id: "zayed-centre", name: "The Zayed Centre for Research", rect: { x0: 884, y0: 96, x1: 988, y1: 184 } },
-  { id: "rlhim", name: "Royal London Hospital for Integrated Medicine", rect: { x0: 186, y0: 548, x1: 288, y1: 616 } },
-  { id: "barclay-house", name: "Barclay House", rect: { x0: 398, y0: 628, x1: 470, y1: 700 } },
+  { id: "rlhim", name: "Royal London Hospital for Integrated Medicine", rect: { x0: -196, y0: 440, x1: 20, y1: 600 }, pin: [-40, 517] },
+  { id: "barclay-house", name: "Barclay House", rect: { x0: -196, y0: 716, x1: -30, y1: 780 }, pin: [-89, 747] },
 ]
+const pinOf = (cb) => cb.pin ?? [(cb.rect.x0 + cb.rect.x1) / 2, (cb.rect.y0 + cb.rect.y1) / 2]
 
 // The Children's Cancer Centre construction site along the Great Ormond Street
 // frontage. It stands where the Frontage Building, Paul O'Gorman Building and
@@ -497,10 +562,18 @@ const CONSTRUCTION = { x0: 300, y0: 590, x1: 736, y1: 620 }
 
 const STREETS = [
   { name: "GUILFORD STREET", x0: 120, y0: 56, x1: 1000, y1: 78, label: "h" },
-  { name: "GREAT ORMOND STREET", x0: 60, y0: 604, x1: 900, y1: 624, label: "h" },
+  // Labelled on the stretch by Queen Square: the middle of the street is under
+  // the Children's Cancer Centre hoarding, which hid the name altogether.
+  { name: "GREAT ORMOND STREET", x0: -226, y0: 604, x1: 900, y1: 624, label: "h", labelX: -40 },
   { name: "LAMB'S CONDUIT ST", x0: 856, y0: 78, x1: 878, y1: 624, label: "v" },
   { name: "POWIS PLACE", x0: 104, y0: 176, x1: 124, y1: 616, label: "v" },
-  { name: "BOSWELL ST", x0: 168, y0: 624, x1: 186, y1: 706, label: "v" },
+  // Queen Square's east side and Boswell Street are one straight line through
+  // the Great Ormond Street junction. Boswell Street used to be drawn at x 168-186,
+  // just east of Powis Place: 84 m east of where it runs.
+  { name: "QUEEN SQUARE", x0: -226, y0: 380, x1: -206, y1: 604, label: "v" },
+  { name: "BOSWELL ST", x0: -218, y0: 624, x1: -200, y1: 890, label: "v" },
+  // The south side of the square, in front of the Sight and Sound Centre.
+  { name: "", x0: -350, y0: 721, x1: -218, y1: 739, label: null },
 ]
 
 // ── Per-level programme ──────────────────────────────────────────────────────
@@ -727,8 +800,8 @@ const PROGRAMME = {
     ],
   },
   westonHouse: {
-    2: [["Weston House", "office", "Offices - south of Great Ormond Street"]],
-    3: [["Patient Hotel", "other", "Weston House, Level 3 - patient and family accommodation"]],
+    2: [["Weston House", "office", "The Paul O'Gorman Patient Hotel and offices - south side of Great Ormond Street, at the Queen Square end"]],
+    3: [["Patient Hotel", "other", "The Paul O'Gorman Patient Hotel, Weston House, Level 3 - patient and family accommodation"]],
   },
 }
 
@@ -758,8 +831,11 @@ const SITE_FEATURES = [
   // single block-sized waypoint that used to carry its name, so without this
   // nothing in the venue is called "Sight and Sound Centre" and the search a
   // family actually types finds nothing.
-  { id: "sight-and-sound-entrance", name: "Sight and Sound Centre", type: "exit", x: 162, y: 666,
-    desc: "Boswell Street - entrance to the Sight and Sound Centre, on Level 2 (signed G). Audiology, Ophthalmology, ENT and Speech & Language Therapy are inside" },
+  // 40-41 Queen Square, on the corner of Boswell Street. The door's exact place
+  // was not surveyed: it is put on the Boswell Street face, at the corner with
+  // the square.
+  { id: "sight-and-sound-entrance", name: "Sight and Sound Centre", type: "exit", x: -216, y: 772,
+    desc: "40-41 Queen Square, on the corner of Boswell Street - entrance to the Sight and Sound Centre, on Level 2 (signed G). Audiology, Ophthalmology, ENT and Speech & Language Therapy are inside" },
   { id: "ambulances-only", name: "Ambulance Entrance", type: "exit", x: 316, y: 470,
     desc: "Ambulances only - west side of the site" },
   { id: "southwood-ramp", name: "Ramp to Southwood", type: "other", x: 420, y: 340,
@@ -913,9 +989,10 @@ function linkPath(aKey, bKey, level) {
 // ── Outdoor footpaths (Level 2 only) ─────────────────────────────────────────
 // Several destinations are detached from the main site and are reached along the
 // public pavement, not an internal corridor: the Zayed Centre on Guilford
-// Street, the Sight and Sound Centre on Boswell Street, RLHIM / Weston House /
-// Barclay House across Great Ormond Street, and the School off Powis Place.
-// Without these, routing to them has nothing to follow.
+// Street; the RLHIM, Weston House, Barclay House and the Sight and Sound Centre
+// at the Queen Square end of Great Ormond Street and down Boswell Street; and
+// the School off Powis Place. Without these, routing to them has nothing to
+// follow.
 const OUTDOOR_PATHS = [
   // ONE closed pavement ring around the site. It has to be a single connected
   // loop - four separate street segments leave the corners unjoined, and then a
@@ -923,21 +1000,24 @@ const OUTDOOR_PATHS = [
   { id: "pavement-ring", pts: [
     [114, 82], [300, 82], [452, 82], [524, 82], [596, 82], [760, 82], [866, 82],
     [866, 248], [866, 400], [866, 500], [866, 614],
-    [736, 614], [560, 614], [434, 614], [344, 614], [237, 614], [177, 614], [114, 614],
+    [736, 614], [560, 614], [114, 614],
     // Nodes on the west side line up with the spurs that leave it, so those
     // spurs stitch onto the ring rather than dangling 8 m short of it.
-    [114, 566], [114, 520], [114, 470], [114, 400], [114, 257], [114, 180], [114, 82],
+    [114, 566], [114, 520], [114, 470], [114, 400], [114, 193], [114, 180], [114, 82],
   ] },
   // Guilford Street continues east past Lamb's Conduit to the Zayed Centre.
   { id: "guilford-east", pts: [[866, 82], [936, 82]] },
-  { id: "boswell-pavement", pts: [[177, 614], [177, 660], [177, 666]] },
+  // Great Ormond Street continues west past Powis Place to Queen Square, and
+  // Boswell Street runs south from there. Nodes sit where the spurs leave.
+  { id: "great-ormond-west", pts: [[114, 614], [-25, 614], [-40, 614], [-209, 614]] },
+  { id: "boswell-pavement", pts: [[-209, 614], [-209, 747], [-209, 772]] },
   // Spurs from the pavement to each detached entrance
   { id: "spur-zayed", pts: [[936, 82], [936, 140]] },
-  { id: "spur-sight-and-sound", pts: [[177, 666], [111, 666]] },
-  { id: "spur-weston-house", pts: [[344, 614], [344, 664]] },
-  { id: "spur-barclay-house", pts: [[434, 614], [434, 664]] },
-  { id: "spur-rlhim", pts: [[237, 614], [237, 582]] },
-  { id: "spur-school", pts: [[114, 257], [100, 257]] },
+  { id: "spur-sight-and-sound", pts: [[-209, 772], [-216, 772], [-256, 772]] },
+  { id: "spur-weston-house", pts: [[-25, 614], [-25, 673]] },
+  { id: "spur-barclay-house", pts: [[-209, 747], [-89, 747]] },
+  { id: "spur-rlhim", pts: [[-40, 614], [-40, 517]] },
+  { id: "spur-school", pts: [[114, 193], [66, 193]] },
   { id: "spur-ambulances", pts: [[114, 470], [316, 470]] },
   { id: "spur-vcb-car-park", pts: [[114, 566], [340, 566]] },
   // Off the Lamb's Conduit Street pavement into the Octav Botnar Wing.
@@ -1032,11 +1112,14 @@ function buildSvg(level) {
   const lays = Object.fromEntries(keys.map((k) => [k, layout(k, level)]))
 
   let s = `  <rect width='${W}' height='${H}' fill='${PAGE}'/>\n`
+  // The Queen Square end, west and south of the page (see FRAME).
+  s += `  <rect x='${FRAME.x0}' y='372' width='${60 - FRAME.x0}' height='${FRAME.y1 - 372}' fill='${PAGE}'/>\n`
 
   // Streets
   for (const st of STREETS) {
     s += `  <rect x='${st.x0}' y='${st.y0}' width='${st.x1 - st.x0}' height='${st.y1 - st.y0}' fill='${STREET}'/>\n`
-    const cx = (st.x0 + st.x1) / 2, cy = (st.y0 + st.y1) / 2
+    const cx = st.labelX ?? (st.x0 + st.x1) / 2, cy = (st.y0 + st.y1) / 2
+    if (!st.label) continue
     if (st.label === "h") {
       s += `  <text x='${cx}' y='${cy + 4}' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='10' font-style='italic' fill='#94A3B8' letter-spacing='2'>${esc(st.name)}</text>\n`
     } else {
@@ -1114,11 +1197,13 @@ function buildSvg(level) {
   s += `    <polygon points='956,647 951,663 956,659 961,663' fill='#DC2626'/>\n`
   s += `    <text x='956' y='673' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' font-weight='bold' fill='#334155'>N</text>\n  </g>\n`
 
-  // Scale bar: 111 px ~ 20 m at 0.18 m/px
-  s += `  <g>\n    <line x1='700' y1='676' x2='811' y2='676' stroke='#475569' stroke-width='2'/>\n`
+  // Scale bar, along drawing-x. It was a fixed 111 px, which is 20 m at the
+  // DEFAULT path's 0.18 m/px and 24 m under the fit's measured scale.
+  const bar = +(20 / MX).toFixed(1), barEnd = +(700 + bar).toFixed(1), barMid = +(700 + bar / 2).toFixed(1)
+  s += `  <g>\n    <line x1='700' y1='676' x2='${barEnd}' y2='676' stroke='#475569' stroke-width='2'/>\n`
   s += `    <line x1='700' y1='670' x2='700' y2='682' stroke='#475569' stroke-width='2'/>\n`
-  s += `    <line x1='811' y1='670' x2='811' y2='682' stroke='#475569' stroke-width='2'/>\n`
-  s += `    <text x='755' y='668' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#475569'>20 m</text>\n  </g>\n`
+  s += `    <line x1='${barEnd}' y1='670' x2='${barEnd}' y2='682' stroke='#475569' stroke-width='2'/>\n`
+  s += `    <text x='${barMid}' y='668' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#475569'>20 m</text>\n  </g>\n`
 
   return frameSvg(s)
 }
@@ -1169,12 +1254,8 @@ function waypointsFor(level) {
   if (level === 2) {
     for (const f of SITE_FEATURES) out.push({ id: f.id, name: f.name, type: f.type, x: f.x, y: f.y, floor: idx, desc: f.desc })
     for (const cb of CONTEXT_BUILDINGS) {
-      const r = cb.rect
-      out.push({
-        id: cb.id, name: cb.name, type: "other",
-        x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, floor: idx,
-        desc: CONTEXT_DESC[cb.id],
-      })
+      const [x, y] = pinOf(cb)
+      out.push({ id: cb.id, name: cb.name, type: "other", x, y, floor: idx, desc: CONTEXT_DESC[cb.id] })
     }
   }
   return out
@@ -1184,15 +1265,14 @@ function waypointsFor(level) {
 const COMMON_NAMES = new Set(["Speech & Language Therapy"])
 
 const CONTEXT_DESC = {
-  "school": "The hospital school - west of the Southwood Building",
+  "school": "The Children's Hospital School - off Powis Place, west of the Southwood Building",
   "boiler-house": "GOSH Estates boiler house",
   // The trust and Google both label this door "Entrance F". Someone told to go
   // to Entrance F has nothing else to search for, so the letter belongs in the
   // text the search index sees.
   "zayed-centre": "Zayed Centre for Research into Rare Disease in Children (Entrance F) - on Guilford Street, east of Guilford Place",
-  "rlhim": "Hippo, Rabbit & Zebra Outpatients - entrance on Great Ormond Street",
-  "barclay-house": "Offices - south of Great Ormond Street",
-  "sight-and-sound": "GOSH Sight and Sound Centre - entrance on Boswell Street",
+  "rlhim": "60 Great Ormond Street, on the corner of Queen Square - Hippo, Rabbit & Zebra Outpatients, entrance on Great Ormond Street",
+  "barclay-house": "37 Queen Square - GOSH offices and archives, on Boswell Street just south of Great Ormond Street",
 }
 
 function typeFor(r) {
@@ -1291,6 +1371,7 @@ export const GOSH_VENUE: Venue = {
   defaultZoom: 18,
   visibility: "public",
   verified: true,
+  country: "GB",
   accessibility: {
     stepFreeRoute: true,
     accessibleToilets: true,

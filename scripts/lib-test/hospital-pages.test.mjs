@@ -73,6 +73,13 @@ group("where the hospital is")
   const own = H.hospitalAddress(fake({ subtitle: "Own NHS Trust", address: ["2 Low Road", "Villeham"], postcode: "ZZ9 9ZZ" }))
   check("a venue's own address fields win", own.trust === "Own NHS Trust" && own.line === "2 Low Road, Villeham, ZZ9 9ZZ" && own.postcode === "ZZ9 9ZZ")
   check("no subtitle, no address", H.hospitalAddress(fake({ subtitle: undefined })).line === undefined)
+  const jh = H.hospitalAddress(venue("johns-hopkins-hospital"))
+  check("a US address: street, city, state and ZIP", jh.trust === "Johns Hopkins Medicine" && jh.street === "1800 Orleans Street" && jh.locality === "Baltimore" && jh.region === "MD" && jh.postcode === "21287")
+  const zip4 = H.hospitalAddress(fake({ country: "US", subtitle: "Health · 1 Main St, Springfield, IL 62701-1234" }))
+  check("a ZIP+4", zip4.postcode === "62701-1234" && zip4.region === "IL" && zip4.locality === "Springfield")
+  check("a UK address is never read as a US one", H.hospitalAddress(fake({ subtitle: "Trust · 1 High Street, Townton AB1 2CD" })).region === undefined)
+  const node = S.hospitalNode(BASE, page("johns-hopkins-hospital"))
+  check("its structured data says so", node.address?.addressRegion === "MD" && node.address?.postalCode === "21287" && node.address?.addressCountry === "US")
 }
 
 group("what each place is said to be, and where")

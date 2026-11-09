@@ -376,6 +376,72 @@ with size as a tie-break where a sheet carries both. Font size alone was tried
 first and fails: a sheet drawn with large labels has a large median, and its
 genuine rose falls below any sensible ratio.
 
+**a1. Named places, against OpenStreetMap.** A pin is also half a control
+point. A venue's pin called "Barclay House" and OpenStreetMap's building called
+Barclay House are the same place, and the street map under the venue is drawn
+from OpenStreetMap, so where they disagree a visitor sees it: the pin on one
+block, the building's label on another.
+
+`npm run maps:osm` (`scripts/maps/osm-check.mjs`, logic in
+`scripts/maps/lib/osm-match.mjs`) makes that comparison for every venue. It
+fetches the named buildings, amenities and entrances round each plan from
+Overpass and matches them to pins by name:
+
+- **Names** match whole, not word by word. Every word of the pin's name must
+  be in the feature's: "The Zayed Centre for Research" matches "Zayed Centre for
+  Research into Rare Disease in Children". Matching on single words paired
+  "Women's Patient Car Park" with Birmingham Women's Hospital, which is why it
+  doesn't. A name made only of words every hospital has, such as "Main
+  Entrance", "Pharmacy" or "A&E", is never matched. Lifts, stairs and toilets
+  are skipped.
+- **The nearest namesake wins,** within 300 m. Further than that, a match is
+  more often another hospital's "Emergency Department" than a pin misplaced by
+  that much. The exception is an identical name of two words or more, such as
+  "Chelsea Wing", which may be as far off as the plan itself reaches.
+  Chelsea and Westminster's sheet covers about three times the ground, which
+  puts its wings' pins 380 to 450 m from the wings.
+- **Distance** is to the feature's outline, not its middle. A pin anywhere
+  inside the right building is right, and one more than 25 m outside it is
+  flagged.
+- **Whole plan or single pins.** With three or more matches, the check asks
+  how many pins sit on their feature as placed, and how many would after the
+  best shift, turn and scale. A transform that puts clearly more pins on their
+  features means the plan is misplaced (`plan-off`), and that transform is the
+  correction, with a scale anywhere from a quarter to four times. If the
+  current placement does as well, the pins that are out are wrong one by one
+  (`pins-off`). The transform is found robustly: each pair
+  of matches proposes one, and the proposal most other matches agree with
+  wins. One wrong match, such as a pin named after a station some site maps
+  label, can't drag it.
+
+It asks Overpass only for features whose names share a word with one of the
+venue's pins. Asking for every named building round a central-London hospital
+was what the servers kept refusing.
+
+Overpass is not reachable from a sandbox, so `.github/workflows/osm-check.yml`
+runs it. A push that changes a venue checks the venues and commits
+`data/osm-check.json` to the branch; a monthly run on main opens a pull request.
+The report keeps the outline of every matched feature, so after an edit
+`node scripts/maps/osm-check.mjs --offline --venue <slug>` re-checks a venue
+with no network.
+
+GOSH is why it exists. The main site's placement was right to within 2 m, but
+four of its buildings were drawn in the wrong place. They are on Queen Square,
+and the page ended 25 m west of Powis Place, so they had been squeezed onto it,
+east of where they stand. Their pins sat well away from the buildings the street
+map labels:
+
+| | pin was out by |
+| --- | ---: |
+| Barclay House | 119 m |
+| the Sight and Sound Centre's entrance | 99 m |
+| Weston House, the patient hotel | 74 m |
+| the Royal London Hospital for Integrated Medicine | 63 m |
+
+Every audit before this one compared the venue with itself, and a pin and its
+drawing always agree. `scripts/maps/test/osm-match.test.mjs` keeps the case:
+the old pins must be flagged and the corrected venue must not be.
+
 **a. Automatic, against the OSM footprints.** This is image registration, and it
 is a solved problem. Render the sheet's `planRegion()` masses to a binary mask
 and the ODS code's footprints to another at the same resolution, then recover the
@@ -511,6 +577,8 @@ node scripts/maps/audit-placement.mjs --venue <slug>   # one venue
 node scripts/maps/audit-placement.mjs --json           # for diffing runs
 npm run nhs:osm                                        # fetch footprints first
                                                        # for the ground-truth columns
+npm run maps:osm                                       # pins against OpenStreetMap (needs Overpass)
+node scripts/maps/osm-check.mjs --offline              # the same, from data/osm-check.json
 ```
 
 The geometry it relies on is unit-tested against synthetic shapes whose answer is
