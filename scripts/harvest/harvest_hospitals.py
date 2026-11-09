@@ -22,10 +22,18 @@ Run from the wayfinder folder. Choose where the hospital list comes from:
     python scripts/harvest/harvest_hospitals.py --countries US,CA --limit 5
     python scripts/harvest/harvest_hospitals.py --countries US,CA
 
-Every row found is appended to harvest_output.csv (unless --dry-run). With
-DATABASE_URL set, rows also go into public.wf_place_imports, which the script
-creates if it is missing. Finished trusts are listed in harvest_done.txt and
-skipped next time; failures go to harvest_errors.txt.
+One search per hospital finds two things at once:
+  * its published MAP documents (floor plans, site maps, campus maps) with
+    their web addresses  -> harvest_maps.csv
+  * places that say WHERE they are (a floor, a building or a location note);
+    services with no location are dropped  -> harvest_output.csv
+Add --maps-only to look for the map documents alone (cheapest).
+
+Keeping the OpenAI bill small: each search is capped (3 web lookups, low search
+context, low reasoning, short answer), and the run stops by itself once it has
+used --max-tokens tokens (default 400000). Finished hospitals are listed in
+harvest_done.txt and skipped next time; failures go to harvest_errors.txt.
+With DATABASE_URL set, places also go into public.wf_place_imports.
 """
 
 from __future__ import annotations
@@ -80,12 +88,28 @@ create unique index if not exists wf_place_imports_dedupe_idx
   on public.wf_place_imports (hospital, lower(name), coalesce(floor_text, ''));
 """
 
+MAP_KINDS = ["floor_plan", "site_map", "directions_map", "other"]
+MAP_COLUMNS = ["country", "hospital", "city", "kind", "title", "url"]
+MAPS_CSV = Path("harvest_maps.csv")
 NULLABLE = {"type": ["string", "null"]}
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["places"],
+    "required": ["maps", "places"],
     "properties": {
+        "maps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["title", "kind", "url"],
+                "properties": {
+                    "title": {"type": "string"},
+                    "kind": {"type": "string", "enum": MAP_KINDS},
+                    "url": {"type": "string"},
+                },
+            },
+        },
         "places": {
             "type": "array",
             "items": {
@@ -108,35 +132,36 @@ SCHEMA = {
     },
 }
 
-PROMPT = """You are collecting indoor locations for a hospital wayfinding app.
-
+PROMPT = """Hospital wayfinding research. Use ONLY the hospital's own website.
 Organisation: {name}
-Official website: {website}
+Website: {website}
 {known}
-Search ONLY this organisation's own website. Find every ward, clinic,
-department and visitor facility (reception, pharmacy, cafe/restaurant,
-toilets, main entrances, lifts) at each of its hospitals.
+Return JSON with two lists. Search at most 3 times, then answer. Empty lists are fine.
 
-For each place return:
-- hospital: which hospital site it is at, as the website names it
-- city: the town or city, or null
-- name: the place's name as the website gives it
-- type: ward, department (use this for clinics and services too), lift,
-  stairs, toilet, exit (entrances and exits), reception, canteen (cafes and
-  restaurants), pharmacy, or other
-- building: the building, wing or block, ONLY if the page states it, else null
-- floor_text: the floor or level exactly as the page states it (e.g. "Level 2",
-  "Ground floor"), ONLY if stated, else null. Never guess.
-- notes: a few words of location detail from the page (e.g. "next to main
-  reception"), or null. No medical information, no copied paragraphs.
-- source_url: the exact page on the organisation's website that states it
+maps: published map documents (PDF, image or page): floor plans, site/campus
+maps, "find your way" maps. title as the site names it; kind = floor_plan,
+site_map, directions_map or other; url = the exact link to the document.
 
-Do NOT list whole hospitals, sites or buildings as places (put the building in
-the building field instead). Do NOT list generic lifts, stairs or toilets that
-a map key shows without saying where they are: only list them when the page
-gives a building or floor.
-Leave out anything you cannot point to on the organisation's own website.
-Return an empty list if you find nothing."""
+places: wards, clinics, departments, entrances, reception, pharmacy, cafes,
+toilets, lifts, ONLY when the page says WHERE: a floor/level, a building/wing
+or a short location note. Skip any service with no location, and skip whole
+hospitals or buildings as places.
+- hospital: the hospital site as the website names it; city or null
+- name: as the website gives it
+- type: ward, department (clinics and services too), lift, stairs, toilet,
+  exit (entrances), reception, canteen, pharmacy, other
+- building, floor_text: exactly as the page states, else null. Never guess.
+- notes: only physical location detail ("next to main reception"), else null
+- source_url: the exact page stating it"""
+
+MAPS_ONLY = """Hospital wayfinding research. Use ONLY the hospital's own website.
+Organisation: {name}
+Website: {website}
+{known}
+Find its published map documents (PDF, image or page): floor plans, site/campus
+maps, "find your way" maps. Search at most 2 times, then answer. Put them in
+"maps" (title as the site names it; kind = floor_plan, site_map, directions_map
+or other; url = the exact link). Leave "places" empty. An empty list is fine."""
 
 
 def die(msg: str) -> None:
@@ -285,16 +310,48 @@ def on_domain(url: str, domains: list[str]) -> bool:
     return any(h == d or h.endswith("." + d) for d in domains)
 
 
-def ask(client, model: str, trust: dict) -> tuple[list[dict], dict]:
-    resp = client.responses.create(
+def ask(client, model: str, trust: dict, maps_only: bool) -> tuple[list[dict], list[dict], dict]:
+    template = MAPS_ONLY if maps_only else PROMPT
+    kwargs = dict(
         model=model,
-        tools=[{"type": "web_search", "filters": {"allowed_domains": trust["domains"]}}],
-        input=PROMPT.format(name=trust["name"], website=trust["website"], known=known_line(trust)),
-        text={"format": {"type": "json_schema", "name": "places", "schema": SCHEMA, "strict": True}},
+        tools=[{"type": "web_search", "filters": {"allowed_domains": trust["domains"]},
+                "search_context_size": "low"}],
+        input=template.format(name=trust["name"], website=trust["website"], known=known_line(trust)),
+        text={"format": {"type": "json_schema", "name": "harvest", "schema": SCHEMA, "strict": True}},
+        max_tool_calls=2 if maps_only else 3,
+        max_output_tokens=1200 if maps_only else 3000,
+        reasoning={"effort": "low"},
     )
+    # Cost limits are optional extras: if this model rejects one, drop it and go on.
+    for extra in ("reasoning", "search_context_size", "max_tool_calls", None):
+        try:
+            resp = client.responses.create(**kwargs)
+            break
+        except Exception as e:
+            msg = str(e).lower()
+            if extra is None or not ("unsupported" in msg or "unknown" in msg or "invalid" in msg or "not supported" in msg):
+                raise
+            if extra == "search_context_size":
+                kwargs["tools"][0].pop("search_context_size", None)
+            else:
+                kwargs.pop(extra, None)
     usage = getattr(resp, "usage", None)
     tokens = {"in": getattr(usage, "input_tokens", 0) or 0, "out": getattr(usage, "output_tokens", 0) or 0}
-    return json.loads(resp.output_text).get("places", []), tokens
+    data = json.loads(resp.output_text)
+    return data.get("maps", []), data.get("places", []), tokens
+
+
+def clean_maps(maps: list[dict], trust: dict) -> list[dict]:
+    rows, seen = [], set()
+    for m in maps:
+        url = (m.get("url") or "").strip()
+        if not url or url in seen or not on_domain(url, trust["domains"]):
+            continue
+        seen.add(url)
+        rows.append({"country": trust["country"], "hospital": trust["name"], "city": trust["city"],
+                     "kind": m.get("kind") if m.get("kind") in MAP_KINDS else "other",
+                     "title": (m.get("title") or "").strip()[:200], "url": url})
+    return rows
 
 
 def clean(places: list[dict], trust: dict) -> list[dict]:
@@ -307,7 +364,9 @@ def clean(places: list[dict], trust: dict) -> list[dict]:
         hospital = (p.get("hospital") or trust["name"]).strip()
         floor_text = (p.get("floor_text") or "").strip() or None
         building = (p.get("building") or "").strip() or None
-        if p.get("type") in ("lift", "stairs", "toilet") and not floor_text and not building:
+        notes = (p.get("notes") or "").strip() or None
+        # keep only places that say where they are
+        if not (floor_text or building or notes):
             continue
         if name.lower() == hospital.lower():
             continue
@@ -322,7 +381,7 @@ def clean(places: list[dict], trust: dict) -> list[dict]:
             "type": p.get("type") if p.get("type") in PLACE_TYPES else "other",
             "building": building,
             "floor_text": floor_text, "floor": parse_floor(floor_text),
-            "notes": (p.get("notes") or "").strip() or None, "source_url": url,
+            "notes": notes, "source_url": url,
         })
     return rows
 
@@ -331,6 +390,15 @@ def save_csv(rows: list[dict]) -> None:
     new = not OUTPUT_CSV.exists()
     with OUTPUT_CSV.open("a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS)
+        if new:
+            w.writeheader()
+        w.writerows(rows)
+
+
+def save_maps(rows: list[dict]) -> None:
+    new = not MAPS_CSV.exists()
+    with MAPS_CSV.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=MAP_COLUMNS)
         if new:
             w.writeheader()
         w.writerows(rows)
@@ -354,6 +422,9 @@ def main() -> None:
     ap.add_argument("--nhs", action="store_true", help="use the NHS trust list")
     ap.add_argument("--csv", help="read hospital,city,country,website from this CSV instead")
     ap.add_argument("--model", help="OpenAI model id (or set OPENAI_MODEL in .env)")
+    ap.add_argument("--maps-only", action="store_true", help="only look for map documents (cheapest)")
+    ap.add_argument("--max-tokens", type=int, default=400000,
+                    help="stop after about this many tokens in total (default 400000)")
     ap.add_argument("--dry-run", action="store_true", help="print results, save nothing")
     args = ap.parse_args()
 
@@ -383,11 +454,13 @@ def main() -> None:
         trusts = [t for t in trusts if args.only.lower() in (t["key"].lower(), t["name"].lower())]
         if not trusts:
             die(f"nothing matches --only {args.only}")
+    suffix = ":maps" if args.maps_only else ":full"
     done = set(DONE_FILE.read_text(encoding="utf-8").split("\n")) if DONE_FILE.exists() and not args.dry_run else set()
-    todo = [t for t in trusts if t["key"] not in done]
+    todo = [t for t in trusts if t["key"] + suffix not in done]
     if args.limit:
         todo = todo[:args.limit]
-    print(f"{len(todo)} to do ({len(trusts) - len([t for t in trusts if t['key'] not in done])} already done). Model: {model}")
+    print(f"{len(todo)} to do ({len(trusts) - len([t for t in trusts if t['key'] + suffix not in done])} already done). "
+          f"Model: {model}. Stops after about {args.max_tokens} tokens.")
 
     conn = None
     db_url = os.environ.get("DATABASE_URL", "").strip().strip("'\"")
@@ -404,13 +477,17 @@ def main() -> None:
         print("No DATABASE_URL: saving to harvest_output.csv only")
 
     client = OpenAI()
-    total_rows, tok_in, tok_out = 0, 0, 0
+    total_rows, total_maps, tok_in, tok_out = 0, 0, 0, 0
     for i, trust in enumerate(todo, 1):
+        if tok_in + tok_out >= args.max_tokens:
+            print(f"\nToken limit reached ({tok_in + tok_out}). Stopping. Run again to continue, "
+                  "or raise --max-tokens.")
+            break
         print(f"[{i}/{len(todo)}] {trust['name']} ({', '.join(trust['domains'])}) ... ", end="", flush=True)
         last_err = None
         for attempt in range(3):
             try:
-                places, tokens = ask(client, model, trust)
+                maps, places, tokens = ask(client, model, trust, args.maps_only)
                 break
             except Exception as e:  # network, rate limit, bad JSON
                 last_err = e
@@ -424,22 +501,30 @@ def main() -> None:
         tok_in += tokens["in"]
         tok_out += tokens["out"]
         rows = clean(places, trust)
-        dropped = len(places) - len(rows)
-        print(f"{len(rows)} places" + (f" ({dropped} dropped: off-site or duplicate)" if dropped else ""))
+        map_rows = clean_maps(maps, trust)
+        print(f"{len(map_rows)} maps, {len(rows)} located places "
+              f"({len(places) - len(rows)} dropped: no location, off-site or duplicate)")
         if args.dry_run:
-            print(json.dumps(rows, indent=2, ensure_ascii=False))
+            for m in map_rows:
+                print(f"    MAP  [{m['kind']}] {m['title']}  {m['url']}")
+            for r in rows:
+                where = ", ".join(x for x in (r["building"], r["floor_text"], r["notes"]) if x)
+                print(f"    {r['type']:<10} {r['name']}  |  {where}  |  {r['source_url']}")
             continue
+        if map_rows:
+            save_maps(map_rows)
         if rows:
             save_csv(rows)
             if conn:
                 save_db(conn, rows)
         with DONE_FILE.open("a", encoding="utf-8") as f:
-            f.write(trust["key"] + "\n")
+            f.write(trust["key"] + suffix + "\n")
         total_rows += len(rows)
+        total_maps += len(map_rows)
 
     if conn:
         conn.close()
-    print(f"\nDone. {total_rows} places saved. Tokens used: {tok_in} in, {tok_out} out "
+    print(f"\nDone. {total_maps} maps and {total_rows} places saved. Tokens used: {tok_in} in, {tok_out} out "
           f"(web searches are billed on top; check the OpenAI usage page).")
 
 
