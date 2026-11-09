@@ -13,7 +13,7 @@ Make a file called .env in the wayfinder folder:
     DATABASE_URL=postgresql://...      # optional; without it, results go to the CSV only
 
 Run from the wayfinder folder. Choose where the hospital list comes from:
-    --countries US,CA   hospitals + websites from data/world/hospitals/<CC>.json
+    --countries US,CA   (add --per-hospital: one search each, finds more) hospitals + websites from data/world/hospitals/<CC>.json
                         (made by: node scripts/world/fetch-hospitals.mjs --countries US,CA)
     --nhs               NHS trusts (data/trust-websites.json)
     --csv FILE          your own CSV: hospital,city,country,website
@@ -190,7 +190,7 @@ def site_domain(url: str) -> str:
     return ".".join(parts[-keep:])
 
 
-def load_world(codes: list[str]) -> list[dict]:
+def load_world(codes: list[str], per_hospital: bool = False) -> list[dict]:
     """Group the OpenStreetMap hospitals that record a website by that site, so a
     health system running 30 hospitals on one website is searched once. Biggest
     systems first: most places per search."""
@@ -212,17 +212,34 @@ def load_world(codes: list[str]) -> list[dict]:
                 groups.setdefault(d, []).append(r)
         if rows and not groups:
             die(f"{f.name} records no websites. Refresh it:  node scripts/world/fetch-hospitals.mjs --countries {code}")
+        if per_hospital:
+            # one job per hospital, interleaved across websites so a small test
+            # touches many systems instead of one
+            queues = [[(d, h) for h in hs] for d, hs in groups.items()]
+            while any(queues):
+                for q in queues:
+                    if q:
+                        d, h = q.pop(0)
+                        city = h.get("city") or ""
+                        out.append({"key": f"{code}|{h['id']}", "ods_code": None, "name": h["name"],
+                                    "country": code, "website": h["website"], "domains": [d],
+                                    "city": city or None, "focus": f"{h['name']}{', ' + city if city else ''}"})
+            continue
         for d, hs in groups.items():
             ops = [h["operator"] for h in hs if h.get("operator")]
             label = max(set(ops), key=ops.count) if ops else (hs[0]["name"] if len(hs) == 1 else d)
             out.append({"key": f"{code}|{d}", "ods_code": None, "name": label, "country": code,
                         "website": hs[0]["website"], "domains": [d], "city": hs[0].get("city"),
                         "known": [h["name"] for h in hs]})
-    out.sort(key=lambda t: -len(t["known"]))
+    if not per_hospital:
+        out.sort(key=lambda t: -len(t["known"]))
     return out
 
 
 def known_line(trust: dict) -> str:
+    if trust.get("focus"):
+        return (f"Search for this ONE hospital only: {trust['focus']}. Ignore other hospitals "
+                "on the website.\n")
     known = trust.get("known") or []
     if not known:
         return ""
@@ -332,6 +349,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, help="only this many trusts")
     ap.add_argument("--only", help="only this ODS code (or CSV hospital name)")
     ap.add_argument("--countries", help="e.g. US,CA: use the hospitals in data/world/hospitals/")
+    ap.add_argument("--per-hospital", action="store_true",
+                    help="with --countries: one search per hospital (finds more, costs more)")
     ap.add_argument("--nhs", action="store_true", help="use the NHS trust list")
     ap.add_argument("--csv", help="read hospital,city,country,website from this CSV instead")
     ap.add_argument("--model", help="OpenAI model id (or set OPENAI_MODEL in .env)")
@@ -355,7 +374,7 @@ def main() -> None:
     if args.csv:
         trusts = load_csv(args.csv)
     elif args.countries:
-        trusts = load_world([c.strip().upper() for c in args.countries.split(",") if c.strip()])
+        trusts = load_world([c.strip().upper() for c in args.countries.split(",") if c.strip()], args.per_hospital)
     elif args.nhs:
         trusts = load_trusts()
     else:
