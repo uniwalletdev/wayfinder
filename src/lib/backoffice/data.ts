@@ -1,3 +1,4 @@
+import { aiSummary, type AiSummary } from "../ai-counts"
 import "server-only"
 import { isDatabaseConfigured, query } from "../db"
 import { MAPPED_VENUE_SUMMARIES } from "../venues/catalog-data"
@@ -53,6 +54,8 @@ export interface Overview {
   inbox: { reports: number; messages: number }
   // Faces tapped on "Feedback" in the last 30 days.
   ratings: { lost: number; tricky: number; good: number; loved: number }
+  // Visits from AI assistants and the questions Findway answered for them, 30 days.
+  ai: AiSummary
   signals: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff: number
   world: { countries: number; hospitals: number; siteMaps: number; indoorMaps: number; lastPublished: string | null } | null
@@ -61,7 +64,7 @@ export interface Overview {
 }
 
 export async function overview(): Promise<Overview> {
-  const [v, s, n, m, recent, top, inbox, ratings] = await Promise.all([
+  const [v, s, n, m, recent, top, inbox, ratings, ai] = await Promise.all([
     query<{ total: number; public: number; unlisted: number; private: number; verified: number; new_week: number }>(
       `select count(*)::int as total,
               count(*) filter (where visibility = 'public')::int as public,
@@ -101,6 +104,7 @@ export async function overview(): Promise<Overview> {
               count(*) filter (where message = 'good')::int as good, count(*) filter (where message = 'loved')::int as loved
          from public.feedback where topic = 'rating' and created_at > now() - interval '30 days'`
     ),
+    aiSummary(30),
   ])
   let world: Overview["world"] = null
   if (await tableExists("world_countries")) {
@@ -122,6 +126,7 @@ export async function overview(): Promise<Overview> {
     searches: { openGroups: s.rows[0].open_groups, lastWeek: s.rows[0].last_week },
     inbox: inbox.rows[0] ?? { reports: 0, messages: 0 },
     ratings: ratings.rows[0] ?? { lost: 0, tricky: 0, good: 0, loved: 0 },
+    ai,
     signals: { lastWeek: n.rows[0].week, lastMonth: n.rows[0].month, devicesLastMonth: n.rows[0].devices },
     staff: m.rows[0].n,
     world,

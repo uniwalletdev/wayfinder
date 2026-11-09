@@ -1,3 +1,4 @@
+import { tagLinks, type Assistant } from "../ai-visits"
 import type { Venue } from "../types"
 import {
   findHospitals,
@@ -188,6 +189,9 @@ export const ERRORS = {
 export interface Context {
   venues: Venue[]
   base: URL
+  // The assistant asking, when known: its links carry via=<assistant> so a
+  // visit from them is counted for it (src/lib/ai-visits.ts).
+  assistant?: Assistant
 }
 
 const ok = (id: Id, result: unknown): RpcResponse => ({ jsonrpc: "2.0", id, result })
@@ -209,6 +213,11 @@ function stringArg(args: Record<string, unknown>, key: string, required: boolean
 }
 
 export function callTool(name: string, rawArgs: unknown, ctx: Context): { result: unknown } | { error: RpcError } {
+  const r = answerTool(name, rawArgs, ctx)
+  return ctx.assistant && "result" in r ? { result: tagLinks(r.result, ctx.base.origin, ctx.assistant) } : r
+}
+
+function answerTool(name: string, rawArgs: unknown, ctx: Context): { result: unknown } | { error: RpcError } {
   const args = isObject(rawArgs) ? rawArgs : {}
   const bad = (e: Error) => ({ result: text(`Invalid arguments: ${e.message}.`, { error: e.message }, true) })
   switch (name) {

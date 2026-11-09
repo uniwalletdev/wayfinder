@@ -192,6 +192,24 @@ jobs:
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
+      # Every Capacitor plugin depends on capacitor-swift-pm, and Swift Package
+      # Manager can download its two xcframeworks twice at once and fail on
+      # its own copy ("…xcframework.zip already exists in file system").
+      # Resolve once, retrying (a retry finds the files already there), into
+      # one folder that every build below reuses.
+      - name: Resolve Swift packages
+        run: |
+          for attempt in 1 2 3 4; do
+            if xcodebuild -resolvePackageDependencies \
+                 -project ios/App/App.xcodeproj -scheme App \
+                 -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"; then
+              exit 0
+            fi
+            echo "Package resolution failed (attempt $attempt); trying again."
+            sleep 5
+          done
+          exit 1
+
       # A simulator build needs no signing, so it proves the project compiles
       # on every change and gives reviewers something to run.
       - name: Build for the iOS Simulator
@@ -203,6 +221,8 @@ jobs:
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
             CODE_SIGNING_ALLOWED=NO \
             build
           cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator"
@@ -243,11 +263,27 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/Findway.xcarchive" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             archive
+
+      # The unsigned archive carries no entitlements, and the export signs
+      # with the entitlements it finds on the app. An ad-hoc signature with
+      # App.entitlements gives it Universal Links (applinks:findway.ai) to
+      # carry over; the export then replaces this signature with Apple's.
+      - name: Give the archive its entitlements
+        if: env.HAS_SIGNING == 'true'
+        # A release without Universal Links beats no release.
+        continue-on-error: true
+        run: |
+          app="$RUNNER_TEMP/Findway.xcarchive/Products/Applications/App.app"
+          codesign --force --deep --sign - "$app"
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$app"
+          codesign -d --entitlements :- "$app" | grep -A3 associated-domains
 
       - name: Export the signed .ipa
         if: env.HAS_SIGNING == 'true'
@@ -279,6 +315,20 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           cp "$RUNNER_TEMP"/export/*.ipa "$GITHUB_WORKSPACE/findway-ios-release.ipa"
+
+      # Universal Links work only if the store build is signed with
+      # applinks:findway.ai. Say so plainly if it is not, without failing the
+      # release over it.
+      - name: Check the .ipa opens findway.ai links
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa" && cd "$RUNNER_TEMP/ipa"
+          unzip -q "$GITHUB_WORKSPACE/findway-ios-release.ipa"
+          if codesign -d --entitlements :- Payload/App.app 2>/dev/null | grep -q "applinks:findway.ai"; then
+            echo "Universal Links: signed with applinks:findway.ai"
+          else
+            echo "::warning::The iOS build is not signed with applinks:findway.ai, so findway.ai links will open the website, not the app. Turn on Associated Domains for ai.findway.app at developer.apple.com (Identifiers)."
+          fi
 
       - uses: actions/upload-artifact@v4
         if: env.HAS_SIGNING == 'true'

@@ -23,6 +23,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- App Links: findway.ai/navigate links (from ChatGPT, Claude, QR
+                 codes, messages) open here when the website's
+                 /.well-known/assetlinks.json lists this app's signing key.
+                 See src/lib/app-links.ts. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="findway.ai" />
+                <data android:host="www.findway.ai" />
+                <data android:path="/navigate" />
+                <data android:pathPrefix="/navigate/" />
+            </intent-filter>
+
         </activity>
 
         <provider
