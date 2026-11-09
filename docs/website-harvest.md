@@ -59,9 +59,16 @@ create unique index if not exists wf_place_imports_dedupe_idx
 The unique index stops a rerun from inserting the same place twice; the script
 should insert with `on conflict do nothing`.
 
-## Step 2: get the script from ChatGPT
+## Step 2: the script
 
-Paste this into ChatGPT as one message:
+The script is already written: `scripts/harvest/harvest_hospitals.py`. It
+creates the staging table itself when `DATABASE_URL` is set, so Step 1 is
+optional, and without `DATABASE_URL` it saves to `harvest_output.csv` only.
+Run it from the wayfinder folder:
+`python scripts/harvest/harvest_hospitals.py --limit 5 --dry-run`.
+
+If you would rather have ChatGPT write your own version, paste this into
+ChatGPT as one message:
 
 > Write a Python 3.11 script `harvest_hospitals.py` for my project Findway.
 >
