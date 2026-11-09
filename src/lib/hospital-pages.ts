@@ -66,10 +66,14 @@ export interface HospitalAddress {
   line?: string
   street?: string
   locality?: string
+  // A US state; UK addresses have none.
+  region?: string
   postcode?: string
 }
 
 const POSTCODE = /\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/i
+// A US address ends "<city>, <ST> <ZIP>".
+const US_STATE_ZIP = /,?\s*\b([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/
 
 // The trust and address. Venues built from a trust's site map carry them in
 // the subtitle, "<Trust> · <address>"; a venue with its own address fields
@@ -84,6 +88,12 @@ export function hospitalAddress(v: Venue): HospitalAddress {
   }
   if (v.address?.length) line = [...v.address, v.postcode].filter(Boolean).join(", ")
   if (!line) return { trust }
+  const us = v.country === "US" ? line.match(US_STATE_ZIP) : null
+  if (us) {
+    const parts = line.slice(0, us.index).split(",").map((s) => s.trim()).filter(Boolean)
+    const locality = parts.pop()
+    return { trust, line, street: parts.join(", ") || undefined, locality, region: us[1], postcode: us[2] }
+  }
   const postcode = line.match(POSTCODE)?.[1]?.toUpperCase()
   const parts = line
     .replace(POSTCODE, "")

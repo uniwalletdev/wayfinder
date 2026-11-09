@@ -1,0 +1,1372 @@
+{
+  "description": "The Johns Hopkins Hospital, built from Johns Hopkins Medicine's own campus map by scripts/maps/curated-sheet.mjs. Every position below is in pixels of the map page rendered 2000 px wide (the reference), so it can be checked by eye against that rendering. Places are the hospital's own building index, the entrances, garages and services the map draws, and the services the visitor's guide on page 2 lists, each pinned where its label or icon sits on the drawing. The drawing and its text are Johns Hopkins Medicine's copyright.",
+  "slug": "johns-hopkins-hospital",
+  "id": "johns-hopkins-hospital",
+  "name": "The Johns Hopkins Hospital",
+  "subtitle": "Johns Hopkins Medicine · 1800 Orleans Street, Baltimore, MD 21287",
+  "country": "US",
+  "source": {
+    "file": "map/jhh/jhh-campus-map-english.pdf",
+    "page": 1,
+    "title": "Johns Hopkins Medical Campus Visitor's Guide",
+    "revision": "VIS2503088 Rev. March 2025",
+    "note": "Supplied as jhh-campus-map-english.pdf. map/ is untracked: the PDF is Johns Hopkins Medicine's copyright, as the trusts' are."
+  },
+  "reference": {
+    "width": 2000
+  },
+  "frame": [
+    73,
+    197,
+    1575,
+    1450
+  ],
+  "masks": [
+    {
+      "rect": [
+        135,
+        318,
+        416,
+        444
+      ],
+      "note": "QR code for the hospital's own app"
+    },
+    {
+      "rect": [
+        452,
+        318,
+        538,
+        444
+      ],
+      "note": "north arrow"
+    },
+    {
+      "rect": [
+        186,
+        1184,
+        647,
+        1390
+      ],
+      "note": "the map key"
+    },
+    {
+      "rect": [
+        1271,
+        1184,
+        1497,
+        1377
+      ],
+      "note": "box of main addresses"
+    }
+  ],
+  "floor": {
+    "id": "main",
+    "floor": 0,
+    "label": "Main Level",
+    "image": "campus"
+  },
+  "network": {
+    "indoor": {
+      "fill": "#ffd939",
+      "note": "the yellow Main Loop: the hospital's main-level corridors, the garage-level loop and the two bridges over Orleans Street"
+    },
+    "outdoor": {
+      "fill": "#f4f5f2",
+      "note": "the streets and promenades"
+    },
+    "paths": [
+      {
+        "kind": "indoor",
+        "name": "Underground Concourse",
+        "px": [
+          [
+            612,
+            790
+          ],
+          [
+            660,
+            797
+          ],
+          [
+            701,
+            797
+          ],
+          [
+            760,
+            797
+          ],
+          [
+            840,
+            797
+          ],
+          [
+            885,
+            797
+          ]
+        ],
+        "note": "Drawn dashed, not filled: the Outpatient Center to the hospital under N. Broadway, past the Metro station."
+      },
+      {
+        "kind": "indoor",
+        "name": "Outpatient Center",
+        "px": [
+          [
+            460,
+            793
+          ],
+          [
+            520,
+            790
+          ],
+          [
+            612,
+            790
+          ]
+        ],
+        "note": "Through the Outpatient Center's main level, between its two street doors."
+      },
+      {
+        "kind": "outdoor",
+        "name": "McElderry Promenade",
+        "px": [
+          [
+            440,
+            725
+          ],
+          [
+            665,
+            725
+          ]
+        ],
+        "note": "The walkway along the Outpatient Center's north side, from McElderry Circle to N. Broadway."
+      }
+    ]
+  },
+  "placement": {
+    "fit": "axes",
+    "note": "Provisional. The four corners of OpenStreetMap's outline of the hospital (way 113103986: 39.29403-39.29847 N, 76.59403-76.58963 W) taken as N. Broadway, N. Wolfe Street, E. Monument Street and E. Fayette Street, the streets that bound the hospital's blocks on the drawing. scripts/maps/osm-check.mjs measures the result against OpenStreetMap's buildings, and those matches replace these points.",
+    "gcps": [
+      {
+        "px": [
+          700,
+          485
+        ],
+        "world": [
+          39.29847,
+          -76.59403
+        ],
+        "note": "N. Broadway x E. Monument Street (outline's north-west corner)"
+      },
+      {
+        "px": [
+          1247,
+          485
+        ],
+        "world": [
+          39.29847,
+          -76.58963
+        ],
+        "note": "N. Wolfe Street x E. Monument Street (north-east corner)"
+      },
+      {
+        "px": [
+          700,
+          1410
+        ],
+        "world": [
+          39.29403,
+          -76.59403
+        ],
+        "note": "N. Broadway x E. Fayette Street (south-west corner)"
+      },
+      {
+        "px": [
+          1247,
+          1410
+        ],
+        "world": [
+          39.29403,
+          -76.58963
+        ],
+        "note": "N. Wolfe Street x E. Fayette Street (south-east corner)"
+      }
+    ]
+  },
+  "centerPx": [990, 880],
+  "quick": [
+    "Hospital Main Entrance",
+    "Emergency Entrance (Adult/Pediatrics)",
+    "Guest Services",
+    "Orleans Street Garage",
+    "Outpatient Center (JHOC)",
+    "Weinberg – Kimmel Cancer Center",
+    "Arcade Pharmacy"
+  ],
+  "notes": "Johns Hopkins Medicine's campus map and visitor's guide (VIS2503088, March 2025). Buildings, entrances, garages and services are pinned where the map draws them; rooms and levels inside buildings are in each description. Routes follow the yellow Main Loop the map draws on the hospital's Main Level, and the street pavements between buildings.",
+  "places": [
+    {
+      "name": "Hospital Main Entrance",
+      "type": "exit",
+      "px": [
+        1040,
+        1102
+      ],
+      "description": "1800 Orleans Street. From the Orleans Street Garage, take the lift to Level 4 (Main Level) and cross the enclosed Hospital Bridge. Campus map grid 7H."
+    },
+    {
+      "name": "Emergency Entrance (Adult/Pediatrics)",
+      "type": "exit",
+      "px": [
+        1096,
+        1055
+      ],
+      "description": "Beside the Hospital Main Entrance, off Orleans Street; the map marks a second emergency door just west of it. Campus map grid 6I."
+    },
+    {
+      "name": "Ambulance Entrance",
+      "type": "exit",
+      "px": [
+        1185,
+        934
+      ],
+      "description": "Ambulances only, off N. Wolfe Street."
+    },
+    {
+      "name": "Wolfe Street Entrance",
+      "type": "exit",
+      "px": [
+        1071,
+        737
+      ],
+      "description": "From N. Wolfe Street into Nelson/Harvey, Meyer and Phipps. Campus map grid 4I."
+    },
+    {
+      "name": "Wolfe Street Entrance to Phipps",
+      "type": "exit",
+      "px": [
+        1115,
+        777
+      ],
+      "description": "From N. Wolfe Street into the Phipps building."
+    },
+    {
+      "name": "Bartlett Practice Entrance",
+      "type": "exit",
+      "px": [
+        812,
+        517
+      ],
+      "description": "Into the Park Building, off E. Monument Street, beside construction on the street (March 2025)."
+    },
+    {
+      "name": "Weinberg Building Entrance",
+      "type": "exit",
+      "px": [
+        843,
+        945
+      ],
+      "description": "401 N. Broadway, into the Weinberg Building (Kimmel Cancer Center)."
+    },
+    {
+      "name": "Bloomberg Children's Center Entrance",
+      "type": "exit",
+      "px": [
+        1097,
+        1080
+      ],
+      "description": "From the main entrance drive off Orleans Street."
+    },
+    {
+      "name": "Outpatient Center Entrance (McElderry Garage)",
+      "type": "exit",
+      "px": [
+        460,
+        793
+      ],
+      "description": "601 N. Caroline Street. From the McElderry Garage, follow the sidewalk to this door."
+    },
+    {
+      "name": "Outpatient Center Entrance (Broadway)",
+      "type": "exit",
+      "px": [
+        612,
+        772
+      ],
+      "description": "The Outpatient Center's east door, towards N. Broadway."
+    },
+    {
+      "name": "Rubenstein Child Health Building Entrance",
+      "type": "exit",
+      "px": [
+        1217,
+        1284
+      ],
+      "description": "200 N. Wolfe Street."
+    },
+    {
+      "name": "Hackerman-Patz and Skip Viragh Entrance",
+      "type": "exit",
+      "px": [
+        787,
+        1257
+      ],
+      "description": "From the street into the Hackerman-Patz Patient Family Pavilion and the Skip Viragh Outpatient Cancer Center."
+    },
+    {
+      "name": "Garage Entrance to Hackerman-Patz (Level P3)",
+      "type": "exit",
+      "px": [
+        840,
+        1210
+      ],
+      "description": "From the Orleans Street Garage at Level P3."
+    },
+    {
+      "name": "Garage Entrance to Skip Viragh (Level P4)",
+      "type": "exit",
+      "px": [
+        840,
+        1291
+      ],
+      "description": "From the Orleans Street Garage at Level P4."
+    },
+    {
+      "name": "Garage Entrance to Rubenstein (Level P1)",
+      "type": "exit",
+      "px": [
+        1139,
+        1282
+      ],
+      "description": "From the Orleans Street Garage at Level P1."
+    },
+    {
+      "name": "Sheikh Zayed Tower",
+      "type": "other",
+      "px": [
+        979,
+        880
+      ],
+      "description": "Hospital building. Campus map grid 5H."
+    },
+    {
+      "name": "Nelson/Harvey Building",
+      "type": "other",
+      "px": [
+        993,
+        760
+      ],
+      "description": "Hospital building. Campus map grid 4H."
+    },
+    {
+      "name": "Bloomberg Children's Center",
+      "type": "department",
+      "px": [
+        1185,
+        1001
+      ],
+      "description": "Hospital building. Campus map grid 6I."
+    },
+    {
+      "name": "Weinberg – Kimmel Cancer Center",
+      "type": "department",
+      "px": [
+        847,
+        1079
+      ],
+      "description": "Weinberg Building, 401 N. Broadway. Patient parking in the building. Campus map grid 6G."
+    },
+    {
+      "name": "Outpatient Center (JHOC)",
+      "type": "department",
+      "px": [
+        538,
+        751
+      ],
+      "description": "601 N. Caroline Street. Visitor parking in the McElderry Garage. Campus map grid 4D."
+    },
+    {
+      "name": "Wilmer Eye Institute",
+      "type": "department",
+      "px": [
+        833,
+        871
+      ],
+      "description": "Campus map grid 5G."
+    },
+    {
+      "name": "Smith – Wilmer: Bendann Surgical Pavilion",
+      "type": "department",
+      "px": [
+        619,
+        1030
+      ],
+      "description": "Smith Building. Campus map grid 6E."
+    },
+    {
+      "name": "Meyer – Psychiatry and Rehab",
+      "type": "department",
+      "px": [
+        1162,
+        644
+      ],
+      "description": "Campus map grid 3J."
+    },
+    {
+      "name": "Marburg – Brady Urological Institute",
+      "type": "department",
+      "px": [
+        828,
+        615
+      ],
+      "description": "Campus map grid 3G."
+    },
+    {
+      "name": "Rubenstein Child Health Building",
+      "type": "department",
+      "px": [
+        1188,
+        1216
+      ],
+      "description": "200 N. Wolfe Street. Campus map grid 8I."
+    },
+    {
+      "name": "Harriet Lane Clinic",
+      "type": "department",
+      "px": [
+        1178,
+        1310
+      ],
+      "building": "Rubenstein Child Health Building",
+      "description": "In the Rubenstein Child Health Building."
+    },
+    {
+      "name": "Skip Viragh Outpatient Cancer Center",
+      "type": "department",
+      "px": [
+        792,
+        1345
+      ],
+      "description": "Campus map grid 9F."
+    },
+    {
+      "name": "MRI Building",
+      "type": "department",
+      "px": [
+        1196,
+        838
+      ],
+      "description": "Campus map grid 5J."
+    },
+    {
+      "name": "Blalock",
+      "type": "other",
+      "px": [
+        1008,
+        520
+      ],
+      "description": "Hospital building. Campus map grid 3H."
+    },
+    {
+      "name": "Carnegie",
+      "type": "other",
+      "px": [
+        1097,
+        554
+      ],
+      "description": "Hospital building. Campus map grid 3I."
+    },
+    {
+      "name": "Halsted",
+      "type": "other",
+      "px": [
+        1028,
+        601
+      ],
+      "description": "Hospital building. Campus map grid 3H."
+    },
+    {
+      "name": "Osler",
+      "type": "other",
+      "px": [
+        1090,
+        601
+      ],
+      "description": "Hospital building. Campus map grid 3I."
+    },
+    {
+      "name": "Park Building",
+      "type": "other",
+      "px": [
+        852,
+        557
+      ],
+      "description": "Hospital building. Campus map grid 3G."
+    },
+    {
+      "name": "CMSC",
+      "type": "other",
+      "px": [
+        911,
+        600
+      ],
+      "description": "Hospital building between the Park Building and Halsted, on the Main Loop."
+    },
+    {
+      "name": "Hurd Hall",
+      "type": "other",
+      "px": [
+        1093,
+        636
+      ],
+      "description": "Between Osler and Meyer."
+    },
+    {
+      "name": "Billings Building",
+      "type": "other",
+      "px": [
+        848,
+        711
+      ],
+      "description": "Billings Administration. Campus map grid 4G."
+    },
+    {
+      "name": "Phipps",
+      "type": "other",
+      "px": [
+        1099,
+        811
+      ],
+      "description": "Campus map grid 5I."
+    },
+    {
+      "name": "Hackerman-Patz Patient Family Pavilion",
+      "type": "other",
+      "px": [
+        793,
+        1210
+      ],
+      "description": "Campus map grid 8F."
+    },
+    {
+      "name": "Orleans Street Garage",
+      "type": "other",
+      "px": [
+        983,
+        1247
+      ],
+      "description": "Main hospital visitor parking, 1795 Orleans Street, across from the main entrance. Take the lift to Level 4 (Main Level) and cross the enclosed pedestrian bridge to the hospital. Campus map grid 8H."
+    },
+    {
+      "name": "McElderry Garage",
+      "type": "other",
+      "px": [
+        316,
+        796
+      ],
+      "description": "Outpatient Center visitor parking, on McElderry Street just off N. Caroline Street. Campus map grid 5B."
+    },
+    {
+      "name": "Weinberg Patient Parking",
+      "type": "other",
+      "px": [
+        895,
+        1041
+      ],
+      "building": "Weinberg – Kimmel Cancer Center",
+      "description": "Weinberg – Kimmel Cancer Center patient parking. Campus map grid 6G."
+    },
+    {
+      "name": "Surgical Pavilion Parking",
+      "type": "other",
+      "px": [
+        555,
+        1071
+      ],
+      "description": "Surgical Pavilion parking only."
+    },
+    {
+      "name": "550 Building Parking",
+      "type": "other",
+      "px": [
+        518,
+        894
+      ],
+      "description": "Beside the 550 Building."
+    },
+    {
+      "name": "Caroline Garage",
+      "type": "other",
+      "px": [
+        283,
+        609
+      ],
+      "description": "Staff and oversize vehicles."
+    },
+    {
+      "name": "Rutland Garage",
+      "type": "other",
+      "px": [
+        1093,
+        329
+      ],
+      "description": "Staff parking."
+    },
+    {
+      "name": "Washington Garage",
+      "type": "other",
+      "px": [
+        1512,
+        347
+      ],
+      "description": "Staff parking; School of Medicine parking, entrance on N. Washington Street."
+    },
+    {
+      "name": "Kennedy Krieger Garage",
+      "type": "other",
+      "px": [
+        927,
+        218
+      ],
+      "description": "On E. Madison Street."
+    },
+    {
+      "name": "Hospital Bridge",
+      "type": "other",
+      "px": [
+        939,
+        1163
+      ],
+      "description": "Enclosed pedestrian bridge over Orleans Street between the Orleans Street Garage (Level 4, Main Level) and the hospital."
+    },
+    {
+      "name": "Children's Bridge",
+      "type": "other",
+      "px": [
+        1107,
+        1163
+      ],
+      "description": "Enclosed pedestrian bridge over Orleans Street between the Orleans Street Garage and the children's buildings."
+    },
+    {
+      "name": "Johns Hopkins Hospital Metro Station",
+      "type": "other",
+      "px": [
+        701,
+        775
+      ],
+      "description": "MTA Metro subway, between the Outpatient Center and the hospital at concourse level."
+    },
+    {
+      "name": "Metro Entrance (E. Monument Street)",
+      "type": "other",
+      "px": [
+        649,
+        455
+      ],
+      "description": "MTA Metro entrance at N. Broadway and E. Monument Street."
+    },
+    {
+      "name": "Underground Concourse",
+      "type": "other",
+      "px": [
+        702,
+        822
+      ],
+      "description": "Links the Outpatient Center and the hospital under N. Broadway, at the Metro station."
+    },
+    {
+      "name": "Meyerhoff Courtyard",
+      "type": "other",
+      "px": [
+        915,
+        745
+      ],
+      "description": "Between Billings and Nelson/Harvey."
+    },
+    {
+      "name": "Peterson Family Courtyard",
+      "type": "other",
+      "px": [
+        1106,
+        911
+      ],
+      "description": "Between the Sheikh Zayed Tower and the MRI Building."
+    },
+    {
+      "name": "Guest Services",
+      "type": "reception",
+      "px": [
+        1060,
+        950
+      ],
+      "building": "Sheikh Zayed Tower",
+      "hours": "Monday–Friday, 8 a.m. to 5 p.m.",
+      "description": "The Arcade, Sheikh Zayed Tower, Main Level, Room M2124. 410-614-5100. Directions, hotels and local attractions."
+    },
+    {
+      "name": "The Arcade",
+      "type": "other",
+      "px": [
+        1080,
+        961
+      ],
+      "building": "Sheikh Zayed Tower",
+      "description": "Sheikh Zayed Tower, Main Level, on the Main Loop: Guest Services, the Arcade Pharmacy, the Bunting Interfaith Chapel, a gift shop, food and an ATM."
+    },
+    {
+      "name": "Admitting Office",
+      "type": "reception",
+      "px": [
+        979,
+        905
+      ],
+      "building": "Sheikh Zayed Tower",
+      "description": "Ground floor, Sheikh Zayed Tower. Admitting: adult 410-955-6190, pediatric 410-955-8756, oncology 410-955-8980."
+    },
+    {
+      "name": "Business Center",
+      "type": "other",
+      "px": [
+        995,
+        950
+      ],
+      "building": "Sheikh Zayed Tower",
+      "description": "Sheikh Zayed Tower, Main Loop, M2109."
+    },
+    {
+      "name": "Arcade Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        1066,
+        977
+      ],
+      "building": "Sheikh Zayed Tower",
+      "hours": "Monday–Friday 8 a.m. to 10 p.m.; Saturday and Sunday 8 a.m. to 6 p.m.",
+      "description": "Sheikh Zayed Tower, Main Level, Room M2125. 443-287-9200."
+    },
+    {
+      "name": "Outpatient Center Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        540,
+        782
+      ],
+      "building": "Outpatient Center (JHOC)",
+      "hours": "Monday–Friday 8 a.m. to 6:30 p.m.",
+      "description": "Outpatient Center, Main Level. 410-955-3733."
+    },
+    {
+      "name": "Weinberg Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        792,
+        1047
+      ],
+      "building": "Weinberg – Kimmel Cancer Center",
+      "hours": "Monday–Friday 9 a.m. to 7 p.m.; Saturday and Sunday 10 a.m. to 6 p.m.",
+      "description": "Kimmel Cancer Center, Weinberg Building. 410-955-5747."
+    },
+    {
+      "name": "Monument Street Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        1110,
+        457
+      ],
+      "hours": "Monday–Friday 8 a.m. to 7 p.m.; Saturday 9 a.m. to 4 p.m.",
+      "description": "1810 E. Monument Street. 410-502-5735."
+    },
+    {
+      "name": "Bartlett Specialty Practice Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        870,
+        575
+      ],
+      "building": "Park Building",
+      "hours": "Monday–Friday 8 a.m. to 6 p.m.",
+      "description": "Park Building, G-105. 410-614-5611."
+    },
+    {
+      "name": "Skip Viragh Outpatient Cancer Center Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        775,
+        1325
+      ],
+      "building": "Skip Viragh Outpatient Cancer Center",
+      "hours": "Monday–Friday 9 a.m. to 5:30 p.m."
+    },
+    {
+      "name": "Bunting Interfaith Chapel",
+      "type": "other",
+      "px": [
+        1097,
+        1012
+      ],
+      "building": "Sheikh Zayed Tower",
+      "hours": "Open 24 hours",
+      "description": "The Arcade, Main Level."
+    },
+    {
+      "name": "Meditation Room (Kimmel Cancer Center)",
+      "type": "other",
+      "px": [
+        901,
+        1011
+      ],
+      "building": "Weinberg – Kimmel Cancer Center",
+      "hours": "Open 24 hours",
+      "description": "Sidney Kimmel Cancer Center lobby."
+    },
+    {
+      "name": "Meditation Room (The Arcade)",
+      "type": "other",
+      "px": [
+        1112,
+        992
+      ],
+      "building": "Sheikh Zayed Tower",
+      "hours": "Open 24 hours",
+      "description": "The Arcade, Room 2150B, Main Level."
+    },
+    {
+      "name": "Meditation Room (Bloomberg Children's Center)",
+      "type": "other",
+      "px": [
+        1170,
+        1040
+      ],
+      "building": "Bloomberg Children's Center",
+      "hours": "Open 24 hours",
+      "description": "Room 3351, 3rd floor, Bloomberg Children's Center."
+    },
+    {
+      "name": "Spiritual Care and Chaplaincy Office",
+      "type": "other",
+      "px": [
+        1040,
+        588
+      ],
+      "building": "Halsted",
+      "hours": "Monday–Friday, 8 a.m. to 5 p.m.",
+      "description": "Halsted 144. 410-955-5843."
+    },
+    {
+      "name": "Patient Relations",
+      "type": "reception",
+      "px": [
+        975,
+        745
+      ],
+      "building": "Nelson/Harvey Building",
+      "hours": "Monday–Friday, 8:30 a.m. to 5 p.m.",
+      "description": "Nelson 170. Information, support and help with patients' and visitors' concerns. 410-955-2273 (option 1)."
+    },
+    {
+      "name": "Lost and Found and Security",
+      "type": "other",
+      "px": [
+        1000,
+        778
+      ],
+      "building": "Nelson/Harvey Building",
+      "hours": "Open 24 hours",
+      "description": "Harvey 109. 410-955-5588."
+    },
+    {
+      "name": "Cashier's Office (Nelson/Harvey)",
+      "type": "reception",
+      "px": [
+        1011,
+        736
+      ],
+      "building": "Nelson/Harvey Building",
+      "description": "Main lobby, Nelson/Harvey Building, NH 125. Discounted parking coupons for long stays."
+    },
+    {
+      "name": "Cashier's Office (Outpatient Center)",
+      "type": "reception",
+      "px": [
+        497,
+        773
+      ],
+      "building": "Outpatient Center (JHOC)",
+      "description": "Discounted parking coupons for long stays."
+    },
+    {
+      "name": "International Patient Services",
+      "type": "reception",
+      "px": [
+        560,
+        762
+      ],
+      "building": "Outpatient Center (JHOC)",
+      "hours": "Monday–Friday, 8 a.m. to 5 p.m.",
+      "description": "Outpatient Center, Suite 1080. +1-410-502-7683."
+    },
+    {
+      "name": "Wilmer Optical",
+      "type": "other",
+      "px": [
+        850,
+        858
+      ],
+      "building": "Wilmer Eye Institute",
+      "hours": "Monday–Friday, 8:30 a.m. to 5 p.m.",
+      "description": "Wilmer Eye Institute, Room 127. 410-955-9373."
+    },
+    {
+      "name": "Family Restroom",
+      "type": "toilet",
+      "px": [
+        1200,
+        1045
+      ],
+      "building": "Bloomberg Children's Center",
+      "description": "3rd floor, Bloomberg Children's Center, with a universal changing table for those over 40 lbs."
+    },
+    {
+      "name": "The Flower Cart",
+      "type": "other",
+      "px": [
+        988,
+        701
+      ],
+      "building": "Nelson/Harvey Building",
+      "hours": "Monday–Friday, 9 a.m. to 5 p.m.",
+      "description": "Florist, Nelson 1. 410-955-6822."
+    },
+    {
+      "name": "Postal Kiosk",
+      "type": "other",
+      "px": [
+        950,
+        701
+      ],
+      "building": "Nelson/Harvey Building",
+      "description": "Main Loop, Nelson/Harvey Building, outside the Cobblestone Café."
+    },
+    {
+      "name": "Cobblestone Café",
+      "type": "canteen",
+      "px": [
+        922,
+        661
+      ]
+    },
+    {
+      "name": "Historical Exhibit",
+      "type": "other",
+      "px": [
+        884,
+        680
+      ],
+      "description": "Highlights, Discoveries and Milestones: the history of Johns Hopkins Medicine, in the Broadway corridor outside the Cobblestone Café."
+    },
+    {
+      "name": "Gift Shop (Nelson/Harvey)",
+      "type": "other",
+      "px": [
+        1057,
+        780
+      ],
+      "building": "Nelson/Harvey Building",
+      "hours": "Monday–Friday 8:30 a.m. to 4:30 p.m.; Saturday and Sunday 10:30 a.m. to 3 p.m.",
+      "description": "Hospital Main Level."
+    },
+    {
+      "name": "Gift Shop (Outpatient Center)",
+      "type": "other",
+      "px": [
+        590,
+        775
+      ],
+      "building": "Outpatient Center (JHOC)",
+      "hours": "Monday–Friday, 7:30 a.m. to 3 p.m.",
+      "description": "Outpatient Center, Level 1."
+    },
+    {
+      "name": "Gift Shop (Sheikh Zayed Tower)",
+      "type": "other",
+      "px": [
+        1090,
+        980
+      ],
+      "building": "Sheikh Zayed Tower",
+      "hours": "Monday–Friday 8:30 a.m. to 4:30 p.m.; Saturday and Sunday 10:30 a.m. to 3 p.m.",
+      "description": "In the Arcade. Limited floral selections."
+    },
+    {
+      "name": "Food (The Arcade)",
+      "type": "canteen",
+      "px": [
+        1091,
+        941
+      ],
+      "building": "Sheikh Zayed Tower"
+    },
+    {
+      "name": "Coffee (Outpatient Center)",
+      "type": "canteen",
+      "px": [
+        602,
+        787
+      ],
+      "building": "Outpatient Center (JHOC)"
+    },
+    {
+      "name": "Coffee (Weinberg)",
+      "type": "canteen",
+      "px": [
+        902,
+        987
+      ],
+      "building": "Weinberg – Kimmel Cancer Center"
+    },
+    {
+      "name": "Coffee (Rubenstein)",
+      "type": "canteen",
+      "px": [
+        1215,
+        1266
+      ],
+      "building": "Rubenstein Child Health Building"
+    },
+    {
+      "name": "ATM (Sheikh Zayed Tower)",
+      "type": "other",
+      "px": [
+        1021,
+        944
+      ],
+      "building": "Sheikh Zayed Tower",
+      "description": "Hospital Main Level."
+    },
+    {
+      "name": "ATM (Nelson/Harvey)",
+      "type": "other",
+      "px": [
+        1024,
+        779
+      ],
+      "building": "Nelson/Harvey Building",
+      "description": "Nelson/Harvey lobby, across from the gift shop."
+    },
+    {
+      "name": "ATM (Outpatient Center)",
+      "type": "other",
+      "px": [
+        603,
+        800
+      ],
+      "building": "Outpatient Center (JHOC)",
+      "description": "Main lobby."
+    },
+    {
+      "name": "ATM (Weinberg)",
+      "type": "other",
+      "px": [
+        901,
+        977
+      ],
+      "building": "Weinberg – Kimmel Cancer Center"
+    },
+    {
+      "name": "Information Desk (Main Loop)",
+      "type": "reception",
+      "px": [
+        939,
+        975
+      ],
+      "description": "On the Main Loop by the Weinberg Building."
+    },
+    {
+      "name": "Information Desk (Wolfe Street)",
+      "type": "reception",
+      "px": [
+        1051,
+        735
+      ],
+      "description": "Inside the Wolfe Street Entrance."
+    },
+    {
+      "name": "Information Desk (Outpatient Center)",
+      "type": "reception",
+      "px": [
+        481,
+        779
+      ],
+      "building": "Outpatient Center (JHOC)"
+    },
+    {
+      "name": "Information Desk (Rubenstein)",
+      "type": "reception",
+      "px": [
+        1185,
+        1279
+      ],
+      "building": "Rubenstein Child Health Building"
+    },
+    {
+      "name": "Carry On Shop",
+      "type": "other",
+      "px": [
+        1158,
+        447
+      ],
+      "description": "On E. Monument Street."
+    },
+    {
+      "name": "Book Store",
+      "type": "other",
+      "px": [
+        1211,
+        447
+      ],
+      "description": "On E. Monument Street."
+    },
+    {
+      "name": "550 Building",
+      "type": "other",
+      "px": [
+        554,
+        851
+      ],
+      "description": "Campus map grid 5D."
+    },
+    {
+      "name": "1830 Building",
+      "type": "other",
+      "px": [
+        1187,
+        340
+      ],
+      "description": "Campus map grid 2J."
+    },
+    {
+      "name": "Armstrong Medical Education Building",
+      "type": "other",
+      "px": [
+        457,
+        611
+      ],
+      "description": "Campus map grid 3C."
+    },
+    {
+      "name": "Bloomberg School of Public Health",
+      "type": "other",
+      "px": [
+        1351,
+        600
+      ],
+      "description": "Campus map grid 3K."
+    },
+    {
+      "name": "Bond Street Annex",
+      "type": "other",
+      "px": [
+        278,
+        1018
+      ],
+      "description": "Campus map grid 6B."
+    },
+    {
+      "name": "Bunting Blaustein Research Building",
+      "type": "other",
+      "px": [
+        494,
+        1028
+      ],
+      "description": "Bunting-Blaustein Research – Kimmel Cancer Center. Campus map grid 6D."
+    },
+    {
+      "name": "Children's House",
+      "type": "other",
+      "px": [
+        1390,
+        750
+      ],
+      "description": "Campus map grid 4K."
+    },
+    {
+      "name": "Cooley Fitness Center",
+      "type": "other",
+      "px": [
+        467,
+        526
+      ],
+      "description": "Students and staff. Campus map grid 3C."
+    },
+    {
+      "name": "Hampton House",
+      "type": "other",
+      "px": [
+        613,
+        569
+      ],
+      "description": "Campus map grid 3E."
+    },
+    {
+      "name": "Hunterian",
+      "type": "other",
+      "px": [
+        1305,
+        310
+      ],
+      "description": "Campus map grid 1J."
+    },
+    {
+      "name": "Kennedy Krieger Institute",
+      "type": "other",
+      "px": [
+        800,
+        421
+      ],
+      "description": "Campus map grid 2F."
+    },
+    {
+      "name": "Kennedy Krieger Outpatient Center",
+      "type": "other",
+      "px": [
+        790,
+        215
+      ],
+      "description": "On E. Madison Street."
+    },
+    {
+      "name": "Kennedy Krieger Research Building",
+      "type": "other",
+      "px": [
+        621,
+        321
+      ]
+    },
+    {
+      "name": "Koch Cancer Research Building",
+      "type": "other",
+      "px": [
+        346,
+        1025
+      ],
+      "description": "Koch Cancer Research II. Campus map grid 6C."
+    },
+    {
+      "name": "Miller Research Building",
+      "type": "other",
+      "px": [
+        866,
+        316
+      ],
+      "description": "Campus map grid 1G."
+    },
+    {
+      "name": "Physiology-Biophysics Building",
+      "type": "other",
+      "px": [
+        1428,
+        375
+      ],
+      "description": "Campus map grid 1K."
+    },
+    {
+      "name": "Preclinical Teaching Building",
+      "type": "other",
+      "px": [
+        1304,
+        366
+      ],
+      "description": "PCTB. Campus map grid 1J."
+    },
+    {
+      "name": "Rangos Building",
+      "type": "other",
+      "px": [
+        1328,
+        226
+      ],
+      "description": "On E. Madison Street."
+    },
+    {
+      "name": "Reed Hall",
+      "type": "other",
+      "px": [
+        572,
+        660
+      ],
+      "description": "Campus map grid 4D."
+    },
+    {
+      "name": "Ross Research Building",
+      "type": "other",
+      "px": [
+        1016,
+        378
+      ],
+      "description": "Campus map grid 2H."
+    },
+    {
+      "name": "School of Nursing",
+      "type": "other",
+      "px": [
+        1311,
+        818
+      ],
+      "description": "Campus map grid 5J."
+    },
+    {
+      "name": "School of Nursing House",
+      "type": "other",
+      "px": [
+        1332,
+        750
+      ],
+      "description": "Campus map grid 4K."
+    },
+    {
+      "name": "School of Nursing Student House",
+      "type": "other",
+      "px": [
+        1334,
+        884
+      ],
+      "description": "Campus map grid 5K."
+    },
+    {
+      "name": "Traylor Building",
+      "type": "other",
+      "px": [
+        964,
+        309
+      ],
+      "description": "Campus map grid 1H."
+    },
+    {
+      "name": "Turner Auditorium",
+      "type": "other",
+      "px": [
+        920,
+        418
+      ],
+      "description": "Campus map grid 2G."
+    },
+    {
+      "name": "Welch Medical Library",
+      "type": "other",
+      "px": [
+        1354,
+        434
+      ],
+      "description": "Campus map grid 2K."
+    },
+    {
+      "name": "Wood Basic Science Building",
+      "type": "other",
+      "px": [
+        1398,
+        306
+      ],
+      "description": "Campus map grid 1K."
+    }
+  ]
+}
