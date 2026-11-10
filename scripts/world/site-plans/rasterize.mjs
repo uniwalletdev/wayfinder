@@ -17,10 +17,19 @@ const STAGE = "site-plans-rasterize"
 const sheetsDoc = readJson(dataPath("world", "mapped-sites.json"), { sheets: [] })
 const MAPS = sheetsDoc.sheets.flatMap((s) => normaliseFloors(s).map((f) => [f.file, f.page, s.slug, f.image]))
 
+// One unreadable PDF must not stop the other hundreds: log it and carry on.
+let ok = 0
+let failed = 0
 for (const [file, page, slug, image] of MAPS) {
-  const { svg, width, height } = await pdfPageToSvg(file, page)
-  mkdirSync(`public/floorplans/${slug}`, { recursive: true })
-  writeFileSync(`public/floorplans/${slug}/${image}.svg`, svg)
-  log(STAGE, `${slug}/${image}: ${Math.round(width)}x${Math.round(height)} ${(svg.length / 1024).toFixed(0)}KB`)
+  try {
+    const { svg, width, height } = await pdfPageToSvg(file, page)
+    mkdirSync(`public/floorplans/${slug}`, { recursive: true })
+    writeFileSync(`public/floorplans/${slug}/${image}.svg`, svg)
+    ok++
+    log(STAGE, `${slug}/${image}: ${Math.round(width)}x${Math.round(height)} ${(svg.length / 1024).toFixed(0)}KB`)
+  } catch (err) {
+    failed++
+    console.error(`[${STAGE}] ${slug}/${image}: failed — ${String(err.message || err).slice(0, 200)} (${file} p.${page})`)
+  }
 }
-log(STAGE, `done — ${MAPS.length} plan(s) rasterised`)
+log(STAGE, `done — ${ok} plan(s) rasterised, ${failed} failed`)
