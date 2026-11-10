@@ -134,7 +134,9 @@ for (const b of winners) {
   mkdirSync(`${PLANS}/${id}`, { recursive: true })
   const usable = []
   for (const p of venue.floorPlans) {
-    const raster = `public/floorplans/${__rasterSlug}/${p.id}.svg`
+    // rasterize.mjs names each file after the floor's image (a single-sheet map
+    // is "sitemap", not "f0"), and imageUrl already carries that name.
+    const raster = `public${p.imageUrl}`
     let svg
     try {
       svg = readFileSync(raster)
