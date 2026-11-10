@@ -10,7 +10,9 @@
 //     listed in the live app and has no map yet (--replace to overwrite one);
 //   * the hospital's "mapped" flag, and the country's mapped count.
 // It never deletes or changes anything else. Every venue it adds is recorded
-// in published-site-plans.txt, and --undo removes exactly those again.
+// in published-site-plans.txt, and --undo removes exactly those again. A map it
+// replaces (--replace) is first copied to published-site-plans-backup.jsonl,
+// and --undo puts it back.
 //
 // Safe by default: without --apply it only reports what it would do.
 //
@@ -47,6 +49,7 @@ const VENUES = "public/world/venues"
 const PLANS = "public/floorplans/osm"
 const SHEETS = "data/world/mapped-sites.json"
 const LEDGER = "published-site-plans.txt"
+const BACKUP = "published-site-plans-backup.jsonl"
 const MAX_SVG_BYTES = 5 * 1024 * 1024
 // Words in a source document's name that mean it is not a wayfinding map.
 const JUNK = ["memo", "support-group", "construction", "training", "screening", "health-fair", "newsletter",
@@ -148,14 +151,32 @@ async function recountCountries(client, countries) {
 
 async function undo(client) {
   if (!existsSync(LEDGER)) stop(`${LEDGER} not found: nothing was added by this script from this folder.`)
-  const ids = [...new Set(readFileSync(LEDGER, "utf8").split(/\r?\n/).map((l) => l.split("\t")[0].trim()).filter((l) => l.startsWith("osm-")))]
-  if (!ids.length) stop(`${LEDGER} lists nothing to remove.`)
-  console.log(`${APPLY ? "Removing" : "Would remove"} ${ids.length} map(s) this script added.`)
-  if (!APPLY) { console.log("\nNothing changed. Add --apply to remove them:  node scripts/world/publish-site-plans.mjs --undo --apply"); return }
+  // First action per venue wins: it describes the app as it was before this script.
+  const actions = new Map()
+  for (const line of readFileSync(LEDGER, "utf8").split(/\r?\n/)) {
+    const [id, , , action] = line.split("\t").map((x) => (x ?? "").trim())
+    if (id?.startsWith("osm-") && !actions.has(id)) actions.set(id, action === "replaced" ? "replaced" : "added")
+  }
+  if (!actions.size) stop(`${LEDGER} lists nothing to undo.`)
+  const backups = new Map()
+  if (existsSync(BACKUP)) {
+    for (const line of readFileSync(BACKUP, "utf8").split(/\r?\n/)) {
+      if (!line.trim()) continue
+      const b = JSON.parse(line)
+      if (!backups.has(b.id)) backups.set(b.id, b)
+    }
+  }
+  const added = [...actions].filter(([, a]) => a === "added").map(([id]) => id)
+  const replaced = [...actions].filter(([, a]) => a === "replaced").map(([id]) => id)
+  const restorable = replaced.filter((id) => backups.has(id))
+  const lost = replaced.filter((id) => !backups.has(id))
+  console.log(`${APPLY ? "Undoing" : "Would undo"}: remove ${added.length} map(s) this script added; put back ${restorable.length} map(s) it replaced.`)
+  if (lost.length) console.log(`  no backup found for ${lost.length} replaced map(s), left as they are: ${lost.join(", ")}`)
+  if (!APPLY) { console.log("\nNothing changed. Add --apply:  node scripts/world/publish-site-plans.mjs --undo --apply"); return }
   await client.query("begin")
   try {
     const countries = new Set()
-    for (const id of ids) {
+    for (const id of added) {
       const row = rowOf(id)
       await client.query("delete from public.world_venues where id = $1", [id]) // plans go with it (on delete cascade)
       if (row) {
@@ -163,14 +184,26 @@ async function undo(client) {
         countries.add(row.country)
       }
     }
+    for (const id of restorable) {
+      const b = backups.get(id)
+      await client.query(
+        `insert into public.world_venues (id, country, kind, venue, updated_at) values ($1, $2, $3, $4::jsonb, now())
+         on conflict (id) do update set country = excluded.country, kind = excluded.kind, venue = excluded.venue, updated_at = now()`,
+        [b.id, b.country, b.kind, JSON.stringify(b.venue)]
+      )
+      await client.query("delete from public.world_plans where venue_id = $1", [id])
+      for (const p of b.plans) await client.query("insert into public.world_plans (venue_id, plan_id, svg) values ($1, $2, $3)", [id, p.plan_id, p.svg])
+    }
     await recountCountries(client, countries)
     await client.query("commit")
   } catch (err) {
     await client.query("rollback")
     throw err
   }
-  writeFileSync(LEDGER, `# emptied by --undo on ${new Date().toISOString()}\n`)
-  console.log(`Removed the ${ids.length} map(s) this script added. Maps it replaced with --replace are not restored.`)
+  const stamp = `# emptied by --undo on ${new Date().toISOString()}\n`
+  writeFileSync(LEDGER, stamp)
+  if (existsSync(BACKUP)) writeFileSync(BACKUP, "")
+  console.log(`Done: removed ${added.length}, restored ${restorable.length}. The maps this script touched are back as they were.`)
 }
 
 async function main() {
@@ -189,7 +222,16 @@ async function main() {
     if (client) {
       const ids = list.map((c) => c.venue.id)
       const rows = list.filter((c) => c.row)
-      const haveVenue = new Set((await client.query("select id from public.world_venues where id = any($1::text[])", [ids]).catch(() => ({ rows: [] }))).rows.map((r) => r.id))
+      const existing = new Map(
+        (await client.query(
+          `select v.id, v.kind, jsonb_array_length(coalesce(v.venue->'waypoints', '[]'::jsonb))::int as places,
+                  (select count(*)::int from public.world_plans p where p.venue_id = v.id) as plans
+             from public.world_venues v where v.id = any($1::text[])`,
+          [ids]
+        ).catch(() => ({ rows: [] }))).rows.map((r) => [r.id, r])
+      )
+      const haveVenue = new Set(existing.keys())
+      for (const c of list) c.existing = existing.get(c.venue.id)
       const haveRow = new Set(
         (await client.query("select country || '/' || id as k from public.world_hospitals where (country || '/' || id) = any($1::text[])", [rows.map((c) => `${c.row.country}/${c.row.id}`)]).catch(() => ({ rows: [] }))).rows.map((r) => r.k)
       )
@@ -209,9 +251,15 @@ async function main() {
     const reasons = {}
     for (const c of skipped) reasons[c.skip] = (reasons[c.skip] ?? 0) + 1
     for (const [r, n] of Object.entries(reasons)) console.log(`  skipped ${n}: ${r}`)
+    const inApp = skipped.filter((c) => c.existing)
+    if (inApp.length) {
+      console.log(`\nAlready in the app (add --replace to swap in the PDF map; --undo can put the old one back):`)
+      for (const c of inApp)
+        console.log(`  ${c.venue.id.padEnd(22)} ${c.venue.name}\n${" ".repeat(26)}now: ${c.existing.kind} map, ${c.existing.places} places, ${c.existing.plans} plan(s)   PDF: ${c.places} places, ${c.plans.length} plan(s)`)
+    }
     console.log(`\n${APPLY ? "Adding" : "Would add"} ${batch.length}:`)
     for (const c of batch)
-      console.log(`  ${c.venue.id.padEnd(22)} ${String(c.places).padStart(4)} places  ${c.plans.length} plan(s)  ${c.venue.name}${c.replacing ? "  [replaces existing map]" : ""}${c.src[0]?.url ? `\n${" ".repeat(26)}${c.src[0].url}` : ""}`)
+      console.log(`  ${c.venue.id.padEnd(22)} ${String(c.places).padStart(4)} places  ${c.plans.length} plan(s)  ${c.venue.name}${c.replacing ? `  [replaces ${c.existing?.kind ?? "existing"} map with ${c.existing?.places ?? "?"} places]` : ""}${c.src[0]?.url ? `\n${" ".repeat(26)}${c.src[0].url}` : ""}`)
 
     if (!APPLY) {
       console.log(`\nNothing changed. To add these, run the same command with --apply${LIMIT === null && !ONLY.length ? " --limit 10" : ""}.`)
@@ -223,6 +271,11 @@ async function main() {
     try {
       const countries = new Set()
       for (const c of batch) {
+        if (c.replacing) {
+          const old = (await client.query("select id, country, kind, venue from public.world_venues where id = $1", [c.venue.id])).rows[0]
+          const oldPlans = (await client.query("select plan_id, svg from public.world_plans where venue_id = $1", [c.venue.id])).rows
+          if (old) appendFileSync(BACKUP, JSON.stringify({ ...old, plans: oldPlans, savedAt: new Date().toISOString() }) + "\n")
+        }
         const kind = c.venue.floorPlans?.[0]?.id === "site" ? "campus" : "indoor"
         await client.query(
           `insert into public.world_venues (id, country, kind, venue, updated_at) values ($1, $2, $3, $4::jsonb, now())
@@ -236,6 +289,7 @@ async function main() {
             [c.venue.id, p.id, p.svg]
           )
         }
+        await client.query("delete from public.world_plans where venue_id = $1 and not (plan_id = any($2::text[]))", [c.venue.id, c.plans.map((p) => p.id)])
         await client.query("update public.world_hospitals set mapped = true where country = $1 and id = $2", [c.row.country, c.row.id])
         countries.add(c.row.country)
       }
@@ -245,13 +299,12 @@ async function main() {
       await client.query("rollback")
       throw err
     }
-    // Only maps that were NEW go in the ledger: --undo must never remove a map
-    // that was in the app before this script ran.
-    const added = batch.filter((c) => !c.replacing)
-    if (!existsSync(LEDGER)) writeFileSync(LEDGER, "# venues added by scripts/world/publish-site-plans.mjs; --undo removes them\n")
-    for (const c of added) appendFileSync(LEDGER, `${c.venue.id}\t${c.venue.name}\t${new Date().toISOString()}\n`)
-    console.log(`\nDone: ${batch.length} map(s) are now in the app${batch.length - added.length ? ` (${batch.length - added.length} replaced an existing map; --undo will not remove those)` : ""}.`)
-    console.log(`Recorded in ${LEDGER}. To take them out again:  node scripts/world/publish-site-plans.mjs --undo --apply`)
+    if (!existsSync(LEDGER)) writeFileSync(LEDGER, "# venues touched by scripts/world/publish-site-plans.mjs; --undo reverses them\n")
+    for (const c of batch)
+      appendFileSync(LEDGER, `${c.venue.id}\t${c.venue.name}\t${new Date().toISOString()}\t${c.replacing ? "replaced" : "added"}\n`)
+    const replacedN = batch.filter((c) => c.replacing).length
+    console.log(`\nDone: ${batch.length} map(s) are now in the app${replacedN ? ` (${replacedN} replaced an existing map, backed up in ${BACKUP})` : ""}.`)
+    console.log(`Recorded in ${LEDGER}. To reverse:  node scripts/world/publish-site-plans.mjs --undo --apply`)
   } finally {
     if (client) await client.end()
   }
