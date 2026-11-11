@@ -45,7 +45,8 @@ permissions:
   contents: read
 
 env:
-  SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://findway.ai' }}
+  # The address the site answers on itself (findway.ai redirects to www).
+  SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
 
 jobs:
   draft:
