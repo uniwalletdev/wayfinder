@@ -54,6 +54,9 @@ const LIMIT = opt("--limit", null) === null ? null : Number(opt("--limit"))
 let ONLY = opt("--only", "").split(",").map((s) => s.trim()).filter(Boolean)
 const REVIEW_OUT = opt("--review-csv", null)
 const FROM_CSV = opt("--from-csv", null)
+// With --review-csv: pre-mark Y on the rows that need no judgement call: the
+// PDF's name matches the hospital and the app has no map for it yet.
+const PREFILL = flag("--prefill")
 // Ids marked R in a review sheet: replace the app's map for these only.
 let REPLACE_IDS = new Set()
 const MIN_PLACES = Number(opt("--min-places", 5))
@@ -116,7 +119,7 @@ function writeReview(path, list) {
   for (const c of sorted) {
     const m = nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`))
     lines.push([
-      "",
+      PREFILL && m === true && !c.skip && c.checked ? "Y" : "",
       m === true ? "looks right" : m === false ? "CHECK: PDF names something else" : "check",
       c.venue.name,
       c.row?.country ?? "",
@@ -131,6 +134,10 @@ function writeReview(path, list) {
   writeFileSync(path, "\uFEFF" + lines.join("\r\n") + "\r\n")
   const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`)) === false).length
   console.log(`\nWrote ${path}: ${sorted.length} maps, ${flagged} flagged "CHECK" because the PDF's name does not match the hospital.`)
+  if (PREFILL) {
+    const n = sorted.filter((c) => !c.skip && c.checked && nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`)) === true).length
+    console.log(`Pre-marked Y on ${n}: the PDF's name matches the hospital and the app has no map for it yet.${sorted.some((c) => !c.checked) ? " (None checked against the app: no DATABASE_URL, so none pre-marked.)" : ""}`)
+  }
   console.log(`Open it in Excel, open each PDF link, and put Y (add) or R (replace the app's map) in the "decision" column.`)
   console.log(`Then preview:  node scripts/world/publish-site-plans.mjs --from-csv ${path}`)
 }
