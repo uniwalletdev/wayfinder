@@ -99,19 +99,69 @@ function parseCsv(text) {
   return rows.filter((r) => r.some((c) => c.trim()))
 }
 
-// Does the PDF's address name this hospital? Only the URL counts: the sheet's
-// slug is generated from the hospital the pipeline picked, so it would always
-// "match", wrong pick or not. Words every hospital shares
-// ("medical", "center"...) do not count, so a sister hospital's map, named for
-// the sister, shows up as a mismatch.
+// Words every hospital's name shares; they never count as a match.
 const GENERIC = new Set(["hospital", "hospitals", "medical", "center", "centre", "health", "healthcare", "regional", "memorial",
   "community", "general", "saint", "clinic", "campus", "system", "services", "university", "county", "the", "and", "of", "for", "care", "sciences"])
-function nameMatches(name, urls) {
-  const words = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "").split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 4 && !GENERIC.has(w))
-  if (!words.length) return null
-  const hay = urls.map((u) => { try { return decodeURIComponent(u) } catch { return u } }).join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "")
-  return words.some((w) => hay.includes(w))
+const plain = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "")
+// The registrable domain (a.b.example.org -> example.org), to count how many
+// hospitals one website serves.
+function siteOf(url) {
+  let h = ""
+  try { h = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.toLowerCase() } catch { return "" }
+  const parts = h.replace(/^www\./, "").split(".")
+  const keep = parts.length > 2 && parts.at(-1).length === 2 && ["co", "com", "org", "net", "gov", "edu", "ac", "nhs"].includes(parts.at(-2)) ? 3 : 2
+  return parts.slice(-keep).join(".")
+}
+let hospitalsPerSite = null
+let websiteOfVenue = null
+function loadHospitalSites() {
+  if (hospitalsPerSite) return
+  hospitalsPerSite = new Map()
+  websiteOfVenue = new Map()
+  const dir = "data/world/hospitals"
+  for (const f of existsSync(dir) ? readdirSync(dir).filter((f) => /^[A-Z]{2}\.json$/.test(f)) : []) {
+    const cc = f.slice(0, 2).toLowerCase()
+    for (const h of JSON.parse(readFileSync(`${dir}/${f}`, "utf8")).hospitals ?? []) {
+      const d = h.website ? siteOf(h.website) : ""
+      if (!d) continue
+      hospitalsPerSite.set(d, (hospitalsPerSite.get(d) ?? 0) + 1)
+      websiteOfVenue.set(`osm-${cc}-${String(h.id).replace(/^osm-/, "")}`, d)
+    }
+  }
+}
+function hospitalsOn(site) {
+  loadHospitalSites()
+  return hospitalsPerSite.get(site) ?? 0
+}
+function ownSite(venueId) {
+  loadHospitalSites()
+  return websiteOfVenue.get(venueId) ?? null
+}
+
+// Does the PDF belong to this hospital? A PDF from a website other than the
+// hospital's own (as OpenStreetMap records it) is someone else's map: the
+// pipeline reassigns a document by a shared word in its name, which is how
+// Morehouse General (Louisiana) got Ohio State's "Martha Morehouse" map. Words of the hospital's name that are
+// in the website's address are the health system's brand ("Bon Secours" on
+// bonsecours.com), shared by every hospital it runs, so they prove nothing.
+// The hospital's own words ("Maryview") must be in the PDF's path. With no
+// words of its own, the PDF counts only when the hospital is the one hospital
+// on that website. Returns true (looks right), false (names something else) or
+// null (cannot tell).
+function nameMatches(name, urls, venueId) {
+  const url = urls[0] ?? ""
+  if (!url) return null
+  const own = venueId ? ownSite(venueId) : null
+  if (own && siteOf(url) !== own) return false
+  let host = "", path = ""
+  try { const u = new URL(url); host = u.hostname.toLowerCase(); path = u.pathname } catch { return null }
+  try { path = decodeURIComponent(path) } catch {}
+  const hostFlat = host.replace(/[^a-z0-9]+/g, "")
+  const pathFlat = plain(path).replace(/[^a-z0-9]+/g, "")
+  const words = plain(name).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !GENERIC.has(w))
+  const specific = words.filter((w) => !hostFlat.includes(w))
+  if (specific.length) return specific.some((w) => pathFlat.includes(w))
+  return hospitalsOn(siteOf(url)) === 1 ? true : null
 }
 
 function writeReview(path, list) {
@@ -120,7 +170,7 @@ function writeReview(path, list) {
   const head = ["decision", "name check", "hospital", "country", "places", "floors", "in the app now", "status", "PDF it was built from", "id"]
   const lines = [head.map(csvCell).join(",")]
   for (const c of sorted) {
-    const m = nameMatches(c.venue.name, c.src.map((s) => s.url))
+    const m = nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id)
     lines.push([
       PREFILL && m === true && !c.skip && c.checked ? "Y" : "",
       m === true ? "looks right" : m === false ? "CHECK: PDF names something else" : "check",
@@ -135,10 +185,10 @@ function writeReview(path, list) {
     ].map(csvCell).join(","))
   }
   writeFileSync(path, "\uFEFF" + lines.join("\r\n") + "\r\n")
-  const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => s.url)) === false).length
+  const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id) === false).length
   console.log(`\nWrote ${path}: ${sorted.length} maps, ${flagged} flagged "CHECK" because the PDF's name does not match the hospital.`)
   if (PREFILL) {
-    const n = sorted.filter((c) => !c.skip && c.checked && nameMatches(c.venue.name, c.src.map((s) => s.url)) === true).length
+    const n = sorted.filter((c) => !c.skip && c.checked && nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id) === true).length
     console.log(`Pre-marked Y on ${n}: the PDF's name matches the hospital and the app has no map for it yet.${sorted.some((c) => !c.checked) ? " (None checked against the app: no DATABASE_URL, so none pre-marked.)" : ""}`)
   }
   console.log(`Open it in Excel, open each PDF link, and put Y (add) or R (replace the app's map) in the "decision" column.`)
