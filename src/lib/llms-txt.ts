@@ -19,7 +19,7 @@ export function llmsTxt(venues: Venue[], base: URL): string {
     "# Findway",
     "",
     "> Findway is a free hospital wayfinding app. It shows where wards, clinics and departments are inside a hospital and gives step-by-step walking directions from the entrance, avoiding stairs unless you choose otherwise. " +
-      `It works ${appAvailability()}, with no account. The detailed inside maps today are of NHS hospitals in the UK; hospitals in other countries are located on the map, with directions to the site.`,
+      `It works ${appAvailability()}, with no account. The detailed inside maps today are mostly of NHS hospitals in the UK; hospitals in other countries are located on the map, with directions to the site, and some have a site or inside map.`,
     "",
     `- ${pages.length} hospitals are mapped inside, each with a page listing its wards, departments, clinics and entrances.`,
     ...(located > 0 ? [`- ${located.toLocaleString("en-GB")} more NHS hospitals and clinics are located on the map, with directions to the site.`] : []),
