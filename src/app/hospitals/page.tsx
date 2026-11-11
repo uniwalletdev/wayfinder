@@ -15,7 +15,11 @@ const PAGES = hospitalPages(SEED_VENUES)
 const isMapped = (v: { floorPlans: unknown[]; waypoints: unknown[] }) => v.floorPlans.length > 0 || v.waypoints.length > 0
 const LOCATED = SEED_VENUES.filter((v) => v.visibility === "public" && v.category === "hospital" && !isMapped(v)).length
 
-const DESCRIPTION = `Maps of ${PAGES.length} NHS hospitals with every ward, clinic and department, and step-by-step directions from the entrance. Free ${appAvailability()}.`
+// The NHS hospitals, and any mapped elsewhere (a Findway map can be of a
+// hospital in any country), so "NHS" is only said of the UK's.
+const NHS_PAGES = PAGES.filter((p) => (p.venue.country ?? "GB") === "GB").length
+const ABROAD = PAGES.length - NHS_PAGES
+const DESCRIPTION = `Maps of ${NHS_PAGES} NHS hospitals${ABROAD ? ` and ${ABROAD} ${ABROAD === 1 ? "hospital" : "hospitals"} in other countries` : ""}, with every ward, clinic and department, and step-by-step directions from the entrance. Free ${appAvailability()}.`
 
 export const metadata: Metadata = {
   title: "Hospital maps",
@@ -37,7 +41,7 @@ function byTrust(pages: HospitalPage[]): [string, HospitalPage[]][] {
 export default function HospitalsPage() {
   const base = siteUrl()
   return (
-    <InfoPage eyebrow="Hospital maps" title="Find your way around NHS hospitals" lead={DESCRIPTION}>
+    <InfoPage eyebrow="Hospital maps" title={ABROAD ? "Find your way around the hospital" : "Find your way around NHS hospitals"} lead={DESCRIPTION}>
       <JsonLd
         data={graph(
           hospitalListNode(base, PAGES),
