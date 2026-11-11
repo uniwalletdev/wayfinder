@@ -22,6 +22,15 @@
 //   node scripts/world/publish-site-plans.mjs --apply --all       # add every one that passes
 //   node scripts/world/publish-site-plans.mjs --undo              # remove what this script added
 //
+// Reviewing by eye (recommended: the pipeline sometimes gives one hospital's
+// map to a sister hospital on the same website):
+//   node scripts/world/publish-site-plans.mjs --review-csv maps-review.csv
+//        writes a spreadsheet: each hospital, the PDF it was built from, whether
+//        the PDF's name matches the hospital, and what the app has now. Put Y in
+//        the "decision" column to add a map, R to replace the app's map with it.
+//   node scripts/world/publish-site-plans.mjs --from-csv maps-review.csv            # preview those
+//   node scripts/world/publish-site-plans.mjs --from-csv maps-review.csv --apply    # add them
+//
 // Options: --min-places N (default 5): skip maps with fewer places found.
 //          --include-junk: keep maps whose source document looks like a memo,
 //          flyer or construction notice (skipped by default).
@@ -42,7 +51,11 @@ const ALL = flag("--all")
 const REPLACE = flag("--replace")
 const INCLUDE_JUNK = flag("--include-junk")
 const LIMIT = opt("--limit", null) === null ? null : Number(opt("--limit"))
-const ONLY = opt("--only", "").split(",").map((s) => s.trim()).filter(Boolean)
+let ONLY = opt("--only", "").split(",").map((s) => s.trim()).filter(Boolean)
+const REVIEW_OUT = opt("--review-csv", null)
+const FROM_CSV = opt("--from-csv", null)
+// Ids marked R in a review sheet: replace the app's map for these only.
+let REPLACE_IDS = new Set()
 const MIN_PLACES = Number(opt("--min-places", 5))
 
 const VENUES = "public/world/venues"
@@ -54,6 +67,73 @@ const MAX_SVG_BYTES = 5 * 1024 * 1024
 // Words in a source document's name that mean it is not a wayfinding map.
 const JUNK = ["memo", "support-group", "construction", "training", "screening", "health-fair", "newsletter",
   "rendering", "report", "presentation", "agenda", "minutes", "budget", "flyer-april"]
+
+// ---- review sheet -------------------------------------------------------------
+
+function csvCell(v) {
+  return `"${String(v ?? "").replace(/"/g, '""')}"`
+}
+
+function parseCsv(text) {
+  const rows = []
+  let row = [], cell = "", q = false
+  text = text.replace(/^\uFEFF/, "")
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++ }
+      else if (ch === '"') q = false
+      else cell += ch
+    } else if (ch === '"') q = true
+    else if (ch === "," || ch === ";" || ch === "\t") { row.push(cell); cell = "" }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++
+      row.push(cell); rows.push(row); row = []; cell = ""
+    } else cell += ch
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row) }
+  return rows.filter((r) => r.some((c) => c.trim()))
+}
+
+// Does the PDF's address name this hospital? Words every hospital shares
+// ("medical", "center"...) do not count, so a sister hospital's map, named for
+// the sister, shows up as a mismatch.
+const GENERIC = new Set(["hospital", "hospitals", "medical", "center", "centre", "health", "healthcare", "regional", "memorial",
+  "community", "general", "saint", "clinic", "campus", "system", "services", "university", "county", "the", "and", "of", "for", "care", "sciences"])
+function nameMatches(name, urls) {
+  const words = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "").split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4 && !GENERIC.has(w))
+  if (!words.length) return null
+  const hay = urls.map((u) => { try { return decodeURIComponent(u) } catch { return u } }).join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "")
+  return words.some((w) => hay.includes(w))
+}
+
+function writeReview(path, list) {
+  const order = (c) => (c.skip ? (c.existing ? 1 : 2) : 0)
+  const sorted = [...list].sort((a, b) => order(a) - order(b) || b.places - a.places)
+  const head = ["decision", "name check", "hospital", "country", "places", "floors", "in the app now", "status", "PDF it was built from", "id"]
+  const lines = [head.map(csvCell).join(",")]
+  for (const c of sorted) {
+    const m = nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`))
+    lines.push([
+      "",
+      m === true ? "looks right" : m === false ? "CHECK: PDF names something else" : "check",
+      c.venue.name,
+      c.row?.country ?? "",
+      c.places,
+      c.plans.length,
+      !c.checked ? "not checked (no DATABASE_URL)" : c.existing ? `${c.existing.kind} map, ${c.existing.places} places` : "no map",
+      c.skip ?? "ready to add",
+      c.src[0]?.url ?? "",
+      c.venue.id,
+    ].map(csvCell).join(","))
+  }
+  writeFileSync(path, "\uFEFF" + lines.join("\r\n") + "\r\n")
+  const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`)) === false).length
+  console.log(`\nWrote ${path}: ${sorted.length} maps, ${flagged} flagged "CHECK" because the PDF's name does not match the hospital.`)
+  console.log(`Open it in Excel, open each PDF link, and put Y (add) or R (replace the app's map) in the "decision" column.`)
+  console.log(`Then preview:  node scripts/world/publish-site-plans.mjs --from-csv ${path}`)
+}
 
 function stop(msg) {
   console.error(`\nStopped: ${msg}\n`)
@@ -207,13 +287,28 @@ async function undo(client) {
 }
 
 async function main() {
-  if (APPLY && !UNDO && !ALL && LIMIT === null && !ONLY.length)
-    stop("--apply needs a batch size: --limit 10 for a first batch, --only <ids>, or --all.")
+  if (APPLY && !UNDO && !ALL && LIMIT === null && !ONLY.length && !FROM_CSV)
+    stop("--apply needs a batch size: --limit 10 for a first batch, --only <ids>, --from-csv <sheet>, or --all.")
 
   const client = await connect()
   if (!client && (APPLY || UNDO)) stop("no DATABASE_URL. Add a line DATABASE_URL=<your Railway Postgres URL> to the .env file in this folder.")
   try {
     if (UNDO) return await undo(client)
+
+    if (FROM_CSV) {
+      if (!existsSync(FROM_CSV)) stop(`${FROM_CSV} not found.`)
+      const rows = parseCsv(readFileSync(FROM_CSV, "utf8"))
+      const head = rows.shift().map((h) => h.trim().toLowerCase())
+      const di = head.indexOf("decision"), ii = head.indexOf("id")
+      if (di < 0 || ii < 0) stop(`${FROM_CSV} has no "decision" and "id" columns. Make it with --review-csv.`)
+      const picked = rows.map((r) => ({ d: (r[di] ?? "").trim().toUpperCase(), id: (r[ii] ?? "").trim() })).filter((r) => r.id && /^(Y|YES|R)$/.test(r.d))
+      if (!picked.length) stop(`no rows in ${FROM_CSV} have Y or R in the "decision" column.`)
+      ONLY = picked.map((r) => r.id)
+      REPLACE_IDS = new Set(picked.filter((r) => r.d === "R").map((r) => r.id))
+      console.log(`${FROM_CSV}: ${ONLY.length} map(s) marked (${REPLACE_IDS.size} to replace the app's map).`)
+    }
+    if (APPLY && !UNDO && !ALL && LIMIT === null && !ONLY.length)
+      stop("--apply needs a batch size: --limit 10 for a first batch, --only <ids>, --from-csv <sheet>, or --all.")
 
     let list = candidates()
     if (ONLY.length) list = list.filter((c) => ONLY.includes(c.venue.id))
@@ -231,17 +326,19 @@ async function main() {
         ).catch(() => ({ rows: [] }))).rows.map((r) => [r.id, r])
       )
       const haveVenue = new Set(existing.keys())
-      for (const c of list) c.existing = existing.get(c.venue.id)
+      for (const c of list) { c.existing = existing.get(c.venue.id); c.checked = true }
       const haveRow = new Set(
         (await client.query("select country || '/' || id as k from public.world_hospitals where (country || '/' || id) = any($1::text[])", [rows.map((c) => `${c.row.country}/${c.row.id}`)]).catch(() => ({ rows: [] }))).rows.map((r) => r.k)
       )
       for (const c of list) {
         if (c.skip) continue
         if (!haveRow.has(`${c.row.country}/${c.row.id}`)) c.skip = "hospital not listed in the live app"
-        else if (haveVenue.has(c.venue.id) && !REPLACE) c.skip = "already has a map in the app (--replace to overwrite)"
+        else if (haveVenue.has(c.venue.id) && !REPLACE && !REPLACE_IDS.has(c.venue.id)) c.skip = "already has a map in the app (--replace to overwrite)"
         else c.replacing = haveVenue.has(c.venue.id)
       }
     }
+
+    if (REVIEW_OUT) return writeReview(REVIEW_OUT, list)
 
     const ready = list.filter((c) => !c.skip).sort((a, b) => b.places - a.places)
     const batch = ALL || ONLY.length ? ready : ready.slice(0, LIMIT ?? ready.length)
