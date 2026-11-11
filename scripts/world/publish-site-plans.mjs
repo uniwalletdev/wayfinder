@@ -21,6 +21,7 @@
 //   node scripts/world/publish-site-plans.mjs --apply --only osm-us-r10601053,osm-ca-w590820287
 //   node scripts/world/publish-site-plans.mjs --apply --all       # add every one that passes
 //   node scripts/world/publish-site-plans.mjs --undo              # remove what this script added
+//   node scripts/world/publish-site-plans.mjs --undo --only <ids>  # just those
 //
 // Reviewing by eye (recommended: the pipeline sometimes gives one hospital's
 // map to a sister hospital on the same website):
@@ -98,7 +99,9 @@ function parseCsv(text) {
   return rows.filter((r) => r.some((c) => c.trim()))
 }
 
-// Does the PDF's address name this hospital? Words every hospital shares
+// Does the PDF's address name this hospital? Only the URL counts: the sheet's
+// slug is generated from the hospital the pipeline picked, so it would always
+// "match", wrong pick or not. Words every hospital shares
 // ("medical", "center"...) do not count, so a sister hospital's map, named for
 // the sister, shows up as a mismatch.
 const GENERIC = new Set(["hospital", "hospitals", "medical", "center", "centre", "health", "healthcare", "regional", "memorial",
@@ -117,7 +120,7 @@ function writeReview(path, list) {
   const head = ["decision", "name check", "hospital", "country", "places", "floors", "in the app now", "status", "PDF it was built from", "id"]
   const lines = [head.map(csvCell).join(",")]
   for (const c of sorted) {
-    const m = nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`))
+    const m = nameMatches(c.venue.name, c.src.map((s) => s.url))
     lines.push([
       PREFILL && m === true && !c.skip && c.checked ? "Y" : "",
       m === true ? "looks right" : m === false ? "CHECK: PDF names something else" : "check",
@@ -132,10 +135,10 @@ function writeReview(path, list) {
     ].map(csvCell).join(","))
   }
   writeFileSync(path, "\uFEFF" + lines.join("\r\n") + "\r\n")
-  const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`)) === false).length
+  const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => s.url)) === false).length
   console.log(`\nWrote ${path}: ${sorted.length} maps, ${flagged} flagged "CHECK" because the PDF's name does not match the hospital.`)
   if (PREFILL) {
-    const n = sorted.filter((c) => !c.skip && c.checked && nameMatches(c.venue.name, c.src.map((s) => `${s.url} ${s.slug}`)) === true).length
+    const n = sorted.filter((c) => !c.skip && c.checked && nameMatches(c.venue.name, c.src.map((s) => s.url)) === true).length
     console.log(`Pre-marked Y on ${n}: the PDF's name matches the hospital and the app has no map for it yet.${sorted.some((c) => !c.checked) ? " (None checked against the app: no DATABASE_URL, so none pre-marked.)" : ""}`)
   }
   console.log(`Open it in Excel, open each PDF link, and put Y (add) or R (replace the app's map) in the "decision" column.`)
@@ -244,7 +247,8 @@ async function undo(client) {
     const [id, , , action] = line.split("\t").map((x) => (x ?? "").trim())
     if (id?.startsWith("osm-") && !actions.has(id)) actions.set(id, action === "replaced" ? "replaced" : "added")
   }
-  if (!actions.size) stop(`${LEDGER} lists nothing to undo.`)
+  if (ONLY.length) for (const id of [...actions.keys()]) if (!ONLY.includes(id)) actions.delete(id)
+  if (!actions.size) stop(ONLY.length ? `none of those ids were added by this script.` : `${LEDGER} lists nothing to undo.`)
   const backups = new Map()
   if (existsSync(BACKUP)) {
     for (const line of readFileSync(BACKUP, "utf8").split(/\r?\n/)) {
@@ -287,10 +291,17 @@ async function undo(client) {
     await client.query("rollback")
     throw err
   }
-  const stamp = `# emptied by --undo on ${new Date().toISOString()}\n`
-  writeFileSync(LEDGER, stamp)
-  if (existsSync(BACKUP)) writeFileSync(BACKUP, "")
-  console.log(`Done: removed ${added.length}, restored ${restorable.length}. The maps this script touched are back as they were.`)
+  if (ONLY.length) {
+    // Keep the ledger lines (and backups) of everything not undone.
+    const keepLine = (l) => !actions.has(l.split("\t")[0].trim())
+    writeFileSync(LEDGER, readFileSync(LEDGER, "utf8").split(/\r?\n/).filter((l) => l && keepLine(l)).join("\n") + "\n")
+    if (existsSync(BACKUP))
+      writeFileSync(BACKUP, readFileSync(BACKUP, "utf8").split(/\r?\n/).filter((l) => l.trim() && !actions.has(JSON.parse(l).id)).map((l) => l + "\n").join(""))
+  } else {
+    writeFileSync(LEDGER, `# emptied by --undo on ${new Date().toISOString()}\n`)
+    if (existsSync(BACKUP)) writeFileSync(BACKUP, "")
+  }
+  console.log(`Done: removed ${added.length}, restored ${restorable.length}.${ONLY.length ? " Everything else this script added stays." : " The maps this script touched are back as they were."}`)
 }
 
 async function main() {
