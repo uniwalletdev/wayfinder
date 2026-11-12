@@ -101,7 +101,13 @@ function parseCsv(text) {
 
 // Words every hospital's name shares; they never count as a match.
 const GENERIC = new Set(["hospital", "hospitals", "medical", "center", "centre", "health", "healthcare", "regional", "memorial",
-  "community", "general", "saint", "clinic", "campus", "system", "services", "university", "county", "the", "and", "of", "for", "care", "sciences"])
+  "community", "general", "saint", "clinic", "campus", "system", "services", "university", "county", "the", "and", "of", "for", "care", "sciences",
+  // The same words in other European languages (accents already folded).
+  "krankenhaus", "klinikum", "klinik", "kliniken", "universitatsklinikum", "universitaetsklinikum", "spital", "kreiskrankenhaus",
+  "hopital", "hospitalier", "hospitaliere", "universitaire", "clinique", "regional", "ziekenhuis", "medisch", "centrum", "academisch",
+  "ospedale", "ospedaliera", "ospedaliero", "azienda", "sanitaria", "policlinico", "presidio", "universitario", "universitaria",
+  "hospitalario", "complejo", "sjukhus", "sygehus", "sykehus", "sairaala", "keskussairaala", "szpital", "wojewodzki", "nemocnice",
+  "fakultni", "korhaz", "bolnica", "spitalul", "hospitalet", "centro", "saude", "salud", "sankt", "santa", "santo", "sainte"])
 const plain = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "")
 // The registrable domain (a.b.example.org -> example.org), to count how many
 // hospitals one website serves.

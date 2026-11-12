@@ -37,6 +37,14 @@ export function normaliseForMatching(value) {
     // Malformed escapes: match against the raw string rather than giving up.
   }
   return s
+    // Fold accents for the European vocabulary below: "Gebäudeplan", "hôpital",
+    // "områdeskarta" match their plain-ASCII spellings. English is unaffected.
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ß/g, "ss")
+    .replace(/[øØ]/g, "o")
+    .replace(/[æÆ]/g, "ae")
+    .replace(/[łŁ]/g, "l")
     .replace(/https?:\/\/[^/]+/i, " ") // the host contributes noise, not signal
     .replace(/([a-z])([A-Z])/g, "$1 $2") // siteMap -> site Map
     .replace(/[_\-.+%/\\]+/g, " ")
@@ -84,6 +92,33 @@ export const PDF_SIGNALS = [
   // "Wayfinding maps" is what US hospitals call the booklet of floor plans
   // handed out at the desk — usually indoors, but the name alone does not say.
   { re: /\bwayfinding\s?(maps?|guides?)\b/i, confidence: "medium", kind: "site-map" },
+  // Other European languages, for hospitals outside the UK and the US (accents
+  // are folded first, so these are written without them). German compounds are
+  // matched inside a word: "Klinikum-Lageplan", "Gebaeudeplan_EG".
+  // German
+  { re: /(geschoss|etagen|stockwerks?|ebenen|grundriss)\s?plan|grundriss/i, confidence: "high", kind: "floor-plan" },
+  { re: /(geba(e)?ude|haus|klinik|krankenhaus|lage|orientierungs|u(e)?bersichts|gela(e)?nde|campus|standort)\s?plan/i, confidence: "high", kind: "site-map" },
+  { re: /anfahrts(plan|skizze)|wegweiser|wegeleit/i, confidence: "medium", kind: "site-map" },
+  // Dutch
+  { re: /plattegrond|verdiepingskaart|terreinkaart/i, confidence: "high", kind: "site-map" },
+  { re: /routekaart|situatietekening|bewegwijzering/i, confidence: "medium", kind: "site-map" },
+  // French
+  { re: /\bplans?\s(des?\s|d\s?)?(etages?|niveaux?|interieurs?)\b|\bplan\s(du\s)?(rez\s)?de\s?chaussee\b/i, confidence: "high", kind: "floor-plan" },
+  { re: /\bplans?\s(de\s(l\s?)?|du\s|des\s)?(hopital|centre\shospitalier|chu|ch|clinique|campus|batiments?|masse|orientation|site\shospitalier|etablissement)\b/i, confidence: "high", kind: "site-map" },
+  { re: /\bplan\s(d\s?)?acces\b|\bplan\sdu\ssite\b/i, confidence: "medium", kind: "site-map" },
+  // Spanish and Portuguese
+  { re: /\bplanos?\s(de\s(la\s)?)?plantas?\b|\bplanta\sbaja\b|\bplantas?\sde\spiso\b/i, confidence: "high", kind: "floor-plan" },
+  { re: /\b(planos?|mapas?|plantas?)\s(del?|do|da|dos|das)\s(hospital|centro|edificio|recinto|complejo|campus|complexo)\b/i, confidence: "high", kind: "site-map" },
+  { re: /\b(plano|mapa|planta)\s(de\s)?(situacion|acceso|localizacion|localizacao|acesso)\b/i, confidence: "medium", kind: "site-map" },
+  // Italian
+  { re: /planimetri[ae]|piantin[ae]/i, confidence: "high", kind: "floor-plan" },
+  { re: /\bmapp[ae]\s(dell?\s?|del\s|dello\s)?(ospedale|presidio|policlinico|struttura|padiglion[ei]|area\sospedaliera)\b|\bmappa\sospedale\b/i, confidence: "high", kind: "site-map" },
+  // Nordic (Swedish, Danish, Norwegian, Finnish)
+  { re: /planritning|plantegning|pohjapiirros|kerrospiirros|etasjeplan/i, confidence: "high", kind: "floor-plan" },
+  { re: /omradeskarta|orienteringskarta|sjukhuskarta|oversigtskort|oversiktskart|omradekart|situasjonskart|aluekartta|opaskartta|sairaala\s?kartta/i, confidence: "high", kind: "site-map" },
+  // Polish and Czech
+  { re: /\bplan\s(pieter|pietra|kondygnacji)\b|\bpudorys|pudorys/i, confidence: "high", kind: "floor-plan" },
+  { re: /\b(plan|mapa)\s(szpitala|terenu|budynku|budynkow|kampusu|arealu|nemocnice)\b|orientacni\splan/i, confidence: "high", kind: "site-map" },
   // Bare "map" anywhere. Weak on its own, which is what `low` records — but a
   // file literally called "map" usually is one, and these are triaged later.
   { re: /\bmaps?\b/i, confidence: "low", kind: "unknown" },
@@ -195,6 +230,11 @@ const PAGE_SIGNALS = [
   { re: /\btravel|parking|directions?\b/i, score: 5 },
   { re: /\bpatient\s?information\b|\bwards?\b|\bdepartments?\b/i, score: 4 },
   { re: /\bcontact\b|\babout\s?us\b/i, score: 2 },
+  // Other European languages: where a hospital's site keeps its maps.
+  { re: /lageplan|plattegrond|planimetri|plan\s(de\s(l\s?)?)?(hopital|acces|site)|plano|mapa|mappa|kart(a|e|ta)\b|kort\b/i, score: 10 },
+  { re: /anfahrt|so\sfinden\ssie|orientierung|bereikbaarheid|route(beschrijving)?\b|comment\svenir|nous\strouver|se\srendre|acces\b|como\sllegar|como\schegar|come\sraggiungerci|dove\ssiamo|hitta\s(hit|till)|find\svej|finn\sfrem|saapuminen|dojazd|jak\sdojechac|jak\sse\sk\snam/i, score: 9 },
+  { re: /standort|besucher|bezoek|locatie|visiteurs?|visitantes?|visitatori|besok|besog|vierailu|odwiedzaj/i, score: 6 },
+  { re: /parken|parkeren|stationnement|aparcamiento|estacionamento|parcheggio|parkering|pysakointi|parking/i, score: 5 },
 ]
 
 // Hosts that differ only by "www." are the same site. A trust's sitemap
