@@ -294,6 +294,21 @@ export async function recordPublishing(
   )
 }
 
+// "Post again" on one platform: its earlier result is forgotten (it went to
+// the wrong account, or was deleted there), so the next send includes it.
+export async function forgetResult(id: string, platform: string): Promise<boolean> {
+  const { rowCount } = await query(
+    `update public.social_posts set
+       publish_results = publish_results - $2::text,
+       status = case when status = 'published' then 'approved' else status end,
+       published_at = case when status = 'published' then null else published_at end,
+       updated_at = now()
+     where id = $1 and status in ('approved', 'published')`,
+    [id, platform],
+  )
+  return !!rowCount
+}
+
 // A person asks for another go after automatic posting gave up.
 export async function resetAttempts(id: string): Promise<void> {
   await query("update public.social_posts set publish_attempts = 0, updated_at = now() where id = $1", [id])

@@ -206,12 +206,16 @@ function Body({
     }
   }
 
-  const postNow = async () => {
-    setBusy("post")
+  // Two presses: the first asks, the second posts to that platform again.
+  const [confirmAgain, setConfirmAgain] = useState<string | null>(null)
+  const postNow = async (again?: string) => {
+    setBusy(again ? `again:${again}` : "post")
+    setConfirmAgain(null)
     try {
       const res = await adminSend<{ post: SocialPost; result: { sent: string[]; failed: { platform: string; error: string }[]; skipped: string[] } }>(
         "POST",
         `/api/admin/social/${encodeURIComponent(post.id)}/publish`,
+        again ? { again } : undefined,
       )
       onChange(res.post)
       const { sent, failed: bad, skipped } = res.result
@@ -348,6 +352,16 @@ function Body({
                             View
                           </a>
                         )}
+                        {canEdit && connected.has(p) && (
+                          <button
+                            type="button"
+                            disabled={busy !== null}
+                            onClick={() => (confirmAgain === p ? postNow(p) : setConfirmAgain(p))}
+                            className="font-semibold text-wf-primary hover:underline disabled:opacity-50"
+                          >
+                            {busy === `again:${p}` ? "Posting…" : confirmAgain === p ? "Sure? It posts again on the account connected now" : "Post again"}
+                          </button>
+                        )}
                         {r.note && <span className="block basis-full text-[12.5px] text-amber-800">{r.note}</span>}
                       </span>
                     ) : r ? (
@@ -464,7 +478,7 @@ function Body({
               </Button>
             )}
             {post.status === "approved" && sendable.length > 0 && (
-              <Button tone="primary" busy={busy === "post"} onClick={postNow}>
+              <Button tone="primary" busy={busy === "post"} onClick={() => postNow()}>
                 {failed.length ? <RotateCw size={14} aria-hidden="true" /> : <Rocket size={14} aria-hidden="true" />} {failed.length ? "Retry" : "Post now"}
               </Button>
             )}
