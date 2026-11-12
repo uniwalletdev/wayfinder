@@ -7,7 +7,8 @@ import { existsSync, readFileSync, readdirSync } from "fs"
 const read = (p, d) => { try { return JSON.parse(readFileSync(p, "utf8")) } catch { return d } }
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, "") } catch { return "?" } }
 
-for (const cc of ["us", "ca"]) {
+const found = existsSync("data/world") ? readdirSync("data/world").map((f) => /^plan-candidates-([a-z]{2})\.json$/.exec(f)?.[1]).filter(Boolean) : []
+for (const cc of found.length ? found.sort() : ["us", "ca"]) {
   const cand = read(`data/world/plan-candidates-${cc}.json`, null)
   if (!cand) { console.log(`${cc.toUpperCase()}: no results file yet (data/world/plan-candidates-${cc}.json)`); continue }
   const all = cand.candidates ?? []

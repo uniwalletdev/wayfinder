@@ -12,7 +12,10 @@
 $ErrorActionPreference = "Continue"
 Set-Location (Join-Path $PSScriptRoot "..\..")
 $log = "overnight-log.txt"
-$Countries = "US,CA"
+# Countries as the first argument (overnight.cmd AU,IE,NZ); US and Canada by default.
+# The command prompt splits "AU,IE,NZ" at the commas, so join whatever arrives.
+$given = @($args | ForEach-Object { $_ } | ForEach-Object { "$_".Split(",") } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim().ToUpper() })
+$Countries = if ($given.Count) { $given -join "," } else { "US,CA" }
 function Log($m) { $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"; Write-Host $line; Add-Content $log $line }
 
 Add-Type -Namespace Win -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
@@ -31,12 +34,12 @@ function Stage($name, $attempts, $scriptArgs) {
 }
 
 Log "=== start: $Countries, hospital PDF maps only ==="
-if (-not (Test-Path "data/world/hospitals/US.json")) {
-  Stage "hospital lists" 3 @("scripts/world/fetch-hospitals.mjs", "--countries", $Countries) | Out-Null
-}
+# Hospital lists with their websites (kept for a week, so a re-run does not refetch).
+Stage "hospital lists" 3 @("scripts/world/fetch-hospitals.mjs", "--countries", $Countries, "--reuse-days", "7") | Out-Null
 Stage "1 build maps from hospital PDFs" 3  @("scripts/world/fetch-site-plans.mjs", "--countries", $Countries) | Out-Null
 Stage "2 map documents list"            40 @("scripts/world/discover-plans.mjs", "--countries", $Countries) | Out-Null
 Stage "2b retry failed sites"           10 @("scripts/world/discover-plans.mjs", "--countries", $Countries, "--retry-failed") | Out-Null
+Stage "3 more maps (documents from the full crawl, medium confidence)" 3 @("scripts/world/site-plans/more-maps.mjs", "--countries", $Countries) | Out-Null
 & node scripts/world/export-plan-candidates-csv.mjs 2>&1 | Tee-Object -FilePath $log -Append
 
 $venues = @(Get-ChildItem "public/world/venues" -Filter "*.json" -ErrorAction SilentlyContinue).Count
