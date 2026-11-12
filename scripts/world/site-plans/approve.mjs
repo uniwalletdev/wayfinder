@@ -12,6 +12,11 @@ import { countriesFromArgs } from "./lib.mjs"
 
 const STAGE = "site-plans-approve"
 const COUNTRIES = countriesFromArgs()
+// --include-medium: also take medium-confidence floor plans and site maps (same
+// kinds, PDF only, the hospital's own website). More of them are not maps, so
+// what this adds is for hospitals that have nothing, and is reviewed before
+// publishing (scripts/world/publish-site-plans.mjs --review-csv).
+const INCLUDE_MEDIUM = process.argv.includes("--include-medium")
 
 const APPROVED_KINDS = new Set(["floor-plan", "site-map"])
 const USABLE_FORMATS = new Set(["pdf"])
@@ -113,7 +118,7 @@ function approveCountry(countryCode, mappedVenues) {
   const rejected = { lowConfidence: 0, wrongKind: 0, offDomain: 0, alreadyApproved: 0, badUrl: 0, alreadyMapped: 0, duplicateDocument: 0, unusableFormat: 0 }
 
   for (const candidate of candidatesDoc.candidates ?? []) {
-    if (candidate.confidence !== "high") { rejected.lowConfidence++; continue }
+    if (candidate.confidence !== "high" && !(INCLUDE_MEDIUM && candidate.confidence === "medium")) { rejected.lowConfidence++; continue }
     if (!APPROVED_KINDS.has(candidate.kind)) { rejected.wrongKind++; continue }
     const format = candidate.format ?? "pdf"
     if (!USABLE_FORMATS.has(format)) { rejected.unusableFormat++; continue }
@@ -150,7 +155,7 @@ function approveCountry(countryCode, mappedVenues) {
       linkText: candidate.linkText,
       kind: candidate.kind,
       approvedAt: new Date().toISOString(),
-      approvedBy: "auto:high-confidence-official-domain",
+      approvedBy: candidate.confidence === "high" ? "auto:high-confidence-official-domain" : "auto:medium-confidence-official-domain",
     })
   }
 
