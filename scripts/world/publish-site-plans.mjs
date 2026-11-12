@@ -195,6 +195,13 @@ function writeReview(path, list) {
   console.log(`Then preview:  node scripts/world/publish-site-plans.mjs --from-csv ${path}`)
 }
 
+// A junk word must stand on its own: "memo" is a memo, but not the start of
+// "memorial" (which every Memorial hospital's web address contains).
+const JUNK_RE = JUNK.map((w) => new RegExp(`(^|[^a-z])${w.replace(/-/g, "[-_ ]?")}([^a-z]|$)`, "i"))
+function isJunk(text) {
+  return JUNK_RE.some((re) => re.test(text))
+}
+
 function stop(msg) {
   console.error(`\nStopped: ${msg}\n`)
   process.exit(1)
@@ -254,7 +261,7 @@ function candidates() {
     if (!row) skip = "unrecognised id"
     else if (!plans.length) skip = "no usable plan image"
     else if ((venue.waypoints ?? []).length < MIN_PLACES) skip = `fewer than ${MIN_PLACES} places`
-    else if (!INCLUDE_JUNK && src.length && src.every((s) => JUNK.some((w) => `${s.slug} ${s.url}`.toLowerCase().includes(w))))
+    else if (!INCLUDE_JUNK && src.length && src.every((s) => isJunk(`${s.slug} ${s.url}`)))
       skip = "source looks like a memo/flyer, not a map"
     out.push({ venue, row, plans, src, places: (venue.waypoints ?? []).length, skip })
   }
