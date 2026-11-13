@@ -64,6 +64,9 @@ jobs:
           TIME: ${{ inputs.time }}
           FORMAT: ${{ inputs.format }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Or ChatGPT, used when there is no ANTHROPIC_API_KEY.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           HEADLINE: ${{ inputs.headline }}
           SUB: ${{ inputs.sub }}
           PICTURE: ${{ inputs.picture }}

@@ -7,7 +7,8 @@
 #
 # The video goes into the back office for 19:30 London time as needs-review:
 # a person watches it and approves it (or rejects it). Autopilot never
-# approves it on its own. Needs DATABASE_URL; ANTHROPIC_API_KEY for the news.
+# approves it on its own. Needs DATABASE_URL; for the news, ANTHROPIC_API_KEY or
+# OPENAI_API_KEY (ChatGPT; the OPENAI_MODEL variable picks the model).
 name: Social daily story
 
 on:
@@ -51,6 +52,9 @@ jobs:
       - name: Make the day's video
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Or ChatGPT, used when there is no ANTHROPIC_API_KEY.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           DATE: ${{ inputs.date }}
           TIME: ${{ inputs.time || '19:30' }}
         run: |

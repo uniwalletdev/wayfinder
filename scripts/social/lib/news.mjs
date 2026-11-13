@@ -122,9 +122,19 @@ export function storyOk(s) {
   return !words.slice(1).some((w) => /^[A-Z][a-z]/.test(w))
 }
 
-export async function pickStory(headlines, { client = new Anthropic(), date } = {}) {
-  const list = usable(headlines).slice(0, 60)
-  if (!list.length) return { story: null, reason: "no usable headlines" }
+// Which model reads the headlines: Claude when ANTHROPIC_API_KEY is set,
+// otherwise ChatGPT when OPENAI_API_KEY is (OPENAI_MODEL picks the model).
+export function storyProvider(env = process.env) {
+  if (env.ANTHROPIC_API_KEY) return "anthropic"
+  if (env.OPENAI_API_KEY) return "openai"
+  return null
+}
+
+// gpt-5-mini is retired on 11 December 2026; set the OPENAI_MODEL repository
+// variable to move on without a code change.
+export const OPENAI_MODEL = "gpt-5.4-mini"
+
+async function askClaude(client, user) {
   let response
   try {
     response = await client.beta.messages.create({
@@ -134,15 +144,52 @@ export async function pickStory(headlines, { client = new Anthropic(), date } = 
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: SYSTEM,
-      messages: [{ role: "user", content: `Today is ${date}. Headlines (index: title):\n${list.map((h, i) => `${i}: ${h.title}`).join("\n")}` }],
+      messages: [{ role: "user", content: user }],
     })
   } catch (err) {
-    return { story: null, reason: `Claude: ${err instanceof Error ? err.message.split("\n")[0] : "failed"}` }
+    return { error: `Claude: ${err instanceof Error ? err.message.split("\n")[0] : "failed"}` }
   }
-  if (response.stop_reason === "refusal") return { story: null, reason: "Claude declined" }
+  if (response.stop_reason === "refusal") return { error: "Claude declined" }
+  return { text: response.content.find((b) => b.type === "text")?.text ?? "" }
+}
+
+async function askOpenAI(user, { key, model, fetchImpl = fetch }) {
+  let r
+  try {
+    r = await fetchImpl("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      signal: AbortSignal.timeout(120_000),
+      body: JSON.stringify({
+        model,
+        max_completion_tokens: 4000,
+        response_format: { type: "json_schema", json_schema: { name: "daily_story", strict: true, schema: SCHEMA } },
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: user },
+        ],
+      }),
+    })
+  } catch (err) {
+    return { error: `ChatGPT: ${err instanceof Error ? err.message.split("\n")[0] : "failed"}` }
+  }
+  const body = await r.json().catch(() => ({}))
+  if (!r.ok) return { error: `ChatGPT: ${body?.error?.message ?? `HTTP ${r.status}`}` }
+  const message = body?.choices?.[0]?.message
+  if (message?.refusal) return { error: "ChatGPT declined" }
+  return { text: message?.content ?? "" }
+}
+
+// client: an Anthropic client (Claude); openai: { key, model, fetchImpl } (ChatGPT).
+export async function pickStory(headlines, { client, openai, date } = {}) {
+  const list = usable(headlines).slice(0, 60)
+  if (!list.length) return { story: null, reason: "no usable headlines" }
+  const user = `Today is ${date}. Headlines (index: title):\n${list.map((h, i) => `${i}: ${h.title}`).join("\n")}`
+  const answer = openai ? await askOpenAI(user, openai) : await askClaude(client ?? new Anthropic(), user)
+  if (answer.error) return { story: null, reason: answer.error }
   let a
   try {
-    a = JSON.parse(response.content.find((b) => b.type === "text")?.text ?? "")
+    a = JSON.parse(answer.text)
   } catch {
     return { story: null, reason: "unreadable answer" }
   }

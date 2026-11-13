@@ -6,7 +6,7 @@
 //             appointment didn't move", a real walk in the app, the end card
 //             (TikTok, Instagram Reels, YouTube Shorts, Facebook)
 //   daily     the same video, with the story chosen for you: Claude picks at
-//             most one of the day's headlines that touches getting to an
+//             most one of the day's headlines (or ChatGPT, with OPENAI_API_KEY) that touches getting to an
 //             appointment (lib/news.mjs), otherwise an everyday moment in turn.
 //             It waits in the back office for a person to approve it.
 //
@@ -62,12 +62,15 @@ let page = null
 let story = null
 if (args.format === "daily") {
   const N = await import("./lib/news.mjs")
-  if (process.env.ANTHROPIC_API_KEY) {
+  const provider = N.storyProvider()
+  if (provider) {
     const headlines = await N.fetchHeadlines()
-    const picked = await N.pickStory(headlines, { date })
+    const openai = provider === "openai" ? { key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL || N.OPENAI_MODEL } : undefined
+    console.log(`Reading the headlines with ${provider === "openai" ? `ChatGPT (${openai.model})` : "Claude"}`)
+    const picked = await N.pickStory(headlines, { date, openai })
     console.log(`${headlines.length} headlines, ${N.usable(headlines).length} usable: ${picked.story ? `"${picked.story.headline}" from "${picked.story.source.title}"` : picked.reason}`)
     story = picked.story
-  } else console.log("No ANTHROPIC_API_KEY: an everyday story, not the news")
+  } else console.log("No ANTHROPIC_API_KEY or OPENAI_API_KEY: an everyday story, not the news")
   story ??= N.evergreenStory(date)
   args.headline = story.headline
   args.sub = story.sub

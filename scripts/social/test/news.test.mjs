@@ -56,6 +56,28 @@ check("an index that is not a headline is refused", wrong.story === null)
 const down = await N.pickStory(heads, { client: { beta: { messages: { create: async () => { throw new Error("overloaded") } } } }, date: "2026-11-13" })
 check("Claude unavailable: no story, a reason", down.story === null && /overloaded/.test(down.reason))
 
+group("ChatGPT instead of Claude")
+check("Claude first when both keys are set", N.storyProvider({ ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" }) === "anthropic")
+check("ChatGPT with only its key", N.storyProvider({ OPENAI_API_KEY: "o" }) === "openai")
+check("neither: everyday stories", N.storyProvider({}) === null)
+let sent = null
+const openaiFetch = (reply, status = 200) => async (url, init) => {
+  sent = { url, body: JSON.parse(init.body), auth: init.headers.authorization }
+  return { ok: status === 200, status, json: async () => reply }
+}
+const say = (answer) => ({ choices: [{ message: { content: JSON.stringify(answer) } }] })
+const viaGpt = await N.pickStory(heads, { openai: { key: "k", model: "gpt-test", fetchImpl: openaiFetch(say({ choice: "story", headline: "Snow on the way?", ...base })) }, date: "2026-11-13" })
+check("ChatGPT's pick is used", viaGpt.story?.headline === "Snow on the way?", viaGpt.reason)
+check("sent to OpenAI with the key and model", sent.url === "https://api.openai.com/v1/chat/completions" && sent.auth === "Bearer k" && sent.body.model === "gpt-test")
+check("asked for the same strict answer shape", sent.body.response_format?.json_schema?.strict === true && !!sent.body.response_format.json_schema.schema.properties.headline)
+check("the headlines filtered first", !sent.body.messages[1].content.includes("dead"))
+const gptBrand = await N.pickStory(heads, { openai: { key: "k", model: "m", fetchImpl: openaiFetch(say({ choice: "story", headline: "Is Outlook down?", ...base })) }, date: "2026-11-13" })
+check("ChatGPT's answer passes the same rules", gptBrand.story === null)
+const gptErr = await N.pickStory(heads, { openai: { key: "bad", model: "m", fetchImpl: openaiFetch({ error: { message: "Incorrect API key provided" } }, 401) }, date: "2026-11-13" })
+check("a bad key: no story, the reason", gptErr.story === null && /Incorrect API key/.test(gptErr.reason))
+const gptNo = await N.pickStory(heads, { openai: { key: "k", model: "m", fetchImpl: openaiFetch({ choices: [{ message: { refusal: "no" } }] }) }, date: "2026-11-13" })
+check("a refusal: no story", gptNo.story === null)
+
 group("the everyday stories")
 check("one a day, the same all day", N.evergreenStory("2026-11-13").headline === N.evergreenStory("2026-11-13").headline)
 const week = new Set(["13", "14", "15", "16", "17", "18", "19"].map((d) => N.evergreenStory(`2026-11-${d}`).headline))
