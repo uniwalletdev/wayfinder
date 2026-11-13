@@ -64,18 +64,20 @@ const INBOX = `<div class="inbox"><div class="top">Inbox</div>
   <div class="err"><div class="spin"></div>Can't load your messages</div></div>`
 const ROUTE = `<svg style="margin-top:110px;width:100%;height:auto" viewBox="0 0 600 300"><path d="M20 270 C 160 270, 140 120, 300 130 S 480 40, 560 40" fill="none" stroke="#22C9FF" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 30"/><circle cx="20" cy="270" r="18" fill="#fff"/><circle cx="20" cy="270" r="9" fill="#0A8CFF"/><path d="M560 6c-19 0-34 15-34 34 0 26 34 58 34 58s34-32 34-58c0-19-15-34-34-34z" fill="#0FB5AE"/><circle cx="560" cy="40" r="12" fill="#fff"/></svg>`
 
-export function storyCards({ chip = "Today", headline, sub, picture = "none", place, pills = ["No sign-in", "Web", "Android"] }) {
+const APPOINTMENT = { top: "Your appointment didn't move.", bottom: "Neither did the clinic.", label: "TODAY", big: "10:30", line: "Outpatients appointment", tick: "Still on" }
+
+export function storyCards({ chip = "Today", headline, sub, picture = "none", place, pills = ["No sign-in", "Web", "Android"], card = APPOINTMENT, endChip }) {
   return {
     hook: `<div class="bg"></div><div class="pad"><span class="chip">${esc(chip)}</span>
     <h1 class="big" style="margin-top:56px">${accented(headline)}</h1>
     ${picture === "inbox" ? INBOX : ROUTE}
     ${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${foot}</div>`,
-    calm: `<div class="blue"></div><div class="pad"><h1 style="font-size:104px">Your appointment didn't <span class="acc">move.</span></h1>
-    <div class="cal"><div class="h">TODAY</div><div class="t"><div>10:30</div><p>Outpatients appointment</p><div class="tick">✓ Still on</div></div></div>
-    <h1 style="font-size:104px">Neither did the <span class="acc">clinic.</span></h1></div>`,
+    calm: `<div class="blue"></div><div class="pad"><h1 style="font-size:104px">${accented(card.top)}</h1>
+    <div class="cal"><div class="h">${esc(card.label)}</div><div class="t"><div>${esc(card.big)}</div><p>${esc(card.line)}</p><div class="tick">✓ ${esc(card.tick)}</div></div></div>
+    <h1 style="font-size:104px">${accented(card.bottom)}</h1></div>`,
     walkbg: `<div class="bg"></div><div class="glow"></div><div class="wt"><h1>Search it. <span class="acc">Walk it.</span></h1><p>${esc(place)}</p></div>`,
     bezel: `<div class="mask"></div>`,
-    end: `<div class="blue"></div><div class="pad"><span class="chip" style="background:rgba(255,255,255,.14);color:#fff">${esc(chip)}: appointment still on</span>
+    end: `<div class="blue"></div><div class="pad"><span class="chip" style="background:rgba(255,255,255,.14);color:#fff">${esc(endChip ?? `${chip}: appointment still on`)}</span>
     <h1 style="font-size:112px;margin-top:auto">Find any ward or clinic, <span class="acc">free.</span></h1>
     <div class="pills">${pills.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
     <div class="url">findway.ai</div>

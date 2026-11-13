@@ -5,6 +5,10 @@
 //   video     a news-day video: your headline on the day's topic, "your
 //             appointment didn't move", a real walk in the app, the end card
 //             (TikTok, Instagram Reels, YouTube Shorts, Facebook)
+//   daily     the same video, with the story chosen for you: Claude picks at
+//             most one of the day's headlines that touches getting to an
+//             appointment (lib/news.mjs), otherwise an everyday moment in turn.
+//             It waits in the back office for a person to approve it.
 //
 //   node scripts/social/quick.mjs --date 2026-11-13 --time 13:00
 //   node scripts/social/quick.mjs --format video --headline "Email down?" --sub "And your appointment letter is in there." --picture inbox --app https://www.findway.ai
@@ -40,7 +44,7 @@ const fail = (m) => {
   process.exit(1)
 }
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(args.time)) fail("--date YYYY-MM-DD and --time HH:MM (London time)")
-if (!["carousel", "video"].includes(args.format)) fail("--format carousel or video")
+if (!["carousel", "video", "daily"].includes(args.format)) fail("--format carousel, video or daily")
 if (args.format === "video" && !args.headline.trim()) fail("A video needs --headline, the day's topic in a few words (e.g. \"Email down?\")")
 if (!["none", "inbox"].includes(args.picture)) fail("--picture none or inbox")
 const d = new Date(`${date}T00:00:00Z`)
@@ -52,16 +56,41 @@ const appUrl = args.app ?? process.env.APP_URL ?? siteUrl
 const { SEED_VENUES } = await import("../../src/lib/venues/index.ts")
 const B = await import("./lib/briefs.mjs")
 const pages = B.hospitalsForSocial(SEED_VENUES)
-const variant = `${args.format === "video" ? "news" : "ai-talk"}-${date}`
+const variant = `${{ video: "news", daily: "daily", carousel: "ai-talk" }[args.format]}-${date}`
 let brief = null
 let page = null
-if (args.format === "video") {
+let story = null
+if (args.format === "daily") {
+  const N = await import("./lib/news.mjs")
+  if (process.env.ANTHROPIC_API_KEY) {
+    const headlines = await N.fetchHeadlines()
+    const picked = await N.pickStory(headlines, { date })
+    console.log(`${headlines.length} headlines, ${N.usable(headlines).length} usable: ${picked.story ? `"${picked.story.headline}" from "${picked.story.source.title}"` : picked.reason}`)
+    story = picked.story
+  } else console.log("No ANTHROPIC_API_KEY: an everyday story, not the news")
+  story ??= N.evergreenStory(date)
+  args.headline = story.headline
+  args.sub = story.sub
+  args.chip = story.chip
+  args.picture = story.picture
+}
+if (args.format === "video" || args.format === "daily") {
   // A different verified hospital as the days go by.
   const verified = pages.filter((p) => p.tier === "verified")
   const n = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000)
   for (let i = 0; i < verified.length && !brief; i++) {
     page = verified[(n + i) % verified.length]
-    brief = B.newsVideoBrief(page, { week, siteUrl, variant }, { headline: args.headline.trim(), sub: args.sub.trim(), chip: args.chip.trim() || "Today", picture: args.picture })
+    brief = B.newsVideoBrief(
+      page,
+      { week, siteUrl, variant },
+      {
+        headline: args.headline.trim(),
+        sub: args.sub.trim(),
+        chip: args.chip.trim() || "Today",
+        picture: args.picture,
+        ...(story ? { card: story.card, endChip: story.kind === "news" ? undefined : "Find your way, free", source: story.source } : {}),
+      },
+    )
   }
 } else {
   page = pages.find((p) => p.tier === "verified")
@@ -70,7 +99,8 @@ if (args.format === "video") {
 if (!brief) fail("No hospital to show")
 brief.week = week
 brief.when = { date, time: args.time, timezone: "Europe/London" }
-brief.approve = !brief.checks.some((c) => c.level === "block")
+// A daily story waits for a person; a quick post someone asked for is approved.
+brief.approve = args.format !== "daily" && !brief.checks.some((c) => c.level === "block")
 
 const dir = join(resolve(args.out), brief.id)
 rmSync(dir, { recursive: true, force: true })
@@ -104,5 +134,5 @@ try {
 }
 for (const p of brief.platforms) writeFileSync(join(dir, `caption-${p}.txt`), brief.captions[p] + "\n")
 writeFileSync(join(dir, "post.json"), JSON.stringify(brief, null, 2) + "\n")
-console.log(`${brief.id}: ${brief.when.date} ${brief.when.time} London, ${brief.platforms.join(", ")}, ${brief.approve ? "approved" : "BLOCKED"}`)
-for (const c of brief.checks) console.log(`  ${c.level}: ${c.message ?? c.rule ?? JSON.stringify(c)}`)
+console.log(`${brief.id}: ${brief.when.date} ${brief.when.time} London, ${brief.platforms.join(", ")}, ${brief.approve ? "approved" : brief.checks.some((c) => c.level === "block") ? "BLOCKED" : "waiting for review"}`)
+for (const c of brief.checks) console.log(`  ${c.level}: ${c.id}: ${c.why}`)

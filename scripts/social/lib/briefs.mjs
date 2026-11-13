@@ -659,7 +659,9 @@ export function aiTalkBrief(page, ctx) {
 // the person's own words (the headline), then that the appointment and the
 // clinic have not moved, and a real walk in the app to an everyday place.
 // The headline goes through the same checks as every caption.
-export function newsVideoBrief(page, ctx, { headline, sub = "", chip = "Today", picture = "none" }) {
+const APPOINTMENT_CARD = { top: "Your appointment didn't move.", bottom: "Neither did the clinic.", label: "TODAY", big: "10:30", line: "Outpatients appointment", tick: "Still on" }
+
+export function newsVideoBrief(page, ctx, { headline, sub = "", chip = "Today", picture = "none", card = APPOINTMENT_CARD, endChip, source }) {
   const v = page.venue
   const start = startingPoint(v)
   if (!start) return null
@@ -671,14 +673,18 @@ export function newsVideoBrief(page, ctx, { headline, sub = "", chip = "Today", 
     base("news-video", page, {
       path: "/",
       variant: ctx.variant,
-      hook: `${headline} Your appointment didn't move. Neither did the clinic.`,
+      hook: `${headline} ${card.top} ${card.bottom}`,
       demo: { url: `/navigate?${q}`, from: start.waypoint.name, to: to.name },
-      story: { headline, sub, chip, picture, place: `${start.waypoint.name} to ${to.name}, ${v.name}`, pills: ["No sign-in", ...where] },
+      story: { headline, sub, chip, picture, place: `${start.waypoint.name} to ${to.name}, ${v.name}`, pills: ["No sign-in", ...where], card, endChip },
       slides: [
         { kind: "cover", eyebrow: chip, title: headline, sub },
         { kind: "cta", title: "Find any ward or clinic, free", sub: `No sign-in. ${where.join(", ")}.` },
       ],
-      facts: [fact(`${to.name}: ${placeWhere(to, v) || "on the map"}`, wpSource(v, to)), fact(`Route starts at ${start.waypoint.name}`, wpSource(v, start.waypoint))],
+      facts: [
+        fact(`${to.name}: ${placeWhere(to, v) || "on the map"}`, wpSource(v, to)),
+        fact(`Route starts at ${start.waypoint.name}`, wpSource(v, start.waypoint)),
+        ...(source ? [fact(`The day's news: ${source.title}`, { news: source.link })] : []),
+      ],
       body: `Findway shows where the ward or clinic is inside the hospital, and walks you there from the entrance. Free ${appAvailability()}, no sign-in needed. ${ON_THE_DAY}`,
       hashtags: ["hospital", "wayfinding", "appointment", "findway"],
     }),

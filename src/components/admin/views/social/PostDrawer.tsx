@@ -405,6 +405,11 @@ function Body({
                           : f.source?.computed
                             ? `Counted from the maps`
                             : ""}
+                  {f.source?.news && /^https:\/\//.test(f.source.news) && (
+                    <a href={f.source.news} target="_blank" rel="noreferrer" className="font-semibold text-wf-primary hover:underline">
+                      Read the story
+                    </a>
+                  )}
                 </span>
               </li>
             ))}

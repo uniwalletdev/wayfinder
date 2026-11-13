@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       format:
-        description: "carousel (the day's AI talk) or video (a news-day video)"
+        description: "carousel (the day's AI talk), video (your headline) or daily (the story picked for you, waits for review)"
         type: choice
-        options: [carousel, video]
+        options: [carousel, video, daily]
         default: carousel
       headline:
         description: "Video: the day's topic in a few words, e.g. Email down?"
@@ -52,7 +52,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install ffmpeg
-        if: inputs.format == 'video'
+        if: inputs.format != 'carousel'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install Playwright and Chromium
         run: |
@@ -63,6 +63,7 @@ jobs:
           DATE: ${{ inputs.date }}
           TIME: ${{ inputs.time }}
           FORMAT: ${{ inputs.format }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           HEADLINE: ${{ inputs.headline }}
           SUB: ${{ inputs.sub }}
           PICTURE: ${{ inputs.picture }}
