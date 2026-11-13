@@ -27,6 +27,7 @@ const FORMAT_PLATFORMS = {
   quiz: ["instagram", "facebook"],
   "ai-video": ["tiktok", "instagram", "youtube", "facebook"],
   "map-next": ["instagram", "facebook", "linkedin"],
+  "news-video": ["tiktok", "instagram", "youtube", "facebook"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
@@ -649,6 +650,37 @@ export function aiTalkBrief(page, ctx) {
         `Ask ChatGPT or Claude "${question}" and Findway answers with where it is and a link to step-by-step directions from the entrance. ` +
         `findway.ai/ai shows how to add it. ${ON_THE_DAY}`,
       hashtags: ["ai", "chatgpt", "claude", "hospital", "wayfinding"],
+    }),
+    ctx,
+  )
+}
+
+// A news-day video (quick.mjs --format video, story.mjs): the day's topic in
+// the person's own words (the headline), then that the appointment and the
+// clinic have not moved, and a real walk in the app to an everyday place.
+// The headline goes through the same checks as every caption.
+export function newsVideoBrief(page, ctx, { headline, sub = "", chip = "Today", picture = "none" }) {
+  const v = page.venue
+  const start = startingPoint(v)
+  if (!start) return null
+  const to = demoDestination(v, start)
+  if (!to) return null
+  const q = new URLSearchParams({ venue: v.id, to: to.id, floor: String(start.floor), lat: String(start.lat), lng: String(start.lng) })
+  const where = ["Web", ...(appAvailability().includes("iPhone") ? ["iPhone"] : []), "Android"]
+  return finish(
+    base("news-video", page, {
+      path: "/",
+      variant: ctx.variant,
+      hook: `${headline} Your appointment didn't move. Neither did the clinic.`,
+      demo: { url: `/navigate?${q}`, from: start.waypoint.name, to: to.name },
+      story: { headline, sub, chip, picture, place: `${start.waypoint.name} to ${to.name}, ${v.name}`, pills: ["No sign-in", ...where] },
+      slides: [
+        { kind: "cover", eyebrow: chip, title: headline, sub },
+        { kind: "cta", title: "Find any ward or clinic, free", sub: `No sign-in. ${where.join(", ")}.` },
+      ],
+      facts: [fact(`${to.name}: ${placeWhere(to, v) || "on the map"}`, wpSource(v, to)), fact(`Route starts at ${start.waypoint.name}`, wpSource(v, start.waypoint))],
+      body: `Findway shows where the ward or clinic is inside the hospital, and walks you there from the entrance. Free ${appAvailability()}, no sign-in needed. ${ON_THE_DAY}`,
+      hashtags: ["hospital", "wayfinding", "appointment", "findway"],
     }),
     ctx,
   )

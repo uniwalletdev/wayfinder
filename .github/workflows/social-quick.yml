@@ -1,12 +1,33 @@
-# One post for a given day, outside the weekly drafts (scripts/social/quick.mjs):
-# the day's talk about AI as a carousel, put in the back office approved and
-# timed, so automatic posting sends it when it is due. Its checks still apply:
-# a blocked post stays blocked.
+# One post for a given day, outside the weekly drafts (scripts/social/quick.mjs),
+# put in the back office approved and timed, so automatic posting (or Post now)
+# sends it. Its checks still apply: a blocked post stays blocked.
+#
+#   carousel  the day's talk about AI, for Instagram, Facebook and LinkedIn
+#   video     a news-day video for TikTok, Reels, Shorts and Facebook: your
+#             headline on the day's topic ("Email down?"), "your appointment
+#             didn't move", a real walk recorded from the live app, the end card.
+#             Say the topic in plain words: no company's name or look.
 name: Social quick post
 
 on:
   workflow_dispatch:
     inputs:
+      format:
+        description: "carousel (the day's AI talk) or video (a news-day video)"
+        type: choice
+        options: [carousel, video]
+        default: carousel
+      headline:
+        description: "Video: the day's topic in a few words, e.g. Email down?"
+        default: ""
+      sub:
+        description: "Video: a line under the headline (optional)"
+        default: ""
+      picture:
+        description: "Video: inbox (a plain inbox that will not load) or none (the route)"
+        type: choice
+        options: [none, inbox]
+        default: none
       date:
         description: "The day to post (YYYY-MM-DD); empty for today"
         default: ""
@@ -20,7 +41,7 @@ permissions:
 jobs:
   quick:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
     steps:
@@ -30,6 +51,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install ffmpeg
+        if: inputs.format == 'video'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install Playwright and Chromium
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.56.1
@@ -38,7 +62,13 @@ jobs:
         env:
           DATE: ${{ inputs.date }}
           TIME: ${{ inputs.time }}
-        run: node scripts/social/quick.mjs ${DATE:+--date "$DATE"} --time "$TIME" --site "$SITE_URL" | tee quick.log
+          FORMAT: ${{ inputs.format }}
+          HEADLINE: ${{ inputs.headline }}
+          SUB: ${{ inputs.sub }}
+          PICTURE: ${{ inputs.picture }}
+        run: |
+          set -o pipefail
+          node scripts/social/quick.mjs --format "$FORMAT" ${DATE:+--date "$DATE"} --time "$TIME" --headline "$HEADLINE" --sub "$SUB" --picture "$PICTURE" --site "$SITE_URL" --app "$SITE_URL" | tee quick.log
       - name: Put it in the back office
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
