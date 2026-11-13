@@ -77,7 +77,7 @@ export default function PostDrawer({
               {postTitle(post)}
             </h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <Badge tone={STATUS[post.status]?.tone ?? "neutral"}>{STATUS[post.status]?.label ?? post.status}</Badge>
+              <Badge tone={(post.missed ? STATUS.missed : STATUS[post.status])?.tone ?? "neutral"}>{(post.missed ? STATUS.missed : STATUS[post.status])?.label ?? post.status}</Badge>
               {post.hospital && (
                 <Badge tone={post.hospital.tier === "verified" ? "green" : "amber"} title="How far the hospital's map has been checked">
                   Map {post.hospital.tier}
@@ -385,6 +385,11 @@ function Body({
               )
             })}
           </ul>
+          {post.missed && (
+            <p className="mt-2 text-[12.5px] text-amber-800">
+              Missed: more than a day past its time, so automatic posting leaves it. Post now still sends it; or leave it, if the moment has passed.
+            </p>
+          )}
           {post.publishAttempts >= 3 && failed.length > 0 && <p className="mt-2 text-[12.5px] text-red-700">Automatic posting stopped after three tries. Fix the cause, then Retry.</p>}
         </Section>
 
