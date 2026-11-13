@@ -615,3 +615,41 @@ export function weekNumber(isoDate) {
   const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4))
   return 1 + Math.round(((d - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7)
 }
+
+// A one-off post on the day's talk about AI (quick.mjs): the same claims as
+// "Ask AI", led by the day's topic and never by a company in the news, so it
+// cannot read as one's endorsement or as comment on its story.
+export function aiTalkBrief(page, ctx) {
+  const v = page.venue
+  const place = featured(popularPlaces(v, 12)).find((w) => !/[\/;]/.test(w.name) && w.name.length <= 36 && placeWhere(w, v))
+  if (!place) return null
+  const where = placeWhere(place, v)
+  const question = `Where is ${place.name} at ${v.name}?`
+  return finish(
+    base("ask-ai", page, {
+      path: "/ai",
+      variant: ctx.variant,
+      hook: "Everyone's talking about AI today. Here's AI doing something simple: getting you to the right place in a hospital.",
+      slides: [
+        { kind: "cover", eyebrow: "AI, put to work", title: "Less hype. More finding the ward.", sub: "Ask ChatGPT or Claude, and Findway answers with the building, the floor and the way from the entrance." },
+        { kind: "chat", title: question, sub: `${place.name}: ${where}. Here are step-by-step directions from the entrance.` },
+        {
+          kind: "steps",
+          eyebrow: "How it works",
+          title: "One question, then walk",
+          items: ["Ask in your own words", "Findway answers with the building and floor", "Open the link for directions from the entrance"],
+        },
+        { kind: "cta", title: "Try it free", sub: "How to add Findway to your assistant: findway.ai/ai" },
+      ],
+      facts: [
+        fact(`${place.name}: ${where}`, wpSource(v, place)),
+        fact("Findway answers in ChatGPT and Claude with where a place is and a directions link", { page: "/ai" }),
+      ],
+      body:
+        `Ask ChatGPT or Claude "${question}" and Findway answers with where it is and a link to step-by-step directions from the entrance. ` +
+        `findway.ai/ai shows how to add it. ${ON_THE_DAY}`,
+      hashtags: ["ai", "chatgpt", "claude", "hospital", "wayfinding"],
+    }),
+    ctx,
+  )
+}

@@ -1,0 +1,56 @@
+# One post for a given day, outside the weekly drafts (scripts/social/quick.mjs):
+# the day's talk about AI as a carousel, put in the back office approved and
+# timed, so automatic posting sends it when it is due. Its checks still apply:
+# a blocked post stays blocked.
+name: Social quick post
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "The day to post (YYYY-MM-DD); empty for today"
+        default: ""
+      time:
+        description: "London time to post (HH:MM)"
+        default: "13:00"
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright and Chromium
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Make the post
+        env:
+          DATE: ${{ inputs.date }}
+          TIME: ${{ inputs.time }}
+        run: node scripts/social/quick.mjs ${DATE:+--date "$DATE"} --time "$TIME" --site "$SITE_URL" | tee quick.log
+      - name: Put it in the back office
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::Add the DATABASE_URL repository secret"; exit 1; fi
+          node scripts/social/publish.mjs --keep-others content/social/quick | tee -a quick.log
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Social quick post"; echo; echo '```'; cat quick.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-quick
+          path: content/social/quick/
+          retention-days: 14
