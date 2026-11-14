@@ -78,6 +78,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           if [ -z "$DATABASE_URL" ]; then echo "::error::Add the DATABASE_URL repository secret"; exit 1; fi
+          if [ ! -d content/social/quick ]; then echo "Nothing to publish (Sunday)" | tee -a quick.log; exit 0; fi
           node scripts/social/publish.mjs --keep-others content/social/quick | tee -a quick.log
       - name: Summary
         if: always()

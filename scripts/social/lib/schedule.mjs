@@ -4,12 +4,12 @@
 import { relative } from "node:path"
 
 // Slots per format, in the order the week's drafts of that format fill them.
-// Day 0 is Monday.
+// Day 0 is Monday. Nothing goes out on Sunday (day 6): Findway rests then.
 const SLOTS = {
   demo: [
     { day: 0, time: "12:30" },
     { day: 3, time: "12:30" },
-    { day: 6, time: "19:00" },
+    { day: 5, time: "19:00" },
   ],
   "where-is": [{ day: 2, time: "19:00" }],
   "first-visit": [{ day: 5, time: "10:00" }],
@@ -35,7 +35,7 @@ export function scheduleWeek(briefs, week) {
   const used = {}
   return briefs.map((b) => {
     const i = (used[b.format] = (used[b.format] ?? -1) + 1)
-    const slot = SLOTS[b.format]?.[i] ?? { day: 6, time: "12:00" }
+    const slot = SLOTS[b.format]?.[i] ?? { day: 5, time: "15:00" }
     return { ...b, when: { date: addDays(week, slot.day), time: slot.time, timezone: "Europe/London" } }
   })
 }

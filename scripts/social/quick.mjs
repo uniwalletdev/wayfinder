@@ -47,6 +47,12 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(args.time)) fail(
 if (!["carousel", "video", "daily"].includes(args.format)) fail("--format carousel, video or daily")
 if (args.format === "video" && !args.headline.trim()) fail("A video needs --headline, the day's topic in a few words (e.g. \"Email down?\")")
 if (!["none", "inbox"].includes(args.picture)) fail("--picture none or inbox")
+// Findway posts nothing on Sunday: the daily story rests, and a quick post
+// for a Sunday is refused.
+if (new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
+  console.log(`${date} is a Sunday: no post`)
+  process.exit(0)
+}
 const d = new Date(`${date}T00:00:00Z`)
 d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
 const week = d.toISOString().slice(0, 10)
