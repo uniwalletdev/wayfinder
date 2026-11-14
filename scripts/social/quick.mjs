@@ -44,12 +44,12 @@ const fail = (m) => {
   process.exit(1)
 }
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(args.time)) fail("--date YYYY-MM-DD and --time HH:MM (London time)")
-if (!["carousel", "video", "daily"].includes(args.format)) fail("--format carousel, video or daily")
+if (!["carousel", "video", "daily", "verse"].includes(args.format)) fail("--format carousel, video, daily or verse")
 if (args.format === "video" && !args.headline.trim()) fail("A video needs --headline, the day's topic in a few words (e.g. \"Email down?\")")
 if (!["none", "inbox"].includes(args.picture)) fail("--picture none or inbox")
-// Findway posts nothing on Sunday: the daily story rests, and a quick post
-// for a Sunday is refused.
-if (new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
+// No advert on Sunday: the daily story rests, and a quick post for a Sunday
+// is refused. The Sunday verse is the exception.
+if (args.format !== "verse" && new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
   console.log(`${date} is a Sunday: no post`)
   process.exit(0)
 }
@@ -66,6 +66,10 @@ const variant = `${{ video: "news", daily: "daily", carousel: "ai-talk" }[args.f
 let brief = null
 let page = null
 let story = null
+if (args.format === "verse") {
+  const { verseBrief } = await import("./lib/verses.mjs")
+  brief = verseBrief({ week })
+}
 if (args.format === "daily") {
   const N = await import("./lib/news.mjs")
   const provider = N.storyProvider()
@@ -101,15 +105,17 @@ if (args.format === "video" || args.format === "daily") {
       },
     )
   }
-} else {
+} else if (args.format === "carousel") {
   page = pages.find((p) => p.tier === "verified")
   brief = B.aiTalkBrief(page, { week, siteUrl, variant })
 }
 if (!brief) fail("No hospital to show")
 brief.week = week
-brief.when = { date, time: args.time, timezone: "Europe/London" }
-// A daily story waits for a person; a quick post someone asked for is approved.
-brief.approve = args.format !== "daily" && !brief.checks.some((c) => c.level === "block")
+// The verse keeps its Sunday 10:00; the others go at the day and time asked.
+if (brief.format !== "sunday-verse") brief.when = { date, time: args.time, timezone: "Europe/London" }
+// A daily story and a Sunday verse wait for a person; a quick post someone
+// asked for is approved.
+brief.approve = !["daily", "verse"].includes(args.format) && !brief.checks.some((c) => c.level === "block")
 
 const dir = join(resolve(args.out), brief.id)
 rmSync(dir, { recursive: true, force: true })
@@ -117,7 +123,10 @@ mkdirSync(dir, { recursive: true })
 const { chromium } = createRequire(import.meta.url)("playwright")
 const browser = await chromium.launch()
 try {
-  if (brief.format === "news-video") {
+  if (brief.format === "sunday-verse") {
+    const { renderVerse } = await import("./lib/verses.mjs")
+    brief.media = { slides: (await renderVerse(browser, brief, dir)).map((f) => join(dir, f)) }
+  } else if (brief.format === "news-video") {
     const S = await import("./lib/story.mjs")
     const V = await import("./lib/record.mjs")
     if (!V.hasFfmpeg()) fail("The video needs ffmpeg")

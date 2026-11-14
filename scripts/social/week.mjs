@@ -58,8 +58,10 @@ const { SEED_VENUES } = await import("../../src/lib/venues/index.ts")
 const { weekOfBriefs, hospitalsForSocial, startingPoint } = await import("./lib/briefs.mjs")
 const { scheduleWeek, scheduleCsv } = await import("./lib/schedule.mjs")
 const { reviewHtml } = await import("./lib/review.mjs")
+const { verseBrief, renderVerse } = await import("./lib/verses.mjs")
 
-let briefs = scheduleWeek(weekOfBriefs(SEED_VENUES, { week, siteUrl, includeUnchecked: args["include-unchecked"], whatsNew: args["whats-new"], aiVideo: args["ai-video"] }), week).sort((a, b) =>
+// The week's posts, and on Sunday no advert: the Sunday verse.
+let briefs = scheduleWeek([...weekOfBriefs(SEED_VENUES, { week, siteUrl, includeUnchecked: args["include-unchecked"], whatsNew: args["whats-new"], aiVideo: args["ai-video"] }), verseBrief({ week })], week).sort((a, b) =>
   `${a.when.date} ${a.when.time}`.localeCompare(`${b.when.date} ${b.when.time}`),
 )
 console.log(`Week of ${week}: ${briefs.length} drafts, linking to ${siteUrl}`)
@@ -69,7 +71,8 @@ if (args.ai) {
   console.log(`Rewriting captions with ${MODEL}…`)
   briefs = await Promise.all(
     briefs.map(async (b) => {
-      if (b.status === "blocked") return b
+      // The verse is quoted as written, never rewritten.
+      if (b.status === "blocked" || b.format === "sunday-verse") return b
       const r = await rewriteCaptions(b)
       if (!r.ok) return { ...b, copy: "template", copyNote: `Claude rewrite not used: ${r.reason}` }
       return { ...b, captions: r.captions, templateCaptions: b.captions, checks: r.checks, copy: "claude" }
@@ -145,7 +148,9 @@ try {
         continue
       }
     }
-    if (R && wantImages && b.format !== "demo" && b.format !== "ai-video") {
+    if (b.format === "sunday-verse") {
+      if (R) b.media.slides = (await renderVerse(browser, b, postDir)).map((f) => join(postDir, f))
+    } else if (R && wantImages && b.format !== "demo" && b.format !== "ai-video") {
       b.media.slides = (await R.renderSlides(browser, b, postDir)).map((f) => join(postDir, f))
     }
     if (R && b.format === "demo") {

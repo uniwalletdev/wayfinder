@@ -30,6 +30,8 @@ export interface FactSource {
   computed?: string
   // A news story a news-day post is about (its link).
   news?: string
+  // A Bible reference, for the Sunday verse (King James Version).
+  scripture?: string
 }
 
 export interface Fact {
@@ -126,6 +128,9 @@ export function checkBrief(brief: CheckablePost): Check[] {
   }
   // A post on the day's news is read by a person before it goes out, even in
   // autopilot: the story may have changed, or may not suit an advert.
+  if (brief.format === "sunday-verse") {
+    found.push({ level: "warn", id: "sunday-verse", where: "post", why: "the Sunday verse: read the verse and its reference before approving" })
+  }
   if (brief.format === "news-video") {
     found.push({ level: "warn", id: "news-day", where: "post", why: "a daily or news-day video: watch it, and read the story it links to, before approving" })
   }

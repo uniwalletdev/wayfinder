@@ -4,7 +4,7 @@
 import { relative } from "node:path"
 
 // Slots per format, in the order the week's drafts of that format fill them.
-// Day 0 is Monday. Nothing goes out on Sunday (day 6): Findway rests then.
+// Day 0 is Monday. No advert on Sunday (day 6): only the Sunday verse.
 const SLOTS = {
   demo: [
     { day: 0, time: "12:30" },
@@ -19,6 +19,7 @@ const SLOTS = {
   "step-free": [{ day: 4, time: "18:00" }],
   "ask-ai": [{ day: 1, time: "19:00" }],
   "whats-new": [{ day: 0, time: "19:00" }],
+  "sunday-verse": [{ day: 6, time: "10:00" }],
   "for-hospitals": [
     { day: 1, time: "08:15" },
     { day: 3, time: "08:15" },

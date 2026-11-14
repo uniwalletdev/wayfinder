@@ -52,6 +52,7 @@ export interface PlatformResult {
 }
 
 export interface Postable {
+  format?: string
   status: PostStatus
   platforms: string[]
   scheduledAt: string | null
@@ -71,13 +72,14 @@ export function remaining(post: Postable, settings: Settings): string[] {
   return post.platforms.filter((p) => (settings.platforms as string[]).includes(p) && !post.publishResults[p]?.ok)
 }
 
-// No posts on Sunday, London time: automatic posting waits until Monday.
-// (Post now in the back office still sends, for a person who wants to.)
+// No adverts on Sunday, London time: only the Sunday verse goes out, and
+// everything else waits until Monday. (Post now still sends, for a person
+// who wants to.)
 export const isSunday = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short" }).format(d) === "Sun"
 
 export function plan(post: Postable, settings: Settings, now: Date): Plan {
   if (settings.mode === "manual") return { send: false, reason: "manual" }
-  if (isSunday(now)) return { send: false, reason: "sunday" }
+  if (isSunday(now) && post.format !== "sunday-verse") return { send: false, reason: "sunday" }
   if (!post.scheduledAt || new Date(post.scheduledAt).getTime() > now.getTime()) return { send: false, reason: "not-due" }
   if (now.getTime() - new Date(post.scheduledAt).getTime() > LATE_LIMIT_MS) return { send: false, reason: "too-late" }
   let approve = false

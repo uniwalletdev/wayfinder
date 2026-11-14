@@ -38,7 +38,7 @@
     "android:build": "node scripts/android-build.mjs",
     "mobile:build": "node scripts/app-shell-build.mjs",
     "social:week": "node scripts/social/week.mjs",
-    "social:test": "node scripts/social/test/briefs.test.mjs && node scripts/social/test/review.test.mjs && node scripts/social/test/autopost.test.mjs && node scripts/social/test/connectors.test.mjs && node scripts/social/test/news.test.mjs",
+    "social:test": "node scripts/social/test/briefs.test.mjs && node scripts/social/test/review.test.mjs && node scripts/social/test/autopost.test.mjs && node scripts/social/test/connectors.test.mjs && node scripts/social/test/news.test.mjs && node scripts/social/test/verses.test.mjs",
     "world:discover": "node scripts/world/discover-plans.mjs",
     "world:discover:known": "node scripts/world/discover-plans.mjs --known-only",
     "maps:osm": "node scripts/maps/osm-check.mjs"

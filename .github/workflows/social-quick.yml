@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       format:
-        description: "carousel (the day's AI talk), video (your headline) or daily (the story picked for you, waits for review)"
+        description: "carousel (the day's AI talk), video (your headline), daily (the story picked for you) or verse (the Sunday verse for that week; waits for review)"
         type: choice
-        options: [carousel, video, daily]
+        options: [carousel, video, daily, verse]
         default: carousel
       headline:
         description: "Video: the day's topic in a few words, e.g. Email down?"
