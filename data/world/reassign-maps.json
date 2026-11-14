@@ -9,7 +9,8 @@
   {
    "from": "osm-de-w282270975",
    "was": "Krankenhaus Rockenhausen",
-   "to": "Westpfalz Kaiserslautern"
+   "to": "Westpfalz",
+   "city": "Kaiserslautern"
   },
   {
    "from": "osm-de-w818734270",
@@ -22,7 +23,8 @@
    "to": "Heinrich Braun",
    "city": "Zwickau",
    "not": [
-    "kirchberg"
+    "kirchberg",
+    "werdauer"
    ]
   },
   {
@@ -53,7 +55,8 @@
    "not": [
     "cloud",
     "orsay",
-    "proton"
+    "proton",
+    "huguenin"
    ]
   },
   {
@@ -67,7 +70,8 @@
    "to": "Queens Medical Center",
    "not": [
     "west",
-    "oahu"
+    "oahu",
+    "wahiawa"
    ]
   },
   {
@@ -138,7 +142,11 @@
   {
    "from": "osm-us-w451486431",
    "was": "Stone County Medical Center",
-   "to": "White River Medical Center"
+   "to": "White River Medical Center",
+   "not": [
+    "junction",
+    "va"
+   ]
   },
   {
    "from": "osm-us-w554710507",
