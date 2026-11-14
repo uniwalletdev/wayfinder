@@ -110,6 +110,43 @@ export function publishPlan(venueId: string, plan: FloorPlan): Promise<PublishRe
   return send("POST", `${v(venueId)}/plans`, { floor: plan.floor, label: plan.label, image: plan.imageUrl, bounds: plan.bounds })
 }
 
+// What the map suggests for this hospital from how people use it
+// (src/lib/learning), for its map managers to approve or dismiss.
+export interface LearningSuggestion {
+  id: string
+  kind: string
+  floor?: number
+  why: string
+  devices: number
+  reports: number
+  lastSeen: string
+}
+
+export async function loadSuggestions(venueId: string): Promise<LearningSuggestion[] | null> {
+  try {
+    const res = await fetch(`/api/official/learning/${v(venueId)}`)
+    if (!res.ok) return null
+    const d = (await res.json()) as { items?: LearningSuggestion[] }
+    return Array.isArray(d.items) ? d.items : []
+  } catch {
+    return null
+  }
+}
+
+export async function decideSuggestion(venueId: string, suggestionId: string, decision: "approved" | "rejected"): Promise<{ ok: true; done: string } | { ok: false; error: string }> {
+  try {
+    const res = await fetch(`/api/official/learning/${v(venueId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ suggestionId, decision }),
+    })
+    const d = (await res.json().catch(() => ({}))) as { done?: string; error?: string }
+    return res.ok ? { ok: true, done: d.done ?? "Recorded." } : { ok: false, error: d.error ?? "failed" }
+  } catch {
+    return { ok: false, error: "offline" }
+  }
+}
+
 export function publishErrorText(error: string): string {
   switch (error) {
     case "offline":

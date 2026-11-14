@@ -361,6 +361,26 @@ create table if not exists public.wf_official_areas (
   constraint wf_official_areas_kind_chk check (kind in ('staff','closed'))
 );
 create index if not exists wf_official_areas_venue_idx on public.wf_official_areas (venue_id) where removed_at is null;
+-- What the map learned from being used, and what people decided about it.
+-- src/lib/learning/store.ts; db/migrations/0012_learning.sql.
+create table if not exists public.wf_learned_layers (
+  venue_id      text primary key,
+  layer         jsonb not null,
+  generated_at  timestamptz not null default now()
+);
+create table if not exists public.wf_learned_decisions (
+  id             uuid primary key default gen_random_uuid(),
+  venue_id       text not null,
+  suggestion_id  text not null,
+  decision       text not null,
+  area           jsonb,
+  trail          jsonb,
+  decided_by     text not null,
+  decided_at     timestamptz not null default now(),
+  removed_at     timestamptz,
+  constraint wf_learned_decisions_decision_chk check (decision in ('approved','rejected'))
+);
+create index if not exists wf_learned_decisions_venue_idx on public.wf_learned_decisions (venue_id) where removed_at is null;
 -- Social posts and the visits their links bring. Mirrored in
 -- db/migrations/0010_social.sql.
 create table if not exists public.social_posts (

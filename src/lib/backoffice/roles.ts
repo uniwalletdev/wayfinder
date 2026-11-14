@@ -44,6 +44,9 @@ export const PERMISSIONS = {
   "venues.view": "viewer",
   "searches.view": "viewer",
   "activity.view": "viewer",
+  // What the map learned from use: everyone reads the queue, editors decide.
+  "learning.view": "viewer",
+  "learning.edit": "editor",
   "system.view": "viewer",
   // The apps on the App Store and Google Play: versions, review, ratings.
   "apps.view": "viewer",

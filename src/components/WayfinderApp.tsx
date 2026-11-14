@@ -4,7 +4,7 @@ import { watchLocation } from "@/lib/watch-location"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
-import { Waypoint, NavigationState, SurveyTrail, Coordinates, Venue, VenueSummary, FloorPlan, RoutePreference, Asset, RouteAccess, RestrictedArea } from "@/lib/types"
+import { Waypoint, NavigationState, SurveyTrail, Coordinates, Venue, VenueSummary, FloorPlan, RoutePreference, Asset, RouteAccess, RestrictedArea, CostZone } from "@/lib/types"
 import { getAvailableFloors, floorLabel } from "@/lib/waypoint-meta"
 import { venueBuildings, buildingAt } from "@/lib/buildings"
 import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/lib/venues/core"
@@ -41,6 +41,7 @@ import CameraOverlay from "@/components/CameraOverlay"
 import SurveyModeComponent from "@/components/SurveyMode"
 import VenuePicker from "@/components/VenuePicker"
 import ReportPlaceDialog from "@/components/ReportPlaceDialog"
+import LearningSuggestions from "@/components/LearningSuggestions"
 import EditPlaceDialog, { type PlaceEdit } from "@/components/EditPlaceDialog"
 import { applyOfficialEdits, type OfficialEdits } from "@/lib/official-edits"
 import { useOfficialListingsState } from "@/lib/official"
@@ -250,6 +251,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // An Official map manager marking a staff-only or closed area: two taps on
   // the map, at opposite corners.
   const [markingArea, setMarkingArea] = useState<{ kind: RestrictedArea["kind"]; first: Coordinates | null } | null>(null)
+  // The map's suggestions from how people use it, open for a manager.
+  const [showSuggestions, setShowSuggestions] = useState(false)
   const [userVenues, setUserVenues] = useState<Venue[]>([])
   // The latest user venues, for async work that must not read a stale list.
   const userVenuesRef = useRef<Venue[]>([])
@@ -475,7 +478,27 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // centre-lines plus whatever the user has walked in Survey Mode. Only the
   // walked trails are drawn on the map (the plan image already shows the
   // venue's corridors), so this merged list goes to buildRoute — not the views.
-  const allTrails = useMemo(() => [...(venue.trails ?? []), ...surveyTrails], [venue, surveyTrails])
+  // What this hospital's map has learned from being used (src/lib/learning):
+  // preferences, closures in force, and areas and corridors people confirmed.
+  // Fetched when the hospital opens; without it, routes are as shipped.
+  const [learned, setLearned] = useState<{ venueId: string; zones: CostZone[]; areas: RestrictedArea[]; trails: SurveyTrail[] } | null>(null)
+  useEffect(() => {
+    const venueId = venue.id
+    let live = true
+    fetch(apiUrl(`/api/learning/${encodeURIComponent(venueId)}`))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { zones?: CostZone[]; areas?: RestrictedArea[]; trails?: SurveyTrail[] } | null) => {
+        if (!live || !d) return
+        setLearned({ venueId, zones: Array.isArray(d.zones) ? d.zones : [], areas: Array.isArray(d.areas) ? d.areas : [], trails: Array.isArray(d.trails) ? d.trails : [] })
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [venue.id])
+  const learnedHere = learned?.venueId === venue.id ? learned : null
+
+  const allTrails = useMemo(() => [...(venue.trails ?? []), ...(learnedHere?.trails ?? []), ...surveyTrails], [venue, learnedHere, surveyTrails])
 
   // Who routes are for. One map serves everyone; what differs is whether the
   // person works here. Someone who says so is routed through staff-only
@@ -499,15 +522,21 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     try { window.localStorage.setItem(STAFF_ROUTES_KEY + activeVenueId, String(v)) } catch {}
   }, [activeVenueId])
   const hasStaffWays = useMemo(
-    () => (venue.restrictedAreas ?? []).some((a) => a.kind === "staff") || (venue.trails ?? []).some((t) => t.access === "staff"),
-    [venue]
+    () =>
+      [...(venue.restrictedAreas ?? []), ...(learnedHere?.areas ?? [])].some((a) => a.kind === "staff") ||
+      (venue.trails ?? []).some((t) => t.access === "staff"),
+    [venue, learnedHere]
   )
   // Ways this person said they could not go ("Can't go this way"), avoided on
   // this device for a couple of hours whatever the map has learned yet.
   const [localBlocks, setLocalBlocks] = useState<RestrictedArea[]>([])
+  const shownAreas = useMemo(
+    () => [...(venue.restrictedAreas ?? []), ...(learnedHere?.areas ?? []), ...localBlocks.filter((b) => b.id.startsWith(`local-${venue.id}-`))],
+    [venue.restrictedAreas, venue.id, learnedHere, localBlocks]
+  )
   const routeAccess = useMemo<RouteAccess>(
-    () => ({ areas: [...(venue.restrictedAreas ?? []), ...localBlocks.filter((b) => b.id.startsWith(`local-${venue.id}-`))], staff: staffRoutesOn }),
-    [venue.restrictedAreas, venue.id, localBlocks, staffRoutesOn]
+    () => ({ areas: shownAreas, staff: staffRoutesOn, zones: learnedHere?.zones ?? [] }),
+    [shownAreas, staffRoutesOn, learnedHere]
   )
   // Who the evidence this device sends is from, so the map learns what works
   // for visitors apart from what works for staff.
@@ -1917,7 +1946,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             mapStyle={mapStyle}
             siteOdsCode={venue.odsCode}
             onMapClick={movingPlace ? handleMoveTo : markingArea ? handleAreaCorner : undefined}
-            restrictedAreas={venue.restrictedAreas}
+            restrictedAreas={shownAreas}
             onAreaClick={editingOfficial && !markingArea && !movingPlace ? handleAreaClick : undefined}
             hospitalPins={explorePins}
             onHospitalPin={onExplorePin}
@@ -1973,6 +2002,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
                   </button>
                   <button onClick={() => setMarkingArea({ kind: "closed", first: null })} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
                     Mark closed
+                  </button>
+                  <button onClick={() => setShowSuggestions(true)} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
+                    Suggestions
                   </button>
                 </>
               )}
@@ -2054,6 +2086,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       )}
 
       {reportTarget && <ReportPlaceDialog place={reportTarget} onHide={handleHidePlace} onClose={() => setReportTarget(null)} />}
+      {showSuggestions && editingOfficial && (
+        <LearningSuggestions venueId={activeVenueId} onClose={() => setShowSuggestions(false)} onChanged={() => void refreshOfficialEdits()} />
+      )}
 
       {(overlay === "qr" || overlay === "live-camera") && (
         <CameraOverlay
