@@ -1,0 +1,249 @@
+{
+ "description": "Maps the pipeline filed under the wrong hospital, and the hospital each one actually shows (read from the PDF's own name and website). scripts/world/site-plans/reassign.mjs moves them; 'to' is words of the right hospital's name, 'city' narrows it when several share the name.",
+ "moves": [
+  {
+   "from": "osm-de-w831208122",
+   "was": "AMEOS Klinikum Fehmarn",
+   "to": "AMEOS Hildesheim"
+  },
+  {
+   "from": "osm-de-w282270975",
+   "was": "Krankenhaus Rockenhausen",
+   "to": "Westpfalz Kaiserslautern"
+  },
+  {
+   "from": "osm-de-w818734270",
+   "was": "GLG Krankenhaus Angermuende",
+   "to": "Werner Forssmann"
+  },
+  {
+   "from": "osm-de-w103154022",
+   "was": "Heinrich-Braun-Klinikum Kirchberg",
+   "to": "Heinrich Braun",
+   "city": "Zwickau",
+   "not": [
+    "kirchberg"
+   ]
+  },
+  {
+   "from": "osm-fi-w539497399",
+   "was": "Herttoniemen sairaala",
+   "to": "Meilah"
+  },
+  {
+   "from": "osm-no-n1236472340",
+   "was": "Kysthospitalet i Hagavik",
+   "to": "Haukeland"
+  },
+  {
+   "from": "osm-dk-w1031628621",
+   "was": "Middelfart Naerhospital",
+   "to": "Kolding Sygehus"
+  },
+  {
+   "from": "osm-no-n2591277915",
+   "was": "Eigersund poliklinikk",
+   "to": "Stavanger universitet"
+  },
+  {
+   "from": "osm-fr-w53435124",
+   "was": "Centre de protontherapie (Orsay)",
+   "to": "Institut Curie",
+   "city": "Paris",
+   "not": [
+    "cloud",
+    "orsay",
+    "proton"
+   ]
+  },
+  {
+   "from": "osm-be-w675629328",
+   "was": "Clinique CHC Heusy",
+   "to": "Mont Legia"
+  },
+  {
+   "from": "osm-us-w587357900",
+   "was": "Molokai General Hospital",
+   "to": "Queens Medical Center",
+   "not": [
+    "west",
+    "oahu"
+   ]
+  },
+  {
+   "from": "osm-us-w490448445",
+   "was": "Bon Secours Maryview Medical Center",
+   "to": "Mary Immaculate"
+  },
+  {
+   "from": "osm-us-w404670839",
+   "was": "Baptist Clay Medical Campus",
+   "to": "Baptist Medical Center Beaches"
+  },
+  {
+   "from": "osm-us-w488978757",
+   "was": "Morehouse General Hospital",
+   "to": "Martha Morehouse"
+  },
+  {
+   "from": "osm-us-w1532138745",
+   "was": "Saint Francis Glenpool",
+   "to": "Laureate"
+  },
+  {
+   "from": "osm-us-w1099470518",
+   "was": "CaroMont Regional Medical Center-Belmont",
+   "to": "CaroMont Regional Medical Center",
+   "city": "Gastonia",
+   "not": [
+    "belmont"
+   ]
+  },
+  {
+   "from": "osm-us-w450147884",
+   "was": "Mercy Hospital Ozark",
+   "to": "Mercy Hospital Jefferson"
+  },
+  {
+   "from": "osm-us-w467088886",
+   "was": "Duke Regional Hospital",
+   "to": "Duke University Hospital"
+  },
+  {
+   "from": "osm-us-w437073426",
+   "was": "Duke Health Lake Norman Hospital",
+   "to": "Duke University Hospital"
+  },
+  {
+   "from": "osm-us-w552177180",
+   "was": "AHN Grove City",
+   "to": "West Penn Hospital"
+  },
+  {
+   "from": "osm-us-w501810117",
+   "was": "Doctors' Memorial Hospital",
+   "to": "Tallahassee Memorial"
+  },
+  {
+   "from": "osm-us-r7193818",
+   "was": "Amery Hospital & Clinic",
+   "to": "Methodist Hospital",
+   "city": "Louis Park"
+  },
+  {
+   "from": "osm-us-w497500097",
+   "was": "Claiborne Medical Center",
+   "to": "Fort Sanders Regional"
+  },
+  {
+   "from": "osm-us-w451486431",
+   "was": "Stone County Medical Center",
+   "to": "White River Medical Center"
+  },
+  {
+   "from": "osm-us-w554710507",
+   "was": "UPMC Memorial",
+   "to": "UPMC McKeesport"
+  },
+  {
+   "from": "osm-us-w608531707",
+   "was": "Bethesda Butler Hospital",
+   "to": "Bethesda North"
+  },
+  {
+   "from": "osm-us-w590185387",
+   "was": "Fairview Northland Regional Hospital",
+   "to": "Fairview Range"
+  },
+  {
+   "from": "osm-us-w492467799",
+   "was": "SGMC Berrien Campus",
+   "to": "South Georgia Medical Center",
+   "city": "Valdosta",
+   "not": [
+    "berrien",
+    "lanier"
+   ]
+  },
+  {
+   "from": "osm-us-w50275240",
+   "was": "Bryn Mawr Hospital",
+   "to": "Lankenau"
+  },
+  {
+   "from": "osm-us-w271817409",
+   "was": "Deaconess Henderson Hospital",
+   "to": "Deaconess Gateway"
+  },
+  {
+   "from": "osm-us-w516393904",
+   "was": "Inova Fairfax Hospital",
+   "to": "Inova Alexandria"
+  },
+  {
+   "from": "osm-us-w61807113",
+   "was": "Clovis Community Medical Center",
+   "to": "Community Regional Medical Center",
+   "city": "Fresno"
+  },
+  {
+   "from": "osm-us-w470728580",
+   "was": "Children's Hospital Colorado North Campus",
+   "to": "Childrens Hospital Colorado Anschutz"
+  },
+  {
+   "from": "osm-ca-w712078928",
+   "was": "Toronto General Hospital",
+   "to": "Toronto Rehab University"
+  },
+  {
+   "from": "osm-ca-w961058486",
+   "was": "Cariboo Memorial Hospital",
+   "to": "Kelowna General"
+  },
+  {
+   "from": "osm-ca-w1469034158",
+   "was": "100 Mile District General Hospital",
+   "to": "Royal Inland"
+  },
+  {
+   "from": "osm-ca-w1513216334",
+   "was": "Cardston Health Centre",
+   "to": "Foothills Medical Centre"
+  },
+  {
+   "from": "osm-ca-w712110939",
+   "was": "West Lincoln Memorial Hospital",
+   "to": "Hamilton General"
+  },
+  {
+   "from": "osm-au-w209448491",
+   "was": "Manilla Multi-Purpose Service",
+   "to": "John Hunter"
+  },
+  {
+   "from": "osm-au-w1080937754",
+   "was": "Bribie Island Satellite Health Centre",
+   "to": "Surgical Treatment Rehabilitation"
+  },
+  {
+   "from": "osm-au-w960996372",
+   "was": "Mercy Care Centre",
+   "to": "Werribee Mercy"
+  },
+  {
+   "from": "osm-au-w637393152",
+   "was": "Sutherland Hospital",
+   "to": "Prince of Wales Hospital",
+   "city": "Randwick",
+   "not": [
+    "private"
+   ]
+  },
+  {
+   "from": "osm-ie-w444951067",
+   "was": "Mayo University Hospital",
+   "to": "University Hospital Galway"
+  }
+ ]
+}
