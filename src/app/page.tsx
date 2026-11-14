@@ -1,3 +1,5 @@
+import { HOME_COUNTRY } from "@/lib/country"
+import { hasHospitalPage } from "@/lib/hospital-pages"
 import type { Metadata } from "next"
 import Link from "next/link"
 import WayfinderApp from "@/components/WayfinderApp"
@@ -32,10 +34,15 @@ const NAV_LINKS: { label: string; href: string }[] = [
 const TRUST_ITEMS = ["A&E", "Outpatients", "Wards", "Pharmacy", "X-Ray & Imaging", "Maternity"]
 
 // Real numbers from the shipped data, not a claim typed into the copy: how
-// many hospitals can be walked inside, and how many more are located.
+// many hospitals can be walked inside, and how many more are located. A
+// hospital counts as mapped by the rule its public page uses (a real
+// hospital, not an illustrative sample, with places on its map), so a test
+// building or a sample map is never counted, and "NHS" counts only the UK's.
 const isMapped = (v: { floorPlans: unknown[]; waypoints: unknown[] }) => v.floorPlans.length > 0 || v.waypoints.length > 0
-const MAPPED_COUNT = SEED_VENUES.filter((v) => v.visibility === "public" && isMapped(v)).length
-const DIRECTORY_COUNT = SEED_VENUES.filter((v) => v.visibility === "public" && !isMapped(v)).length
+const MAPPED = SEED_VENUES.filter(hasHospitalPage)
+const MAPPED_COUNT = MAPPED.length
+const NHS_MAPPED_COUNT = MAPPED.filter((v) => (v.country ?? HOME_COUNTRY) === HOME_COUNTRY).length
+const DIRECTORY_COUNT = SEED_VENUES.filter((v) => v.visibility === "public" && v.category === "hospital" && (v.country ?? HOME_COUNTRY) === HOME_COUNTRY && !isMapped(v)).length
 
 // The floating route card is a real route, built by the same router the app
 // uses: from the default venue's main entrance to a ward people actually look
@@ -233,7 +240,7 @@ function Landing() {
       {/* ── Trust strip ──────────────────────────────────────────────────── */}
       <section className="border-b border-[#E8EDF4] px-6 py-8 sm:px-10 lg:px-16 xl:px-24">
         <p className="text-center text-[15px] text-wf-body">
-          <CoverageLine mapped={MAPPED_COUNT} ukLocated={DIRECTORY_COUNT} />
+          <CoverageLine mapped={MAPPED_COUNT} nhsMapped={NHS_MAPPED_COUNT} ukLocated={DIRECTORY_COUNT} />
         </p>
         <p className="mt-5 text-center text-xs font-semibold uppercase tracking-[0.1em] text-wf-muted">Guiding patients to</p>
         <div className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">

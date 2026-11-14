@@ -28,9 +28,16 @@ jobs:
       - name: Send what is due
         env:
           SECRET: ${{ secrets.SOCIAL_SECRET }}
-          SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://findway.ai' }}
+          # The address the site answers on itself: findway.ai redirects to
+          # www.findway.ai, and a redirect is not followed (it would drop the
+          # secret), so every run used to get "Redirecting..." and post nothing.
+          SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
         run: |
           if [ -z "$SECRET" ]; then echo "SOCIAL_SECRET is not set: automatic posting is off"; exit 0; fi
-          curl -fsS --max-time 320 -X POST -H "Authorization: Bearer $SECRET" "$SITE_URL/api/social/dispatch" | tee result.json
-          echo
+          code=$(curl -sS --max-time 320 -X POST -H "Authorization: Bearer $SECRET" -o result.json -w "%{http_code}" "$SITE_URL/api/social/dispatch")
+          cat result.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::The site answered $code instead of 200. A 3xx means SITE_URL redirects: set the FINDWAY_SITE_URL repository variable to the address it redirects to."
+            exit 1
+          fi
           { echo "### Social posting"; echo; echo '```json'; cat result.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

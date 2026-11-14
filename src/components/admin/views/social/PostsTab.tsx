@@ -207,7 +207,7 @@ export default function PostsTab({
 }
 
 function PostRow({ post, visits, onOpen }: { post: SocialPost; visits: number; onOpen: () => void }) {
-  const status = STATUS[post.status] ?? STATUS["needs-review"]
+  const status = (post.missed ? STATUS.missed : STATUS[post.status]) ?? STATUS["needs-review"]
   const cover = coverOf(post)
   const publishing = publishingSummary(post)
   // The first refusal, so the reason shows without opening the post.

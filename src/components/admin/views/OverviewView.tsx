@@ -17,6 +17,7 @@ interface OverviewData {
   ai?: { visits: number; appVisits: number; questions: number; byAssistant: { assistant: Assistant; visits: number; questions: number }[] }
   signals?: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff?: number
+  maps?: { total: number; verified: number }
   world?: { countries: number; hospitals: number; siteMaps: number; indoorMaps: number; lastPublished: string | null } | null
   recentVenues?: { id: string; name: string; visibility: string; createdAt: string }[]
   topSearches?: { venueKey: string; venue: string; query: string; count: number }[]
@@ -54,7 +55,8 @@ export default function OverviewView() {
             <Stat label="Hospitals listed" value={fmtNumber(data.world?.hospitals ?? 0)} hint={data.world ? `in ${data.world.countries} countries` : "no world data published"} />
             <Stat label="Site maps" value={fmtNumber(data.world?.siteMaps ?? 0)} hint="hospital grounds" />
             <Stat label="Indoor maps" value={fmtNumber(data.world?.indoorMaps ?? 0)} hint="from OpenStreetMap" />
-            <Stat label="Shared venues" value={fmtNumber(data.venues?.total)} hint={`${data.venues?.public ?? 0} public · ${data.venues?.verified ?? 0} verified`} />
+            {data.maps && <Stat label="Hospital maps in Findway" value={fmtNumber(data.maps.total)} hint={`${data.maps.verified} verified · step-by-step directions`} />}
+            <Stat label="Venues shared by people" value={fmtNumber(data.venues?.total)} hint={`mapped in the app · ${data.venues?.public ?? 0} public`} />
             <Stat label="Accounts" value={data.accounts == null ? "—" : fmtNumber(data.accounts)} hint={`${(data.staff ?? 0)} with a staff role${data.accounts == null ? " · accounts not set up" : ""}`} />
             <Stat
               label="Searches to review"
