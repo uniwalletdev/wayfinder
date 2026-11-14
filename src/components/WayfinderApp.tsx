@@ -61,6 +61,7 @@ import { loadHiddenPlaces, saveHiddenPlaces } from "@/lib/hidden-places"
 import { useDeviceHeading } from "@/lib/use-heading"
 import { usePedestrianPosition } from "@/lib/use-pedestrian-position"
 import { useTrailRecorder } from "@/lib/use-trail-recorder"
+import { AHEAD_M, arrivalSignal, offRouteSignal, pointAlong, postSignal, type Audience, type BlockReason } from "@/lib/nav-signals"
 import { motionNeedsPermission, motionRefused } from "@/lib/motion-permission"
 import { useArSupport } from "@/lib/use-ar-support"
 import { fetchServerVenues, createServerVenue, addServerWaypoints, deleteServerVenue, ownsVenue, isServerVenueId, type PublishRefusal } from "@/lib/venues-server"
@@ -120,6 +121,8 @@ export type WayfinderMode = "navigate" | "map"
 // widened by the GPS fix's reported accuracy so ordinary jitter doesn't
 // needlessly re-route.
 const OFF_ROUTE_TRIGGER_M = 25
+// Within this of the route line, the walker is on it (for where they left it).
+const ON_ROUTE_M = 10
 
 // Beyond this distance from the venue, an indoor destination gets the
 // "you're far from the venue" card instead of a straight-faced multi-hour
@@ -499,10 +502,16 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     () => (venue.restrictedAreas ?? []).some((a) => a.kind === "staff") || (venue.trails ?? []).some((t) => t.access === "staff"),
     [venue]
   )
+  // Ways this person said they could not go ("Can't go this way"), avoided on
+  // this device for a couple of hours whatever the map has learned yet.
+  const [localBlocks, setLocalBlocks] = useState<RestrictedArea[]>([])
   const routeAccess = useMemo<RouteAccess>(
-    () => ({ areas: venue.restrictedAreas ?? [], staff: staffRoutesOn }),
-    [venue.restrictedAreas, staffRoutesOn]
+    () => ({ areas: [...(venue.restrictedAreas ?? []), ...localBlocks.filter((b) => b.id.startsWith(`local-${venue.id}-`))], staff: staffRoutesOn }),
+    [venue.restrictedAreas, venue.id, localBlocks, staffRoutesOn]
   )
+  // Who the evidence this device sends is from, so the map learns what works
+  // for visitors apart from what works for staff.
+  const audience: Audience = staffRoutesOn ? "staff" : "visitor"
   const staffRoutesControl = useMemo(
     () => (hasStaffWays ? { on: staffRoutesOn, onChange: handleChangeStaffRoutes } : null),
     [hasStaffWays, staffRoutesOn, handleChangeStaffRoutes]
@@ -587,6 +596,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     venueId: activeVenueId,
     position: navState.currentPosition,
     floor: navState.currentFloor,
+    audience,
   })
 
   const activateDemoLocation = useCallback(() => {
@@ -1045,6 +1055,16 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // leaving them on a stale line. Indoor journeys recompute instantly via
   // buildRoute; outdoor ones re-fetch real street geometry. The arrival logic
   // above keeps advancing steps; this only fires on a genuine off-route gap.
+  // The last place the walker was on the route: where they left it, if they do.
+  const lastOnRouteRef = useRef<Coordinates | null>(null)
+  useEffect(() => {
+    lastOnRouteRef.current = null
+  }, [navState.route])
+  useEffect(() => {
+    if (!navState.isNavigating || !navState.route || !navState.currentPosition) return
+    if (distanceToPath(navState.currentPosition, navState.route.geometry) <= ON_ROUTE_M) lastOnRouteRef.current = navState.currentPosition
+  }, [navState.isNavigating, navState.route, navState.currentPosition])
+
   useEffect(() => {
     if (!navState.isNavigating || !navState.route || !navState.destination || !navState.currentPosition) return
     // An outdoor recompute is already in flight — let it settle before judging.
@@ -1054,6 +1074,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     const dest = navState.destination
     const offBy = distanceToPath(here, navState.route.geometry)
     if (offBy <= OFF_ROUTE_TRIGGER_M + (navState.positionAccuracy || 0)) return
+
+    // Evidence for the map: where an indoor route was left, and which way it
+    // was going. Nothing near the destination is sent (nav-signals.ts).
+    if (!navState.route.outdoor) {
+      const signal = offRouteSignal({ geometry: navState.route.geometry, destination: dest.coordinates, at: here, leftAt: lastOnRouteRef.current, audience })
+      if (signal) postSignal(activeVenueId, "off_route", navState.currentFloor, signal)
+    }
 
     if (shouldRouteOutdoors(here, navState.currentFloor, dest, allTrails)) {
       // Off-route recovery reacts to position updates from the sensors.
@@ -1068,7 +1095,49 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     navState.currentPosition, navState.isNavigating, navState.route, navState.destination,
     navState.currentFloor, navState.travelMode, navState.positionAccuracy,
     routeLoading, allWaypoints, allTrails, refreshOutdoorRoute, routePreference, venue.floorNaming, routeAccess,
+    audience, activeVenueId,
   ])
+
+  // "Can't go this way": the way ahead is avoided on this device at once and
+  // the route rebuilt round it, and the map is told why. The spot is a small
+  // square on the route a few metres ahead, so it never covers where the
+  // person is standing.
+  const handleBlocked = useCallback((reason: BlockReason) => {
+    const route = navState.route
+    const dest = navState.destination
+    if (!navState.isNavigating || !route || !dest || route.outdoor) return
+    const here = navState.currentPosition ?? route.geometry[0]
+    const ahead = pointAlong(route.geometry, here, AHEAD_M)
+    const signal = offRouteSignal({ geometry: route.geometry, destination: dest.coordinates, at: here, audience, reason, reported: true })
+    if (signal) postSignal(activeVenueId, "off_route", navState.currentFloor, signal)
+    if (!ahead) {
+      toast.info("Thanks for telling us", "There’s no other mapped way from here — ask a member of staff nearby.")
+      return
+    }
+    const half = 4
+    const dLat = half / 111320
+    const dLng = half / (111320 * Math.cos((ahead.lat * Math.PI) / 180))
+    const block: RestrictedArea = {
+      id: `local-${venue.id}-${Date.now()}`,
+      floor: navState.currentFloor,
+      polygon: [
+        { lat: ahead.lat - dLat, lng: ahead.lng - dLng },
+        { lat: ahead.lat - dLat, lng: ahead.lng + dLng },
+        { lat: ahead.lat + dLat, lng: ahead.lng + dLng },
+        { lat: ahead.lat + dLat, lng: ahead.lng - dLng },
+      ],
+      kind: "closed",
+      label: "where you couldn’t get through",
+      until: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+      source: "learned",
+    }
+    const access = { ...routeAccess, areas: [...(routeAccess.areas ?? []), block] }
+    setLocalBlocks((b) => [...b, block])
+    const rebuilt = buildRoute(here, navState.currentFloor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, access)
+    setNavState((s) => (s.isNavigating && s.destination?.id === dest.id ? { ...s, route: rebuilt, currentStepIndex: 0 } : s))
+    if (rebuilt.restricted === "no-public-path" || rebuilt.approximate) toast.info("Thanks for telling us", "There’s no other mapped way from here — ask a member of staff nearby.")
+    else toast.success("Found another way", "Thanks — this helps the map for the next person.")
+  }, [navState.isNavigating, navState.route, navState.destination, navState.currentPosition, navState.currentFloor, navState.travelMode, audience, activeVenueId, venue.id, venue.floorNaming, routeAccess, allWaypoints, allTrails, routePreference])
 
   const handleStopNavigation = useCallback(() => {
     dirAbortRef.current?.abort()
@@ -1411,9 +1480,21 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   const [askedFor, setAskedFor] = useState<string | null>(null)
   const arrivalKey = arrived ? `${venue.id}:${navState.destination?.id ?? ""}` : null
   // Counted once per arrival, for the Growth page (src/lib/usage.ts).
+  const arrivalSentFor = useRef<string | null>(null)
   useEffect(() => {
     if (arrivalKey) track("arrival")
   }, [arrivalKey])
+  // Where people stop at a public place's pin shows whether the pin is in the
+  // right spot. Only places whose visit says nothing personal (nav-signals.ts).
+  useEffect(() => {
+    if (!arrivalKey || arrivalSentFor.current === arrivalKey) return
+    const dest = navState.destination
+    const at = navState.currentPosition
+    if (!dest || !at) return
+    arrivalSentFor.current = arrivalKey
+    const signal = arrivalSignal(dest, at, audience)
+    if (signal) postSignal(activeVenueId, "arrival", dest.floor, signal)
+  }, [arrivalKey, navState.destination, navState.currentPosition, audience, activeVenueId])
   if (arrivalKey && arrivalKey !== askedFor) {
     setAskedFor(arrivalKey)
     if (helpNudgeDue()) {
@@ -1783,6 +1864,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           routeOptions={routeOptions}
           onStart={handleStartNavigation}
           onStop={handleStopNavigation}
+          onBlocked={handleBlocked}
           onShare={() => {
             track("share")
             setOverlay("share")

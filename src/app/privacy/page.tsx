@@ -62,6 +62,15 @@ export default function PrivacyPage() {
         arrived at is not recorded; positions are rounded to about a metre; and every trace is deleted after 30 days. Searches that found
         nothing are deleted after 90 days.
       </p>
+      <p>
+        Two more things are sent while you are being guided, under the same rules. If you leave the route, the app sends where you left it
+        and which way it was going, so a corridor people keep turning away from can be found. If you tap <strong>Can’t go this way</strong>,
+        it sends the same with the reason you chose. If you arrive at a public place (an entrance, a reception, a toilet, a café, a lift or
+        stairs), it sends where you stopped next to that place’s pin, so a pin in the wrong spot can be moved. It never sends an arrival at a
+        ward, clinic or department, and never anything within 25 metres of where you are going. Each of these says whether you turned on{" "}
+        <strong>I work here</strong>, so the map learns what works for visitors apart from what works for staff. Nothing about you changes
+        the map on its own: a change needs several different phones to agree, and a person to confirm anything more than a preference.
+      </p>
 
       <h2 id="your-data">Your data on this device</h2>
       <DataControls />
