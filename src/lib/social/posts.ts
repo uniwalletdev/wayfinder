@@ -36,8 +36,9 @@ export interface SocialPost {
   publishedAt: string | null
   publishResults: Record<string, PlatformResult>
   publishAttempts: number
-  // Approved, more than a day past its time, and not out everywhere:
-  // automatic posting no longer sends it (Post now still does).
+  // Approved, more than a day past its time, and out nowhere: automatic
+  // posting no longer sends it (Post now still does). One already out on
+  // some platforms shows how far it got instead.
   missed: boolean
   lastAttemptAt: string | null
   media: { name: string; contentType: string; size: number }[]
@@ -82,7 +83,8 @@ function toPost(r: Record<string, unknown>): SocialPost {
 }
 
 const SELECT = `
-  select p.*, (p.status = 'approved' and p.scheduled_at < now() - interval '1 day') as missed, coalesce((
+  select p.*, (p.status = 'approved' and p.scheduled_at < now() - interval '1 day'
+    and not exists (select 1 from jsonb_each(p.publish_results) r where coalesce((r.value->>'ok')::boolean, false))) as missed, coalesce((
     select json_agg(json_build_object('name', m.name, 'contentType', m.content_type, 'size', m.size) order by m.name)
     from public.social_media m where m.post_id = p.id
   ), '[]'::json) as media
