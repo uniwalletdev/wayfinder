@@ -323,6 +323,17 @@ destination it could not join to a route. The PDF stays in the untracked
 `map/` folder, because it is the hospital's copyright. After a build, register
 the venue in `src/lib/venues/index.ts` and run `npm run nhs:catalog`.
 
+Where the map shows parts of the hospital that visitors may not use, list them
+under `restricted`. Each entry has:
+- `kind`: `"staff"` or `"closed"`;
+- an optional `label`;
+- either `rect` (`[x0, y0, x1, y1]`) or `px` (`[[x, y], …]`).
+
+A hand-drawn path in `network.paths` can also be marked `"access": "staff"`.
+Routing keeps visitors out of both, and keeps everyone out of closed areas.
+Someone who turns on "I work here" in the route options is routed through
+staff areas, and the directions tell them when a step uses one.
+
 ## The trust-site register is not a list of hospitals
 
 ODS role RO198, "NHS TRUST SITE", returns about **38,000** rows nationally — and

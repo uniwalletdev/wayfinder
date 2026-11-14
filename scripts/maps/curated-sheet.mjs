@@ -31,7 +31,7 @@ import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { pdfPageToSvg } from "./pdf2svg.mjs"
 import { readSvgGeometry } from "./lib/svg-geom.mjs"
-import { fitAxes, traceFills, components, attach, lengthOf, cropAndMask } from "./lib/curated.mjs"
+import { fitAxes, traceFills, components, attach, lengthOf, cropAndMask, areaPx } from "./lib/curated.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const r6 = (n) => Number(n.toFixed(6))
@@ -82,6 +82,9 @@ async function build(configPath) {
   // same colour as the ground), given in the configuration. Each end is joined
   // to whatever route it stops at, as a destination would be.
   const joins = []
+  // Staff-only corridors the configuration draws (access: "staff"): kept apart
+  // so the venue marks them, and routing leaves them out of a visitor's route.
+  const staffLines = new Set()
   for (const p of c.network?.paths ?? []) {
     const net = p.kind === "indoor" ? indoor : outdoor
     const ends = [p.px[0], p.px[p.px.length - 1]]
@@ -91,6 +94,7 @@ async function build(configPath) {
       if (s && s.distancePx * mPerPx > 0.5) joins.push([s.from, end])
     }
     net.push(line)
+    if (p.access === "staff") staffLines.add(line)
   }
 
   // 4. Destinations, each joined to its route. An entrance is the place where
@@ -157,12 +161,24 @@ async function build(configPath) {
   L.push("  ],")
   L.push("  trails: [")
   const trail = (prefix, lines) => lines.forEach((l, i) => {
-    L.push(`    { id: "${prefix}-${i + 1}", floor: ${c.floor.floor}, points: [${l.map((p) => { const q = ll(p); return `{ lat: ${q.lat}, lng: ${q.lng} }` }).join(", ")}] },`)
+    L.push(`    { id: "${prefix}-${i + 1}", floor: ${c.floor.floor}, points: [${l.map((p) => { const q = ll(p); return `{ lat: ${q.lat}, lng: ${q.lng} }` }).join(", ")}]${staffLines.has(l) ? ', access: "staff"' : ""} },`)
   })
   trail("indoor", indoor)
   trail("outdoor", outdoor)
   trail("spur", [...joins, ...spurs])
   L.push("  ],")
+  // Staff-only and closed parts of the map, which routing keeps visitors (or,
+  // closed, everyone) out of.
+  const areas = c.restricted ?? []
+  if (areas.length) {
+    L.push("  restrictedAreas: [")
+    areas.forEach((a, i) => {
+      if (a.kind !== "staff" && a.kind !== "closed") throw new Error(`${c.slug}: restricted[${i}] kind must be "staff" or "closed"`)
+      const poly = areaPx(a).map((p) => { const q = ll(p); return `{ lat: ${q.lat}, lng: ${q.lng} }` }).join(", ")
+      L.push(`    { id: "${a.id ?? `area-${i + 1}`}", floor: ${c.floor.floor}, kind: "${a.kind}", ${a.label ? `label: "${esc(a.label)}", ` : ""}polygon: [${poly}], source: "map" },`)
+    })
+    L.push("  ],")
+  }
   L.push("}")
   L.push("")
   writeFileSync(join(ROOT, "src", "lib", "venues", `${c.slug}.ts`), L.join("\n"))
@@ -172,7 +188,7 @@ async function build(configPath) {
   const pieces = components(all, STITCH_M / mPerPx)
   const nodes = all.flat()
   const offNetwork = waypoints.filter((w) => !nodes.some((n) => Math.hypot(n[0] - w.px[0], n[1] - w.px[1]) * mPerPx <= SNAP_M)).map((w) => w.name)
-  console.log(`${c.slug}: ${waypoints.length} places, ${indoor.length} indoor + ${outdoor.length} outdoor route lines, ${spurs.length} spurs`)
+  console.log(`${c.slug}: ${waypoints.length} places, ${indoor.length} indoor + ${outdoor.length} outdoor route lines, ${spurs.length} spurs, ${(c.restricted ?? []).length} restricted area(s), ${staffLines.size} staff path(s)`)
   console.log(`  placement: ${c.placement.gcps.length} control points, RMS ${fit.rmsM.toFixed(1)} m; ` +
     `${fit.metresPerPx.x.toFixed(3)} m/px across, ${fit.metresPerPx.y.toFixed(3)} m/px down`)
   for (const r of fit.residuals) console.log(`    ${r.metres.toFixed(1)} m  ${r.note ?? ""}`)

@@ -55,6 +55,8 @@ interface Props {
   onChangeRoutePreference: (p: RoutePreference) => void
   alwaysStepFree: boolean
   onChangeAlwaysStepFree: (v: boolean) => void
+  // "I work here": null where the venue has no staff-only areas.
+  staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   routeOptions: RouteOptionPair | null
   onStart: () => void
   onStop: () => void
@@ -122,6 +124,7 @@ export default function LeftPanel({
   onChangeRoutePreference,
   alwaysStepFree,
   onChangeAlwaysStepFree,
+  staffRoutes,
   routeOptions,
   onStart,
   onStop,
@@ -390,6 +393,7 @@ export default function LeftPanel({
             onChangeRoutePreference={onChangeRoutePreference}
             alwaysStepFree={alwaysStepFree}
             onChangeAlwaysStepFree={onChangeAlwaysStepFree}
+            staffRoutes={staffRoutes}
             routeOptions={routeOptions}
             onStart={onStart}
             onStop={onStop}
@@ -558,6 +562,7 @@ function RoutePreviewCard({
   onChangeRoutePreference,
   alwaysStepFree,
   onChangeAlwaysStepFree,
+  staffRoutes,
   routeOptions,
   onStart,
   onStop,
@@ -580,6 +585,8 @@ function RoutePreviewCard({
   onChangeRoutePreference: (p: RoutePreference) => void
   alwaysStepFree: boolean
   onChangeAlwaysStepFree: (v: boolean) => void
+  // "I work here": null where the venue has no staff-only areas.
+  staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   routeOptions: RouteOptionPair | null
   onStart: () => void
   onStop: () => void
@@ -722,6 +729,7 @@ function RoutePreviewCard({
           onChangeRoutePreference={onChangeRoutePreference}
           alwaysStepFree={alwaysStepFree}
           onChangeAlwaysStepFree={onChangeAlwaysStepFree}
+          staffRoutes={staffRoutes}
           activeSteps={route.steps}
         />
       ) : (
@@ -895,6 +903,7 @@ function RouteChoice({
   onChangeRoutePreference,
   alwaysStepFree,
   onChangeAlwaysStepFree,
+  staffRoutes,
   activeSteps,
 }: {
   routeOptions: RouteOptionPair
@@ -902,6 +911,8 @@ function RouteChoice({
   onChangeRoutePreference: (p: RoutePreference) => void
   alwaysStepFree: boolean
   onChangeAlwaysStepFree: (v: boolean) => void
+  // "I work here": null where the venue has no staff-only areas.
+  staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   activeSteps: RouteStep[]
 }) {
   const cardClass = (on: boolean) =>
@@ -960,6 +971,15 @@ function RouteChoice({
         <span className="text-[13.5px] text-wf-body">Always prefer step-free routes</span>
         <Toggle on={alwaysStepFree} onChange={onChangeAlwaysStepFree} />
       </div>
+      {staffRoutes && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-[13.5px] text-wf-body">I work here — use staff routes</span>
+            <span className="block text-xs text-wf-muted">Includes staff-only corridors, and says when a step uses one</span>
+          </span>
+          <Toggle on={staffRoutes.on} onChange={staffRoutes.onChange} aria-label="I work here — use staff routes" />
+        </div>
+      )}
     </div>
   )
 }

@@ -348,6 +348,19 @@ create table if not exists public.wf_official_trails (
   removed_at  timestamptz
 );
 create index if not exists wf_official_trails_venue_idx on public.wf_official_trails (venue_id) where removed_at is null;
+create table if not exists public.wf_official_areas (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    text not null,
+  floor       int not null,
+  polygon     jsonb not null,
+  kind        text not null,
+  label       text,
+  created_by  text not null,
+  created_at  timestamptz not null default now(),
+  removed_at  timestamptz,
+  constraint wf_official_areas_kind_chk check (kind in ('staff','closed'))
+);
+create index if not exists wf_official_areas_venue_idx on public.wf_official_areas (venue_id) where removed_at is null;
 -- Social posts and the visits their links bring. Mirrored in
 -- db/migrations/0010_social.sql.
 create table if not exists public.social_posts (

@@ -1,7 +1,7 @@
 "use client"
 import { IS_APP_SHELL, apiUrl } from "./app-shell"
 import type { OfficialEdits } from "./official-edits"
-import type { FloorPlan, SurveyTrail, Waypoint } from "./types"
+import type { FloorPlan, RestrictedArea, SurveyTrail, Waypoint } from "./types"
 
 // The app's side of hospitals' Official map edits (src/lib/official-edits.ts):
 // fetching a hospital's edits to lay over its map, keeping the last copy for
@@ -26,7 +26,7 @@ export function cachedEdits(venueId: string): OfficialEdits | null {
 
 function remember(e: OfficialEdits): void {
   try {
-    if (e.places.length || e.plans.length || e.trails.length) localStorage.setItem(KEY(e.venueId), JSON.stringify(e))
+    if (e.places.length || e.plans.length || e.trails.length || e.areas?.length) localStorage.setItem(KEY(e.venueId), JSON.stringify(e))
     else localStorage.removeItem(KEY(e.venueId))
   } catch {}
 }
@@ -96,6 +96,14 @@ export function publishPlaceRemoval(venueId: string, placeId: string): Promise<P
 
 export function publishTrails(venueId: string, trails: SurveyTrail[]): Promise<PublishResult> {
   return send("POST", `${v(venueId)}/trails`, { trails: trails.filter((t) => t.points.length >= 2).map((t) => ({ floor: t.floor, points: t.points })) })
+}
+
+export function publishArea(venueId: string, area: Pick<RestrictedArea, "floor" | "polygon" | "kind" | "label">): Promise<PublishResult> {
+  return send("POST", `${v(venueId)}/areas`, { areas: [{ floor: area.floor, polygon: area.polygon, kind: area.kind, label: area.label ?? null }] })
+}
+
+export function publishAreaRemoval(venueId: string, areaId: string): Promise<PublishResult> {
+  return send("DELETE", `${v(venueId)}/areas/${v(areaId)}`)
 }
 
 export function publishPlan(venueId: string, plan: FloorPlan): Promise<PublishResult> {

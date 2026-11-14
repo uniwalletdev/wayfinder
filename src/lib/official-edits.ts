@@ -1,4 +1,4 @@
-import type { Coordinates, FloorPlan, SurveyTrail, Venue, Waypoint, WaypointType } from "./types"
+import type { Coordinates, FloorPlan, RestrictedArea, SurveyTrail, Venue, Waypoint, WaypointType } from "./types"
 
 // The changes a hospital's own staff make to its Official map, published for
 // every visitor. The map Findway ships (a bundled hospital, the NHS directory,
@@ -34,18 +34,29 @@ export interface OfficialTrail {
   points: Coordinates[]
 }
 
+// A part of a floor the hospital marks staff only or closed (RestrictedArea).
+export interface OfficialArea {
+  id: string
+  floor: number
+  polygon: Coordinates[]
+  kind: "staff" | "closed"
+  label: string | null
+}
+
 export interface OfficialEdits {
   venueId: string
   places: OfficialPlace[]
   plans: OfficialPlan[]
   trails: OfficialTrail[]
+  // Optional: edits cached on a device before areas existed have none.
+  areas?: OfficialArea[]
   updatedAt: string | null
 }
 
-export const EMPTY_EDITS = (venueId: string): OfficialEdits => ({ venueId, places: [], plans: [], trails: [], updatedAt: null })
+export const EMPTY_EDITS = (venueId: string): OfficialEdits => ({ venueId, places: [], plans: [], trails: [], areas: [], updatedAt: null })
 
 export function hasEdits(e: OfficialEdits | null | undefined): boolean {
-  return !!e && (e.places.length > 0 || e.plans.length > 0 || e.trails.length > 0)
+  return !!e && (e.places.length > 0 || e.plans.length > 0 || e.trails.length > 0 || (e.areas?.length ?? 0) > 0)
 }
 
 // The venue as everyone sees it once the hospital's edits are applied:
@@ -53,7 +64,8 @@ export function hasEdits(e: OfficialEdits | null | undefined): boolean {
 //   it stood in the list (so search and quick access keep its place);
 // - new places come after the shipped ones;
 // - an uploaded plan replaces the shipped plan for its floor;
-// - walked routes join the venue's corridor network.
+// - walked routes join the venue's corridor network;
+// - staff-only and closed areas join the map's own.
 export function applyOfficialEdits(venue: Venue, edits: OfficialEdits | null | undefined): Venue {
   if (!edits || edits.venueId !== venue.id || !hasEdits(edits)) return venue
   const changed = new Map<string, OfficialPlace>()
@@ -80,7 +92,16 @@ export function applyOfficialEdits(venue: Venue, edits: OfficialEdits | null | u
     const to = renamed.has(name) ? renamed.get(name) : name
     return to ? [to] : []
   })
-  return { ...venue, waypoints, floorPlans: [...byFloor.values()], trails, ...(quickAccess ? { quickAccess } : {}) }
+  const areas: RestrictedArea[] = (edits.areas ?? []).map((a) => ({
+    id: a.id,
+    floor: a.floor,
+    polygon: a.polygon,
+    kind: a.kind,
+    ...(a.label ? { label: a.label } : {}),
+    source: "official" as const,
+  }))
+  const restrictedAreas = areas.length ? [...(venue.restrictedAreas ?? []), ...areas] : venue.restrictedAreas
+  return { ...venue, waypoints, floorPlans: [...byFloor.values()], trails, ...(quickAccess ? { quickAccess } : {}), ...(restrictedAreas ? { restrictedAreas } : {}) }
 }
 
 // ---- checking what staff send ----------------------------------------------
@@ -92,6 +113,10 @@ export const MAX_PLACES_PER_REQUEST = 500
 export const MAX_PLACES_PER_VENUE = 3000
 export const MAX_TRAIL_POINTS = 2000
 export const PLAN_MAX_BYTES = 5 * 1024 * 1024
+export const MAX_AREA_POINTS = 50
+export const AREA_LABEL_MAX = 80
+// Bigger than any floor, smaller than a slip of the finger across the map.
+const AREA_MAX_SPAN_DEG = 0.02
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "")
 
@@ -193,6 +218,26 @@ export function parseTrail(v: unknown): { floor: number; points: Coordinates[] }
     points.push(c)
   }
   return { floor, points }
+}
+
+// A staff-only or closed area as the app sends it: three to MAX_AREA_POINTS
+// corners on one floor, no wider than a hospital site.
+export function parseArea(v: unknown): { floor: number; polygon: Coordinates[]; kind: "staff" | "closed"; label: string | null } | null {
+  if (!v || typeof v !== "object") return null
+  const o = v as Record<string, unknown>
+  const floor = parseFloor(o.floor)
+  const kind = o.kind === "staff" || o.kind === "closed" ? o.kind : null
+  if (floor == null || !kind || !Array.isArray(o.polygon) || o.polygon.length < 3 || o.polygon.length > MAX_AREA_POINTS) return null
+  const polygon: Coordinates[] = []
+  for (const p of o.polygon) {
+    const c = parseCoordinates(p)
+    if (!c) return null
+    polygon.push(c)
+  }
+  const lats = polygon.map((p) => p.lat), lngs = polygon.map((p) => p.lng)
+  const spanLat = Math.max(...lats) - Math.min(...lats), spanLng = Math.max(...lngs) - Math.min(...lngs)
+  if (spanLat === 0 || spanLng === 0 || spanLat > AREA_MAX_SPAN_DEG || spanLng > AREA_MAX_SPAN_DEG) return null
+  return { floor, polygon, kind, label: text(o.label, AREA_LABEL_MAX) || null }
 }
 
 // A floor plan image: PNG, JPEG or WebP as a data URL (what Upload plan makes),

@@ -4,7 +4,7 @@ import { watchLocation } from "@/lib/watch-location"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
-import { Waypoint, NavigationState, SurveyTrail, Coordinates, Venue, VenueSummary, FloorPlan, RoutePreference, Asset } from "@/lib/types"
+import { Waypoint, NavigationState, SurveyTrail, Coordinates, Venue, VenueSummary, FloorPlan, RoutePreference, Asset, RouteAccess, RestrictedArea } from "@/lib/types"
 import { getAvailableFloors, floorLabel } from "@/lib/waypoint-meta"
 import { venueBuildings, buildingAt } from "@/lib/buildings"
 import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/lib/venues/core"
@@ -52,6 +52,8 @@ import {
   publishPlaceChange,
   publishPlaceRemoval,
   publishPlaces,
+  publishArea,
+  publishAreaRemoval,
   publishPlan,
   publishTrails,
 } from "@/lib/official-edits-client"
@@ -104,6 +106,8 @@ interface MapHandle {
 const MAP_VIEW_KEY = "wayfinder.mapView"
 const MAP_STYLE_KEY = "wayfinder.mapStyle"
 const ALWAYS_STEPFREE_KEY = "wayfinder.alwaysStepFree"
+// "I work here" (staff routes), per hospital: wayfinder.staffRoutes.<venue id>.
+const STAFF_ROUTES_KEY = "wayfinder.staffRoutes."
 
 // "navigate" opens straight into the search/route flow; "map" opens the
 // self-survey overlay so the user starts mapping an area immediately. The
@@ -240,6 +244,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // The place an Official map manager is editing, or moving by tapping the map.
   const [editingPlace, setEditingPlace] = useState<Waypoint | null>(null)
   const [movingPlace, setMovingPlace] = useState<Waypoint | null>(null)
+  // An Official map manager marking a staff-only or closed area: two taps on
+  // the map, at opposite corners.
+  const [markingArea, setMarkingArea] = useState<{ kind: RestrictedArea["kind"]; first: Coordinates | null } | null>(null)
   const [userVenues, setUserVenues] = useState<Venue[]>([])
   // The latest user venues, for async work that must not read a stale list.
   const userVenuesRef = useRef<Venue[]>([])
@@ -466,6 +473,40 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // walked trails are drawn on the map (the plan image already shows the
   // venue's corridors), so this merged list goes to buildRoute — not the views.
   const allTrails = useMemo(() => [...(venue.trails ?? []), ...surveyTrails], [venue, surveyTrails])
+
+  // Who routes are for. One map serves everyone; what differs is whether the
+  // person works here. Someone who says so is routed through staff-only
+  // corridors, and told when a step uses one; everyone else is kept out of
+  // them, and everyone out of closed areas. Remembered per hospital on this
+  // device; on by default for the hospital's own map managers. No proof is
+  // asked: a staff door has its own badge or lock, and this only decides
+  // which ways the app suggests.
+  const [staffChoice, setStaffChoice] = useState<Record<string, boolean>>({})
+  useEffect(() => {
+    if (staffChoice[activeVenueId] !== undefined) return
+    let stored: string | null = null
+    try { stored = window.localStorage.getItem(STAFF_ROUTES_KEY + activeVenueId) } catch {}
+    // localStorage only exists in the browser, so this cannot be initial state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (stored === "true" || stored === "false") setStaffChoice((c) => ({ ...c, [activeVenueId]: stored === "true" }))
+  }, [activeVenueId, staffChoice])
+  const staffRoutesOn = staffChoice[activeVenueId] ?? !!editingOfficial
+  const handleChangeStaffRoutes = useCallback((v: boolean) => {
+    setStaffChoice((c) => ({ ...c, [activeVenueId]: v }))
+    try { window.localStorage.setItem(STAFF_ROUTES_KEY + activeVenueId, String(v)) } catch {}
+  }, [activeVenueId])
+  const hasStaffWays = useMemo(
+    () => (venue.restrictedAreas ?? []).some((a) => a.kind === "staff") || (venue.trails ?? []).some((t) => t.access === "staff"),
+    [venue]
+  )
+  const routeAccess = useMemo<RouteAccess>(
+    () => ({ areas: venue.restrictedAreas ?? [], staff: staffRoutesOn }),
+    [venue.restrictedAreas, staffRoutesOn]
+  )
+  const staffRoutesControl = useMemo(
+    () => (hasStaffWays ? { on: staffRoutesOn, onChange: handleChangeStaffRoutes } : null),
+    [hasStaffWays, staffRoutesOn, handleChangeStaffRoutes]
+  )
 
   // Where a route starts (src/lib/route-start.ts): the place the walker chose,
   // else their live position, else — location off, or no fix yet — the main
@@ -849,7 +890,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       setRoutePreference(pref)
       // Offline route renders instantly; outdoor destinations then upgrade to
       // real street geometry once Directions responds.
-      const route = buildRoute(position, fromFloor, waypoint, allWaypoints, navState.travelMode, allTrails, pref, venue.floorNaming)
+      const route = buildRoute(position, fromFloor, waypoint, allWaypoints, navState.travelMode, allTrails, pref, venue.floorNaming, routeAccess)
       setNavState((s) => ({
         ...s,
         destination: waypoint,
@@ -864,7 +905,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         void refreshOutdoorRoute(position, waypoint, navState.travelMode)
       }
     },
-    [venue, start, navState.travelMode, navState.positionAccuracy, allWaypoints, allTrails, refreshOutdoorRoute, alwaysStepFree]
+    [venue, start, navState.travelMode, navState.positionAccuracy, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, alwaysStepFree]
   )
 
   // The user picked a specific place to start from (instead of their live
@@ -879,13 +920,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         setNavState((s) => ({ ...s, origin }))
         return
       }
-      const route = buildRoute(origin.coordinates, origin.floor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming)
+      const route = buildRoute(origin.coordinates, origin.floor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, routeAccess)
       setNavState((s) => ({ ...s, origin, route, currentStepIndex: 0 }))
       if (shouldRouteOutdoors(origin.coordinates, origin.floor, dest, allTrails)) {
         void refreshOutdoorRoute(origin.coordinates, dest, navState.travelMode)
       }
     },
-    [venue, navState.destination, navState.travelMode, allWaypoints, allTrails, refreshOutdoorRoute, routePreference]
+    [venue, navState.destination, navState.travelMode, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, routePreference]
   )
 
   // Back to the default: the walker's live position again, or the entrance
@@ -898,12 +939,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       setNavState((s) => ({ ...s, origin: null }))
       return
     }
-    const route = buildRoute(from.coordinates, from.floor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming)
+    const route = buildRoute(from.coordinates, from.floor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, routeAccess)
     setNavState((s) => ({ ...s, origin: null, route, currentStepIndex: 0 }))
     if (shouldRouteOutdoors(from.coordinates, from.floor, dest, allTrails) && (!isOutdoorDestination(dest) || startIsReal(from, navState.positionAccuracy))) {
       void refreshOutdoorRoute(from.coordinates, dest, navState.travelMode)
     }
-  }, [venue, navState.destination, navState.travelMode, navState.positionAccuracy, resolveStart, allWaypoints, allTrails, refreshOutdoorRoute, routePreference])
+  }, [venue, navState.destination, navState.travelMode, navState.positionAccuracy, resolveStart, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, routePreference])
 
   // Swap the ends: the destination becomes the start and the start the
   // destination. Only when the start is a place (chosen, or the entrance
@@ -913,12 +954,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     const from = start.waypoint
     if (!dest || !from) return
     setFarRouteOverride(false)
-    const route = buildRoute(dest.coordinates, dest.floor, from, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming)
+    const route = buildRoute(dest.coordinates, dest.floor, from, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, routeAccess)
     setNavState((s) => ({ ...s, origin: dest, destination: from, route, currentStepIndex: 0, isNavigating: false }))
     if (shouldRouteOutdoors(dest.coordinates, dest.floor, from, allTrails)) {
       void refreshOutdoorRoute(dest.coordinates, from, navState.travelMode)
     }
-  }, [venue, navState.destination, navState.travelMode, start.waypoint, allWaypoints, allTrails, refreshOutdoorRoute, routePreference])
+  }, [venue, navState.destination, navState.travelMode, start.waypoint, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, routePreference])
 
   const handleTravelModeChange = useCallback(
     (mode: TravelMode) => {
@@ -930,11 +971,11 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       if (shouldRouteOutdoors(from, fromFloor, dest, allTrails)) {
         if (!isOutdoorDestination(dest) || startIsReal(start, navState.positionAccuracy)) void refreshOutdoorRoute(from, dest, mode)
       } else {
-        const route = buildRoute(from, fromFloor, dest, allWaypoints, mode, allTrails, routePreference, venue.floorNaming)
+        const route = buildRoute(from, fromFloor, dest, allWaypoints, mode, allTrails, routePreference, venue.floorNaming, routeAccess)
         setNavState((s) => ({ ...s, route }))
       }
     },
-    [venue, navState.destination, navState.positionAccuracy, start, allWaypoints, allTrails, refreshOutdoorRoute, routePreference]
+    [venue, navState.destination, navState.positionAccuracy, start, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, routePreference]
   )
 
   // Accessibility-first routing (2b): switch between the fastest and
@@ -945,10 +986,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       setRoutePreference(pref)
       const dest = navState.destination
       if (!dest) return
-      const route = buildRoute(start.coordinates, start.floor, dest, allWaypoints, navState.travelMode, allTrails, pref, venue.floorNaming)
+      const route = buildRoute(start.coordinates, start.floor, dest, allWaypoints, navState.travelMode, allTrails, pref, venue.floorNaming, routeAccess)
       setNavState((s) => ({ ...s, route }))
     },
-    [venue, navState.destination, start, navState.travelMode, allWaypoints, allTrails]
+    [venue, navState.destination, start, navState.travelMode, allWaypoints, allTrails, routeAccess]
   )
 
   // Moving through the steps by hand (Back, Next, or a pick from the list).
@@ -1020,13 +1061,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       setNavState((s) => (s.isNavigating && s.destination?.id === dest.id ? { ...s, currentStepIndex: 0 } : s))
       void refreshOutdoorRoute(here, dest, navState.travelMode)
     } else {
-      const rebuilt = buildRoute(here, navState.currentFloor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming)
+      const rebuilt = buildRoute(here, navState.currentFloor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, routeAccess)
       setNavState((s) => (s.isNavigating && s.destination?.id === dest.id ? { ...s, route: rebuilt, currentStepIndex: 0 } : s))
     }
   }, [
     navState.currentPosition, navState.isNavigating, navState.route, navState.destination,
     navState.currentFloor, navState.travelMode, navState.positionAccuracy,
-    routeLoading, allWaypoints, allTrails, refreshOutdoorRoute, routePreference, venue.floorNaming,
+    routeLoading, allWaypoints, allTrails, refreshOutdoorRoute, routePreference, venue.floorNaming, routeAccess,
   ])
 
   const handleStopNavigation = useCallback(() => {
@@ -1053,9 +1094,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     const door = mainEntrance(allWaypoints, openingFloor(venue))
     const from = door?.coordinates ?? venue.center
     const fromFloor = door?.floor ?? navState.currentFloor
-    const route = buildRoute(from, fromFloor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming)
+    const route = buildRoute(from, fromFloor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, routeAccess)
     setNavState((s) => ({ ...s, origin: door, route, currentStepIndex: 0 }))
-  }, [venue, navState.destination, navState.currentFloor, navState.travelMode, allWaypoints, allTrails, routePreference, activateDemoLocation])
+  }, [venue, navState.destination, navState.currentFloor, navState.travelMode, allWaypoints, allTrails, routeAccess, routePreference, activateDemoLocation])
 
   // A destination picked before the walker's position was known routes from
   // the entrance standing in; when the position arrives (or goes), or the
@@ -1078,9 +1119,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       if (isOutdoorDestination(dest) && startIsReal(start, navState.positionAccuracy)) void refreshOutdoorRoute(start.coordinates, dest, navState.travelMode)
       return
     }
-    const route = buildRoute(start.coordinates, start.floor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming)
+    const route = buildRoute(start.coordinates, start.floor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, routeAccess)
     setNavState((s) => (s.destination?.id === dest.id && !s.isNavigating ? { ...s, route, currentStepIndex: 0 } : s))
-  }, [startKey, start, navState.destination, navState.isNavigating, navState.route?.outdoor, navState.travelMode, navState.positionAccuracy, routeLoading, allWaypoints, allTrails, routePreference, venue.floorNaming, refreshOutdoorRoute])
+  }, [startKey, start, navState.destination, navState.isNavigating, navState.route?.outdoor, navState.travelMode, navState.positionAccuracy, routeLoading, allWaypoints, allTrails, routeAccess, routePreference, venue.floorNaming, refreshOutdoorRoute])
 
   // A scanned code is a Findway link (see share-link.ts): a URL from a
   // printed poster or a shared screen, or the older bare `floor:…:lat:…:lng:…`
@@ -1582,6 +1623,43 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     await afterPlaceChange(`${place.name} moved`)
   }, [activeVenueId, movingPlace, navState.currentFloor, afterPlaceChange])
 
+  // A tap while marking an area: the first sets a corner, the second the
+  // opposite one, and the rectangle between them is published.
+  const handleAreaCorner = useCallback(async (at: Coordinates) => {
+    const marking = markingArea
+    if (!marking) return
+    if (!marking.first) {
+      setMarkingArea({ ...marking, first: at })
+      return
+    }
+    setMarkingArea(null)
+    const a = marking.first
+    const polygon = [a, { lat: a.lat, lng: at.lng }, at, { lat: at.lat, lng: a.lng }]
+    const r = await publishArea(activeVenueId, { floor: navState.currentFloor, polygon, kind: marking.kind })
+    if (!r.ok) {
+      toast.error("Not marked", publishErrorText(r.error))
+      return
+    }
+    await afterPlaceChange(marking.kind === "closed" ? "Closed area marked" : "Staff-only area marked")
+  }, [activeVenueId, markingArea, navState.currentFloor, afterPlaceChange])
+
+  // A manager tapping an area: the hospital's own can be taken off; one from
+  // the published map is Findway's to change.
+  const handleAreaClick = useCallback(async (area: RestrictedArea) => {
+    if (area.source !== "official") {
+      toast.info("From the hospital’s published map", "Ask Findway to change this area.")
+      return
+    }
+    const what = area.kind === "closed" ? "closed area" : "staff-only area"
+    if (!window.confirm(`Take this ${what} off the map? Routes will use it again.`)) return
+    const r = await publishAreaRemoval(activeVenueId, area.id)
+    if (!r.ok) {
+      toast.error("Not removed", publishErrorText(r.error))
+      return
+    }
+    await afterPlaceChange(`The ${what} is off the map`)
+  }, [activeVenueId, afterPlaceChange])
+
   const quickAccessWaypoints = useMemo(
     () =>
       site
@@ -1610,11 +1688,11 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // position tick of the walk.
     if (!dest || navState.isNavigating || navState.route?.outdoor || dest.floor === fromFloor) return null
     const position = start.coordinates
-    const fastest = buildRoute(position, fromFloor, dest, allWaypoints, navState.travelMode, allTrails, "fastest", venue.floorNaming)
-    const stepfree = buildRoute(position, fromFloor, dest, allWaypoints, navState.travelMode, allTrails, "stepfree", venue.floorNaming)
+    const fastest = buildRoute(position, fromFloor, dest, allWaypoints, navState.travelMode, allTrails, "fastest", venue.floorNaming, routeAccess)
+    const stepfree = buildRoute(position, fromFloor, dest, allWaypoints, navState.travelMode, allTrails, "stepfree", venue.floorNaming, routeAccess)
     if (fastest.estimatedMinutes === stepfree.estimatedMinutes && fastest.totalDistance === stepfree.totalDistance) return null
     return { fastest, stepfree }
-  }, [navState.destination, start, navState.isNavigating, navState.route?.outdoor, navState.travelMode, allWaypoints, allTrails, venue.floorNaming])
+  }, [navState.destination, start, navState.isNavigating, navState.route?.outdoor, navState.travelMode, allWaypoints, allTrails, routeAccess, venue.floorNaming])
 
   // The map screen never scrolls as a page (it is exactly the screen's height),
   // but iOS still nudges the page up to keep a focused text field clear of the
@@ -1701,6 +1779,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           onChangeRoutePreference={handleChangeRoutePreference}
           alwaysStepFree={alwaysStepFree}
           onChangeAlwaysStepFree={handleChangeAlwaysStepFree}
+          staffRoutes={staffRoutesControl}
           routeOptions={routeOptions}
           onStart={handleStartNavigation}
           onStop={handleStopNavigation}
@@ -1755,7 +1834,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             leafletMapRef={mapHandleRef}
             mapStyle={mapStyle}
             siteOdsCode={venue.odsCode}
-            onMapClick={movingPlace ? handleMoveTo : undefined}
+            onMapClick={movingPlace ? handleMoveTo : markingArea ? handleAreaCorner : undefined}
+            restrictedAreas={venue.restrictedAreas}
+            onAreaClick={editingOfficial && !markingArea && !movingPlace ? handleAreaClick : undefined}
             hospitalPins={explorePins}
             onHospitalPin={onExplorePin}
           />
@@ -1779,7 +1860,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           />
         )}
 
-        {editingOfficial && (initialMode === "map" || movingPlace) && (
+        {editingOfficial && (initialMode === "map" || movingPlace || markingArea) && (
           <div className="pointer-events-none absolute inset-x-0 top-3 z-[45] flex justify-center px-4">
             <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-2xl bg-wf-ink/90 px-4 py-2.5 text-[13px] text-white shadow-lg">
               {movingPlace ? (
@@ -1791,10 +1872,27 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
                     Cancel
                   </button>
                 </>
+              ) : markingArea ? (
+                <>
+                  <span>
+                    {markingArea.first ? "Now tap the opposite corner." : <>Tap one corner of the <strong>{markingArea.kind === "closed" ? "closed" : "staff-only"}</strong> area on this floor.</>}
+                  </span>
+                  <button onClick={() => setMarkingArea(null)} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
+                    Cancel
+                  </button>
+                </>
               ) : (
-                <span>
-                  You’re editing the <strong>Official map</strong> of {editingOfficial.orgName}. What you add or change is shown to everyone.
-                </span>
+                <>
+                  <span>
+                    You’re editing the <strong>Official map</strong> of {editingOfficial.orgName}. What you add or change is shown to everyone.
+                  </span>
+                  <button onClick={() => setMarkingArea({ kind: "staff", first: null })} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
+                    Mark staff only
+                  </button>
+                  <button onClick={() => setMarkingArea({ kind: "closed", first: null })} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
+                    Mark closed
+                  </button>
+                </>
               )}
             </div>
           </div>

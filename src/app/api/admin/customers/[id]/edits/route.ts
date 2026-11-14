@@ -42,7 +42,7 @@ export async function POST(request: Request, { params }: Ctx) {
       return ok({ ok: true, undone: n })
     }
     const kind = b?.kind
-    if (b?.action !== "undo" || (kind !== "place" && kind !== "plan" && kind !== "trail") || typeof b.editId !== "string") return fail(400, "bad_request")
+    if (b?.action !== "undo" || (kind !== "place" && kind !== "plan" && kind !== "trail" && kind !== "area") || typeof b.editId !== "string") return fail(400, "bad_request")
     if (!(await undoEdit(site.venueId, kind, b.editId))) return fail(404, "no_such_edit")
     await audit(staff, "map.undo", site.venueId, { name: site.venueName, kind, editId: b.editId, what: typeof b.what === "string" ? b.what.slice(0, 200) : undefined })
     return ok({ ok: true })

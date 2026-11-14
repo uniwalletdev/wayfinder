@@ -98,4 +98,27 @@ group("who may edit")
   check("nobody without a role does", !O.canOrg(null, "map.edit"))
 }
 
+
+group("staff-only and closed areas")
+{
+  const sq = [at(51.5, -0.12), at(51.5, -0.1199), at(51.5001, -0.1199), at(51.5001, -0.12)]
+  const ok = E.parseArea({ floor: 0, polygon: sq, kind: "staff", label: "  Theatres  corridor " })
+  check("a square on one floor is accepted, its label tidied", ok?.kind === "staff" && ok.polygon.length === 4 && ok.label === "Theatres corridor")
+  check("closed is a kind", E.parseArea({ floor: 0, polygon: sq, kind: "closed" })?.kind === "closed")
+  check("an unknown kind is refused", E.parseArea({ floor: 0, polygon: sq, kind: "vip" }) === null)
+  check("two points are not an area", E.parseArea({ floor: 0, polygon: sq.slice(0, 2), kind: "staff" }) === null)
+  check("a flat line is not an area", E.parseArea({ floor: 0, polygon: [at(51.5, -0.12), at(51.5, -0.11), at(51.5, -0.1)], kind: "staff" }) === null)
+  check("a slip across the city is refused", E.parseArea({ floor: 0, polygon: [at(51.5, -0.12), at(51.5, -0.05), at(51.55, -0.05)], kind: "staff" }) === null)
+  check("a bad corner is refused", E.parseArea({ floor: 0, polygon: [...sq.slice(0, 3), { lat: "x", lng: 1 }], kind: "staff" }) === null)
+  check("too many corners are refused", E.parseArea({ floor: 0, polygon: Array.from({ length: E.MAX_AREA_POINTS + 1 }, (_, i) => at(51.5 + i * 1e-6, -0.12 + (i % 2) * 1e-5)), kind: "staff" }) === null)
+
+  const edits = { ...E.EMPTY_EDITS("gosh"), areas: [{ id: "a1", floor: 0, polygon: sq, kind: "closed", label: null }] }
+  check("an area alone counts as an edit", E.hasEdits(edits))
+  const v = E.applyOfficialEdits({ ...venue, restrictedAreas: [{ id: "m1", floor: 1, polygon: sq, kind: "staff", source: "map" }] }, edits)
+  check("it joins the map's own areas", v.restrictedAreas?.length === 2 && v.restrictedAreas[1].id === "a1" && v.restrictedAreas[1].source === "official")
+  check("with no label, none is set", !("label" in v.restrictedAreas[1]))
+  const old = { venueId: "gosh", places: [], plans: [], trails: [{ id: "t", floor: 0, points: [at(51.5, -0.12), at(51.5, -0.121)] }], updatedAt: null }
+  check("edits cached before areas existed still apply", E.applyOfficialEdits(venue, old).trails?.length === 2 && E.applyOfficialEdits(venue, old).restrictedAreas === undefined)
+}
+
 report()

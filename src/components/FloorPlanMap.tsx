@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useRef, useState, MutableRefObject } from "r
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { LocateFixed } from "lucide-react"
-import { Waypoint, Route, Coordinates, SurveyTrail, FloorPlan, Asset } from "@/lib/types"
+import { Waypoint, Route, Coordinates, SurveyTrail, FloorPlan, Asset, RestrictedArea } from "@/lib/types"
+import { areaApplies } from "@/lib/routing"
 import { WAYPOINT_TYPE_ICONS } from "@/lib/waypoint-meta"
 import { ASSET_CATEGORY_ICONS, ASSET_CATEGORY_LABELS } from "@/lib/asset-meta"
 import { buildFloorSchematic } from "@/lib/schematic"
@@ -60,6 +61,11 @@ interface Props {
   // Set while someone is choosing a spot by tapping the map (moving a place
   // on a hospital's Official map). Called with where they tapped.
   onMapClick?: (at: Coordinates) => void
+  // Staff-only and closed parts of the floors, shaded so everyone can see
+  // why a route goes round. Tapping one calls onAreaClick when set (a
+  // hospital's map manager taking one off).
+  restrictedAreas?: RestrictedArea[]
+  onAreaClick?: (area: RestrictedArea) => void
   // Other hospitals to mark on the map, from the home sheet. Tapping one calls
   // onHospitalPin with its id.
   hospitalPins?: HospitalPin[]
@@ -98,6 +104,8 @@ export default function FloorPlanMap({
   mapStyle = "light",
   siteOdsCode,
   onMapClick,
+  restrictedAreas,
+  onAreaClick,
   hospitalPins,
   onHospitalPin,
 }: Props) {
@@ -123,6 +131,7 @@ export default function FloorPlanMap({
   const assetLayersRef = useRef<L.Marker[]>([])
   const trailLayersRef = useRef<L.Polyline[]>([])
   const schematicLayerRef = useRef<L.LayerGroup | null>(null)
+  const areaLayerRef = useRef<L.LayerGroup | null>(null)
   const framedDestRef = useRef<string | null>(null)
 
   // Whether the current floor already has a pre-drawn plan image. When it does
@@ -523,6 +532,43 @@ export default function FloorPlanMap({
     group.addTo(map)
     schematicLayerRef.current = group
   }, [schematic])
+
+  // Shade the staff-only (amber) and closed (red) parts of this floor, under
+  // the route and markers. Expired closures are not drawn.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    if (areaLayerRef.current) {
+      map.removeLayer(areaLayerRef.current)
+      areaLayerRef.current = null
+    }
+    const here = (restrictedAreas ?? []).filter((a) => a.floor === currentFloor && areaApplies(a))
+    if (!here.length) return
+    const group = L.layerGroup()
+    for (const a of here) {
+      const closed = a.kind === "closed"
+      const colour = closed ? "#DC2626" : "#B45309"
+      const poly = L.polygon(a.polygon.map((p) => [p.lat, p.lng] as L.LatLngExpression), {
+        color: colour,
+        weight: 1.5,
+        dashArray: "5 4",
+        fillColor: colour,
+        fillOpacity: closed ? 0.16 : 0.1,
+        interactive: true,
+      })
+      const what = closed ? "Closed" : "Staff only"
+      poly.bindTooltip(escapeHtml(a.label ? `${what}: ${a.label}` : what), { direction: "center", className: "wf-area-label" })
+      if (onAreaClick) {
+        poly.on("click", (e: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(e)
+          onAreaClick(a)
+        })
+      }
+      poly.addTo(group)
+    }
+    group.addTo(map)
+    areaLayerRef.current = group
+  }, [restrictedAreas, currentFloor, onAreaClick])
 
   // Draw walked survey trails (breadcrumbs) for the current floor
   useEffect(() => {
