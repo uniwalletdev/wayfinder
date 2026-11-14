@@ -98,6 +98,9 @@ export interface LearnedLayer {
   suggestions: Suggestion[]
   // How much evidence there was, in total (no device ids).
   evidence: { signals: number; devices: number }
+  // Suggestions Claude made from visitors' notes (notes.ts), kept with the
+  // notes they came from so the same notes are not read again.
+  aiNotes?: { key: string; suggestions: Suggestion[] }
 }
 
 export interface VenueContext {

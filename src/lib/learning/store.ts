@@ -5,6 +5,8 @@ import { VENUE_LOADERS, MAPPED_VENUE_SUMMARIES } from "../venues/catalog-data"
 import { getEdits, addAreas, undoEdit } from "../billing/map-edits"
 import type { Coordinates, RestrictedArea, SurveyTrail } from "../types"
 import { aggregate, publicLayer, type LearnedLayer, type SignalRow, type Suggestion, type VenueContext } from "./aggregate"
+import { notesKey } from "./notes"
+import { recentNotes, suggestFromNotes } from "./ai-notes"
 
 // Where what the map learns is kept and served (src/lib/learning/aggregate.ts
 // does the learning). Tables (SCHEMA_DDL in src/lib/db.ts,
@@ -15,6 +17,8 @@ import { aggregate, publicLayer, type LearnedLayer, type SignalRow, type Suggest
 //                         an area or a corridor puts it on the map for
 //                         everyone, through the venue's learned layer; a
 //                         decided suggestion is never offered again.
+
+const NAMES = new Map(MAPPED_VENUE_SUMMARIES.map((v) => [v.id, v.name]))
 
 export interface Decision {
   id: string
@@ -75,16 +79,18 @@ async function contextFor(venueId: string, decided: Decision[]): Promise<VenueCo
   }
 }
 
-// Rebuild every venue that has had signals or missed searches in the
-// retention window. Run nightly (.github/workflows/map-learning.yml).
-export async function rebuildLearning(now: number = Date.now()): Promise<{ venues: number; zones: number; closures: number; suggestions: number }> {
+// Rebuild every venue that has had signals, missed searches or notes about its
+// map recently. Run nightly (.github/workflows/map-learning.yml).
+export async function rebuildLearning(now: number = Date.now()): Promise<{ venues: number; zones: number; closures: number; suggestions: number; notesRead: number }> {
   const venues = await query<{ venue_key: string }>(
     `select venue_key from public.nav_signals where created_at > now() - ($1 || ' days')::interval
-     union select venue_key from public.search_misses where created_at > now() - interval '30 days'`,
+     union select venue_key from public.search_misses where created_at > now() - interval '30 days'
+     union select venue_id from public.feedback where venue_id is not null and resolved_at is null and created_at > now() - interval '30 days'
+       and ((kind = 'support' and topic in ('route', 'map')) or (kind = 'report' and topic = 'misleading'))`,
     [String(SIGNAL_RETENTION_DAYS)]
   )
   const all = await decisions()
-  const totals = { venues: 0, zones: 0, closures: 0, suggestions: 0 }
+  const totals = { venues: 0, zones: 0, closures: 0, suggestions: 0, notesRead: 0 }
   for (const { venue_key: venueId } of venues.rows) {
     const rows = await query<{ device_id: string; kind: SignalRow["kind"]; floor: number; payload: Record<string, unknown>; at: string }>(
       `select device_id, kind, floor, payload, (extract(epoch from created_at) * 1000)::bigint::text as at
@@ -95,6 +101,23 @@ export async function rebuildLearning(now: number = Date.now()): Promise<{ venue
     const signals: SignalRow[] = rows.rows.map((r) => ({ device: r.device_id, kind: r.kind, floor: r.floor, payload: r.payload ?? {}, at: Number(r.at) }))
     const ctx = await contextFor(venueId, all.filter((d) => d.venueId === venueId))
     const layer = aggregate(venueId, signals, ctx, now)
+
+    // What visitors wrote, read by Claude only when there is something new.
+    const notes = await recentNotes(venueId).catch(() => [])
+    if (notes.length) {
+      const key = notesKey(notes)
+      const before = (await storedLayer(venueId))?.aiNotes
+      let ai: Suggestion[]
+      if (before?.key === key) {
+        ai = before.suggestions
+      } else {
+        ai = await suggestFromNotes(NAMES.get(venueId) ?? venueId, (ctx.waypoints ?? []).map((w) => w.name), notes)
+        totals.notesRead += notes.length
+      }
+      layer.aiNotes = { key, suggestions: ai }
+      layer.suggestions.push(...ai.filter((s) => !ctx.decided?.has(s.id)))
+    }
+
     await query(
       `insert into public.wf_learned_layers (venue_id, layer, generated_at) values ($1, $2::jsonb, now())
        on conflict (venue_id) do update set layer = excluded.layer, generated_at = excluded.generated_at`,
@@ -124,8 +147,6 @@ export async function layerForRouting(venueId: string): Promise<{ zones: ReturnT
   const pub = publicLayer(layer, areas)
   return { zones: pub.zones, areas: pub.areas, trails, generatedAt: pub.generatedAt }
 }
-
-const NAMES = new Map(MAPPED_VENUE_SUMMARIES.map((v) => [v.id, v.name]))
 
 export interface QueueItem extends Suggestion {
   venueId: string

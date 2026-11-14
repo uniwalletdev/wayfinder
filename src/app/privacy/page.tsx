@@ -97,7 +97,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Feedback.</strong> If you tap a face, which one, and the hospital you were in; it is counted, not linked to you. If you
           also write a note, the note, the hospital and its floor, and your email if you give one, so the team can reply. Both are kept like
-          support messages (below).
+          support messages (below). A note saying a route or the map was wrong may also be read by Anthropic’s Claude, an AI service, to
+          suggest a fix to the map. Your email is never sent, and emails, phone numbers and long numbers in the note are removed first. What
+          it suggests goes to a person to check; it never changes the map by itself.
         </li>
         <li>
           <strong>Map tiles</strong> for the street map are fetched from a map tile provider, which sees the request like any web server does.

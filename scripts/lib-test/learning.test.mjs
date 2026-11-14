@@ -12,6 +12,7 @@ register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
 
 const L = await import(fileURLToPath(new URL("../../src/lib/learning/aggregate.ts", import.meta.url)))
 const R = await import(fileURLToPath(new URL("../../src/lib/routing.ts", import.meta.url)))
+const N = await import(fileURLToPath(new URL("../../src/lib/learning/notes.ts", import.meta.url)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
 
 const LAT0 = 51.5, LNG0 = -0.1
@@ -114,6 +115,35 @@ group("and routing follows what was learned")
   check("visitors are now sent round", Math.abs(visitor.totalDistance - 180) <= 1, visitor.totalDistance)
   check("staff still go straight", Math.abs(staff.totalDistance - 100) <= 1, staff.totalDistance)
   check("a phone gets no suggestions", !("suggestions" in pub))
+}
+
+
+group("what visitors wrote, read by AI, stays a suggestion")
+{
+  const scrubbed = N.scrub("Locked door near pharmacy, call me on 07700 900123 or jo.bloggs@example.com, NHS no 4857773456")
+  check("emails and phone and NHS numbers are taken out before sending", !/07700|900123|example\.com|4857773456/.test(scrubbed) && /pharmacy/.test(scrubbed), scrubbed)
+  const notes = [
+    { id: "11", topic: "route", message: "The door by the pharmacy is locked after 8pm, had to go round", createdAt: NOW - D },
+    { id: "12", topic: "route", message: "Pharmacy corridor door locked in the evening", createdAt: NOW - H },
+    { id: "13", topic: "map", message: "Lovely staff, thank you", createdAt: NOW },
+  ]
+  const msg = N.notesMessage("Test Hospital", ["Pharmacy", "Main Entrance", "Pharmacy"], notes)
+  check("notes are numbered for the answer to cite", /1\. \[route\] The door by the pharmacy/.test(msg) && /3\. \[map\] Lovely staff/.test(msg))
+  check("known places are listed once each", (msg.match(/Pharmacy;/g) ?? []).length === 1)
+  check("the same notes give the same key in any order", N.notesKey(notes) === N.notesKey([...notes].reverse()))
+  const answer = {
+    proposals: [
+      { change: "closed-at-times", place: "Pharmacy corridor door", hours: "after 20:00", summary: "Visitors find the door by the pharmacy locked in the evening.", notes: [1, 2] },
+      { change: "teleport", place: "x", hours: "", summary: "", notes: [1] },
+      { change: "other", place: "Somewhere", hours: "", summary: "Cites a note that does not exist.", notes: [9] },
+    ],
+  }
+  const out = N.proposalsToSuggestions(answer, notes)
+  check("a sound proposal becomes one suggestion", out.length === 1 && out[0].kind === "ai-note" && out[0].reports === 2)
+  check("which says what, where, when, and that AI read it", /Closed at times: Pharmacy corridor door \(after 20:00\)/.test(out[0].why) && /read by AI: check before acting/.test(out[0].why), out[0]?.why)
+  check("an unknown change or a made-up note is dropped", !out.some((x) => /teleport|Somewhere/.test(x.why)))
+  check("nothing usable in a broken answer", N.proposalsToSuggestions({ nope: 1 }, notes).length === 0 && N.proposalsToSuggestions(null, notes).length === 0)
+  check("the schema forbids extra fields", N.PROPOSALS_SCHEMA.additionalProperties === false && N.PROPOSALS_SCHEMA.properties.proposals.items.additionalProperties === false)
 }
 
 report()

@@ -47,7 +47,15 @@ two things change a route:
 
    Approving an area or a corridor puts it on the map for everyone at once.
    It can be taken off again. A dismissed suggestion is not offered again.
-5. **Precedence.** The hospital's own map and its Official edits outrank
+5. **What people wrote.** During the rebuild, Claude reads the notes visitors
+   left about a wrong route or map. Their emails are never sent, and emails,
+   phone numbers and long numbers are scrubbed from the text first. Claude
+   proposes changes such as "the door by the pharmacy is locked after 8pm".
+   Those go to the same queue as "From reports", marked as read by AI, and
+   approving one only records it (`src/lib/learning/notes.ts`,
+   `ai-notes.ts`). Each set of notes is read once. This needs
+   `ANTHROPIC_API_KEY` on the host; without it this step is skipped.
+6. **Precedence.** The hospital's own map and its Official edits outrank
    anything learned.
 
 ## Switching it on
