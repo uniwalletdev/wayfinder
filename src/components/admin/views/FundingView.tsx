@@ -4,7 +4,7 @@
 // The finder never applies: an owner opens a draft, checks it and submits it
 // on the funder's own site. docs/funding.md.
 import { useState } from "react"
-import { ExternalLink, Copy, Save, ChevronDown, ChevronUp } from "lucide-react"
+import { ExternalLink, Copy, Save, ChevronDown, ChevronUp, Play } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Card, Table, Td, Badge, Button, Loading, ErrorState, Empty, Notice, fmtAgo, errorText } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
@@ -29,7 +29,11 @@ interface Opportunity {
 interface FundingData {
   profile: { answers: Record<string, string>; saved: string[]; updatedAt: string | null }
   opportunities: Opportunity[]
-  finder: { connected: boolean; lastRun: string | null }
+  finder: {
+    connected: boolean
+    lastRun: string | null
+    runNow: { ready: boolean; problem: string | null; lastStarted: { at: string; sessionUrl: string | null } | null; running: boolean }
+  }
 }
 
 // A YYYY-MM-DD date as a day, read at local noon so no time zone moves it.
@@ -46,12 +50,33 @@ export default function FundingView() {
   const [tab, setTab] = useState<"opportunities" | "facts">("opportunities")
   const { data, error, reload } = useAdmin<FundingData>("/api/admin/funding")
   const empty = data ? emptyCount(data.profile.answers) : 0
+  const [starting, setStarting] = useState(false)
+
+  const runNow = async () => {
+    setStarting(true)
+    try {
+      await adminSend("POST", "/api/admin/funding/run")
+      toast.success("The finder has started", "New opportunities appear here when it finishes, usually within 20 minutes.")
+      reload()
+    } catch (err) {
+      toast.error("Could not start the finder", errorText(err))
+    } finally {
+      setStarting(false)
+    }
+  }
 
   return (
     <>
       <PageHeader
         title="Funding"
-        description="Every Monday morning Claude looks for grants, accelerators and investors for Findway, checks they are open to a UK company at our stage, and drafts answers for the best ones. It never applies for you: open a draft, check it, submit it on the funder's own site, then mark it Submitted here."
+        description="Every Monday morning, or whenever you press Run now, Claude looks for grants, accelerators and investors for Findway, checks they are open to a UK company at our stage, and drafts answers for the best ones. It never applies for you: open a draft, check it, submit it on the funder's own site, then mark it Submitted here."
+        actions={
+          canEdit && data ? (
+            <Button tone="primary" busy={starting} disabled={!data.finder.runNow.ready} title={data.finder.runNow.problem ?? undefined} onClick={runNow}>
+              <Play size={14} aria-hidden="true" /> Run now
+            </Button>
+          ) : undefined
+        }
       />
       <div className="mb-4 flex rounded-xl border border-wf-border bg-white p-0.5 sm:w-fit" role="tablist">
         {(
@@ -116,6 +141,7 @@ function Opportunities({ data, canEdit, empty, onFacts, reload }: { data: Fundin
       ) : (
         <p className="text-[13px] text-wf-muted">{data.finder.lastRun ? `The finder last ran ${fmtAgo(data.finder.lastRun)}.` : "The finder has not run yet. It runs every Monday morning."}</p>
       )}
+      <RunStatus runNow={data.finder.runNow} canEdit={canEdit} />
       {empty > 0 && (
         <Notice title={`${empty} questions about Findway are still empty`}>
           Drafts use only your facts, so each empty one shows as [blank].{" "}
@@ -219,6 +245,26 @@ function Opportunities({ data, canEdit, empty, onFacts, reload }: { data: Fundin
       </Table>
     </div>
   )
+}
+
+// What Run now is doing: running (started recently and not yet reported
+// back), or why it cannot be pressed.
+function RunStatus({ runNow, canEdit }: { runNow: FundingData["finder"]["runNow"]; canEdit: boolean }) {
+  const started = runNow.lastStarted
+  if (runNow.running && started) {
+    return (
+      <Notice title={`The finder started ${fmtAgo(started.at)}`}>
+        New opportunities appear here when it finishes, usually within 20 minutes. Reload the page to check.{" "}
+        {started.sessionUrl && (
+          <a href={started.sessionUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-wf-primary underline">
+            Watch it run
+          </a>
+        )}
+      </Notice>
+    )
+  }
+  if (canEdit && !runNow.ready && runNow.problem) return <p className="text-[13px] text-wf-muted">Run now: {runNow.problem}</p>
+  return null
 }
 
 function Facts({ answers, canEdit, reload }: { answers: Record<string, string>; canEdit: boolean; reload: () => void }) {
