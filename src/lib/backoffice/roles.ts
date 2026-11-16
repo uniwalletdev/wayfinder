@@ -8,8 +8,8 @@
 //   editor — viewer, plus moderating shared venues, reports, support messages
 //            and search misses
 //   admin  — editor, plus accounts (ban, unban, give or take editor/viewer),
-//            the audit log, data retention, starting a data refresh and the
-//            hospitals that pay for a listing
+//            the audit log, data retention, starting a data refresh, the
+//            hospitals that pay for a listing, and funding
 //   owner  — admin, plus granting and revoking admin and owner, and deleting
 //            accounts
 // Everyone else who signs in is an ordinary Findway user and sees no back
@@ -33,7 +33,7 @@ export const ROLE_LABELS: Record<RoleOrNone, string> = {
 
 export const ROLE_SUMMARIES: Record<Role, string> = {
   owner: "Everything, including who is an admin or owner, and deleting accounts",
-  admin: "Accounts, the audit log, data retention, data refreshes and paying hospitals",
+  admin: "Accounts, the audit log, data retention, data refreshes, paying hospitals and funding",
   editor: "Moderates shared venues, reports, messages and search misses",
   viewer: "Reads the back office except the inbox and accounts; changes nothing",
 }
@@ -61,6 +61,10 @@ export const PERMISSIONS = {
   // prove they work there.
   "customers.view": "admin",
   "customers.edit": "admin",
+  // The company's own fundraising: its facts (traction, revenue, equity) and
+  // the grants, accelerators and investors the weekly finder found.
+  "funding.view": "admin",
+  "funding.edit": "admin",
   "roles.admin": "owner",
   "users.delete": "owner",
 } as const satisfies Record<string, Role>

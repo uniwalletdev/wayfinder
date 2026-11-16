@@ -39,6 +39,12 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Sign-up for “${s("name")}” approved (${s("email")})`
     case "customers.reject":
       return `Sign-up for “${s("name")}” turned down (${s("email")})`
+    case "funding.profile":
+      return `Funding facts updated (${Array.isArray(detail.fields) ? detail.fields.length : 0} answer(s))`
+    case "funding.status":
+      return `Funding: “${s("name")}” marked ${s("label") || s("status")}`
+    case "funding.finder_run":
+      return `Funding finder ran: ${String(detail.added ?? 0)} added, ${String(detail.skipped ?? 0)} already listed`
     case "billing.status":
       return `Listing ${s("from")} → ${s("to")} (Stripe: ${s("event")})`
     case "billing.dispute":

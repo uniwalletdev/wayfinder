@@ -148,6 +148,9 @@ export const LIMITS = {
   // addresses shared by everyone, so this is per those addresses, not per
   // person, and generous accordingly.
   mcp: { limit: 600, windowMs: 60 * 1000 }, // 600/min
+  // The weekly funding finder reads once and writes once a run; anything more
+  // from one address is someone guessing its token.
+  fundingAgent: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
 } as const
 
 // ── Request body caps ───────────────────────────────────────────────────────

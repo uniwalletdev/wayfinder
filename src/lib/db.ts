@@ -343,6 +343,37 @@ create table if not exists public.wf_official_trails (
   removed_at  timestamptz
 );
 create index if not exists wf_official_trails_venue_idx on public.wf_official_trails (venue_id) where removed_at is null;
+-- Funding (/admin/funding): the facts the weekly funding finder may use, and
+-- the grants, accelerators and investors it found. Mirrored in
+-- db/migrations/0010_funding.sql.
+create table if not exists public.wf_funding_profile (
+  key        text primary key,
+  value      text not null default '',
+  updated_by text,
+  updated_at timestamptz not null default now(),
+  constraint wf_funding_profile_key_len   check (char_length(key) between 1 and 60),
+  constraint wf_funding_profile_value_len check (char_length(value) <= 2000)
+);
+create table if not exists public.wf_funding_opportunities (
+  id         uuid primary key default gen_random_uuid(),
+  url_key    text not null unique,
+  name       text not null,
+  url        text not null,
+  kind       text not null check (kind in ('grant','accelerator','investor')),
+  amount     text,
+  next_date  date,
+  date_note  text,
+  fit        int check (fit between 1 and 5),
+  why        text,
+  draft      text,
+  status     text not null default 'new' check (status in ('new','ready','drafting','submitted','won','lost','not_a_fit')),
+  found_at   timestamptz not null default now(),
+  updated_by text,
+  updated_at timestamptz not null default now(),
+  constraint wf_funding_opportunities_name_len  check (char_length(name) between 1 and 200),
+  constraint wf_funding_opportunities_draft_len check (char_length(draft) <= 20000)
+);
+create index if not exists wf_funding_opportunities_found_idx on public.wf_funding_opportunities (found_at desc);
 `
 
 // Run the schema once per process. Cheap, and keeps setup zero-touch: a fresh
