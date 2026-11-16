@@ -167,9 +167,6 @@ export const LIMITS = {
   // hospital has a handful of floors and someone browsing opens several
   // hospitals; downloading every plan is a script.
   floorplans: { limit: 400, windowMs: 10 * 60 * 1000 }, // 400 per 10 min
-  // The weekly funding finder reads once and writes once a run; anything more
-  // from one address is someone guessing its token.
-  fundingAgent: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
 } as const
 
 // The worldwide data routes: the burst limit, then the sustained one.

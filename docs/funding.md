@@ -1,10 +1,10 @@
 # Funding finder
 
-`/admin/funding` is where Findway's own fundraising lives. Every Monday morning
-a scheduled Claude session (the *funding finder*) looks for grants,
-accelerators and investors that fit Findway, checks they are open to a UK
-company at its stage, and adds them here, with a drafted application for the
-best one or two.
+`/admin/funding` is where Findway's own fundraising lives. Every Monday
+morning, and whenever an owner presses **Run now**, ChatGPT searches the web
+worldwide for grants, accelerators and investors Findway could apply to,
+checks them, and adds them here, with a drafted application for the best one
+or two.
 
 It never applies for anything. It does not sign in anywhere, fill in a
 funder's form, or email anyone. An owner opens the draft, checks every line,
@@ -22,73 +22,61 @@ company's revenue, equity and plans.
 | Opportunities | One row per funder's page: kind, amount, next date (deadline or decision), fit out of 5 and why, status, and the draft if there is one. *To do* holds New, Draft ready for you and You are working on it. *Done* holds the rest. |
 | Your facts | The questions in `src/lib/funding/profile.ts`. Drafts use only these answers, and an empty one comes out as `[blank]` rather than a guess. What was already known starts filled in. Change it and save. |
 
-Every save and status change is in the audit log, and so is every visit from
-the finder.
+Every save, every status change, every Run now and every run of the finder is
+in the audit log.
 
-## How the finder gets in
+## How a run works
 
-`/api/funding/agent` (`src/app/api/funding/agent/route.ts`) is the finder's only
-way in:
+`.github/workflows/funding-finder.yml` runs `scripts/funding/finder.mjs`:
 
-- `GET` returns today's date, the facts (question and answer), every page
-  already listed, and the rules for what it may send.
-- `POST { "opportunities": [ … ] }` adds at most 10. Each needs a `name`, the
-  funder's own `https` page as `url`, and a `kind` (`grant`, `accelerator`,
-  `investor`). These are optional: `amount`, `nextDate` (YYYY-MM-DD),
-  `dateNote`, `fit` (1–5), `why` and `draft`. A row with a draft starts as
-  *Draft ready for you*; without one it starts as *New*. The same page, ignoring
-  `www.`, a trailing slash and tracking parameters, is never added twice, and a
-  row already listed is never changed. The answer lists what was added, what
-  was already there and what was refused, and why.
+1. It reads the facts and every page already listed from the database.
+2. It asks ChatGPT, through OpenAI's Responses API with web search
+   (`src/lib/funding/finder.ts`), for at most 10 new opportunities from a spread
+   of regions. Each must be open now or within 8 weeks, with a deadline still
+   ahead, and open to Findway: a UK company, founders from any country, or a
+   condition Findway could meet, which is then named in the row. It also asks
+   for drafts for the 1 or 2 best.
+3. Each answer is checked like anything that reaches the page: the funder's
+   own `https` page, a known kind, and a fit from 1 to 5. Pages already listed,
+   repeats and dates already past are left out. The same page is never added
+   twice, ignoring `www.`, a trailing slash and tracking parameters, and a row
+   already listed is never changed.
+4. It adds the rest, records the run, and writes a summary on the workflow run's
+   page: what it added, what it left out and why, and the regions it covered.
 
-Both need `Authorization: Bearer <FUNDING_AGENT_TOKEN>`. With the variable
-unset or shorter than 24 characters, the endpoint is closed. Calls are limited
-to 30 an hour from one address. The rules are tested by
-`scripts/lib-test/funding.test.mjs`.
+The workflow runs every Monday at 07:39 UTC, and when started by Run now or by
+hand from the Actions tab. The **Every run** link on the page opens the list of
+runs.
 
 ## Setting it up
 
-1. **Make a token.** Make up a long random string of at least 24 characters,
-   for example 40 letters and digits from a password manager.
-2. **Give it to the site.** In Vercel, open the project's Settings, then
-   Environment Variables. Add `FUNDING_AGENT_TOKEN` with that value and
-   redeploy. The Funding page stops warning that the finder cannot save.
-3. **Give it to the finder.** In the Claude cloud environment the finder runs
-   in ("Findway funding finder"), add a network secret for the host
-   `www.findway.ai` with the same value, as a bearer token. Use the www host:
-   findway.ai redirects there, and a secret for the bare host is not sent on
-   after the redirect. The finder's requests then carry the token without it
-   ever appearing in its instructions.
+The finder needs two repository secrets, which the social workflows already use:
 
-Changing the token in both places ends the old one at once.
+- `DATABASE_URL`: the database the site uses.
+- `OPENAI_API_KEY`: a ChatGPT (OpenAI API) key. Runs use its credits.
 
-## Run now
+The `OPENAI_MODEL` repository variable picks the model; it defaults to the one in
+`src/lib/funding/finder.ts`. If a model refuses structured answers alongside web
+search, the finder asks again for plain JSON.
 
-**Run now** at the top of the page starts the finder straight away instead of
-waiting for Monday. It calls Anthropic's routine fire endpoint
-([docs](https://platform.claude.com/docs/en/api/claude-code/routines-fire)),
-which starts a run of the same scheduled routine with the same instructions
-(`src/lib/funding/run.ts`, `src/app/api/admin/funding/run/route.ts`). The
-page then says the finder is running, with a link to watch it. New rows appear
-when it finishes, usually within 20 minutes.
+**Run now** needs `GITHUB_DISPATCH_TOKEN` in Vercel: a fine-grained GitHub
+token with *Actions: read and write* on this repository. It is the same token
+the System page uses to start a data refresh. After a press, Run now waits 15
+minutes before starting another run, so a double click never starts two. The
+page says when a run is going.
 
-To set it up:
+## Testing it without ChatGPT
 
-1. At [claude.ai/code/routines](https://claude.ai/code/routines), open the
-   **Findway funding finder** routine for editing. Under **Select a trigger**,
-   click **Add another trigger**, choose **API**, then **Generate token**.
-2. Copy the URL and the token it shows. The token is shown once.
-3. In Vercel, add `FUNDING_RUN_URL` (the URL) and `FUNDING_RUN_TOKEN` (the
-   token, `sk-ant-oat01-…`) and redeploy.
+```
+node scripts/funding/finder.mjs --dry-run --answer-file answer.json
+```
 
-The token can only start this one routine and reads nothing. Generating a new
-one cancels the old one, so update Vercel when you do. Only owners and admins
-can press Run now. After a press it waits 15 minutes before starting another
-run, so a double click never starts two. Anthropic allows 30 starts of a
-routine an hour.
+`--answer-file` reads an answer shaped like `FINDER_SCHEMA` from a file instead of
+asking ChatGPT. `--dry-run` saves nothing and prints what would be added. The
+rules are tested by `scripts/lib-test/funding.test.mjs`.
 
 ## The tables
 
 `wf_funding_profile` (one answer per question) and `wf_funding_opportunities`
-are created by `src/lib/db.ts` at start-up and mirrored in
+are created by `src/lib/db.ts` at start-up, and by the finder itself, from
 `db/migrations/0013_funding.sql`.
