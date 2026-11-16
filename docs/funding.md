@@ -62,6 +62,31 @@ to 30 an hour from one address. The rules are tested by
 
 Changing the token in both places ends the old one at once.
 
+## Run now
+
+**Run now** at the top of the page starts the finder straight away instead of
+waiting for Monday. It calls Anthropic's routine fire endpoint
+([docs](https://platform.claude.com/docs/en/api/claude-code/routines-fire)),
+which starts a run of the same scheduled routine with the same instructions
+(`src/lib/funding/run.ts`, `src/app/api/admin/funding/run/route.ts`). The
+page then says the finder is running, with a link to watch it. New rows appear
+when it finishes, usually within 20 minutes.
+
+To set it up:
+
+1. At [claude.ai/code/routines](https://claude.ai/code/routines), open the
+   **Findway funding finder** routine for editing. Under **Select a trigger**,
+   click **Add another trigger**, choose **API**, then **Generate token**.
+2. Copy the URL and the token it shows. The token is shown once.
+3. In Vercel, add `FUNDING_RUN_URL` (the URL) and `FUNDING_RUN_TOKEN` (the
+   token, `sk-ant-oat01-…`) and redeploy.
+
+The token can only start this one routine and reads nothing. Generating a new
+one cancels the old one, so update Vercel when you do. Only owners and admins
+can press Run now. After a press it waits 15 minutes before starting another
+run, so a double click never starts two. Anthropic allows 30 starts of a
+routine an hour.
+
 ## The tables
 
 `wf_funding_profile` (one answer per question) and `wf_funding_opportunities`

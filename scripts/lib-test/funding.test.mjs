@@ -88,6 +88,34 @@ group("the finder's token")
   check("a long one counts as configured", T.agentTokenConfigured(token))
 }
 
+group("Run now")
+{
+  const N = await import(fileURLToPath(new URL("funding/run.ts", SRC)))
+  const url = "https://api.anthropic.com/v1/claude_code/routines/trig_01BowF49Taxr88u5dQw1Re7E/fire"
+  const token = "sk-ant-oat01-abcdefghijklmnopqrstuvwxyz"
+  const good = N.runConfig({ FUNDING_RUN_URL: ` ${url} `, FUNDING_RUN_TOKEN: token })
+  check("the routine's fire URL and token are accepted, trimmed", good.ok && good.url === url && good.token === token)
+  check("neither set: not set up", N.runConfig({}).problem === "missing")
+  check("a URL that is not Anthropic's fire endpoint is refused", N.runConfig({ FUNDING_RUN_URL: "https://example.com/v1/claude_code/routines/trig_01BowF49Taxr88u5dQw1Re7E/fire", FUNDING_RUN_TOKEN: token }).problem === "bad_url")
+  check("so is http, or a URL with more after /fire", N.runConfig({ FUNDING_RUN_URL: url.replace("https", "http"), FUNDING_RUN_TOKEN: token }).problem === "bad_url" && N.runConfig({ FUNDING_RUN_URL: url + "/x", FUNDING_RUN_TOKEN: token }).problem === "bad_url")
+  check("a token that is not a routine token is refused", N.runConfig({ FUNDING_RUN_URL: url, FUNDING_RUN_TOKEN: "hunter2" }).problem === "bad_token")
+  check("every problem has words for the page", ["missing", "bad_url", "bad_token"].every((p) => typeof N.RUN_PROBLEMS[p] === "string"))
+  const now = Date.parse("2026-11-16T12:00:00Z")
+  check("no earlier run: start at once", N.cooldownLeft(null, now) === 0)
+  check("a run 5 minutes ago: wait 10 more", N.cooldownLeft("2026-11-16T11:55:00Z", now) === 10)
+  check("a run 20 minutes ago: start at once", N.cooldownLeft("2026-11-16T11:40:00Z", now) === 0)
+  check("a nonsense time does not block", N.cooldownLeft("not a date", now) === 0)
+  const req = N.fireRequest(url, token, "x".repeat(5000))
+  const h = req.init.headers
+  check("the request posts to the fire URL with the token and a version", req.url === url && req.init.method === "POST" && h.Authorization === `Bearer ${token}` && !!h["anthropic-version"])
+  check("its note is short", JSON.parse(req.init.body).text.length === 2000)
+  check("pressed 5 minutes ago and no report since: still running", N.stillRunning("2026-11-16T11:55:00Z", "2026-11-09T07:50:00Z", now))
+  check("a report after the press: finished", !N.stillRunning("2026-11-16T11:40:00Z", "2026-11-16T11:52:00Z", now))
+  check("pressed over half an hour ago: no longer shown as running", !N.stillRunning("2026-11-16T11:20:00Z", null, now))
+  check("never pressed: not running", !N.stillRunning(null, null, now))
+  check("refusals read as what to do", /new token/.test(N.fireFailure(401)) && /paused/.test(N.fireFailure(400)) && /too often/.test(N.fireFailure(429)) && /try again/i.test(N.fireFailure(500)))
+}
+
 group("who sees funding")
 {
   check("owners and admins see and edit it", R.can("owner", "funding.view") && R.can("admin", "funding.edit"))

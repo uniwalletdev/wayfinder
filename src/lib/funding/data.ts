@@ -155,3 +155,13 @@ export async function lastFinderRun(): Promise<string | null> {
   const { rows } = await query<{ at: Date | null }>("select max(created_at) as at from public.backoffice_audit where action = 'funding.finder_run'")
   return rows[0]?.at ? rows[0].at.toISOString() : null
 }
+
+// The last time someone pressed Run now, and the run it started.
+export async function lastManualRun(): Promise<{ at: string; sessionUrl: string | null } | null> {
+  const { rows } = await query<{ created_at: Date; detail: { sessionUrl?: unknown } }>(
+    "select created_at, detail from public.backoffice_audit where action = 'funding.run' order by created_at desc limit 1"
+  )
+  const r = rows[0]
+  if (!r) return null
+  return { at: r.created_at.toISOString(), sessionUrl: typeof r.detail?.sessionUrl === "string" ? r.detail.sessionUrl : null }
+}
