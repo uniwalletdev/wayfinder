@@ -86,6 +86,10 @@ group("the finder's token")
   check("with no token configured, nothing opens it", !T.tokenMatches("Bearer ", "") && !T.tokenMatches("Bearer x", undefined))
   check("a short configured token is refused outright", !T.agentTokenConfigured("short-token") && !T.tokenMatches("Bearer short-token", "short-token"))
   check("a long one counts as configured", T.agentTokenConfigured(token))
+  const d = T.describeAuth(`Bearer ${token}`)
+  check("a refusal reports the scheme and length sent, not the characters", d.sent === "bearer" && d.length === token.length && Object.keys(d).join() === "sent,length")
+  check("no header, and a header that is not Bearer, are told apart", T.describeAuth(null).sent === "none" && T.describeAuth("Basic abc").sent === "other" && T.describeAuth("Basic abc").length === 0)
+  check("the configured length ignores spaces around it", T.configuredLength(`  ${token} \n`) === token.length && T.configuredLength(undefined) === 0)
 }
 
 group("Run now")

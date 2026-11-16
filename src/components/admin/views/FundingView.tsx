@@ -31,6 +31,7 @@ interface FundingData {
   opportunities: Opportunity[]
   finder: {
     connected: boolean
+    keyLength: number
     lastRun: string | null
     runNow: { ready: boolean; problem: string | null; lastStarted: { at: string; sessionUrl: string | null } | null; running: boolean }
   }
@@ -139,7 +140,10 @@ function Opportunities({ data, canEdit, empty, onFacts, reload }: { data: Fundin
           Add FUNDING_AGENT_TOKEN to this site&apos;s environment variables in Vercel, then redeploy. docs/funding.md has the steps.
         </Notice>
       ) : (
-        <p className="text-[13px] text-wf-muted">{data.finder.lastRun ? `The finder last ran ${fmtAgo(data.finder.lastRun)}.` : "The finder has not run yet. It runs every Monday morning."}</p>
+        <p className="text-[13px] text-wf-muted">
+          {data.finder.lastRun ? `The finder last ran ${fmtAgo(data.finder.lastRun)}.` : "The finder has not run yet. It runs every Monday morning."}{" "}
+          <span title="FUNDING_AGENT_TOKEN in this site's environment. The finder must hold exactly the same value.">Key set: {data.finder.keyLength} characters.</span>
+        </p>
       )}
       <RunStatus runNow={data.finder.runNow} canEdit={canEdit} />
       {empty > 0 && (
