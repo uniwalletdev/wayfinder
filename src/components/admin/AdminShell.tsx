@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, useContext, useState, type ReactNode } from "react"
 import { UserButton } from "@clerk/nextjs"
-import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles } from "lucide-react"
+import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins } from "lucide-react"
 import ToastHost from "@/components/Toast"
 import { Badge } from "./ui"
 import { ROLE_LABELS, type Permission, type Role } from "@/lib/backoffice/roles"
@@ -41,6 +41,7 @@ export const SECTIONS: { href: string; label: string; icon: typeof LayoutDashboa
   { href: "/admin/growth", label: "Growth", icon: TrendingUp, permission: "growth.view" },
   { href: "/admin/apps", label: "App stores", icon: Smartphone, permission: "apps.view" },
   { href: "/admin/customers", label: "Customers", icon: CreditCard, permission: "customers.view" },
+  { href: "/admin/funding", label: "Funding", icon: HandCoins, permission: "funding.view" },
   { href: "/admin/users", label: "Users & roles", icon: Users, permission: "users.view" },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText, permission: "audit.view" },
   { href: "/admin/system", label: "System", icon: Server, permission: "system.view" },
