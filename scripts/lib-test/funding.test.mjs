@@ -1,7 +1,8 @@
 // Checks the funding finder's rules (docs/funding.md): the facts a draft may
 // use (src/lib/funding/profile.ts), what the finder may add
-// (src/lib/funding/opportunities.ts), the token that lets it in
-// (src/lib/funding/token.ts), and who in the back office may see it.
+// (src/lib/funding/opportunities.ts), how ChatGPT is asked and its answer read
+// (src/lib/funding/finder.ts), Run now (src/lib/funding/run.ts), and who in
+// the back office may see it.
 //
 // Run: node scripts/lib-test/funding.test.mjs
 import { register } from "node:module"
@@ -12,7 +13,8 @@ register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
 const SRC = new URL("../../src/lib/", import.meta.url)
 const P = await import(fileURLToPath(new URL("funding/profile.ts", SRC)))
 const O = await import(fileURLToPath(new URL("funding/opportunities.ts", SRC)))
-const T = await import(fileURLToPath(new URL("funding/token.ts", SRC)))
+const F = await import(fileURLToPath(new URL("funding/finder.ts", SRC)))
+const N = await import(fileURLToPath(new URL("funding/run.ts", SRC)))
 const R = await import(fileURLToPath(new URL("backoffice/roles.ts", SRC)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
 
@@ -76,48 +78,65 @@ group("statuses")
   check("isStatus refuses the unknown", !O.isStatus("approved") && !O.isStatus(undefined))
 }
 
-group("the finder's token")
+group("asking ChatGPT")
 {
-  const token = "f".repeat(20) + "0123456789abcdef"
-  check("the right bearer token opens it", T.tokenMatches(`Bearer ${token}`, token))
-  check("any case of Bearer, and spaces around it", T.tokenMatches(`  bearer   ${token} `, token))
-  check("a wrong token does not", !T.tokenMatches(`Bearer ${token}x`, token) && !T.tokenMatches("Bearer nope", token))
-  check("no header does not", !T.tokenMatches(null, token) && !T.tokenMatches("", token) && !T.tokenMatches(token, token))
-  check("with no token configured, nothing opens it", !T.tokenMatches("Bearer ", "") && !T.tokenMatches("Bearer x", undefined))
-  check("a short configured token is refused outright", !T.agentTokenConfigured("short-token") && !T.tokenMatches("Bearer short-token", "short-token"))
-  check("a long one counts as configured", T.agentTokenConfigured(token))
-  const d = T.describeAuth(`Bearer ${token}`)
-  check("a refusal reports the scheme and length sent, not the characters", d.sent === "bearer" && d.length === token.length && Object.keys(d).join() === "sent,length")
-  check("no header, and a header that is not Bearer, are told apart", T.describeAuth(null).sent === "none" && T.describeAuth("Basic abc").sent === "other" && T.describeAuth("Basic abc").length === 0)
-  check("the configured length ignores spaces around it", T.configuredLength(`  ${token} \n`) === token.length && T.configuredLength(undefined) === 0)
+  const req = F.finderRequest("sk-test", "gpt-test", F.finderInstructions("2026-11-16"), F.finderInput([{ question: "Revenue", answer: "" }, { question: "Website", answer: "https://findway.ai" }], [{ name: "SBRI 30", url: "https://sbrihealthcare.co.uk/c/30" }], "from the page"))
+  const body = JSON.parse(req.init.body)
+  check("it goes to OpenAI's Responses API with the key", req.url === "https://api.openai.com/v1/responses" && req.init.headers.Authorization === "Bearer sk-test")
+  check("with web search, and the model asked for", body.tools.some((t) => t.type === "web_search") && body.model === "gpt-test")
+  check("asking for the answer in the schema", body.text.format.type === "json_schema" && body.text.format.strict === true && body.text.format.schema.required.includes("opportunities"))
+  check("an empty fact is shown as [blank], never left out", body.input.includes("- Revenue: [blank]") && body.input.includes("- Website: https://findway.ai"))
+  check("pages already listed are named so they are not suggested again", body.input.includes("https://sbrihealthcare.co.uk/c/30"))
+  check("the note from the back office is passed on", body.input.includes("from the page"))
+  check("the instructions carry today's date, the worldwide search and the no-applying rule", body.instructions.includes("2026-11-16") && /worldwide/.test(body.instructions) && /never apply/.test(body.instructions))
+  const plain = JSON.parse(F.finderRequest("k", "m", "rules", "input", false).init.body)
+  check("the fallback asks for plain JSON instead of a schema", !plain.text && /one JSON object only/.test(plain.instructions))
+  check("every field ChatGPT returns is required (strict schemas need it)", F.FINDER_SCHEMA.properties.opportunities.items.required.length === Object.keys(F.FINDER_SCHEMA.properties.opportunities.items.properties).length)
+}
+
+group("reading ChatGPT's answer")
+{
+  const body = { output: [{ type: "web_search_call" }, { type: "message", content: [{ type: "output_text", text: '{"a":' }, { type: "output_text", text: "1}" }] }] }
+  check("the text is every output_text part of its messages", F.responseText(body) === '{"a":1}')
+  check("no output reads as empty", F.responseText({}) === "" && F.responseText(null) === "")
+  const item = (o) => ({ name: "EIC Accelerator", url: "https://eic.ec.europa.eu/accelerator", kind: "grant", amount: "", nextDate: "", dateNote: "", fit: 4, why: "UK SME eligible, grant only", draft: "", ...o })
+  const answer = JSON.stringify({
+    opportunities: [
+      item(),
+      item({ name: "Listed already", url: "https://www.sbrihealthcare.co.uk/c/30/" }),
+      item({ name: "Insecure", url: "http://example.org/fund" }),
+      item({ name: "Twice", url: "https://eic.ec.europa.eu/accelerator?utm_source=x" }),
+      item({ name: "With a draft", url: "https://example.org/a", nextDate: "2027-01-20", dateNote: "Deadline", draft: "Q1. …\n[blank]" }),
+    ],
+    regions: ["UK", "EU", 5],
+    summary: "Two found.",
+  })
+  const r = F.readFinderAnswer(`Here you go:\n${answer}\n`, ["https://sbrihealthcare.co.uk/c/30"])
+  check("the answer is read even with words around the JSON", r.ok)
+  check("good ones are kept; listed, insecure and repeated ones are left out with a reason", r.good.map((o) => o.name).join() === "EIC Accelerator,With a draft" && r.rejected.map((x) => x.name).join() === "Listed already,Insecure,Twice")
+  check("empty strings become missing values, so a row with no draft starts as New", r.good[0].amount === null && r.good[0].draft === null && r.good[0].nextDate === null)
+  check("a draft and a date are kept", r.good[1].draft.startsWith("Q1.") && r.good[1].nextDate === "2027-01-20")
+  check("regions are strings only; the summary is kept", r.regions.join() === "UK,EU" && r.summary === "Two found.")
+  check("an unreadable answer says so", !F.readFinderAnswer("no json here", []).ok)
+  const many = JSON.stringify({ opportunities: Array.from({ length: 14 }, (_, i) => item({ name: `F${i}`, url: `https://example.org/${i}` })), regions: [], summary: "" })
+  check("at most 10 are kept a run", F.readFinderAnswer(many, []).good.length === 10)
+  const past = F.dropPast([{ name: "Old", nextDate: "2026-11-01" }, { name: "New", nextDate: "2026-12-01" }, { name: "Rolling", nextDate: null }], "2026-11-16")
+  check("a date already past is dropped", past.kept.map((o) => o.name).join() === "New,Rolling" && past.dropped.join() === "Old")
 }
 
 group("Run now")
 {
-  const N = await import(fileURLToPath(new URL("funding/run.ts", SRC)))
-  const url = "https://api.anthropic.com/v1/claude_code/routines/trig_01BowF49Taxr88u5dQw1Re7E/fire"
-  const token = "sk-ant-oat01-abcdefghijklmnopqrstuvwxyz"
-  const good = N.runConfig({ FUNDING_RUN_URL: ` ${url} `, FUNDING_RUN_TOKEN: token })
-  check("the routine's fire URL and token are accepted, trimmed", good.ok && good.url === url && good.token === token)
-  check("neither set: not set up", N.runConfig({}).problem === "missing")
-  check("a URL that is not Anthropic's fire endpoint is refused", N.runConfig({ FUNDING_RUN_URL: "https://example.com/v1/claude_code/routines/trig_01BowF49Taxr88u5dQw1Re7E/fire", FUNDING_RUN_TOKEN: token }).problem === "bad_url")
-  check("so is http, or a URL with more after /fire", N.runConfig({ FUNDING_RUN_URL: url.replace("https", "http"), FUNDING_RUN_TOKEN: token }).problem === "bad_url" && N.runConfig({ FUNDING_RUN_URL: url + "/x", FUNDING_RUN_TOKEN: token }).problem === "bad_url")
-  check("a token that is not a routine token is refused", N.runConfig({ FUNDING_RUN_URL: url, FUNDING_RUN_TOKEN: "hunter2" }).problem === "bad_token")
-  check("every problem has words for the page", ["missing", "bad_url", "bad_token"].every((p) => typeof N.RUN_PROBLEMS[p] === "string"))
   const now = Date.parse("2026-11-16T12:00:00Z")
   check("no earlier run: start at once", N.cooldownLeft(null, now) === 0)
   check("a run 5 minutes ago: wait 10 more", N.cooldownLeft("2026-11-16T11:55:00Z", now) === 10)
   check("a run 20 minutes ago: start at once", N.cooldownLeft("2026-11-16T11:40:00Z", now) === 0)
   check("a nonsense time does not block", N.cooldownLeft("not a date", now) === 0)
-  const req = N.fireRequest(url, token, "x".repeat(5000))
-  const h = req.init.headers
-  check("the request posts to the fire URL with the token and a version", req.url === url && req.init.method === "POST" && h.Authorization === `Bearer ${token}` && !!h["anthropic-version"])
-  check("its note is short", JSON.parse(req.init.body).text.length === 2000)
   check("pressed 5 minutes ago and no report since: still running", N.stillRunning("2026-11-16T11:55:00Z", "2026-11-09T07:50:00Z", now))
   check("a report after the press: finished", !N.stillRunning("2026-11-16T11:40:00Z", "2026-11-16T11:52:00Z", now))
   check("pressed over half an hour ago: no longer shown as running", !N.stillRunning("2026-11-16T11:20:00Z", null, now))
   check("never pressed: not running", !N.stillRunning(null, null, now))
-  check("refusals read as what to do", /new token/.test(N.fireFailure(401)) && /paused/.test(N.fireFailure(400)) && /too often/.test(N.fireFailure(429)) && /try again/i.test(N.fireFailure(500)))
+  check("GitHub's refusals read as what to do", /expired/.test(N.dispatchFailure(401)) && /Actions read and write/.test(N.dispatchFailure(403)) && /on main/.test(N.dispatchFailure(404)) && /Try again/.test(N.dispatchFailure(500)) && /Try again/.test(N.dispatchFailure(undefined)))
+  check("not set up says what to add", /GITHUB_DISPATCH_TOKEN/.test(N.RUN_NOT_SET_UP))
 }
 
 group("who sees funding")

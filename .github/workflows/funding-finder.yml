@@ -1,0 +1,46 @@
+# The funding finder (scripts/funding/finder.mjs, docs/funding.md): ChatGPT
+# searches the web worldwide for grants, accelerators and investors Findway
+# could apply to, and adds them to the back office's Funding page with a
+# drafted application for the best ones. It never applies: the founder checks
+# each draft and submits it on the funder's own site.
+#
+# Every Monday morning, and when an owner presses Run now on /admin/funding
+# (which starts this workflow through GITHUB_DISPATCH_TOKEN). Needs the
+# DATABASE_URL and OPENAI_API_KEY repository secrets; the OPENAI_MODEL
+# repository variable picks the model.
+name: Funding finder
+
+on:
+  schedule:
+    - cron: "39 7 * * 1"   # Mondays, 07:39 UTC
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Anything to tell the finder this time (optional)"
+        default: ""
+
+concurrency:
+  group: funding-finder
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Search and add to the Funding page
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          NOTE: ${{ inputs.note }}
+        run: node scripts/funding/finder.mjs

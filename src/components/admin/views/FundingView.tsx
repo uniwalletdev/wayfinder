@@ -30,9 +30,8 @@ interface FundingData {
   profile: { answers: Record<string, string>; saved: string[]; updatedAt: string | null }
   opportunities: Opportunity[]
   finder: {
-    connected: boolean
-    keyLength: number
     lastRun: string | null
+    runsUrl: string
     runNow: { ready: boolean; problem: string | null; lastStarted: { at: string; sessionUrl: string | null } | null; running: boolean }
   }
 }
@@ -70,7 +69,7 @@ export default function FundingView() {
     <>
       <PageHeader
         title="Funding"
-        description="Every Monday morning, or whenever you press Run now, Claude looks for grants, accelerators and investors for Findway, checks they are open to a UK company at our stage, and drafts answers for the best ones. It never applies for you: open a draft, check it, submit it on the funder's own site, then mark it Submitted here."
+        description="Every Monday morning, or whenever you press Run now, ChatGPT searches the web worldwide for grants, accelerators and investors Findway could apply to, checks them, and drafts answers for the best ones. It never applies for you: open a draft, check it, submit it on the funder's own site, then mark it Submitted here."
         actions={
           canEdit && data ? (
             <Button tone="primary" busy={starting} disabled={!data.finder.runNow.ready} title={data.finder.runNow.problem ?? undefined} onClick={runNow}>
@@ -135,16 +134,12 @@ function Opportunities({ data, canEdit, empty, onFacts, reload }: { data: Fundin
 
   return (
     <div className="flex flex-col gap-4">
-      {!data.finder.connected ? (
-        <Notice tone="warning" title="The weekly finder cannot save here yet">
-          Add FUNDING_AGENT_TOKEN to this site&apos;s environment variables in Vercel, then redeploy. docs/funding.md has the steps.
-        </Notice>
-      ) : (
-        <p className="text-[13px] text-wf-muted">
-          {data.finder.lastRun ? `The finder last ran ${fmtAgo(data.finder.lastRun)}.` : "The finder has not run yet. It runs every Monday morning."}{" "}
-          <span title="FUNDING_AGENT_TOKEN in this site's environment. The finder must hold exactly the same value.">Key set: {data.finder.keyLength} characters.</span>
-        </p>
-      )}
+      <p className="text-[13px] text-wf-muted">
+        {data.finder.lastRun ? `The finder last ran ${fmtAgo(data.finder.lastRun)}.` : "The finder has not run yet. It runs every Monday morning."}{" "}
+        <a href={data.finder.runsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-wf-primary underline">
+          Every run
+        </a>
+      </p>
       <RunStatus runNow={data.finder.runNow} canEdit={canEdit} />
       {empty > 0 && (
         <Notice title={`${empty} questions about Findway are still empty`}>

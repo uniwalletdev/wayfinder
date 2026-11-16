@@ -8,8 +8,8 @@ import { ok, fail, failed } from "@/lib/backoffice/http"
 import { readCappedJson } from "@/lib/rate-limit"
 import { cleanAnswers } from "@/lib/funding/profile"
 import { isStatus, STATUS_LABELS } from "@/lib/funding/opportunities"
-import { agentTokenConfigured, configuredLength } from "@/lib/funding/token"
-import { runConfig, RUN_PROBLEMS, stillRunning } from "@/lib/funding/run"
+import { canDispatch, workflowUrl } from "@/lib/backoffice/pipeline"
+import { RUN_NOT_SET_UP, stillRunning } from "@/lib/funding/run"
 import { getProfile, saveProfile, listOpportunities, setOpportunityStatus, lastFinderRun, lastManualRun } from "@/lib/funding/data"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -20,20 +20,18 @@ export async function GET(request: Request) {
   if (!isDatabaseConfigured()) return fail(503, "no_database")
   try {
     const [profile, opportunities, lastRun, manual] = await Promise.all([getProfile(), listOpportunities(), lastFinderRun(), lastManualRun()])
-    const run = runConfig(process.env)
+    const ready = canDispatch()
     return ok({
       profile,
       opportunities,
       finder: {
-        connected: agentTokenConfigured(process.env.FUNDING_AGENT_TOKEN),
-        // The key's length, never the key: a refused finder reports the length
-        // it sent, so a copy mistake shows as two different numbers.
-        keyLength: configuredLength(process.env.FUNDING_AGENT_TOKEN),
         lastRun,
+        // Every run of the GitHub workflow, for the details of one.
+        runsUrl: workflowUrl("funding-finder.yml"),
         // Run now: whether it is set up, and the last time it was pressed.
         runNow: {
-          ready: run.ok,
-          problem: run.ok ? null : RUN_PROBLEMS[run.problem],
+          ready,
+          problem: ready ? null : RUN_NOT_SET_UP,
           lastStarted: manual,
           running: stillRunning(manual?.at ?? null, lastRun, Date.now()),
         },
