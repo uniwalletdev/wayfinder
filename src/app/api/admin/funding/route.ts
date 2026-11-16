@@ -8,7 +8,7 @@ import { ok, fail, failed } from "@/lib/backoffice/http"
 import { readCappedJson } from "@/lib/rate-limit"
 import { cleanAnswers } from "@/lib/funding/profile"
 import { isStatus, STATUS_LABELS } from "@/lib/funding/opportunities"
-import { agentTokenConfigured } from "@/lib/funding/token"
+import { agentTokenConfigured, configuredLength } from "@/lib/funding/token"
 import { runConfig, RUN_PROBLEMS, stillRunning } from "@/lib/funding/run"
 import { getProfile, saveProfile, listOpportunities, setOpportunityStatus, lastFinderRun, lastManualRun } from "@/lib/funding/data"
 
@@ -26,6 +26,9 @@ export async function GET(request: Request) {
       opportunities,
       finder: {
         connected: agentTokenConfigured(process.env.FUNDING_AGENT_TOKEN),
+        // The key's length, never the key: a refused finder reports the length
+        // it sent, so a copy mistake shows as two different numbers.
+        keyLength: configuredLength(process.env.FUNDING_AGENT_TOKEN),
         lastRun,
         // Run now: whether it is set up, and the last time it was pressed.
         runNow: {

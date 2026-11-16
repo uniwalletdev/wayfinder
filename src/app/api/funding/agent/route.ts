@@ -11,7 +11,7 @@ import { isDatabaseConfigured } from "@/lib/db"
 import { readCappedJson, rateLimit, LIMITS } from "@/lib/rate-limit"
 import { PROFILE_FIELDS } from "@/lib/funding/profile"
 import { checkOpportunity, KINDS, MAX_PER_RUN, MAX_DRAFT_LENGTH, type NewOpportunity } from "@/lib/funding/opportunities"
-import { agentTokenConfigured, tokenMatches } from "@/lib/funding/token"
+import { agentTokenConfigured, tokenMatches, describeAuth } from "@/lib/funding/token"
 import { getProfile, listedPages, addOpportunities, recordFinderRun } from "@/lib/funding/data"
 
 const noStore = { "Cache-Control": "no-store" }
@@ -21,7 +21,8 @@ function gate(request: Request): Response | null {
   const limited = rateLimit(request, "funding-agent", LIMITS.fundingAgent.limit, LIMITS.fundingAgent.windowMs)
   if (limited) return limited
   if (!agentTokenConfigured(process.env.FUNDING_AGENT_TOKEN)) return json(503, { error: "not_configured" })
-  if (!tokenMatches(request.headers.get("authorization"), process.env.FUNDING_AGENT_TOKEN)) return json(401, { error: "unauthorized" })
+  const authorization = request.headers.get("authorization")
+  if (!tokenMatches(authorization, process.env.FUNDING_AGENT_TOKEN)) return json(401, { error: "unauthorized", received: describeAuth(authorization) })
   if (!isDatabaseConfigured()) return json(503, { error: "no_database" })
   return null
 }
