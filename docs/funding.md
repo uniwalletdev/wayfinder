@@ -55,8 +55,10 @@ to 30 an hour from one address. The rules are tested by
    redeploy. The Funding page stops warning that the finder cannot save.
 3. **Give it to the finder.** In the Claude cloud environment the finder runs
    in ("Findway funding finder"), add a network secret for the host
-   `findway.ai` with the same value, as a bearer token. The finder's requests
-   then carry it without the token ever appearing in its instructions.
+   `www.findway.ai` with the same value, as a bearer token. Use the www host:
+   findway.ai redirects there, and a secret for the bare host is not sent on
+   after the redirect. The finder's requests then carry the token without it
+   ever appearing in its instructions.
 
 Changing the token in both places ends the old one at once.
 
