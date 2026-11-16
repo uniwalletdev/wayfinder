@@ -30,6 +30,18 @@ import { readJson, writeJson, repoPath, log } from "../nhs/lib/paths.mjs"
 import { sitesOf, candidateFrom, knownMapCandidates, sortCandidates } from "./lib/plans.mjs"
 
 const STAGE = "world-discover"
+
+// An error thrown from a socket's event handler (an undici bug, seen in the
+// NHS and site-plans crawls too) is not catchable around fetch(), and across
+// enough servers it kills the whole run, which then crashes again on resume
+// at the same site. Log it and carry on: the site in hand is recorded as
+// failed by its own timeout, and --retry-failed has another go.
+process.on("uncaughtException", (err) => {
+  console.error(`[${STAGE}] uncaught exception, continuing: ${err?.stack || err}`)
+})
+process.on("unhandledRejection", (err) => {
+  console.error(`[${STAGE}] unhandled rejection, continuing: ${err?.stack || err}`)
+})
 const HOSPITALS_DIR = repoPath("data", "world", "hospitals")
 const OUT = repoPath("data", "world", "plan-candidates.json")
 const KNOWN = repoPath("data", "world", "known-maps.json")
