@@ -11,6 +11,10 @@ import { checkOpportunity, urlKey, MAX_PER_RUN, type NewOpportunity } from "./op
 // default as the social workflows (scripts/social/lib/news.mjs).
 export const DEFAULT_MODEL = "gpt-5.4-mini"
 
+// The lowest fit worth the founder's time. Anything scored below it is left
+// out, whatever ChatGPT says about it.
+export const MIN_FIT = 3
+
 export const FINDER_SCHEMA = {
   type: "object",
   properties: {
@@ -53,10 +57,17 @@ Look beyond the obvious names, and spread your picks across regions and kinds of
 
 CHECK EACH ONE on its official page. Keep it only if it is real, open now or opening within 8 weeks, any deadline is still in the future, and Findway could apply: a UK-registered company is eligible, or founders from any country are, or the condition is one Findway could meet (for example setting up a local company). Put any such condition at the start of "why". If you could not open the official page, begin "why" with "Check the source:".
 
+NEVER SUGGEST, however close the topic:
+- anything Findway cannot apply to itself as a startup: calls for experts, evaluators or mentors; tenders for delivery partners, service providers or organisations that support other businesses; programmes only for universities, research organisations, charities or the public sector; calls that need a consortium or research partner Findway does not have
+- rounds that are closed, or only "expected" with no opening date within 8 weeks
+- programmes for other sectors, such as fintech, climate or agriculture, unless health or accessibility is named as a focus
+- anything you would score below ${MIN_FIT} for fit: leave it out entirely rather than listing it with a low score
+Fewer, better opportunities beat a long list. An empty list is a good answer when nothing qualifies.
+
 ANSWER with at most ${MAX_PER_RUN} new opportunities, none of them on the already-listed pages. For each:
 - name; url: the funder's own https page for this opportunity; kind: grant, accelerator or investor
 - amount: what it offers, or "" if unknown; nextDate: the deadline or decision date as YYYY-MM-DD, or "" if rolling or unknown; dateNote: what that date is, for example "Deadline", or ""
-- fit: 1 to 5 against the facts below; why: one line on why it fits, and any condition
+- fit: ${MIN_FIT} to 5 against the facts below (5: made for a company like Findway; ${MIN_FIT}: worth a look); why: one line on why it fits, and any condition
 - draft: "" except for the 1 or 2 with fit 4 or 5 and the soonest deadline. For those, write the funder's real application questions from its page, each followed by an answer written only from the facts below, with [blank] wherever a fact is missing. For an investor, the answers to their pitch form, or a 150-word intro if they take emails.
 Also list the regions you covered, and a two-sentence summary.
 
@@ -150,6 +161,10 @@ export function readFinderAnswer(text: string, listedUrls: string[]): FinderResu
     const name = typeof r.name === "string" ? r.name : "(no name)"
     if (!c.ok) {
       rejected.push({ name, reason: c.reason })
+      continue
+    }
+    if (c.value.fit === null || c.value.fit < MIN_FIT) {
+      rejected.push({ name, reason: c.value.fit === null ? "no fit score" : `fit ${c.value.fit}/5, below ${MIN_FIT}` })
       continue
     }
     const key = urlKey(c.value.url)
