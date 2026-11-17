@@ -58,6 +58,8 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Funding facts updated (${Array.isArray(detail.fields) ? detail.fields.length : 0} answer(s))`
     case "funding.status":
       return `Funding: “${s("name")}” marked ${s("label") || s("status")}`
+    case "funding.answers":
+      return `Funding: answers written for “${s("name")}”'s form`
     case "funding.run":
       return "Funding finder started with Run now"
     case "funding.finder_run":

@@ -4,7 +4,7 @@
 // The finder never applies: an owner opens a draft, checks it and submits it
 // on the funder's own site. docs/funding.md.
 import { useState } from "react"
-import { ExternalLink, Copy, Save, ChevronDown, ChevronUp, Play } from "lucide-react"
+import { ExternalLink, Copy, Save, ChevronDown, ChevronUp, Play, PenLine } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Card, Table, Td, Badge, Button, Loading, ErrorState, Empty, Notice, fmtAgo, errorText } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
@@ -34,6 +34,7 @@ interface FundingData {
     runsUrl: string
     runNow: { ready: boolean; problem: string | null; lastStarted: { at: string; sessionUrl: string | null } | null; running: boolean }
   }
+  answers: { ready: boolean; problem: string | null }
 }
 
 // A YYYY-MM-DD date as a day, read at local noon so no time zone moves it.
@@ -217,31 +218,88 @@ function Opportunities({ data, canEdit, empty, onFacts, reload }: { data: Fundin
                 </select>
               </Td>
               <Td>
-                {o.draft && (
+                {(o.draft || canEdit) && (
                   <div className="flex justify-end">
                     <Button size="sm" tone={o.status === "ready" ? "primary" : "secondary"} onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>
-                      {open === o.id ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />} Draft
+                      {open === o.id ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />} {o.draft ? "Draft" : "Answer"}
                     </Button>
                   </div>
                 )}
               </Td>
             </tr>,
-            open === o.id && o.draft ? (
+            open === o.id ? (
               <tr key={`${o.id}-draft`}>
                 <td colSpan={5} className="bg-wf-surface-2 px-4 py-4">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[12.5px] text-wf-muted">Check every line, fill each [blank], then submit it yourself on the funder&apos;s site.</p>
-                    <Button size="sm" onClick={() => copy(o)}>
-                      <Copy size={14} aria-hidden="true" /> Copy draft
-                    </Button>
-                  </div>
-                  <div className="max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-wf-border bg-white p-4 text-[13.5px] leading-relaxed text-wf-ink">{o.draft}</div>
+                  {canEdit && <AnswerHelper o={o} answers={data.answers} reload={reload} />}
+                  {o.draft && (
+                    <>
+                      <div className="mb-2 mt-4 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[12.5px] text-wf-muted">Check every line, fill each [blank], then submit it yourself on the funder&apos;s site.</p>
+                        <Button size="sm" onClick={() => copy(o)}>
+                          <Copy size={14} aria-hidden="true" /> Copy draft
+                        </Button>
+                      </div>
+                      <div className="max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-wf-border bg-white p-4 text-[13.5px] leading-relaxed text-wf-ink">{o.draft}</div>
+                    </>
+                  )}
                 </td>
               </tr>
             ) : null,
           ]
         })}
       </Table>
+    </div>
+  )
+}
+
+// The answer helper: paste the questions of the funder's real form, and
+// ChatGPT answers exactly those from your facts. The answers replace the
+// row's draft, and nothing is submitted anywhere.
+function AnswerHelper({ o, answers, reload }: { o: Opportunity; answers: FundingData["answers"]; reload: () => void }) {
+  const [questions, setQuestions] = useState("")
+  const [writing, setWriting] = useState(false)
+
+  const write = async () => {
+    setWriting(true)
+    try {
+      await adminSend("POST", "/api/admin/funding/answers", { id: o.id, questions })
+      toast.success("Answers written", "They are now this row's draft, below. Check them before you paste them in.")
+      setQuestions("")
+      reload()
+    } catch (err) {
+      toast.error("Could not write the answers", errorText(err))
+    } finally {
+      setWriting(false)
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-wf-border bg-white p-4">
+      <p className="text-[13.5px] font-semibold text-wf-ink">Answer the real form</p>
+      <p className="mt-0.5 text-[12.5px] leading-snug text-wf-muted">
+        Open the funder&apos;s application form, copy its questions (with any word limits) and paste them here. ChatGPT answers exactly those, from your facts only, and the answers become this row&apos;s draft. Nothing is sent to the funder.
+      </p>
+      {answers.ready ? (
+        <>
+          <textarea
+            value={questions}
+            onChange={(e) => setQuestions(e.target.value)}
+            rows={6}
+            maxLength={12_000}
+            placeholder={"1. Describe your innovation (max 200 words)\n2. Who are your customers?\n3. …"}
+            aria-label={`The questions on ${o.name}'s application form`}
+            className="mt-3 w-full resize-y rounded-xl border border-wf-border bg-white px-3 py-2 text-[13.5px] leading-relaxed text-wf-ink outline-none focus:border-wf-primary"
+          />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[12px] text-wf-muted">{o.draft ? "This replaces the draft below." : "Takes about a minute."}</span>
+            <Button tone="primary" size="sm" busy={writing} disabled={questions.trim().length < 10} onClick={write}>
+              <PenLine size={14} aria-hidden="true" /> {writing ? "Writing…" : "Write answers"}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p className="mt-2 text-[12.5px] text-wf-muted">{answers.problem}</p>
+      )}
     </div>
   )
 }

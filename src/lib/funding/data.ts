@@ -103,6 +103,25 @@ export async function listOpportunities(): Promise<OpportunityRow[]> {
   }))
 }
 
+export async function getOpportunity(id: string): Promise<{ name: string; url: string; why: string | null; status: Status } | null> {
+  const { rows } = await query<{ name: string; url: string; why: string | null; status: Status }>(
+    "select name, url, why, status from public.wf_funding_opportunities where id = $1",
+    [id]
+  )
+  return rows[0] ?? null
+}
+
+// Answers written for a funder's real questions replace the row's draft. A
+// row still New becomes "Draft ready for you"; any other status stays.
+export async function saveDraft(id: string, draft: string, by: string): Promise<void> {
+  await query(
+    `update public.wf_funding_opportunities
+        set draft = $2, status = case when status = 'new' then 'ready' else status end, updated_by = $3, updated_at = now()
+      where id = $1`,
+    [id, draft.slice(0, 20_000), by]
+  )
+}
+
 export async function setOpportunityStatus(id: string, status: Status, by: string): Promise<{ name: string } | null> {
   const { rows } = await query<{ name: string }>(
     "update public.wf_funding_opportunities set status = $2, updated_by = $3, updated_at = now() where id = $1 returning name",
