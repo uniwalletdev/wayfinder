@@ -129,6 +129,21 @@ group("reading ChatGPT's answer")
   check("a date already past is dropped", past.kept.map((o) => o.name).join() === "New,Rolling" && past.dropped.join() === "Old")
 }
 
+group("the answer helper")
+{
+  const A = await import(fileURLToPath(new URL("funding/answers.ts", SRC)))
+  check("pasted questions are kept, tidied", (() => { const c = A.cleanQuestions("  1. What do you do?\r\n\r\n\r\n\r\n2. Who pays? (100 words)  "); return c.ok && c.text === "1. What do you do?\n\n2. Who pays? (100 words)" })())
+  check("nothing pasted, or too little, says what to do", !A.cleanQuestions("").ok && !A.cleanQuestions("   hi  ").ok && !A.cleanQuestions(undefined).ok && /Paste/.test(A.cleanQuestions("").reason))
+  check("a whole long form is refused with a way forward", (() => { const c = A.cleanQuestions("Q? ".repeat(5000)); return !c.ok && /one section/.test(c.reason) })())
+  const input = A.answerInput({ name: "EIC Accelerator", url: "https://eic.ec.europa.eu/x", why: "UK SMEs eligible" }, [{ question: "Revenue", answer: "" }, { question: "Website", answer: "https://findway.ai" }], "1. What is your innovation?")
+  check("the funder, the facts and the questions all reach ChatGPT", input.includes("EIC Accelerator") && input.includes("- Revenue: [blank]") && input.includes("- Website: https://findway.ai") && input.includes("1. What is your innovation?"))
+  check("ChatGPT is told to use only the facts, keep to limits, and leave declarations to the founder", /ONLY the facts/.test(A.ANSWER_INSTRUCTIONS) && /word or character limit/.test(A.ANSWER_INSTRUCTIONS) && /\[founder to complete\]/.test(A.ANSWER_INSTRUCTIONS) && /Check eligibility:/.test(A.ANSWER_INSTRUCTIONS))
+  const req = A.answerRequest("sk-x", "m", "input")
+  const body = JSON.parse(req.init.body)
+  check("the request goes to the Responses API, with no web search", req.url === "https://api.openai.com/v1/responses" && req.init.headers.Authorization === "Bearer sk-x" && !body.tools && body.instructions === A.ANSWER_INSTRUCTIONS)
+  check("not set up says what to add", /OPENAI_API_KEY/.test(A.ANSWERS_NOT_SET_UP))
+}
+
 group("Run now")
 {
   const now = Date.parse("2026-11-16T12:00:00Z")

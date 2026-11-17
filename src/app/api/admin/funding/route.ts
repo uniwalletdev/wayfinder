@@ -10,6 +10,7 @@ import { cleanAnswers } from "@/lib/funding/profile"
 import { isStatus, STATUS_LABELS } from "@/lib/funding/opportunities"
 import { canDispatch, workflowUrl } from "@/lib/backoffice/pipeline"
 import { RUN_NOT_SET_UP, stillRunning } from "@/lib/funding/run"
+import { ANSWERS_NOT_SET_UP } from "@/lib/funding/answers"
 import { getProfile, saveProfile, listOpportunities, setOpportunityStatus, lastFinderRun, lastManualRun } from "@/lib/funding/data"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -36,6 +37,8 @@ export async function GET(request: Request) {
           running: stillRunning(manual?.at ?? null, lastRun, Date.now()),
         },
       },
+      // The answer helper needs a ChatGPT key on the site itself.
+      answers: { ready: !!process.env.OPENAI_API_KEY?.trim(), problem: process.env.OPENAI_API_KEY?.trim() ? null : ANSWERS_NOT_SET_UP },
     })
   } catch (err) {
     return failed("load funding", err)

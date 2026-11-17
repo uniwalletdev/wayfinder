@@ -65,6 +65,28 @@ the System page uses to start a data refresh. After a press, Run now waits 15
 minutes before starting another run, so a double click never starts two. The
 page says when a run is going.
 
+## Answering the real form
+
+The finder's drafts answer the questions a funder *usually* asks, because most
+real forms are behind a login. Once you have opened the real form, any row's
+**Draft** (or **Answer**) button has **Answer the real form**. Paste the form's
+questions there, with any word limits, and ChatGPT answers exactly those
+(`src/lib/funding/answers.ts`, `src/app/api/admin/funding/answers/route.ts`):
+
+- It uses only Your facts, and writes `[blank: what is needed]` for anything
+  missing.
+- It keeps to stated word and character limits.
+- It writes `[founder to complete]` for declarations, budgets and consent.
+- Its first line warns when the questions suggest Findway is not eligible.
+
+The answers replace the row's draft, and a New row becomes *Draft ready for
+you*. Nothing is sent to the funder: you check the answers, paste them into the
+form and submit it yourself. Only owners and admins can use it, 30 times an
+hour, and each use is in the audit log.
+
+It needs `OPENAI_API_KEY` in Vercel: the same ChatGPT key the GitHub workflows
+use, with `OPENAI_MODEL` optional as there. Without it, the panel says what to add.
+
 ## Testing it without ChatGPT
 
 ```
