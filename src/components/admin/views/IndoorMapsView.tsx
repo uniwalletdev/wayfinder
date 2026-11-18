@@ -5,9 +5,8 @@ import { useAdmin, PageHeader, Card, Stat, Table, Td, Badge, Button, Select, Sea
 import { countryName } from "@/lib/country"
 
 // The indoor maps from OpenStreetMap, rated (src/lib/world-quality.ts), best
-// first. Good and usable ones have a page on the website that search engines
-// can find. Thin ones work in the app but are kept out of search indexes. A
-// popular hospital with a thin map is one worth asking for its own map.
+// first. Every one has a page on the website that search engines can find.
+// A popular hospital with a thin map is one worth asking for its own map.
 
 type Tier = "good" | "usable" | "thin"
 
@@ -20,14 +19,13 @@ interface IndoorMap {
   stats: { places: number; named: number; floors: number; corridorM: number }
   tier: Tier
   score: number
-  indexed: boolean
   updatedAt: string
 }
 
 const TIER: Record<Tier, { label: string; tone: "green" | "teal" | "amber"; hint: string }> = {
   good: { label: "Good", tone: "green", hint: "20+ different places and corridors to follow: worth promoting" },
-  usable: { label: "Usable", tone: "teal", hint: "8+ places and some corridor: helps, has an indexed page" },
-  thin: { label: "Thin", tone: "amber", hint: "a start someone made: works in the app, kept out of search indexes" },
+  usable: { label: "Usable", tone: "teal", hint: "8+ places and some corridor: enough to help" },
+  thin: { label: "Thin", tone: "amber", hint: "a start someone made: works in the app, worth asking the hospital for its own map" },
 }
 
 function osmLink(id: string): string | null {
@@ -61,7 +59,7 @@ export default function IndoorMapsView() {
     <>
       <PageHeader
         title="Indoor maps from OpenStreetMap"
-        description="Hospitals whose inside OpenStreetMap volunteers have mapped, best first. Every one opens in the app with directions. Good and usable ones also have a page on the website that search engines can find; thin ones are kept out of search indexes. A busy hospital with a thin map is one worth asking for its own floor plan."
+        description="Hospitals whose inside OpenStreetMap volunteers have mapped, best first. Every one opens in the app with directions and has a page on the website that search engines can find. A busy hospital with a thin map is one worth asking for its own floor plan."
         actions={
           <Button
             disabled={!shown.length}
@@ -130,7 +128,7 @@ export default function IndoorMapsView() {
                       <Td className="whitespace-nowrap text-xs text-wf-muted">{fmtAgo(m.updatedAt)}</Td>
                       <Td className="whitespace-nowrap text-xs">
                         <a className="text-wf-primary hover:underline" href={`/hospitals/${m.slug}`} target="_blank" rel="noreferrer">
-                          Page{m.indexed ? "" : " (not indexed)"}
+                          Page
                         </a>
                         {" · "}
                         <a className="text-wf-primary hover:underline" href={`/navigate?venue=${encodeURIComponent(m.id)}`} target="_blank" rel="noreferrer">

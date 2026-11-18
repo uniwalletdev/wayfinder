@@ -1,6 +1,6 @@
 import { isDatabaseConfigured, query } from "./db"
 import type { SurveyTrail, Venue } from "./types"
-import { indoorScore, indoorStats, indoorTier, isIndexable, pageVenue, worldSlugs, type IndoorStats, type IndoorTier } from "./world-quality"
+import { indoorScore, indoorStats, indoorTier, pageVenue, worldSlugs, type IndoorStats, type IndoorTier } from "./world-quality"
 
 // Server-side access to the worldwide hospital data (scripts/world/), kept in
 // the shared Postgres rather than in the repository: the per-country lists,
@@ -323,7 +323,6 @@ export interface IndoorEntry {
   stats: IndoorStats
   tier: IndoorTier
   score: number
-  indexed: boolean
   updatedAt: string
 }
 
@@ -364,7 +363,6 @@ export async function indoorCatalog(taken: Set<string>): Promise<IndoorEntry[]> 
       stats,
       tier,
       score: indoorScore(stats),
-      indexed: isIndexable(tier),
       updatedAt: r.updated_at.toISOString(),
     }
   })

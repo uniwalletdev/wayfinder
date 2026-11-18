@@ -37,8 +37,7 @@ import type { HospitalPage as Page } from "@/lib/hospital-pages"
 // Findway's own maps (built from the hospitals' published maps) are built at
 // deploy time. Indoor maps from OpenStreetMap live in the database
 // (src/lib/world-db.ts), so their pages are rendered the first time someone
-// asks and then kept for a day. A thin one (world-quality.ts) still has a
-// page, for anyone it is linked to, but is not offered to search engines.
+// asks and then kept for a day. Every one may be indexed, thin ones too.
 
 const PAGES = hospitalPages(SEED_VENUES)
 const TAKEN = new Set(PAGES.map((p) => p.slug))
@@ -74,7 +73,7 @@ const titleOf = (name: string) => `${name} map: wards, departments and direction
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await resolve((await params).slug)
   if (!found) return {}
-  const { page, world } = found
+  const { page } = found
   const title = titleOf(page.venue.name)
   const description = hospitalDescription(page.venue)
   return {
@@ -91,7 +90,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: hospitalPath(page.slug),
       images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Findway" }],
     },
-    ...(world && !world.indexed ? { robots: { index: false, follow: true } } : {}),
   }
 }
 

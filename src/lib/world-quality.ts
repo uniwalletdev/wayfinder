@@ -5,8 +5,9 @@ import { slugify } from "./hospital-pages"
 // How good an indoor map from OpenStreetMap is (scripts/world/lib/indoor.mjs
 // builds them from volunteers' indoor mapping). It ranges from a whole
 // hospital, every clinic named and the corridors drawn, to a handful of rooms
-// on one floor. This rates each one so that:
-//   - only maps worth reading get an indexed web page (src/app/hospitals);
+// on one floor. Every one has a web page that search engines may index
+// (src/app/hospitals). This rates each one so that:
+//   - the sitemap tells search engines which pages matter most;
 //   - the back office can rank them (Indoor maps), and see which are good
 //     enough to promote and which hospitals are worth asking for their own map.
 // Pure: tested in scripts/lib-test/world-quality.test.mjs.
@@ -47,8 +48,8 @@ export function indoorStats(v: { waypoints?: { name?: string }[] | null; floorPl
 
 // Good: a hospital you can find your way round, with 20 or more different
 // places and corridors to follow. Usable: enough to help, with 8 or more
-// places and some corridor. Thin: a start someone made; it works in the app
-// but is not worth a page in a search engine's index.
+// places and some corridor. Thin: a start someone made, which still works in
+// the app and still has an indexed page.
 export function indoorTier(s: IndoorStats): IndoorTier {
   if (s.named >= 20 && s.corridorM >= 150) return "good"
   if (s.named >= 8 && s.corridorM >= 30) return "usable"
@@ -60,8 +61,6 @@ export function indoorTier(s: IndoorStats): IndoorTier {
 export function indoorScore(s: IndoorStats): number {
   return Math.round(s.named * 2 + s.floors * 5 + Math.min(s.corridorM, 3000) / 20)
 }
-
-export const isIndexable = (tier: IndoorTier) => tier !== "thin"
 
 export interface SlugInput {
   id: string

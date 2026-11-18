@@ -12,8 +12,8 @@ import { countryName } from "@/lib/country"
 
 // Every hospital with a page (src/app/hospitals/[slug]), grouped by the trust
 // that runs it: the way into those pages for people and crawlers alike. Then
-// the indoor maps from OpenStreetMap that are worth reading
-// (src/lib/world-quality.ts), by country, from the database; rebuilt daily.
+// every indoor map from OpenStreetMap, by country, from the database; rebuilt
+// daily.
 
 export const revalidate = 86400
 
@@ -22,7 +22,7 @@ export const revalidate = 86400
 async function worldPages(): Promise<IndoorEntry[]> {
   if (!worldAvailable()) return []
   try {
-    return (await indoorCatalog(new Set(PAGES.map((p) => p.slug)))).filter((e) => e.indexed)
+    return await indoorCatalog(new Set(PAGES.map((p) => p.slug)))
   } catch {
     return []
   }
