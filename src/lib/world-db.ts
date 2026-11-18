@@ -1,5 +1,6 @@
 import { isDatabaseConfigured, query } from "./db"
-import type { Venue } from "./types"
+import type { SurveyTrail, Venue } from "./types"
+import { indoorScore, indoorStats, indoorTier, isIndexable, pageVenue, worldSlugs, type IndoorStats, type IndoorTier } from "./world-quality"
 
 // Server-side access to the worldwide hospital data (scripts/world/), kept in
 // the shared Postgres rather than in the repository: the per-country lists,
@@ -301,4 +302,82 @@ export async function listMaps(country: string): Promise<WorldMapSummary[]> {
       places: r.places,
       plan: r.plan as string,
     }))
+}
+
+// ---- indoor maps from OpenStreetMap: pages and quality ---------------------
+//
+// Each indoor map gets a page on the website (src/app/hospitals/[slug]) and a
+// line in the back office's quality list. Both need every map's rating
+// (src/lib/world-quality.ts), which means reading each map's places and
+// corridors, so the list is built once and kept for CATALOG_TTL_MS.
+
+export interface IndoorEntry {
+  id: string
+  country: string
+  name: string
+  city: string | null
+  street: string | null
+  postcode: string | null
+  operator: string | null
+  slug: string
+  stats: IndoorStats
+  tier: IndoorTier
+  score: number
+  indexed: boolean
+  updatedAt: string
+}
+
+const CATALOG_TTL_MS = 10 * 60 * 1000
+let catalog: { at: number; key: string; entries: IndoorEntry[] } | null = null
+
+// `taken` are the page addresses Findway's own maps already use.
+export async function indoorCatalog(taken: Set<string>): Promise<IndoorEntry[]> {
+  const key = [...taken].sort().join("|")
+  if (catalog && catalog.key === key && Date.now() - catalog.at < CATALOG_TTL_MS) return catalog.entries
+  await ensureWorldSchema()
+  const res = await query<{
+    id: string; country: string; name: string; city: string | null; street: string | null; postcode: string | null; operator: string | null
+    names: unknown[]; floors: number; trails: SurveyTrail[] | null; updated_at: Date
+  }>(
+    `select v.id, v.country, v.venue->>'name' as name, h.city, h.street, h.postcode, h.operator,
+            coalesce(jsonb_path_query_array(v.venue, '$.waypoints[*].name'), '[]'::jsonb) as names,
+            coalesce(jsonb_array_length(v.venue->'floorPlans'), 0) as floors,
+            v.venue->'trails' as trails, v.updated_at
+       from public.world_venues v
+       left join public.world_hospitals h on h.country = v.country and h.id = 'osm-' || split_part(v.id, '-', 3)
+      where v.kind = 'indoor'`
+  )
+  const slugs = worldSlugs(res.rows.map((r) => ({ id: r.id, name: r.name, city: r.city, country: r.country })), taken)
+  const entries = res.rows.map((r) => {
+    const waypoints = (Array.isArray(r.names) ? r.names : []).map((n) => ({ name: typeof n === "string" ? n : "" }))
+    const stats = indoorStats({ waypoints, floorPlans: Array.from({ length: r.floors }), trails: r.trails })
+    const tier = indoorTier(stats)
+    return {
+      id: r.id,
+      country: r.country,
+      name: r.name,
+      city: r.city,
+      street: r.street,
+      postcode: r.postcode,
+      operator: r.operator,
+      slug: slugs.get(r.id) as string,
+      stats,
+      tier,
+      score: indoorScore(stats),
+      indexed: isIndexable(tier),
+      updatedAt: r.updated_at.toISOString(),
+    }
+  })
+  entries.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+  catalog = { at: Date.now(), key, entries }
+  return entries
+}
+
+// The page for an address, with its venue ready to show: null when no map
+// has that address.
+export async function indoorPage(slug: string, taken: Set<string>): Promise<{ entry: IndoorEntry; venue: Venue } | null> {
+  const entry = (await indoorCatalog(taken)).find((e) => e.slug === slug)
+  if (!entry) return null
+  const venue = await getVenue(entry.id)
+  return venue ? { entry, venue: pageVenue(venue, entry) } : null
 }

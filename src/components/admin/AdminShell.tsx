@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, useContext, useState, type ReactNode } from "react"
 import { UserButton } from "@clerk/nextjs"
-import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins } from "lucide-react"
+import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins, Layers } from "lucide-react"
 import ToastHost from "@/components/Toast"
 import { Badge } from "./ui"
 import { ROLE_LABELS, type Permission, type Role } from "@/lib/backoffice/roles"
@@ -32,6 +32,7 @@ export function useStaff(): ClientStaff & { can: (p: Permission) => boolean } {
 export const SECTIONS: { href: string; label: string; icon: typeof LayoutDashboard; permission: Permission }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, permission: "overview.view" },
   { href: "/admin/coverage", label: "Coverage", icon: Earth, permission: "coverage.view" },
+  { href: "/admin/indoor-maps", label: "Indoor maps", icon: Layers, permission: "coverage.view" },
   { href: "/admin/venues", label: "Venues", icon: Building2, permission: "venues.view" },
   { href: "/admin/inbox", label: "Inbox", icon: Inbox, permission: "inbox.view" },
   { href: "/admin/searches", label: "Searches", icon: SearchX, permission: "searches.view" },

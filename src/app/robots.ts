@@ -8,7 +8,9 @@ import { siteUrl } from "@/lib/site-url"
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/coverage"] },
-    sitemap: new URL("/sitemap.xml", siteUrl()).toString(),
+    // The main sitemap, and the hospital pages from OpenStreetMap, which change
+    // without a deploy (src/app/hospitals/sitemap.ts).
+    sitemap: [new URL("/sitemap.xml", siteUrl()).toString(), new URL("/hospitals/sitemap.xml", siteUrl()).toString()],
   }
 }
 

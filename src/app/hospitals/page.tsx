@@ -7,9 +7,34 @@ import { countsPhrase, hospitalAddress, hospitalPages, hospitalPath, placeCounts
 import { breadcrumbNode, graph, hospitalListNode } from "@/lib/structured-data"
 import { appAvailability } from "@/lib/store-links"
 import { siteUrl } from "@/lib/site-url"
+import { indoorCatalog, worldAvailable, type IndoorEntry } from "@/lib/world-db"
+import { countryName } from "@/lib/country"
 
 // Every hospital with a page (src/app/hospitals/[slug]), grouped by the trust
-// that runs it: the way into those pages for people and crawlers alike.
+// that runs it: the way into those pages for people and crawlers alike. Then
+// the indoor maps from OpenStreetMap that are worth reading
+// (src/lib/world-quality.ts), by country, from the database; rebuilt daily.
+
+export const revalidate = 86400
+
+// The worldwide maps, or none when the database cannot be reached (a build
+// without one, or a blip): the page still lists Findway's own maps.
+async function worldPages(): Promise<IndoorEntry[]> {
+  if (!worldAvailable()) return []
+  try {
+    return (await indoorCatalog(new Set(PAGES.map((p) => p.slug)))).filter((e) => e.indexed)
+  } catch {
+    return []
+  }
+}
+
+function byCountry(entries: IndoorEntry[]): [string, IndoorEntry[]][] {
+  const groups = new Map<string, IndoorEntry[]>()
+  for (const e of entries) groups.set(e.country, [...(groups.get(e.country) ?? []), e])
+  return [...groups]
+    .map(([cc, list]): [string, IndoorEntry[]] => [countryName(cc), list.sort((a, b) => a.name.localeCompare(b.name, "en-GB"))])
+    .sort(([a], [b]) => a.localeCompare(b, "en-GB"))
+}
 
 const PAGES = hospitalPages(SEED_VENUES)
 const isMapped = (v: { floorPlans: unknown[]; waypoints: unknown[] }) => v.floorPlans.length > 0 || v.waypoints.length > 0
@@ -38,8 +63,9 @@ function byTrust(pages: HospitalPage[]): [string, HospitalPage[]][] {
     .sort(([a], [b]) => a.localeCompare(b, "en-GB"))
 }
 
-export default function HospitalsPage() {
+export default async function HospitalsPage() {
   const base = siteUrl()
+  const world = await worldPages()
   return (
     <InfoPage eyebrow="Hospital maps" title={ABROAD ? "Find your way around the hospital" : "Find your way around NHS hospitals"} lead={DESCRIPTION}>
       <JsonLd
@@ -79,6 +105,29 @@ export default function HospitalsPage() {
           </ul>
         </section>
       ))}
+      {world.length > 0 && (
+        <>
+          <h2>Mapped by OpenStreetMap volunteers</h2>
+          <p>
+            Indoor maps of {world.length.toLocaleString("en-GB")} more hospitals around the world, drawn by volunteers on OpenStreetMap (data ©{" "}
+            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>). Each opens in Findway with directions along the
+            corridors they mapped.
+          </p>
+          {byCountry(world).map(([country, entries]) => (
+            <section key={country}>
+              <h3>{country}</h3>
+              <ul className={entries.length > 8 ? "wf-cols" : undefined}>
+                {entries.map((e) => (
+                  <li key={e.id}>
+                    <Link href={hospitalPath(e.slug)}>{e.name}</Link>
+                    {e.city && <span className="text-wf-muted"> · {e.city}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
     </InfoPage>
   )
 }

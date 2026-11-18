@@ -26,19 +26,45 @@ import { breadcrumbNode, faqNode, graph, hospitalNode, hospitalPageNode } from "
 import { appAvailability } from "@/lib/store-links"
 import StoreButtons from "@/components/StoreButtons"
 import { siteUrl } from "@/lib/site-url"
+import { indoorPage, worldAvailable, type IndoorEntry } from "@/lib/world-db"
+import { countryName } from "@/lib/country"
+import type { HospitalPage as Page } from "@/lib/hospital-pages"
 
 // One page per mapped hospital (src/lib/hospital-pages.ts): where it is, its
 // entrances, and every ward, clinic and department with where to find it, each
-// a link to directions in the app. Built at deploy time from the venue data;
-// a hospital not in it is a 404, not a page rendered on demand.
+// a link to directions in the app.
+//
+// Findway's own maps (built from the hospitals' published maps) are built at
+// deploy time. Indoor maps from OpenStreetMap live in the database
+// (src/lib/world-db.ts), so their pages are rendered the first time someone
+// asks and then kept for a day. A thin one (world-quality.ts) still has a
+// page, for anyone it is linked to, but is not offered to search engines.
 
 const PAGES = hospitalPages(SEED_VENUES)
-const pageFor = (slug: string) => PAGES.find((p) => p.slug === slug)
+const TAKEN = new Set(PAGES.map((p) => p.slug))
 
-export const dynamicParams = false
+export const dynamicParams = true
+export const revalidate = 86400
 
 export function generateStaticParams() {
   return PAGES.map((p) => ({ slug: p.slug }))
+}
+
+// The page for an address: one of Findway's own maps, else an indoor map from
+// OpenStreetMap, else nothing. A database that cannot be reached is an error,
+// not a missing page, so a cached page is kept rather than replaced by a 404.
+async function resolve(slug: string): Promise<{ page: Page; world: IndoorEntry | null } | null> {
+  const own = PAGES.find((p) => p.slug === slug)
+  if (own) return { page: own, world: null }
+  if (!worldAvailable()) return null
+  const found = await indoorPage(slug, TAKEN)
+  return found ? { page: { slug, venue: found.venue }, world: found.entry } : null
+}
+
+// openstreetmap.org's page for the hospital: ids are osm-<cc>-<n|w|r><number>.
+function osmLink(id: string): string | null {
+  const m = id.match(/^osm-[a-z]{2}-([nwr])(\d+)$/)
+  return m ? `https://www.openstreetmap.org/${{ n: "node", w: "way", r: "relation" }[m[1] as "n" | "w" | "r"]}/${m[2]}` : null
 }
 
 type Props = { params: Promise<{ slug: string }> }
@@ -46,8 +72,9 @@ type Props = { params: Promise<{ slug: string }> }
 const titleOf = (name: string) => `${name} map: wards, departments and directions`
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = pageFor((await params).slug)
-  if (!page) return {}
+  const found = await resolve((await params).slug)
+  if (!found) return {}
+  const { page, world } = found
   const title = titleOf(page.venue.name)
   const description = hospitalDescription(page.venue)
   return {
@@ -64,12 +91,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: hospitalPath(page.slug),
       images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Findway" }],
     },
+    ...(world && !world.indexed ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
 export default async function HospitalPage({ params }: Props) {
-  const page = pageFor((await params).slug)
-  if (!page) notFound()
+  const found = await resolve((await params).slug)
+  if (!found) notFound()
+  const { page, world } = found
   const v = page.venue
   const address = hospitalAddress(v)
   const groups = placeGroups(v)
@@ -77,7 +106,8 @@ export default async function HospitalPage({ params }: Props) {
   const multiFloor = hasFloors(v)
   const availability = appAvailability()
   const questions = hospitalQuestions(v, availability)
-  const related = sameTrust(page, PAGES)
+  const related = world ? [] : sameTrust(page, PAGES)
+  const osm = world ? osmLink(v.id) : null
   const counts = countsPhrase(placeCounts(v))
   const base = siteUrl()
   const title = titleOf(v.name)
@@ -89,7 +119,7 @@ export default async function HospitalPage({ params }: Props) {
       title={v.name}
       lead={
         `Where to find ${counts || "every mapped place"} at ${v.name}` +
-        `${address.trust ? ` (${address.trust})` : ""}, with step-by-step directions from the entrance. Free ${availability}.`
+        `${address.trust ? ` (${address.trust})` : ""}${world ? `, ${world.city ?? countryName(world.country)}` : ""}, with step-by-step directions from the entrance. Free ${availability}.`
       }
       back={{ href: HOSPITALS_PATH, label: "All hospital maps" }}
     >
@@ -187,10 +217,25 @@ export default async function HospitalPage({ params }: Props) {
       ))}
 
       <h2>About this map</h2>
-      <p>
-        Findway builds its hospital maps from the maps and floor guides hospitals publish. Wards and clinics do move, so on the day follow the
-        hospital&apos;s signs, and ask staff if you are unsure. Spotted something wrong? <Link href="/support">Tell us</Link>.
-      </p>
+      {world ? (
+        <p>
+          This map of {v.name} comes from OpenStreetMap, drawn by volunteers who mapped the inside of the hospital: data ©{" "}
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database Licence.
+          It shows what they have mapped so far, which may not be every ward or clinic. On the day, follow the hospital&apos;s signs and ask
+          staff if you are unsure.{" "}
+          {osm && (
+            <>
+              Know the hospital? <a href={osm}>Add to it on OpenStreetMap</a>, and Findway picks it up at the next monthly update.{" "}
+            </>
+          )}
+          Spotted something wrong? <Link href="/support">Tell us</Link>.
+        </p>
+      ) : (
+        <p>
+          Findway builds its hospital maps from the maps and floor guides hospitals publish. Wards and clinics do move, so on the day follow the
+          hospital&apos;s signs, and ask staff if you are unsure. Spotted something wrong? <Link href="/support">Tell us</Link>.
+        </p>
+      )}
 
       {related.length > 0 && (
         <>

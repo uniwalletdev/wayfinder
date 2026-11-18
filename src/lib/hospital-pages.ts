@@ -81,6 +81,13 @@ const US_STATE_ZIP = /,?\s*\b([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/
 export function hospitalAddress(v: Venue): HospitalAddress {
   const [first, ...rest] = (v.subtitle ?? "").split(" · ").map((s) => s.trim())
   let trust: string | undefined = first || undefined
+  // A hospital from a directory that knows its town (the worldwide data, see
+  // world-quality.ts pageVenue) has its address in fields, not in prose: read
+  // them as they are rather than guessing a postcode format.
+  if (v.city) {
+    const street = v.address?.join(", ") || undefined
+    return { trust, line: [street, v.city, v.postcode].filter(Boolean).join(", "), street, locality: v.city, postcode: v.postcode }
+  }
   let line = rest.join(", ") || undefined
   if (!line && trust && POSTCODE.test(trust)) {
     line = trust
