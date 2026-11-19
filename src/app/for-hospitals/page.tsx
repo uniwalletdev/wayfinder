@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { BadgeCheck, Palette, RefreshCw, BarChart3, Download } from "lucide-react"
+import { BadgeCheck, Palette, RefreshCw, BarChart3, Download, HeartPulse, Clock3, Accessibility, Users } from "lucide-react"
 import InfoPage from "@/components/InfoPage"
 import HospitalSignup from "@/components/hospitals/HospitalSignup"
 import { billingSetup } from "@/lib/billing/account"
@@ -11,12 +11,22 @@ import { PROCUREMENT_PACK } from "@/lib/billing/procurement"
 
 export const metadata: Metadata = {
   title: "For hospitals",
-  description: "Make your hospital Official on Findway: a verified, maintained indoor map with your branding. Sign up, pay monthly or yearly, and go live today.",
+  description:
+    "Intelligent indoor wayfinding for your hospital: turn-by-turn directions to every ward, clinic and department for patients, visitors and staff, on their phones and in ChatGPT and Claude. Make your hospital Official and go live today.",
 }
 
 // Read on each request: whether sign-up is open depends on the deployment's
 // settings, and the pack on what is in public/procurement.
 export const dynamic = "force-dynamic"
+
+// What a hospital gets from patients finding their own way: the reasons to
+// list, before what an Official listing adds.
+const OUTCOMES = [
+  { icon: HeartPulse, title: "A calmer arrival", body: "Patients and visitors walk straight to the right ward, clinic or department instead of wandering corridors, anxious and late." },
+  { icon: Clock3, title: "On time for appointments", body: "Directions from the front door, across floors and buildings, so people reach clinic when they are expected." },
+  { icon: Users, title: "Staff time back", body: "Fewer people stopping nurses, porters and reception to ask the way." },
+  { icon: Accessibility, title: "Accessible by default", body: "Step-free routes by lift unless someone chooses stairs, spoken directions and a vibration at each turn." },
+]
 
 const BENEFITS = [
   { icon: BadgeCheck, title: "An Official badge", body: "Patients and visitors see the map is yours, checked and kept up to date by the hospital." },
@@ -31,10 +41,22 @@ export default function ForHospitalsPage() {
   return (
     <InfoPage
       eyebrow="For hospitals"
-      title="Make your hospital Official on Findway"
-      lead="Findway is free for patients and always will be. Hospitals pay to make their listing Official: verified, branded and kept up to date. Sign up in a few minutes, try it free for 30 days, then pay monthly or yearly. Live today, with no meeting needed."
+      title="Nobody should get lost in your hospital"
+      lead="Findway is intelligent, turn-by-turn indoor wayfinding for hospitals: every ward, clinic and department, on patients' own phones, on the website, and in ChatGPT and Claude. It is free for patients and always will be. Hospitals pay to make their listing Official: verified, branded and kept up to date. Try it free for 30 days, with no meeting needed."
       wide
     >
+      <h2>Why hospitals use Findway</h2>
+      <div className="not-prose grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {OUTCOMES.map((b) => (
+          <div key={b.title} className="rounded-2xl border border-wf-border bg-white px-5 py-4">
+            <b.icon size={20} className="text-wf-teal" aria-hidden="true" />
+            <p className="mt-2 font-display text-[16px] font-semibold text-wf-ink">{b.title}</p>
+            <p className="mt-1 text-[14px] leading-snug text-wf-muted">{b.body}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>What an Official listing adds</h2>
       <div className="not-prose grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {BENEFITS.map((b) => (
           <div key={b.title} className="rounded-2xl border border-wf-border bg-white px-5 py-4">

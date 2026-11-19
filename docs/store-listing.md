@@ -39,9 +39,9 @@ for iPad 13" (2048 × 2732), and `google-play-phone` for Play (1080 × 1920).
 | --- | --- |
 | App Store name (30) | `Findway Map` |
 | Google Play name (30) | `Findway` |
-| App Store subtitle (30) | `Indoor hospital navigation` |
-| Google Play short description (80) | `Find any ward, clinic or department in hospital, floor by floor, step-free.` |
-| App Store promotional text (170) | `Lost in a hospital corridor? Search the ward or clinic you need and follow the line, floor by floor and lift by lift. No sign-in, and maps work without signal.` |
+| App Store subtitle (30) | `Never get lost in a hospital` |
+| Google Play short description (80) | `Never get lost in a hospital again: directions to any ward, clinic, department` |
+| App Store promotional text (170) | `Never get lost in a hospital again. Search the ward, clinic or department you need and follow turn-by-turn directions, floor by floor and lift by lift. Free, no sign-in.` |
 | App Store keywords (100) | `hospital,indoor,wayfinding,ward,clinic,directions,floor plan,map,step-free,accessible,lift,route` |
 | Support URL (both stores) | `https://findway.ai/support` |
 | Marketing URL (App Store, optional) | `https://findway.ai` |
@@ -49,7 +49,9 @@ for iPad 13" (2048 × 2732), and `google-play-phone` for Play (1080 × 1920).
 ### Description (both stores)
 
 ```
-Findway gets you from the front door to the right ward, clinic or department, one clear step at a time.
+NEVER GET LOST IN A HOSPITAL AGAIN.
+
+Findway is intelligent, turn-by-turn indoor navigation to every ward, clinic and department. It gets you from the front door to the right place, one clear step at a time.
 
 Hospitals are hard to navigate: dozens of buildings, floors that don't line up, signs that change halfway down a corridor. Findway puts the whole building in your pocket.
 
@@ -68,8 +70,8 @@ Basement corridors are where signal dies. The maps are inside the app, so search
 SCAN A POSTER, START WALKING
 Scan a Findway QR code on a wall to place yourself on the map instantly, or share a destination with a relative as a link.
 
-MORE THAN 60 HOSPITALS
-Over sixty hospitals across England are mapped so far, and more are added all the time.
+MORE THAN 60 NHS HOSPITALS
+Over sixty NHS hospitals are mapped inside so far, every ward, clinic and department, and more are added all the time. Thousands more hospitals in the UK and around the world are on the map, with directions to the site.
 
 PRIVATE BY DESIGN
 No account, no adverts, no tracking. Your position is worked out on your phone. The only thing that ever leaves it is an anonymous outline of the corridors you walk while being guided, trimmed so your destination is never recorded, and deleted after 30 days. You can delete it yourself at any time.
