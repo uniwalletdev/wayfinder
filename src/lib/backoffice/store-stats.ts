@@ -62,6 +62,15 @@ async function save(store: "app_store" | "google_play", granularity: "day" | "mo
 
 // ---- App Store ---------------------------------------------------------------
 
+class AppleError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
 async function appleReport(token: string, frequency: "DAILY" | "MONTHLY", reportDate: string): Promise<string | null> {
   const params = new URLSearchParams({
     "filter[frequency]": frequency,
@@ -78,7 +87,17 @@ async function appleReport(token: string, frequency: "DAILY" | "MONTHLY", report
   })
   // Apple answers 404 for a day with no downloads, and for a report not ready yet.
   if (res.status === 404) return null
-  if (!res.ok) throw new Error(`Apple ${res.status}: ${(await res.text().catch(() => "")).slice(0, 160)}`)
+  if (!res.ok) {
+    const body = await res.text().catch(() => "")
+    let detail = body.slice(0, 160)
+    try {
+      const e = (JSON.parse(body) as { errors?: { title?: string; detail?: string }[] }).errors?.[0]
+      if (e) detail = [e.title, e.detail].filter(Boolean).join(": ")
+    } catch {
+      /* not JSON */
+    }
+    throw new AppleError(res.status, `Apple ${res.status} for ${frequency.toLowerCase()} ${reportDate}: ${detail}`)
+  }
   return gunzipSync(Buffer.from(await res.arrayBuffer())).toString("utf8")
 }
 
@@ -90,6 +109,7 @@ async function syncApple(today: string): Promise<string> {
   const fromDay = new Date(Date.UTC(thisMonth.getUTCFullYear(), thisMonth.getUTCMonth() - 1, 1))
   let requests = 0
   let added = 0
+  const problems: string[] = []
 
   // Once: days read as empty under the old two-day rule may have been read
   // before Apple's report was ready. Forget those so they are read again.
@@ -112,7 +132,22 @@ async function syncApple(today: string): Promise<string> {
     const recent = (Date.parse(today) - Date.parse(day)) / 86_400_000 <= RECHECK_DAYS
     if (!recent && (await fetched(source))) continue
     requests++
-    const tsv = await appleReport(token, "DAILY", day)
+    let tsv: string | null
+    try {
+      tsv = await appleReport(token, "DAILY", day)
+    } catch (err) {
+      // Apple's days run on Pacific time: yesterday here can still be today
+      // there, and Apple refuses a day it has not finished (400). A bad day
+      // is noted and the rest are still read.
+      if (err instanceof AppleError && err.status === 400) {
+        if ((Date.parse(today) - Date.parse(day)) / 86_400_000 > 2) {
+          problems.push(err.message)
+          await mark(source, true, err.message)
+        }
+        continue
+      }
+      throw err
+    }
     const old = (Date.parse(today) - Date.parse(day)) / 86_400_000 >= 2
     if (tsv === null && !old) continue
     const rows = tsv ? parseAppleSales(tsv, APP_STORE_ID) : []
@@ -128,13 +163,24 @@ async function syncApple(today: string): Promise<string> {
     const source = `apple:month:${month}`
     if (await fetched(source)) continue
     requests++
-    const tsv = await appleReport(token, "MONTHLY", month)
+    let tsv: string | null
+    try {
+      tsv = await appleReport(token, "MONTHLY", month)
+    } catch (err) {
+      // A month before the app was on sale, or not yet available: noted, the rest still read.
+      if (err instanceof AppleError && err.status === 400) {
+        problems.push(err.message)
+        await mark(source, true, err.message)
+        continue
+      }
+      throw err
+    }
     const rows = tsv ? parseAppleSales(tsv, APP_STORE_ID, true) : []
     await save("app_store", "month", rows, { from: `${month}-01`, to: `${month}-01` })
     await mark(source, true)
     added += rows.length
   }
-  return `${requests} reports read, ${added} rows`
+  return `${requests} reports read, ${added} rows${problems.length ? ` · ${problems.length} refused, e.g. ${problems[0]}` : ""}`
 }
 
 // ---- Google Play -------------------------------------------------------------
