@@ -74,7 +74,7 @@ MORE THAN 60 NHS HOSPITALS
 Over sixty NHS hospitals are mapped inside so far, every ward, clinic and department, and more are added all the time. Thousands more hospitals in the UK and around the world are on the map, with directions to the site.
 
 PRIVATE BY DESIGN
-No account, no adverts, no tracking. Your position is worked out on your phone. The only thing that ever leaves it is an anonymous outline of the corridors you walk while being guided, trimmed so your destination is never recorded, and deleted after 30 days. You can delete it yourself at any time.
+No account, no adverts, no tracking. Your position is worked out on your phone. While you are guided, an anonymous outline of the corridors you walk helps improve the map: it is trimmed so your destination is never recorded, deleted after 30 days, and you can delete it yourself at any time. Findway also counts how the app is used, such as routes started and arrivals, with nothing that identifies you or your phone.
 ```
 
 ## Categories, rating, price
@@ -103,8 +103,12 @@ What leaves the phone, from the code:
 | Places a user maps and publishes | When they publish a place | Until deleted | A one-way hash of the random identifier, so staff can block an abusive publisher |
 | A report about a published place | When they report one | 180 days after it is dealt with, a year at most | Nothing, unless they add an email for a reply |
 | A support message | When they send one from the support page | 180 days after it is dealt with, a year at most | Nothing, unless they add an email for a reply |
+| A Feedback rating (a face) and optional note | When they tap Feedback | A year at most | Nothing, unless they add an email for a reply |
+| Usage counts: first open of the day, week or month; hospitals opened, routes planned, started and finished, QR scans, shares | On opening the app and at those moments (src/lib/usage.ts) | 400 days, as daily totals | Nothing: yes/no flags and counts, with the country the request came from; no identifier |
+| Visits from an AI assistant | Opening a Findway link from ChatGPT, Claude and others | 400 days, as daily totals | The assistant's name only |
 
-No analytics, crash-reporting or advertising SDKs are in the app. Deletion:
+No analytics, crash-reporting or advertising SDKs are in the app: the usage
+counts are Findway's own, with no identifier. Deletion:
 *Help* (the ? button) → *Privacy* → **Delete my walks from the server**, which
 deletes the device's traces and forgets its identifier. A published place is
 deleted from the places list (the bin beside it).
@@ -123,7 +127,8 @@ deleted from the places list (the bin beside it).
 | User Content → Customer Support | Yes | Support messages, with the email if given. |
 | Search History | No | Stored with no identifier. |
 | Photos or Videos | No | Survey Mode frames go to an AI provider; declared so the label is never short of the truth. |
-| Other User Content | No | Published places and reports. |
+| Other User Content | No | Published places, reports and Feedback notes. |
+| Usage Data → Product Interaction | No | The usage counts and Feedback ratings: yes/no flags and totals with no identifier. Purpose: **Analytics** (not App Functionality). |
 
 Answering *linked* is the safe reading of Apple's definition: over-declaring
 costs a slightly longer label, under-declaring can get the app pulled.
@@ -149,6 +154,7 @@ next allows an edit (not while a version is waiting for review).
 | Personal info → Email address | Yes | No | Optional (to get a reply to a report or support message) | App functionality |
 | App activity → In-app search history | Yes | No | Optional | App functionality, Analytics |
 | App activity → Other user-generated content | Yes | No | Optional | App functionality |
+| App activity → App interactions | Yes | No | Required (counted whenever the app is used) | Analytics |
 | Photos and videos → Photos | Yes | Yes | Optional | App functionality |
 | Device or other IDs | Yes | No | Optional | App functionality |
 
