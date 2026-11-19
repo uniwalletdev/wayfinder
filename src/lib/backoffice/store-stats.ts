@@ -24,6 +24,7 @@ export const PLAY_DEVELOPER_ID = process.env.PLAY_DEVELOPER_ID?.trim() || "66812
 
 const SYNC_EVERY_MS = 6 * 60 * 60_000
 const MAX_APPLE_REQUESTS = 30
+const RECHECK_DAYS = 7
 const TIMEOUT_MS = 15_000
 
 export interface SyncStatus {
@@ -90,13 +91,26 @@ async function syncApple(today: string): Promise<string> {
   let requests = 0
   let added = 0
 
-  // Daily: from the first of last month to the day before yesterday (a
-  // report is ready the morning after; a missing one is retried until it is
-  // two days old).
+  // Once: days read as empty under the old two-day rule may have been read
+  // before Apple's report was ready. Forget those so they are read again.
+  if (!(await fetched("apple:recheck:1"))) {
+    await query(
+      `delete from public.store_stats_fetched f
+        where f.source like 'apple:day:%'
+          and not exists (select 1 from public.store_stats s where s.store = 'app_store' and s.granularity = 'day' and s.period = substr(f.source, 11)::date)`,
+    )
+    await mark("apple:recheck:1", true)
+  }
+
+  // Daily: from the first of last month to yesterday. A report is usually
+  // ready the morning after, but Apple is sometimes days late and revises
+  // recent days: so the last week is read again on every sync, and only an
+  // older day, once read, is left alone.
   for (let d = new Date(fromDay); dayOf(d) < today && requests < MAX_APPLE_REQUESTS; d.setUTCDate(d.getUTCDate() + 1)) {
     const day = dayOf(d)
     const source = `apple:day:${day}`
-    if (await fetched(source)) continue
+    const recent = (Date.parse(today) - Date.parse(day)) / 86_400_000 <= RECHECK_DAYS
+    if (!recent && (await fetched(source))) continue
     requests++
     const tsv = await appleReport(token, "DAILY", day)
     const old = (Date.parse(today) - Date.parse(day)) / 86_400_000 >= 2
