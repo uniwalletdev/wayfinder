@@ -261,3 +261,9 @@ On the app side:
 - **Android:** the `autoVerify` intent filter in `AndroidManifest.xml`. Android checks `assetlinks.json` when the app is installed or updated.
 
 Both take effect with the next store release. Apple and Google cache the files, so a change can take a day to be noticed.
+
+## The update prompt
+
+Most phones update apps by themselves. For the ones that don't, the apps ask `/api/app-version` on opening which version the App Store or Google Play has live (read from the stores, `src/lib/backoffice/stores.ts`; iOS needs no key, Android needs `PLAY_SERVICE_ACCOUNT_JSON`). When the store's version is newer than the installed one, a small card says "A new version of Findway" with **Update** (opens the store app) and a close button (`src/components/UpdatePrompt.tsx`). Closed, it stays away until a newer version still; it also leaves by itself after 20 seconds, so it never sits over the map during a walk. The comparison is with the store's live version, never the code's, so nobody is asked to update to a version still in review. Rules and tests: `src/lib/app-update.ts`, `scripts/lib-test/app-update.test.mjs`.
+
+**Required updates, for emergencies only:** set `APP_MIN_VERSION` (for example `1.0.5`) on the Vercel deployment when older apps stop working properly, for instance after an API they rely on changes. Apps below it then show "Please update Findway" and cannot be used until updated. Remove it again once it is no longer needed.
