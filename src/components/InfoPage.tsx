@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Navigation, ArrowLeft } from "lucide-react"
 import type { ReactNode } from "react"
 import { IS_APP_SHELL } from "@/lib/app-shell"
+import { COMPANY, COMPANY_LINE } from "@/lib/company"
 
 // Shared frame for the reading pages (accessibility statement, privacy
 // summary, coverage): the brand row, a title block, and a measure of prose
@@ -61,7 +62,9 @@ export default function InfoPage({
       </article>
 
       <footer className="flex flex-col items-center justify-between gap-4 border-t border-wf-border-faint px-6 py-7 text-[13.5px] text-wf-muted sm:flex-row sm:px-10 lg:px-16 xl:px-24">
-        <span>© 2026 Findway</span>
+        <span title={COMPANY_LINE}>
+          © 2026 {COMPANY.legalName} · Company no. {COMPANY.number}
+        </span>
         <div className="flex items-center gap-6">
           {/* The hospitals' pages are on the website only. */}
           {!IS_APP_SHELL && <Link href="/for-hospitals" className="hover:text-wf-primary">For hospitals</Link>}

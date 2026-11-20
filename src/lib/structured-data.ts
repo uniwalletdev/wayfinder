@@ -11,6 +11,7 @@ import {
   type Question,
 } from "./hospital-pages"
 import { APP_STORE_URL, PLAY_STORE_URL } from "./store-links"
+import { COMPANY } from "./company"
 
 // Structured data (schema.org JSON-LD) for search engines and AI assistants:
 // what Findway is, and for each hospital page, the hospital, where it is and
@@ -35,6 +36,16 @@ export function organizationNode(base: URL): Json {
     name: "Findway",
     url: at(base, "/"),
     logo: at(base, "/icon-512.png"),
+    // The business behind the brand, for search engines and app directories
+    // (OpenAI's plugin review checks the brand belongs to the verified owner).
+    parentOrganization: {
+      "@type": "Organization",
+      legalName: COMPANY.legalName,
+      name: COMPANY.legalName,
+      identifier: { "@type": "PropertyValue", propertyID: "Companies House", value: COMPANY.number },
+      address: { "@type": "PostalAddress", streetAddress: "128 City Road", addressLocality: "London", postalCode: "EC1V 2NX", addressCountry: "GB" },
+      sameAs: [COMPANY.companiesHouseUrl],
+    },
   }
 }
 
