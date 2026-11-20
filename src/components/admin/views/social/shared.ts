@@ -46,6 +46,7 @@ export const FORMAT_LABELS: Record<string, string> = {
   "ai-video": "ChatGPT video",
   "map-next": "Map next?",
   "sunday-verse": "Sunday verse",
+  promo: "Promo image",
   "news-video": "News video",
 }
 

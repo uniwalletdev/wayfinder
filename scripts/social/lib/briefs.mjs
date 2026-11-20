@@ -28,6 +28,7 @@ const FORMAT_PLATFORMS = {
   "ai-video": ["tiktok", "instagram", "youtube", "facebook"],
   "map-next": ["instagram", "facebook", "linkedin"],
   "news-video": ["tiktok", "instagram", "youtube", "facebook"],
+  promo: ["instagram", "facebook", "linkedin"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
@@ -687,6 +688,31 @@ export function newsVideoBrief(page, ctx, { headline, sub = "", chip = "Today", 
       ],
       body: `Findway shows where the ward or clinic is inside the hospital, and walks you there from the entrance. Free ${appAvailability()}, no sign-in needed. ${ON_THE_DAY}`,
       hashtags: ["hospital", "wayfinding", "appointment", "findway"],
+    }),
+    ctx,
+  )
+}
+
+// A finished image someone made (quick.mjs --format image): Findway's own
+// promotional artwork, posted with a caption in the same words as the other
+// posts. The checks read the caption; the words on the image are the maker's
+// to keep within the same rules.
+export function promoBrief(ctx, { headline = "Find your way to any ward, clinic or department.", image }) {
+  return finish(
+    base("promo", null, {
+      path: "/",
+      variant: ctx.variant,
+      hook: headline,
+      image,
+      slides: [{ kind: "cover", title: headline }],
+      facts: [
+        fact(`Findway is free ${appAvailability()}`, { page: "/" }),
+        fact("Step-free routes and spoken directions", { feature: "route options and voice guidance in the app" }),
+      ],
+      body:
+        `Findway gives turn-by-turn directions inside the hospital, from the entrance to the ward, clinic or department: step-free routes, spoken directions, free for patients ${appAvailability()}. ` +
+        `Search "Findway Map" in the App Store or Google Play. ${ON_THE_DAY}`,
+      hashtags: ["hospital", "wayfinding", "accessibility", "findway"],
     }),
     ctx,
   )

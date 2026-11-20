@@ -13,15 +13,18 @@ on:
   workflow_dispatch:
     inputs:
       format:
-        description: "carousel (the day's AI talk), video (your headline), daily (the story picked for you) or verse (the Sunday verse for that week; waits for review)"
+        description: "carousel (AI talk), video (your headline), daily (story picked for you), verse (Sunday verse) or image (a finished picture: set image below)"
         type: choice
-        options: [carousel, video, daily, verse]
+        options: [carousel, video, daily, verse, image]
         default: carousel
       headline:
         description: "Video: the day's topic in a few words, e.g. Email down?"
         default: ""
       sub:
         description: "Video: a line under the headline (optional)"
+        default: ""
+      image:
+        description: "Image: the picture's path in the repository, e.g. scripts/social/assets/2026-11-20-never-lost.png"
         default: ""
       picture:
         description: "Video: inbox (a plain inbox that will not load) or none (the route)"
@@ -70,9 +73,10 @@ jobs:
           HEADLINE: ${{ inputs.headline }}
           SUB: ${{ inputs.sub }}
           PICTURE: ${{ inputs.picture }}
+          IMAGE: ${{ inputs.image }}
         run: |
           set -o pipefail
-          node scripts/social/quick.mjs --format "$FORMAT" ${DATE:+--date "$DATE"} --time "$TIME" --headline "$HEADLINE" --sub "$SUB" --picture "$PICTURE" --site "$SITE_URL" --app "$SITE_URL" | tee quick.log
+          node scripts/social/quick.mjs --format "$FORMAT" ${DATE:+--date "$DATE"} --time "$TIME" --headline "$HEADLINE" --sub "$SUB" --picture "$PICTURE" ${IMAGE:+--image "$IMAGE"} --site "$SITE_URL" --app "$SITE_URL" | tee quick.log
       - name: Put it in the back office
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

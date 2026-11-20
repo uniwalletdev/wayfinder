@@ -18,7 +18,7 @@
 // blocking check stays blocked), to the platforms connected in Settings, when
 // the posting mode there is auto or autopilot, or on Post now.
 import { register, createRequire } from "node:module"
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 
@@ -33,6 +33,7 @@ const { values: args } = parseArgs({
     sub: { type: "string", default: "" },
     chip: { type: "string", default: "Today" },
     picture: { type: "string", default: "none" },
+    image: { type: "string", default: "" },
     site: { type: "string" },
     app: { type: "string" },
     out: { type: "string", default: "content/social/quick" },
@@ -44,7 +45,8 @@ const fail = (m) => {
   process.exit(1)
 }
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(args.time)) fail("--date YYYY-MM-DD and --time HH:MM (London time)")
-if (!["carousel", "video", "daily", "verse"].includes(args.format)) fail("--format carousel, video, daily or verse")
+if (!["carousel", "video", "daily", "verse", "image"].includes(args.format)) fail("--format carousel, video, daily, verse or image")
+if (args.format === "image" && !args.image) fail("An image post needs --image, a PNG or JPEG in the repository (e.g. scripts/social/assets/…)")
 if (args.format === "video" && !args.headline.trim()) fail("A video needs --headline, the day's topic in a few words (e.g. \"Email down?\")")
 if (!["none", "inbox"].includes(args.picture)) fail("--picture none or inbox")
 // No advert on Sunday: the daily story rests, and a quick post for a Sunday
@@ -62,7 +64,7 @@ const appUrl = args.app ?? process.env.APP_URL ?? siteUrl
 const { SEED_VENUES } = await import("../../src/lib/venues/index.ts")
 const B = await import("./lib/briefs.mjs")
 const pages = B.hospitalsForSocial(SEED_VENUES)
-const variant = `${{ video: "news", daily: "daily", carousel: "ai-talk" }[args.format]}-${date}`
+const variant = `${{ video: "news", daily: "daily", carousel: "ai-talk", image: "image" }[args.format]}-${date}`
 let brief = null
 let page = null
 let story = null
@@ -105,6 +107,9 @@ if (args.format === "video" || args.format === "daily") {
       },
     )
   }
+} else if (args.format === "image") {
+  if (!existsSync(args.image)) fail(`No image at ${args.image}`)
+  brief = B.promoBrief({ week, siteUrl, variant }, { headline: args.headline.trim() || undefined, image: args.image })
 } else if (args.format === "carousel") {
   page = pages.find((p) => p.tier === "verified")
   brief = B.aiTalkBrief(page, { week, siteUrl, variant })
@@ -123,7 +128,13 @@ mkdirSync(dir, { recursive: true })
 const { chromium } = createRequire(import.meta.url)("playwright")
 const browser = await chromium.launch()
 try {
-  if (brief.format === "sunday-verse") {
+  if (brief.format === "promo") {
+    // As given, and as a JPEG for Instagram (high quality, within its 8 MB).
+    const { execFileSync } = await import("node:child_process")
+    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", resolve(brief.image), join(dir, "slide-1.png")])
+    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", resolve(brief.image), "-q:v", "2", join(dir, "slide-1.jpg")])
+    brief.media = { slides: [join(dir, "slide-1.png")] }
+  } else if (brief.format === "sunday-verse") {
     const { renderVerse } = await import("./lib/verses.mjs")
     brief.media = { slides: (await renderVerse(browser, brief, dir)).map((f) => join(dir, f)) }
   } else if (brief.format === "news-video") {
