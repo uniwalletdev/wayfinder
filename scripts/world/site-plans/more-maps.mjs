@@ -1,5 +1,6 @@
 // More maps for hospitals that have none: take the documents the full-site
-// crawl found as well, accept medium-confidence floor plans and site maps, and
+// crawl found as well, accept medium-confidence floor plans and site maps and
+// maps published as pictures (read with OCR: scripts/maps/extract-image.mjs), and
 // run the rest of the pipeline. Nothing is published: afterwards, review and
 // publish with scripts/world/publish-site-plans.mjs, which only adds a map
 // where the app has none.
@@ -17,7 +18,7 @@ if (i === -1) {
 const countries = process.argv[i + 1]
 const steps = [
   ["merge-discovered.mjs", ["--countries", countries]],
-  ["approve.mjs", ["--countries", countries, "--include-medium"]],
+  ["approve.mjs", ["--countries", countries, "--include-medium", "--images"]],
   ["fetch.mjs", ["--countries", countries]],
   ["draft.mjs", ["--countries", countries]],
   ["rasterize.mjs", []],

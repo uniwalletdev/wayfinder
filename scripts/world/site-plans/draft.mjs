@@ -12,7 +12,7 @@
 //
 // Run: node scripts/world/site-plans/draft.mjs --countries US,CA
 import { existsSync } from "fs"
-import { extractLabels } from "../../maps/extract.mjs"
+import { extractAnyLabels, isImageFile, closeOcr } from "../../maps/extract-image.mjs"
 import { nameTokens, documentContainment, DOCUMENT_STOPWORDS } from "../../nhs/lib/match.mjs"
 import { floorFromSlug, stemWithoutFloor } from "../../nhs/lib/floors.mjs"
 import { dataPath, repoPath, readJson, writeJson, log } from "../../nhs/lib/paths.mjs"
@@ -23,6 +23,9 @@ const COUNTRIES = countriesFromArgs()
 
 const MIN_WAYPOINTS = 8
 const MAX_ASPECT = 2.0
+// A picture smaller than this on its long side cannot show room names legibly:
+// it is a thumbnail, an icon or a banner, not the map.
+const MIN_IMAGE_SIDE = 900
 // No OSM building-footprint fetch for these hospitals (that's fetch-campus.mjs's
 // job, keyed differently) — every sheet uses the same default-estimate scale
 // the NHS pipeline falls back to when it has no footprint either, labelled
@@ -136,13 +139,20 @@ for (const countryCode of COUNTRIES) {
       }
     }
 
+    const image = isImageFile(file)
     let labels, W, H
     try {
-      ({ labels, W, H } = await extractLabels(file, 1))
+      ({ labels, W, H } = await extractAnyLabels(file, 1))
     } catch (err) {
-      reject("unreadable-pdf", err.message)
+      if (/OCR, which is not installed/.test(err.message)) {
+        console.error(`[${STAGE}] ${err.message}`)
+        reject("ocr-not-installed", "picture map skipped")
+        continue
+      }
+      reject(image ? "unreadable-image" : "unreadable-pdf", err.message)
       continue
     }
+    if (image && Math.max(W, H) < MIN_IMAGE_SIDE) { reject("image-too-small", `${W}x${H}`); continue }
 
     const aspect = H / W
     if (aspect > MAX_ASPECT) { reject("not-a-site-plan", `aspect ${aspect.toFixed(2)} — too tall`); continue }
@@ -164,12 +174,12 @@ for (const countryCode of COUNTRIES) {
       plan: [0, 0, 1, 1],
       quick: pickQuick(labels),
       notes:
-        `Site map published by the hospital. Placement is derived automatically ` +
+        `${image ? "Map picture" : "Site map"} published by the hospital${image ? " (room names read from the picture)" : ""}. Placement is derived automatically ` +
         `(centre from OpenStreetMap, scale estimated — no building footprint on file for this hospital yet) ` +
         `and has not been checked by eye.`,
-      auto: { hospitalCode: hospital.code, labels: labels.length, aspect: Number(aspect.toFixed(2)), sourceUrl: source.url, draftedAt: new Date().toISOString() },
+      auto: { hospitalCode: hospital.code, format: image ? "image" : "pdf", labels: labels.length, aspect: Number(aspect.toFixed(2)), sourceUrl: source.url, draftedAt: new Date().toISOString() },
     })
-    log(STAGE, `  draft ${slug} -> ${hospital.name} (${countryCode}, ${labels.length} labels)`)
+    log(STAGE, `  draft ${slug} -> ${hospital.name} (${countryCode}, ${labels.length} labels${image ? ", from a picture" : ""})`)
   }
 }
 
@@ -225,6 +235,7 @@ for (const g of grouped) absorbed.delete(g.slug)
 for (const slug of absorbed) bySlug.delete(slug)
 for (const g of grouped) bySlug.set(g.slug, g)
 sheetsDoc.sheets = [...bySlug.values()]
+await closeOcr()
 writeJson(sheetsPath, sheetsDoc)
 writeJson(dataPath("world", "plan-rejected.json"), rejectedDoc)
 

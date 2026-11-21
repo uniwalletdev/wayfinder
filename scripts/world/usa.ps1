@@ -1,0 +1,46 @@
+# USA only: every map a US hospital publishes on its own website, as a PDF or
+# as a picture (JPEG, PNG, GIF, WebP), for every US hospital that records a
+# website. Unattended and resumable: start it again and it carries on.
+#   0. installs the OCR reader for picture maps on this computer (once)
+#   1. the US hospital list (kept for a week)
+#   2. searches every hospital website for map documents and map pictures
+#   3. has another go at the sites that failed
+#   4. downloads, reads and builds the maps (PDFs and pictures)
+#   5. writes maps-review.csv: which maps can be added to the app
+# Nothing is published and the live app is not changed. Log: usa-log.txt.
+$ErrorActionPreference = "Continue"
+Set-Location (Join-Path $PSScriptRoot "..\..")
+$log = "usa-log.txt"
+function Log($m) { $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"; Write-Host $line; Add-Content $log $line }
+
+Add-Type -Namespace Win -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
+[Win.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null   # stay awake until this script ends
+
+function Stage($name, $attempts, $scriptArgs) {
+  for ($i = 1; $i -le $attempts; $i++) {
+    Log "[$name] attempt $i of $attempts"
+    & node @scriptArgs 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
+    if ($LASTEXITCODE -eq 0) { Log "[$name] finished"; return $true }
+    Log "[$name] stopped (exit $LASTEXITCODE)"
+    if ($i -lt $attempts) { Start-Sleep -Seconds 120 }
+  }
+  Log "[$name] gave up; carrying on"
+  return $false
+}
+
+Log "=== start: USA, hospital maps as PDFs and pictures ==="
+& node -e "require.resolve('tesseract.js');require.resolve('@tesseract.js-data/eng/package.json')" 2>$null
+if ($LASTEXITCODE -ne 0) {
+  Log "[0] installing the OCR reader for picture maps"
+  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
+}
+Stage "1 US hospital list"            3  @("scripts/world/fetch-hospitals.mjs", "--countries", "US", "--reuse-days", "7") | Out-Null
+Stage "2 search hospital websites"    40 @("scripts/world/discover-plans.mjs", "--countries", "US") | Out-Null
+Stage "3 retry the sites that failed" 10 @("scripts/world/discover-plans.mjs", "--countries", "US", "--retry-failed") | Out-Null
+Stage "4 build maps (PDFs and pictures)" 3 @("scripts/world/site-plans/more-maps.mjs", "--countries", "US") | Out-Null
+Stage "5 review list"                 2  @("scripts/world/publish-site-plans.mjs", "--review-csv", "maps-review.csv") | Out-Null
+& node scripts/world/export-plan-candidates-csv.mjs 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
+
+$venues = @(Get-ChildItem "public/world/venues" -Filter "osm-us-*.json" -ErrorAction SilentlyContinue).Count
+Log "=== all done. US maps built: $venues. Review list: maps-review.csv. Log: usa-log.txt ==="
+[Win.Power]::SetThreadExecutionState([uint32]2147483648) | Out-Null

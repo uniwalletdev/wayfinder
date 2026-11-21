@@ -17,9 +17,30 @@ const COUNTRIES = countriesFromArgs()
 // what this adds is for hospitals that have nothing, and is reviewed before
 // publishing (scripts/world/publish-site-plans.mjs --review-csv).
 const INCLUDE_MEDIUM = process.argv.includes("--include-medium")
+// --images: also take maps published as pictures (JPEG, PNG, GIF, WebP). Their
+// words are read with OCR (scripts/maps/extract-image.mjs), so they need it
+// installed on this computer.
+const INCLUDE_IMAGES = process.argv.includes("--images")
 
 const APPROVED_KINDS = new Set(["floor-plan", "site-map"])
-const USABLE_FORMATS = new Set(["pdf"])
+const USABLE_FORMATS = new Set(INCLUDE_IMAGES ? ["pdf", "image"] : ["pdf"])
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
+
+// The file name to save a download under: a picture keeps its own extension
+// (draft and build tell PDFs and pictures apart by it).
+function extensionFor(candidate) {
+  if ((candidate.format ?? "pdf") !== "image") return "pdf"
+  const names = [fileNameOf(candidate.url)]
+  try {
+    const u = new URL(candidate.url)
+    for (const k of ["doc", "file", "filename", "download"]) if (u.searchParams.get(k)) names.push(u.searchParams.get(k))
+  } catch {}
+  for (const n of names.reverse()) {
+    const m = IMAGE_EXT.exec(n.trim())
+    if (m) return m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif")
+  }
+  return "jpg"
+}
 
 function fileNameOf(url) {
   try {
@@ -33,7 +54,7 @@ function slugify(s) {
   return s
     .toLowerCase()
     .replace(/['’]/g, "")
-    .replace(/\.pdf$/i, "")
+    .replace(/\.(pdf|png|jpe?g|gif|webp|bmp|tiff?)$/i, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 }
@@ -146,7 +167,8 @@ function approveCountry(countryCode, mappedVenues) {
 
     approved.push({
       slug,
-      file: `map/world/auto/${countryCode.toLowerCase()}/${slug}.pdf`,
+      file: `map/world/auto/${countryCode.toLowerCase()}/${slug}.${extensionFor(candidate)}`,
+      format: candidate.format ?? "pdf",
       url: candidate.url,
       sha256: null,
       hospitalCode: candidate.hospitalCode,

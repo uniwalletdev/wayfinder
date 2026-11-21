@@ -4,7 +4,7 @@
 //
 // Run: node scripts/nhs/test/crawl-site.test.mjs
 import { createServer } from "http"
-import { crawlSite } from "../lib/crawl-site.mjs"
+import { crawlSite, extractImages, extractLinks } from "../lib/crawl-site.mjs"
 import { group, check, report } from "./harness.mjs"
 
 const PAUSE = 10
@@ -157,6 +157,37 @@ try {
   check("a page the sitemap lists is visited", urls.includes(`${mapped.origin}/media/site-map.pdf`), JSON.stringify(urls))
 } finally {
   await close(mapped.server)
+}
+
+// Maps published as pictures: shown on the page as <img>, or linked from a
+// thumbnail whose only words are its alt text.
+group("map pictures")
+{
+  const page = `<a href="/files/full.jpg"><img src="/t.jpg" alt="Main campus map"></a>
+    <img src="/up/campus-map-300x200.jpg" srcset="/up/campus-map-300x200.jpg 300w, /up/campus-map-1600x1000.jpg 1600w" alt="Hospital campus map">
+    <img data-src="/img/Floor-Map-2nd.png" alt=""><img src="data:image/gif;base64,R0lGOD"><img src="/logo.png" alt="Logo">`
+  const images = extractImages(page, "https://h.org/maps/").map((i) => i.url)
+  check("the largest picture in a srcset is taken", images.includes("https://h.org/up/campus-map-1600x1000.jpg"), JSON.stringify(images))
+  check("a lazy-loaded picture is taken from data-src", images.includes("https://h.org/img/Floor-Map-2nd.png"), JSON.stringify(images))
+  check("an inline data: picture is skipped", !images.some((u) => u.startsWith("data:")), JSON.stringify(images))
+  const links = extractLinks(page, "https://h.org/maps/")
+  check("a link holding only a picture is read by its alt text", links[0]?.text === "Main campus map", JSON.stringify(links))
+
+  const site = await listen((req, res) => {
+    const path = new URL(req.url, "http://x").pathname
+    if (path === "/robots.txt" || path.endsWith(".xml")) return notFound(res)
+    if (path === "/") return html(res, `<html><body><a href="/visitors/maps-directions">Maps & directions</a></body></html>`)
+    if (path === "/visitors/maps-directions") return html(res, `<html><body><img src="/uploads/main-campus-map.png" alt="Campus map"><img src="/uploads/logo.png" alt="logo"></body></html>`)
+    notFound(res)
+  })
+  try {
+    const result = await crawlSite(site.origin, { minPauseMs: PAUSE })
+    const found = result.documents.map((d) => `${d.url} ${d.format}`)
+    check("a map shown on a page as a picture is found", found.includes(`${site.origin}/uploads/main-campus-map.png image`), JSON.stringify(found))
+    check("a logo is not", !found.some((f) => f.includes("logo")), JSON.stringify(found))
+  } finally {
+    await close(site.server)
+  }
 }
 
 report()

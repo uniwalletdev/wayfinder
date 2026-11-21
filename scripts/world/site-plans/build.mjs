@@ -18,7 +18,7 @@
 // same-hospital fallback.
 //
 // Run: node scripts/world/site-plans/build.mjs
-import { extractLabels } from "../../maps/extract.mjs"
+import { extractAnyLabels, closeOcr } from "../../maps/extract-image.mjs"
 import { normaliseFloors } from "../../maps/sheets.mjs"
 import { writeFileSync, readFileSync, mkdirSync, rmSync } from "fs"
 import { dataPath, readJson, log } from "../../nhs/lib/paths.mjs"
@@ -39,7 +39,7 @@ const r6 = (n) => Number(n.toFixed(6))
 const slugify = (s) => s.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "wp"
 
 async function placeFloor(v, floor, usedIds) {
-  const { labels, W, H } = await extractLabels(floor.file, floor.page)
+  const { labels, W, H } = await extractAnyLabels(floor.file, floor.page)
   const [px0, py0, px1, py1] = floor.plan
   const inPlan = labels.filter((l) => l.nx >= px0 && l.nx <= px1 && l.ny >= py0 && l.ny <= py1)
 
@@ -112,6 +112,8 @@ for (const v of sheetsDoc.sheets) {
     console.error(`[${STAGE}] ${v.slug}: build failed — ${err.message}`)
   }
 }
+
+await closeOcr()
 
 // One venue slot per hospital: keep only the richest sheet for each.
 for (const b of built) b.__venueId = venueIdFor(b.__countryCode, b.__hospitalCode)

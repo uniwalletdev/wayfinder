@@ -1,0 +1,219 @@
+// Map labels from an IMAGE map (JPEG, PNG, GIF, WebP), and the image wrapped
+// as the SVG the app shows.
+//
+// Plenty of hospitals publish their map as a picture rather than a PDF. A PDF
+// carries its words as text, which extract.mjs reads to place each ward and
+// clinic; a picture has none, so here the words are read off the pixels with
+// OCR (tesseract.js, running locally, no network) and turned into the same
+// labels: { text, nx, ny, type } with positions normalised to the image.
+//
+// OCR is noisier than a text layer, so a word only counts when tesseract is
+// confident in it, a label must read like words (mostly letters, one word of
+// three or more), and the usual label rules (lib/labels.mjs) drop streets, keys
+// and titles exactly as they do for PDFs.
+//
+// tesseract.js is not a project dependency (it is only needed on the computer
+// that builds maps). When it is missing, this says how to install it.
+//
+// Results are cached next to the image (<file>.labels.json), so drafting and
+// building read each image once.
+import { readFileSync, writeFileSync, existsSync } from "fs"
+import { dirname, join } from "path"
+import { createRequire } from "module"
+import { cleanLabel } from "./lib/labels.mjs"
+
+export const IMAGE_FILE = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
+export const isImageFile = (file) => IMAGE_FILE.test(String(file ?? ""))
+
+export const OCR_INSTALL = "npm install --no-save tesseract.js@6.0.1 @tesseract.js-data/eng@1.0.0"
+const CACHE_VERSION = 2
+// A word tesseract is less sure of than this is usually a smudge read as text.
+const MIN_WORD_CONFIDENCE = 65
+// OCR reads small print badly; scale small images up, huge ones down.
+const OCR_MIN_SIDE = 2000
+const OCR_MAX_SIDE = 4200
+// Grey levels (0-255, after stretching the contrast) darker than this are ink.
+const BLACK_BELOW = 160
+// What the app is sent: big enough to read room names when zoomed, small
+// enough for a phone.
+const SHOW_MAX_SIDE = 2400
+
+async function sharpOf() {
+  try {
+    return (await import("sharp")).default
+  } catch {
+    throw new Error("sharp is not installed: run npm install")
+  }
+}
+
+export async function imageSize(file) {
+  const sharp = await sharpOf()
+  const meta = await sharp(readFileSync(file)).rotate().metadata()
+  // rotate() applies the EXIF orientation; metadata() still reports the stored
+  // size, so swap for the rotated cases.
+  const swap = meta.orientation && meta.orientation >= 5
+  return { W: swap ? meta.height : meta.width, H: swap ? meta.width : meta.height }
+}
+
+let worker = null
+async function ocrWorker() {
+  if (worker) return worker
+  let createWorker, langPath
+  try {
+    ;({ createWorker } = await import("tesseract.js"))
+    const require = createRequire(join(process.cwd(), "package.json"))
+    langPath = join(dirname(require.resolve("@tesseract.js-data/eng/package.json")), "4.0.0_best_int")
+  } catch {
+    throw new Error(`reading image maps needs OCR, which is not installed. Run once: ${OCR_INSTALL}`)
+  }
+  // The language data comes from the npm package, so nothing is downloaded at
+  // run time and nothing is written to the working folder.
+  worker = await createWorker("eng", 1, { langPath, gzip: true, cacheMethod: "none" })
+  // Sparse text: a map is labels scattered over a drawing, not paragraphs.
+  await worker.setParameters({ tessedit_pageseg_mode: "11" })
+  return worker
+}
+
+export async function closeOcr() {
+  if (worker) await worker.terminate().catch(() => {})
+  worker = null
+}
+
+const lettersShare = (s) => (s.replace(/[^A-Za-z]/g, "").length || 0) / Math.max(1, s.replace(/\s/g, "").length)
+
+// One OCR line holds every word tesseract put on that row, which on a map is
+// often two labels side by side ("Radiology        Cafeteria"). Split where the
+// gap between words is wider than the text is tall.
+function segmentsOf(line) {
+  const words = (line.words ?? []).filter((w) => w.text?.trim() && w.confidence >= MIN_WORD_CONFIDENCE)
+  const out = []
+  let cur = []
+  for (const w of words) {
+    const prev = cur[cur.length - 1]
+    const h = prev ? Math.max(prev.bbox.y1 - prev.bbox.y0, w.bbox.y1 - w.bbox.y0) : 0
+    if (prev && w.bbox.x0 - prev.bbox.x1 > h * 1.2) {
+      out.push(cur)
+      cur = []
+    }
+    cur.push(w)
+  }
+  if (cur.length) out.push(cur)
+  return out.map((ws) => {
+    const x0 = Math.min(...ws.map((w) => w.bbox.x0)), x1 = Math.max(...ws.map((w) => w.bbox.x1))
+    const y0 = Math.min(...ws.map((w) => w.bbox.y0)), y1 = Math.max(...ws.map((w) => w.bbox.y1))
+    return { text: ws.map((w) => w.text.trim()).join(" "), cx: (x0 + x1) / 2, y: y0, cy: (y0 + y1) / 2, fs: y1 - y0 }
+  })
+}
+
+export async function extractImageLabels(file) {
+  const cache = `${file}.labels.json`
+  if (existsSync(cache)) {
+    try {
+      const c = JSON.parse(readFileSync(cache, "utf8"))
+      if (c.v === CACHE_VERSION) return { labels: c.labels, W: c.W, H: c.H }
+    } catch {
+      // A broken cache is read again from the image.
+    }
+  }
+  const sharp = await sharpOf()
+  const { W, H } = await imageSize(file)
+  const long = Math.max(W, H)
+  const scale = long < OCR_MIN_SIDE ? OCR_MIN_SIDE / long : long > OCR_MAX_SIDE ? OCR_MAX_SIDE / long : 1
+  const ow = Math.round(W * scale), oh = Math.round(H * scale)
+  const gray = sharp(readFileSync(file)).rotate().flatten({ background: "#ffffff" }).resize(ow, oh).grayscale().normalise()
+  // Two passes over pure black and white. Tesseract skips text inside a shaded
+  // shape (a building drawn in light blue) as if it were a picture, so light
+  // shading is turned white; and maps that write white names on dark buildings
+  // are read from the negative.
+  const passes = [
+    await gray.clone().threshold(BLACK_BELOW).png().toBuffer(),
+    await gray.clone().negate().threshold(BLACK_BELOW).png().toBuffer(),
+  ]
+
+  const w = await ocrWorker()
+  const frags = []
+  for (const png of passes) {
+    const { data } = await w.recognize(png, {}, { blocks: true })
+    for (const block of data.blocks ?? [])
+      for (const para of block.paragraphs ?? [])
+        for (const line of para.lines ?? [])
+          for (const seg of segmentsOf(line)) {
+            if (seg.fs < 8) continue
+            if (lettersShare(seg.text) < 0.7 || !/[A-Za-z]{3}/.test(seg.text)) continue
+            // The same words read in both passes count once.
+            if (frags.some((f) => Math.abs(f.cx - seg.cx) < f.fs && Math.abs(f.cy - seg.cy) < f.fs * 0.6)) continue
+            frags.push({ ...seg, ord: frags.length })
+          }
+  }
+
+  // Stack labels written on two lines ("Emergency" over "Department") into
+  // one, the same rule extract.mjs uses for PDFs: directly below, centred
+  // alike, same text size.
+  frags.sort((a, b) => a.y - b.y || a.cx - b.cx)
+  const used = new Array(frags.length).fill(false)
+  const labels = []
+  for (let i = 0; i < frags.length; i++) {
+    if (used[i]) continue
+    const grp = [frags[i]]
+    used[i] = true
+    for (let changed = true; changed; ) {
+      changed = false
+      const g = grp[grp.length - 1]
+      for (let j = 0; j < frags.length; j++) {
+        if (used[j]) continue
+        const dy = frags[j].y - g.y
+        if (dy > 0 && dy < g.fs * 1.8 && Math.abs(frags[j].cx - g.cx) < g.fs * 2.5 && Math.abs(frags[j].fs - g.fs) < g.fs * 0.3) {
+          grp.push(frags[j])
+          used[j] = true
+          changed = true
+          break
+        }
+      }
+    }
+    labels.push({
+      text: grp.map((f) => f.text).join(" ").replace(/\s+/g, " ").trim(),
+      cx: grp.reduce((s, f) => s + f.cx, 0) / grp.length,
+      cy: (grp[0].cy + grp[grp.length - 1].cy) / 2,
+    })
+  }
+
+  const keep = []
+  const seen = new Set()
+  for (const l of labels) {
+    const clean = cleanLabel(l.text)
+    if (!clean) continue
+    const key = clean.text.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    keep.push({ text: clean.text, nx: l.cx / ow, ny: l.cy / oh, type: clean.type, floorFromLabel: clean.floorFromLabel, storeyLabel: clean.storeyLabel })
+  }
+  try {
+    writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, W, H, labels: keep }))
+  } catch {
+    // No cache is slower, not wrong.
+  }
+  return { labels: keep, W, H }
+}
+
+// The image as an SVG the app can lay over the map like any other plan: the
+// picture embedded (an <img> may not load anything from outside the file),
+// re-encoded as JPEG at a size a phone can handle.
+export async function imageToSvg(file) {
+  const sharp = await sharpOf()
+  const { W, H } = await imageSize(file)
+  const k = Math.min(1, SHOW_MAX_SIDE / Math.max(W, H))
+  const width = Math.round(W * k), height = Math.round(H * k)
+  const jpg = await sharp(readFileSync(file)).rotate().flatten({ background: "#ffffff" }).resize(width, height).jpeg({ quality: 80, mozjpeg: true }).toBuffer()
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+    `<image href="data:image/jpeg;base64,${jpg.toString("base64")}" x="0" y="0" width="${width}" height="${height}"/></svg>`
+  return { svg, width, height }
+}
+
+// One entry point for drafting and building: a PDF's text layer, or an
+// image's OCR.
+export async function extractAnyLabels(file, page = 1) {
+  if (isImageFile(file)) return extractImageLabels(file)
+  const { extractLabels } = await import("./extract.mjs")
+  return extractLabels(file, page)
+}

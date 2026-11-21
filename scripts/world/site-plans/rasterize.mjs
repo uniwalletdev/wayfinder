@@ -9,6 +9,7 @@
 //
 // Run: node scripts/world/site-plans/rasterize.mjs
 import { pdfPageToSvg } from "../../maps/pdf2svg.mjs"
+import { isImageFile, imageToSvg } from "../../maps/extract-image.mjs"
 import { normaliseFloors } from "../../maps/sheets.mjs"
 import { writeFileSync, mkdirSync } from "fs"
 import { dataPath, readJson, log } from "../../nhs/lib/paths.mjs"
@@ -22,7 +23,8 @@ let ok = 0
 let failed = 0
 for (const [file, page, slug, image] of MAPS) {
   try {
-    const { svg, width, height } = await pdfPageToSvg(file, page)
+    // A picture map is embedded as it is; a PDF page is redrawn as vectors.
+    const { svg, width, height } = isImageFile(file) ? await imageToSvg(file) : await pdfPageToSvg(file, page)
     mkdirSync(`public/floorplans/${slug}`, { recursive: true })
     writeFileSync(`public/floorplans/${slug}/${image}.svg`, svg)
     ok++

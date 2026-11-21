@@ -20,7 +20,9 @@
 // hardcoding a number that goes stale on the next bump.
 // v7: floor maps named the way US hospitals name them — "Patient Floors Map",
 // "2nd Floor Map", "UWMC-floormaps" — were invisible to v6's patterns.
-export const CRAWLER_VERSION = 7
+// v8: map pictures shown on a page as <img> (not only linked), and a link whose
+// only content is a picture is read by the picture's alt text.
+export const CRAWLER_VERSION = 8
 
 // Turn a URL or filename into something the word-based patterns can read.
 //
