@@ -19,7 +19,7 @@ Code: `src/lib/mcp/` and `src/app/api/mcp/route.ts`. Tests: `scripts/lib-test/mc
 | Where | Status | Managed at |
 | --- | --- | --- |
 | ChatGPT plugin directory | Submitted for review (UK only) | [platform.openai.com/plugins](https://platform.openai.com/plugins) |
-| Claude connector directory | Submitting | [claude.ai/directory/manage](https://claude.ai/directory/manage) |
+| Claude connector directory | **Published** (slug `findway`; usage in the portal) | [claude.ai/directory/manage](https://claude.ai/directory/manage) |
 | Official MCP Registry | Listed as `io.github.uniwalletdev/findway` | `server.json`, *Actions → MCP Registry* |
 
 When ChatGPT approves it and it is published, set `CHATGPT_APP_URL` in `src/lib/store-links.ts` to the listing's link: the home page's "Use in ChatGPT" and `/ai` then open it.

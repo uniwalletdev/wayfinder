@@ -63,20 +63,22 @@ export default function AiPage() {
       )}
 
       <h2 id="claude">Findway in Claude</h2>
+      <p>Findway is in Claude&apos;s connector directory, on the web, desktop and mobile apps.</p>
       <ol>
         <li>
-          In Claude, open <strong>Settings → Connectors</strong> and choose <strong>Add custom connector</strong>.
+          Open <a href="https://claude.ai/customize/connectors">Claude&apos;s connectors</a> (in the apps: <strong>Settings → Connectors</strong>), choose{" "}
+          <strong>Browse connectors</strong>, search for <strong>Findway</strong> and choose <strong>Connect</strong>. There is no sign-in.
         </li>
         <li>
-          Name it <strong>Findway</strong> and enter the address <code>{mcp}</code>. There is no sign-in.
-        </li>
-        <li>
-          In a chat, turn Findway on from the tools menu and ask in your own words, for example &ldquo;Where is Kangaroo Ward at Great Ormond Street
-          Hospital?&rdquo;.
+          In a chat, ask in your own words, for example &ldquo;Where is Kangaroo Ward at Great Ormond Street Hospital?&rdquo;. If Claude doesn&apos;t
+          use Findway, turn it on from the tools menu.
         </li>
         <li>Open the directions link it gives you to be guided from the entrance.</li>
       </ol>
-      <p>Once Findway is listed in Claude&apos;s connector directory, you can add it from there by searching for Findway instead.</p>
+      <p>
+        On a Team or Enterprise plan, an Owner adds Findway for the organisation first. You can also add it by hand: <strong>Add custom
+        connector</strong>, named Findway, with the address <code>{mcp}</code>.
+      </p>
 
       <h2>Other AI apps</h2>
       <p>
