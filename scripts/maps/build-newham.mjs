@@ -33,6 +33,7 @@
 import { writeFileSync, mkdirSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
+import { attach } from "./lib/curated.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const r6 = (n) => Number(n.toFixed(6))
@@ -111,7 +112,7 @@ const MAIN = [
   ["Bilingual Health Advocacy Service", 0, 12, 30, 642, "other"],
   ["Toilets", 0, 12, -15, 645, "toilet"],
   ["Cash Machine", 0, 10, -15, 712, "other"],
-  ["Rainbow Centre (Children's Outpatient Services)", 0, 10, 72, 723, "department"],
+  ["Rainbow Centre (Children's Outpatient Services)", 0, 10, 28, 726, "department", { desc: "Ground floor, Zone 10: right of the main corridor walking from the main entrance. The children's ward and outpatients; reception is just inside" }],
   ["Foxglove (Clinical Measurement)", 0, 9, 44, 772, "department"],
   ["X-Ray, Imaging and Radiology", 0, 8, -60, 812, "department"],
   ["Plaistow Ward", 0, 8, 90, 800, "ward"],
@@ -384,6 +385,69 @@ for (const f of [0, 1]) {
   trails.unshift({ floor: f, pts: vs.map((v) => [spineU(f, v), v]), id: `main-corridor-f${f}` })
 }
 
+// ---- the Rainbow Centre (children's ward and outpatients), room by room --------
+//
+// From the ward's own evacuation plan (Barts Health, photographed on site). Its
+// key plan shows the ward running away from the main corridor: reception,
+// waiting and play area, consulting rooms and treatment room by the door; the
+// day-care and inpatient bays in the middle; and a cross-shaped wing of single
+// rooms, play rooms and parents' and school rooms at the far end. Plan pixels
+// (x right, y down) are turned so its door meets the main corridor at zone 10
+// and its length runs away from it. Which of its long sides faces zone 12 the
+// plan does not say: the top is taken to, so the day-care bays sit on the zone
+// 11 side and the inpatient bays on the zone 9 side.
+const RW_DOOR = [790, 356], RW_AT = [10, 722], RW_K = 0.178
+const rw = ([x, y]) => [RW_AT[0] + (RW_DOOR[0] - x) * RW_K, RW_AT[1] + (y - RW_DOOR[1]) * RW_K]
+const RW_CORRIDORS = [
+  // From the main corridor through reception and the waiting area, then along
+  // the inpatient bays to the far wing.
+  [[790, 356], [700, 350], [625, 345], [560, 375], [520, 380], [330, 372], [188, 372]],
+  // Along the consulting rooms, the treatment room and the day-care bays.
+  [[700, 350], [700, 330], [560, 330], [540, 320], [330, 320], [188, 322]],
+  // The far wing's own corridor.
+  [[188, 185], [188, 540]],
+]
+const RW_ROOMS = [
+  ["Rainbow Centre Reception", "reception", 690, 366],
+  ["Rainbow Centre Waiting Area", "other", 625, 367],
+  ["Rainbow Centre Play Area", "other", 635, 405, "In the waiting area"],
+  ["Rainbow Centre Consulting Rooms", "department", 660, 302, "Five consult and examination rooms in a row, off the corridor from reception"],
+  ["Rainbow Centre Treatment Room", "department", 527, 304],
+  ["Rainbow Centre Baby Feeding Room", "other", 772, 396, "By the entrance from the main corridor"],
+  ["Rainbow Centre Nappy Change", "other", 765, 414, "By the entrance from the main corridor"],
+  ["Day Care Bay: Children (6 beds)", "ward", 370, 257],
+  ["Day Care Bay: Adolescents (6 beds)", "ward", 485, 257],
+  ["Inpatient Bay: Children (6 beds)", "ward", 380, 440],
+  ["Inpatient Bay: Adolescents (6 beds)", "ward", 492, 440],
+  ["Rainbow Ward Nurse Base", "other", 435, 297, "Between the day-care bays and the corridor"],
+  ["Rainbow Ward Manager", "other", 332, 350],
+  ["Rainbow Ward Single Rooms", "ward", 125, 328, "Six single rooms in the far wing, either side of its corridor"],
+  ["Rainbow Ward Isolation Room", "ward", 87, 272, "In the far wing"],
+  ["Rainbow Ward Play Room", "other", 112, 246, "In the far wing"],
+  ["Rainbow Ward Adolescent Play Room", "other", 112, 427, "In the far wing"],
+  ["Rainbow Ward Parents' Room", "other", 235, 235, "In the far wing"],
+  ["Rainbow Ward School Room", "other", 240, 429, "School resources, in the far wing"],
+  ["Rainbow Ward Seminar Room", "other", 235, 210, "In the far wing"],
+  ["Rainbow Ward Patient Pathway Coordinator", "other", 110, 212, "In the far wing"],
+  ["Rainbow Ward Bathroom", "other", 285, 350],
+]
+{
+  const lines = RW_CORRIDORS.map((l) => l.map(rw))
+  const spurs = []
+  for (const [, , x, y] of RW_ROOMS) {
+    const at = rw([x, y])
+    const s = attach(lines, at, 1e9)
+    if (s && s.distancePx > 0.5) spurs.push([s.from, at])
+  }
+  trails.push({ floor: 0, pts: [[0, RW_AT[1]], RW_AT], minor: true })
+  for (const l of lines) trails.push({ floor: 0, pts: l, minor: true })
+  for (const sp of spurs) trails.push({ floor: 0, pts: sp, minor: true })
+  for (const [name, type, x, y, detail] of RW_ROOMS) {
+    const [u, v] = rw([x, y])
+    add(name, type, 0, LL(u, v), `Rainbow Centre (children's ward), ground floor, Zone 10${detail ? `. ${detail}` : ""}`, "Rainbow Centre")
+  }
+}
+
 // Gateway Surgical Centre and the rest of the site.
 const gwAt = (i) => S(GATEWAY[0] + (i % 3) * 14 - 14, GATEWAY[1] + Math.floor(i / 3) * 10)
 GATEWAY_PLACES.forEach(([name, floor, type, at, desc], i) =>
@@ -422,7 +486,7 @@ function drawFloor(floor) {
   for (const b of BLOCKS[floor]) { const p = rect(b.r); pts.push(...p); items.push({ kind: "poly", p, fill: b.fill, stroke: "#9AA8BA" }) }
   if (floor === 0) for (const g of GARDENS) items.push({ kind: "poly", p: rect(g), fill: "#CFE8C9", stroke: "#8DBF84" })
   if (floor === 1) items.push({ kind: "label", at: M(-98, 548), name: "Sandlewood House" })
-  for (const t of trails.filter((t) => t.floor === floor)) items.push({ kind: "line", p: t.pts.map(([u, v]) => M(u, v)), color: t.outdoor ? "#94A3B8" : t.access === "staff" ? "#D9B26A" : "#F2C744", dash: !!(t.access || t.outdoor), thin: !!t.outdoor })
+  for (const t of trails.filter((t) => t.floor === floor)) items.push({ kind: "line", p: t.pts.map(([u, v]) => M(u, v)), color: t.outdoor ? "#94A3B8" : t.access === "staff" ? "#D9B26A" : "#F2C744", dash: !!(t.access || t.outdoor), thin: !!t.outdoor, minor: !!t.minor })
   for (const a of STAFF_AREAS.filter((a) => a.floor === floor)) items.push({ kind: "poly", p: rect(a.rect), fill: "#F5C77E", stroke: "#B45309", opacity: 0.35 })
   for (const [z, v] of Object.entries(ZONE_V)) items.push({ kind: "zone", at: M(spineU(floor, v), v), z })
   const labels = [...MAIN, ...CORES, ...OUTSIDE].filter(([, f]) => f === floor || (floor === 1 && false))
@@ -440,7 +504,7 @@ function drawFloor(floor) {
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Helvetica, Arial, sans-serif">`]
   for (const it of items.filter((i) => i.kind === "poly")) out.push(`<polygon points="${it.p.map(([e, n]) => `${X(e)},${Y(n)}`).join(" ")}" fill="${it.fill}" stroke="${it.stroke}" stroke-width="1.5"${it.opacity ? ` fill-opacity="${it.opacity}"` : ""}/>`)
-  for (const it of items.filter((i) => i.kind === "line")) out.push(`<polyline points="${it.p.map(([e, n]) => `${X(e)},${Y(n)}`).join(" ")}" fill="none" stroke="${it.color}" stroke-width="${it.thin ? 3 : it.dash ? 6 : 9}" stroke-linecap="round" stroke-linejoin="round"${it.dash ? ' stroke-dasharray="10 8"' : ""}/>`)
+  for (const it of items.filter((i) => i.kind === "line")) out.push(`<polyline points="${it.p.map(([e, n]) => `${X(e)},${Y(n)}`).join(" ")}" fill="none" stroke="${it.color}" stroke-width="${it.thin ? 3 : it.minor ? 4 : it.dash ? 6 : 9}" stroke-linecap="round" stroke-linejoin="round"${it.dash ? ' stroke-dasharray="10 8"' : ""}/>`)
   for (const it of items.filter((i) => i.kind === "lift")) out.push(`<rect x="${X(it.at[0]) - 7}" y="${Y(it.at[1]) - 7}" width="14" height="14" rx="2" fill="#334155"/><text x="${X(it.at[0])}" y="${Y(it.at[1]) + 4}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">L</text>`)
   for (const it of items.filter((i) => i.kind === "zone")) out.push(`<circle cx="${X(it.at[0])}" cy="${Y(it.at[1])}" r="11" fill="#1F2937" stroke="#fff" stroke-width="2"/><text x="${X(it.at[0])}" y="${Y(it.at[1]) + 4.5}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${it.z}</text>`)
   for (const it of items.filter((i) => i.kind === "entrance")) out.push(`<path d="M${X(it.at[0])},${Y(it.at[1]) - 8} l7,12 h-14 z" fill="#DC2626"/><text x="${X(it.at[0]) + (it.left ? -10 : 10)}" y="${Y(it.at[1]) + (it.left ? -6 : 14)}" font-size="11" font-weight="700" fill="#B91C1C" text-anchor="${it.left ? "end" : "start"}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(it.name)}</text>`)
