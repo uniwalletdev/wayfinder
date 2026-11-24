@@ -195,6 +195,29 @@ export async function extractImageLabels(file) {
   return { labels: keep, W, H }
 }
 
+// All the words OCR reads on a picture, as plain text: for telling which
+// hospital a map names in its title, not for placing anything.
+export async function ocrText(file) {
+  const cache = `${file}.text.json`
+  if (existsSync(cache)) {
+    try {
+      const c = JSON.parse(readFileSync(cache, "utf8"))
+      if (c.v === CACHE_VERSION) return c.text
+    } catch {}
+  }
+  const sharp = await sharpOf()
+  const { W, H } = await imageSize(file)
+  const long = Math.max(W, H)
+  const scale = long < OCR_MIN_SIDE ? OCR_MIN_SIDE / long : long > OCR_MAX_SIDE ? OCR_MAX_SIDE / long : 1
+  const png = await sharp(readFileSync(file)).rotate().flatten({ background: "#ffffff" }).resize(Math.round(W * scale), Math.round(H * scale))
+    .grayscale().normalise().threshold(BLACK_BELOW).png().toBuffer()
+  const w = await ocrWorker()
+  const { data } = await w.recognize(png)
+  const text = String(data.text ?? "")
+  try { writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, text })) } catch {}
+  return text
+}
+
 // The image as an SVG the app can lay over the map like any other plan: the
 // picture embedded (an <img> may not load anything from outside the file),
 // re-encoded as JPEG at a size a phone can handle.

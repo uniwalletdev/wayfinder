@@ -154,9 +154,27 @@ function ownSite(venueId) {
 // words of its own, the PDF counts only when the hospital is the one hospital
 // on that website. Returns true (looks right), false (names something else) or
 // null (cannot tell).
+// Documents scripts/world/attribute-shared.mjs gave to a hospital because the
+// document itself prints that hospital's name (and only that one of the site's).
+let namedInside = null
+function namedInsideDocument(url) {
+  if (!namedInside) {
+    namedInside = new Set()
+    try {
+      for (const c of JSON.parse(readFileSync("data/world/plan-candidates.json", "utf8")).candidates ?? [])
+        if (c.attributedBy === "document-text") namedInside.add(c.url)
+    } catch {}
+  }
+  return namedInside.has(url)
+}
+
 function nameMatches(name, urls, venueId) {
   const url = urls[0] ?? ""
   if (!url) return null
+  if (namedInsideDocument(url)) {
+    const own = venueId ? ownSite(venueId) : null
+    return own && siteOf(url) !== own ? false : true
+  }
   const own = venueId ? ownSite(venueId) : null
   if (own && siteOf(url) !== own) return false
   let host = "", path = ""

@@ -5,7 +5,7 @@
 // Run: node scripts/world/test/discover-plans.test.mjs
 import { readFileSync, readdirSync, existsSync } from "fs"
 import { group, check, report } from "../../nhs/test/harness.mjs"
-import { websiteOf, sitesOf, distinctiveWords, attribute, candidateFrom, knownMapCandidates, sortCandidates } from "../lib/plans.mjs"
+import { websiteOf, sitesOf, distinctiveWords, attribute, attributeByText, candidateFrom, knownMapCandidates, sortCandidates } from "../lib/plans.mjs"
 import { classifyDocument } from "../../nhs/lib/discovery-match.mjs"
 
 group("the website a hospital records")
@@ -111,5 +111,22 @@ for (const entry of known) {
   }
 }
 check("no country file is in scope for the UK", !readdirSync("data/world/hospitals").includes("GB.json"))
+
+group("attributeByText: the hospital a shared site's document names inside it")
+{
+  const mercy = [
+    { id: "1", name: "Mercy Hospital Jefferson" }, { id: "2", name: "Mercy Hospital St. Louis" },
+    { id: "3", name: "Mercy Hospital South" }, { id: "4", name: "Mercy Hospital Washington" }, { id: "5", name: "Mercy Hospital" },
+  ]
+  const who = (text) => attributeByText(mercy, text)?.row.id ?? null
+  check("the title printed on the map names the hospital", who("MERCY HOSPITAL JEFFERSON Campus Map Main Entrance") === "1")
+  check("the system's brand alone names nobody", who("Mercy Campus Map Parking Entrance") === null)
+  check("two hospitals named: nobody", who("Mercy Hospital Jefferson and Mercy Hospital Washington locations") === null)
+  check("a direction is not a hospital name", who("Mercy Jefferson map: South Entrance, North Tower") === "1")
+  check("a hospital named only by a direction needs its whole name", who("South Entrance Level 2 parking") === null)
+  check("...and is found when it is there", who("Mercy Hospital South Tower Level 2") === "3")
+  const jeff = [{ id: "a", name: "Jefferson Hospital" }, { id: "b", name: "Jefferson Abington Hospital" }, { id: "c", name: "Einstein Medical Center" }]
+  check("a longer name containing a shorter one wins", attributeByText(jeff, "Jefferson Abington Hospital campus map")?.row.id === "b")
+}
 
 report()

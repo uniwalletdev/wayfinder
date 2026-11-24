@@ -5,6 +5,8 @@
 #   1. the US hospital list (kept for a week)
 #   2. searches every hospital website for map documents and map pictures
 #   3. has another go at the sites that failed
+#   3b. reads the maps found on shared health-system websites for the name of
+#      the hospital printed on them
 #   4. downloads, reads and builds the maps (PDFs and pictures)
 #   5. writes maps-review.csv: which maps can be added to the app
 # Nothing is published and the live app is not changed. Log: usa-log.txt.
@@ -37,6 +39,7 @@ if ($LASTEXITCODE -ne 0) {
 Stage "1 US hospital list"            3  @("scripts/world/fetch-hospitals.mjs", "--countries", "US", "--reuse-days", "7") | Out-Null
 Stage "2 search hospital websites"    40 @("scripts/world/discover-plans.mjs", "--countries", "US") | Out-Null
 Stage "3 retry the sites that failed" 10 @("scripts/world/discover-plans.mjs", "--countries", "US", "--retry-failed") | Out-Null
+Stage "3b read maps on shared websites" 3 @("scripts/world/attribute-shared.mjs", "--countries", "US") | Out-Null
 Stage "4 build maps (PDFs and pictures)" 3 @("scripts/world/site-plans/more-maps.mjs", "--countries", "US") | Out-Null
 Stage "5 review list"                 2  @("scripts/world/publish-site-plans.mjs", "--review-csv", "maps-review.csv") | Out-Null
 & node scripts/world/export-plan-candidates-csv.mjs 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
