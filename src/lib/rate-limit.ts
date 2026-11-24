@@ -169,6 +169,10 @@ export const LIMITS = {
   // hospital has a handful of floors and someone browsing opens several
   // hospitals; downloading every plan is a script.
   floorplans: { limit: 400, windowMs: 10 * 60 * 1000 }, // 400 per 10 min
+  // Findway's own maps, for the apps (src/app/api/maps): fetched only when the
+  // website's map differs from the app's, so a person needs a few; every map
+  // in one go is a script.
+  maps: { limit: 120, windowMs: 10 * 60 * 1000 }, // 120 per 10 min
 } as const
 
 // The worldwide data routes: the burst limit, then the sustained one.
