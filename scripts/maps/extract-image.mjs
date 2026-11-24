@@ -17,6 +17,7 @@
 //
 // Results are cached next to the image (<file>.labels.json), so drafting and
 // building read each image once.
+import { PDF_OPTIONS } from "./lib/pdf-options.mjs"
 import { readFileSync, writeFileSync, existsSync } from "fs"
 import { dirname, join } from "path"
 import { createRequire } from "module"
@@ -239,7 +240,7 @@ export async function imageToSvg(file) {
 // itself), it is read and shown like any picture map. Long side ~3000 px.
 export async function renderPdfPage(file, page, outPng, longSide = 3000) {
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs")
-  const task = getDocument({ data: new Uint8Array(readFileSync(file)), useSystemFonts: true })
+  const task = getDocument({ data: new Uint8Array(readFileSync(file)), ...PDF_OPTIONS })
   try {
     const pdf = await task.promise
     const p = await pdf.getPage(page)

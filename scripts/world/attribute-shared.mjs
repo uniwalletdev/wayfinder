@@ -18,6 +18,7 @@
 // reads new ones. Downloads are kept in map/world/shared/ (not in git).
 //
 // Run: node scripts/world/attribute-shared.mjs --countries US [--limit N]
+import { PDF_OPTIONS } from "../maps/lib/pdf-options.mjs"
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from "fs"
 import { createHash } from "crypto"
 import { fetchFile } from "../nhs/lib/net.mjs"
@@ -61,7 +62,7 @@ function extOf(c) {
 
 async function pdfText(file) {
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs")
-  const task = getDocument({ data: new Uint8Array(readFileSync(file)), useSystemFonts: true })
+  const task = getDocument({ data: new Uint8Array(readFileSync(file)), ...PDF_OPTIONS })
   const pdf = await task.promise
   const parts = []
   try {

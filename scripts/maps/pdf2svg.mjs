@@ -12,6 +12,7 @@
 // bad parses) — see scripts/maps/probe-format.mjs.
 //
 // Usage: node scripts/maps/pdf2svg.mjs <pdf> <page> <out.svg>
+import { PDF_OPTIONS } from "./lib/pdf-options.mjs"
 import { getDocument, OPS, Util } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { readFileSync, writeFileSync } from "fs"
 
@@ -74,7 +75,7 @@ function scaleOf(m) {
 // white instead.
 export async function pdfPageToSvg(file, pageNum, { pageBackground = false } = {}) {
   const data = new Uint8Array(readFileSync(file))
-  const doc = await getDocument({ data, useSystemFonts: true }).promise
+  const doc = await getDocument({ data, ...PDF_OPTIONS }).promise
   const page = await doc.getPage(pageNum)
   const vp = page.getViewport({ scale: 1 })
   const W = vp.width, H = vp.height
