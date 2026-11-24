@@ -233,6 +233,31 @@ export async function imageToSvg(file) {
   return { svg, width, height }
 }
 
+// A PDF page drawn as a picture, for scanned PDFs: a page that is one big
+// photo or scan has no text layer, so extract.mjs finds no names on it. Drawn
+// to a PNG (pdfjs with @napi-rs/canvas, which pdfjs-dist installs with
+// itself), it is read and shown like any picture map. Long side ~3000 px.
+export async function renderPdfPage(file, page, outPng, longSide = 3000) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs")
+  const task = getDocument({ data: new Uint8Array(readFileSync(file)), useSystemFonts: true })
+  try {
+    const pdf = await task.promise
+    const p = await pdf.getPage(page)
+    const base = p.getViewport({ scale: 1 })
+    const scale = Math.min(8, longSide / Math.max(base.width, base.height))
+    const viewport = p.getViewport({ scale })
+    const factory = pdf.canvasFactory
+    const { canvas, context } = factory.create(Math.ceil(viewport.width), Math.ceil(viewport.height))
+    context.fillStyle = "#ffffff"
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    await p.render({ canvasContext: context, canvas, viewport }).promise
+    writeFileSync(outPng, await canvas.encode("png"))
+    return { width: canvas.width, height: canvas.height }
+  } finally {
+    await task.destroy()
+  }
+}
+
 // One entry point for drafting and building: a PDF's text layer, or an
 // image's OCR.
 export async function extractAnyLabels(file, page = 1) {

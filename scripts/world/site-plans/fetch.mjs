@@ -87,6 +87,7 @@ for (const countryCode of COUNTRIES) {
       // Words read from an earlier copy of this file no longer apply.
       rmSync(`${target}.labels.json`, { force: true })
       rmSync(`${target}.text.json`, { force: true })
+      for (const f of [`${target}.p1.png`, `${target}.p1.png.labels.json`, `${target}.p1.png.text.json`]) rmSync(f, { force: true })
       source.sha256 = sha256
       source.bytes = buf.length
       source.fetchedAt = new Date().toISOString()

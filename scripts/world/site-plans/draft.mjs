@@ -12,7 +12,7 @@
 //
 // Run: node scripts/world/site-plans/draft.mjs --countries US,CA
 import { existsSync } from "fs"
-import { extractAnyLabels, isImageFile, closeOcr } from "../../maps/extract-image.mjs"
+import { extractAnyLabels, isImageFile, closeOcr, renderPdfPage, extractImageLabels } from "../../maps/extract-image.mjs"
 import { nameTokens, documentContainment, DOCUMENT_STOPWORDS } from "../../nhs/lib/match.mjs"
 import { floorFromSlug, stemWithoutFloor } from "../../nhs/lib/floors.mjs"
 import { dataPath, repoPath, readJson, writeJson, log } from "../../nhs/lib/paths.mjs"
@@ -154,9 +154,31 @@ for (const countryCode of COUNTRIES) {
     }
     if (image && Math.max(W, H) < MIN_IMAGE_SIDE) { reject("image-too-small", `${W}x${H}`); continue }
 
+    // A scanned PDF (the page is one big picture) or one whose lettering was
+    // turned into shapes has no text to read: draw the page as a picture and
+    // read that with OCR. When it gives enough names, the picture is what this
+    // sheet uses from here on (build reads it, rasterize shows it).
+    let sheetFile = source.file
+    let scanned = false
+    if (!image && labels.length < MIN_WAYPOINTS) {
+      const png = `${source.file}.p1.png`
+      try {
+        if (!existsSync(repoPath(png))) await renderPdfPage(file, 1, repoPath(png))
+        const read = await extractImageLabels(repoPath(png))
+        if (read.labels.length > labels.length) {
+          ({ labels, W, H } = read)
+          sheetFile = png
+          scanned = true
+        }
+      } catch (err) {
+        if (/OCR, which is not installed/.test(err.message)) console.error(`[${STAGE}] ${err.message}`)
+        else log(STAGE, `  ${slug}: could not read the page as a picture (${String(err.message || err).slice(0, 80)})`)
+      }
+    }
+
     const aspect = H / W
     if (aspect > MAX_ASPECT) { reject("not-a-site-plan", `aspect ${aspect.toFixed(2)} — too tall`); continue }
-    if (labels.length < MIN_WAYPOINTS) { reject("too-few-labels", `${labels.length} < ${MIN_WAYPOINTS}`); continue }
+    if (labels.length < MIN_WAYPOINTS) { reject("too-few-labels", `${labels.length} < ${MIN_WAYPOINTS}${scanned ? ", read from the page as a picture" : ""}`); continue }
 
     drafted.push({
       slug,
@@ -167,19 +189,19 @@ for (const countryCode of COUNTRIES) {
       countryCode,
       name: hospital.name,
       subtitle: `Hospital — ${COUNTRY_NAMES[countryCode] ?? countryCode}`,
-      file: source.file,
+      file: sheetFile,
       page: 1,
       center: [hospital.lat, hospital.lng],
       spanM: DEFAULT_SPAN_M,
       plan: [0, 0, 1, 1],
       quick: pickQuick(labels),
       notes:
-        `${image ? "Map picture" : "Site map"} published by the hospital${image ? " (room names read from the picture)" : ""}. Placement is derived automatically ` +
+        `${image ? "Map picture" : "Site map"} published by the hospital${image || scanned ? " (room names read from the picture)" : ""}. Placement is derived automatically ` +
         `(centre from OpenStreetMap, scale estimated — no building footprint on file for this hospital yet) ` +
         `and has not been checked by eye.`,
-      auto: { hospitalCode: hospital.code, format: image ? "image" : "pdf", labels: labels.length, aspect: Number(aspect.toFixed(2)), sourceUrl: source.url, draftedAt: new Date().toISOString() },
+      auto: { hospitalCode: hospital.code, format: image ? "image" : scanned ? "scanned-pdf" : "pdf", labels: labels.length, aspect: Number(aspect.toFixed(2)), sourceUrl: source.url, draftedAt: new Date().toISOString() },
     })
-    log(STAGE, `  draft ${slug} -> ${hospital.name} (${countryCode}, ${labels.length} labels${image ? ", from a picture" : ""})`)
+    log(STAGE, `  draft ${slug} -> ${hospital.name} (${countryCode}, ${labels.length} labels${image ? ", from a picture" : scanned ? ", from a scanned PDF" : ""})`)
   }
 }
 
