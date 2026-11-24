@@ -252,6 +252,32 @@
    "from": "osm-ie-w444951067",
    "was": "Mayo University Hospital",
    "to": "University Hospital Galway"
+  },
+  {
+   "from": "osm-us-w587913563",
+   "was": "Union Hospital Clinton",
+   "to": "Union Hospital",
+   "city": "Terre Haute",
+   "not": [
+    "regional",
+    "clinton"
+   ]
+  },
+  {
+   "from": "osm-us-w462611369",
+   "was": "Page Hospital",
+   "to": "Northeastern Vermont Regional"
+  },
+  {
+   "from": "osm-us-w485562442",
+   "was": "Physicians' Specialty Hospital",
+   "to": "Washington Regional Medical Center",
+   "city": "Fayetteville"
+  },
+  {
+   "from": "osm-us-w487541138",
+   "was": "ThedaCare Medical Center-Shawano",
+   "to": "ThedaCare Regional Medical Center Appleton"
   }
  ]
 }

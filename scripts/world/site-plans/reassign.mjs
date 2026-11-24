@@ -14,7 +14,9 @@
 // offered for the wrong hospital again.
 //
 // Report-only by default. A name that matches no hospital, or more than one,
-// is reported and skipped; so is a hospital that already has a map file here.
+// is reported and skipped; so is a hospital that already has a map file of its
+// own here. A map moved on an earlier run is moved again when a rebuild has
+// re-created the misfiled copy, so running this after every build is safe.
 // Nothing is published: publish-site-plans.mjs adds the moved maps afterwards,
 // and only where the app has no map for that hospital.
 //
@@ -80,7 +82,14 @@ for (const m of moves) {
   const target = found[0]
   const to = `osm-${cc.toLowerCase()}-${String(target.id).replace(/^osm-/, "")}`
   if (to === from) { skip("that is the hospital it is already filed under"); continue }
-  if (existsSync(`${VENUES}/${to}.json`)) { skip(`${target.name} already has its own map file`); continue }
+  if (existsSync(`${VENUES}/${to}.json`)) {
+    // Moved on an earlier run, and a rebuild has since re-created the
+    // misfiled copy: move it again over the earlier move (same map, fresh
+    // build). A map the right hospital has of its own is never overwritten.
+    let prior = null
+    try { prior = JSON.parse(readFileSync(`${VENUES}/${to}.json`, "utf8")).reassignedFrom } catch {}
+    if (prior !== from) { skip(`${target.name} already has its own map file`); continue }
+  }
 
   const venue = JSON.parse(readFileSync(venuePath, "utf8"))
   const c0 = venue.center ?? { lat: 0, lng: 0 }
@@ -103,6 +112,7 @@ for (const m of moves) {
   const km = Math.round(Math.hypot(dLat * 111, dLng * 111 * Math.cos((target.lat * Math.PI) / 180)))
   console.log(`  move  ${label}\n        -> ${to} ${target.name}${target.city ? ` (${target.city})` : ""}, ${km} km away, ${next.waypoints.length} places`)
   if (APPLY) {
+    rmSync(`${PLANS}/${to}`, { recursive: true, force: true })
     mkdirSync(`${PLANS}/${to}`, { recursive: true })
     for (const f of existsSync(`${PLANS}/${from}`) ? readdirSync(`${PLANS}/${from}`) : []) copyFileSync(`${PLANS}/${from}/${f}`, `${PLANS}/${to}/${f}`)
     writeFileSync(`${VENUES}/${to}.json`, JSON.stringify(next) + "\n")

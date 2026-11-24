@@ -247,7 +247,21 @@ function sourcesByVenue() {
   return map
 }
 
+// Maps known to be filed under the wrong hospital (data/world/reassign-maps.json).
+// Rebuilding re-creates them under that hospital until reassign.mjs moves them
+// again, so they are never offered for it.
+function misfiled() {
+  const f = "data/world/reassign-maps.json"
+  if (!existsSync(f)) return new Set()
+  try {
+    return new Set((JSON.parse(readFileSync(f, "utf8")).moves ?? []).map((m) => m.from))
+  } catch {
+    return new Set()
+  }
+}
+
 function candidates() {
+  const wrong = misfiled()
   if (!existsSync(VENUES)) stop(`${VENUES} does not exist. Run: node scripts/world/site-plans/build.mjs`)
   const sources = sourcesByVenue()
   const out = []
@@ -265,6 +279,7 @@ function candidates() {
     }
     let skip = null
     if (!row) skip = "unrecognised id"
+    else if (wrong.has(venue.id)) skip = "filed under the wrong hospital (reassign.mjs moves it)"
     else if (!plans.length) skip = "no usable plan image"
     else if ((venue.waypoints ?? []).length < MIN_PLACES) skip = `fewer than ${MIN_PLACES} places`
     else if (!INCLUDE_JUNK && src.length && src.every((s) => isJunk(`${s.slug} ${s.url}`)))
