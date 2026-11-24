@@ -74,6 +74,25 @@ function slugFor(candidate) {
   return /^[0-9]/.test(slug) ? `site-${slug}` : slug
 }
 
+// The registrable part of a host: dam.ahn.org and hospital.ahn.org are both
+// ahn.org, the health system's own website.
+function siteOf(url) {
+  const h = hostOf(url)
+  if (!h) return null
+  const parts = h.split(".")
+  const keep = parts.length > 2 && parts.at(-1).length === 2 && ["co", "com", "org", "net", "gov", "edu", "ac"].includes(parts.at(-2)) ? 3 : 2
+  return parts.slice(-keep).join(".")
+}
+const ownWebsite = (url, website) => onTrustDomain(url, [website]) || (siteOf(url) && siteOf(url) === siteOf(website))
+
+// Metres between two points, for "is that mapped venue this hospital?".
+function metres(a, b) {
+  const k = Math.PI / 180
+  const x = (b.lng - a.lng) * k * Math.cos(((a.lat + b.lat) / 2) * k)
+  const y = (b.lat - a.lat) * k
+  return Math.hypot(x, y) * 6371000
+}
+
 function hostOf(url) {
   try {
     return new URL(url).host.replace(/^www\./i, "").toLowerCase()
@@ -135,27 +154,41 @@ function approveCountry(countryCode, mappedVenues) {
     }
   }
 
+  // Why each attributed map document was not approved, for funnel checks:
+  // data/world/plan-unapproved-<cc>.json.
+  const unapproved = []
+  const skip = (why) => unapproved.push({ url: currentCandidate.url, hospitalName: currentCandidate.hospitalName, website: currentCandidate.website, reason: why })
+  let currentCandidate = null
+  const hospitalsDoc = readJson(dataPath("world", `hospitals-${countryCode.toLowerCase()}.json`), { hospitals: [] })
+  const positions = new Map((hospitalsDoc.hospitals ?? []).filter((h) => Number.isFinite(h.lat)).map((h) => [h.code, { lat: h.lat, lng: h.lng }]))
   const approved = []
   const rejected = { lowConfidence: 0, wrongKind: 0, offDomain: 0, alreadyApproved: 0, badUrl: 0, alreadyMapped: 0, duplicateDocument: 0, unusableFormat: 0 }
 
   for (const candidate of candidatesDoc.candidates ?? []) {
+    currentCandidate = candidate
     if (candidate.confidence !== "high" && !(INCLUDE_MEDIUM && candidate.confidence === "medium")) { rejected.lowConfidence++; continue }
     if (!APPROVED_KINDS.has(candidate.kind)) { rejected.wrongKind++; continue }
     const format = candidate.format ?? "pdf"
-    if (!USABLE_FORMATS.has(format)) { rejected.unusableFormat++; continue }
+    if (!USABLE_FORMATS.has(format)) { skip(`format not used: ${format}`); rejected.unusableFormat++; continue }
     if (existingUrls.has(candidate.url)) { rejected.alreadyApproved++; continue }
 
     const host = hostOf(candidate.url)
     if (!host) { rejected.badUrl++; continue }
-    if (!onTrustDomain(candidate.url, [candidate.website])) { rejected.offDomain++; continue }
+    if (!ownWebsite(candidate.url, candidate.website)) { skip("off the hospital's website"); rejected.offDomain++; continue }
 
     if (documentKeys(candidate).some((key) => preferredUrl.get(key) !== candidate.url)) {
+      skip("a copy of a document listed under another address")
       rejected.duplicateDocument++
       continue
     }
 
+    // A hand-built venue in the app with a matching name is this hospital only
+    // when it is where this hospital is: a UK "Royal" venue says nothing about
+    // a US "Royal Oak" map.
     const covered = mappedVenueFor(`${candidate.linkText ?? ""} ${fileNameOf(candidate.url)}`, mappedVenues, null)
-    if (covered) { rejected.alreadyMapped++; continue }
+    const here = positions.get(candidate.hospitalCode)
+    const coveredAt = covered ? mappedVenues.find((v) => v.slug === covered.slug) : null
+    if (covered && (!here || !coveredAt || metres(here, coveredAt) < 2000)) { skip(`already mapped in the app (${covered.matchedName})`); rejected.alreadyMapped++; continue }
 
     let slug = slugFor(candidate)
     if (usedSlugs.has(slug)) {
@@ -184,6 +217,7 @@ function approveCountry(countryCode, mappedVenues) {
   log(STAGE, `${countryCode}: ${candidatesDoc.candidates?.length ?? 0} candidates -> ${approved.length} approved`)
   log(STAGE, `${countryCode}: rejected: ${JSON.stringify(rejected)}`)
 
+  writeJson(dataPath("world", `plan-unapproved-${countryCode.toLowerCase()}.json`), { generatedAt: new Date().toISOString(), count: unapproved.length, documents: unapproved })
   sourcesDoc.sources = [...sourcesDoc.sources, ...approved]
   writeJson(sourcesPath, sourcesDoc)
   log(STAGE, `${countryCode}: plan-sources now lists ${sourcesDoc.sources.length} source(s)`)
