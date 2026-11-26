@@ -16,7 +16,7 @@ import { extractAnyLabels, isImageFile, closeOcr, renderPdfPage, extractImageLab
 import { nameTokens, documentContainment, DOCUMENT_STOPWORDS } from "../../nhs/lib/match.mjs"
 import { floorFromSlug, stemWithoutFloor } from "../../nhs/lib/floors.mjs"
 import { dataPath, repoPath, readJson, writeJson, log } from "../../nhs/lib/paths.mjs"
-import { countriesFromArgs } from "./lib.mjs"
+import { countriesFromArgs, hospitalsForCrawl } from "./lib.mjs"
 
 const STAGE = "site-plans-draft"
 const COUNTRIES = countriesFromArgs()
@@ -63,7 +63,13 @@ const drafted = []
 
 for (const countryCode of COUNTRIES) {
   const sourcesDoc = readJson(dataPath("world", `plan-sources-${countryCode.toLowerCase()}.json`), { sources: [] })
-  const hospitalsDoc = readJson(dataPath("world", `hospitals-${countryCode.toLowerCase()}.json`))
+  // Written by hospitalsForCrawl from data/world/hospitals/<CC>.json, and
+  // written again here so it matches the current list: a country only ever
+  // searched by discover-plans.mjs (the UK's non-NHS hospitals) never had it,
+  // and was skipped whole.
+  const crawlList = dataPath("world", `hospitals-${countryCode.toLowerCase()}.json`)
+  if (existsSync(dataPath("world", "hospitals", `${countryCode}.json`))) hospitalsForCrawl(countryCode)
+  const hospitalsDoc = readJson(crawlList)
   if (!hospitalsDoc) {
     log(STAGE, `${countryCode}: no hospitals-${countryCode.toLowerCase()}.json — skipping`)
     continue

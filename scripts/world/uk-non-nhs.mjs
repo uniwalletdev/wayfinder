@@ -54,6 +54,58 @@ if (nhsCount < 1000) {
   process.exit(1)
 }
 
+// The website of the group a hospital belongs to, for hospitals OpenStreetMap
+// records none for (three in four of them). Independent providers run all their
+// hospitals from one site, and so do the NHS boards of Scotland, the health
+// boards of Wales and the HSC trusts of Northern Ireland; discover-plans crawls
+// that site once and gives each map to the hospital it names.
+const GROUP_SITES = [
+  [/\bspire\b/i, "https://www.spirehealthcare.com"],
+  [/\bnuffield\b/i, "https://www.nuffieldhealth.com"],
+  [/\b(circle|bmi)\b/i, "https://www.circlehealthgroup.co.uk"],
+  [/\bhca\b/i, "https://www.hcahealthcare.co.uk"],
+  [/\bramsay\b/i, "https://www.ramsayhealth.co.uk"],
+  [/\bpractice plus\b/i, "https://practiceplusgroup.com"],
+  [/\bpriory\b/i, "https://www.priorygroup.com"],
+  [/\bcygnet\b/i, "https://www.cygnethealth.co.uk"],
+  [/\bbenenden\b/i, "https://www.benendenhospital.org.uk"],
+  [/\bone healthcare\b/i, "https://www.onehealthcare.co.uk"],
+  [/\baspen\b/i, "https://www.aspen-healthcare.co.uk"],
+  [/\bkims\b/i, "https://www.kims.org.uk"],
+  [/\blondon clinic\b/i, "https://www.thelondonclinic.co.uk"],
+  [/\bcromwell hospital\b/i, "https://www.cromwellhospital.com"],
+  // NHS Scotland boards
+  [/\blothian\b/i, "https://services.nhslothian.scot"],
+  [/\b(greater glasgow|ggc)\b/i, "https://www.nhsggc.scot"],
+  [/\bgrampian\b/i, "https://www.nhsgrampian.org"],
+  [/\btayside\b/i, "https://www.nhstayside.scot.nhs.uk"],
+  [/\bnhs highland\b/i, "https://www.nhshighland.scot.nhs.uk"],
+  [/\bnhs fife\b/i, "https://www.nhsfife.org"],
+  [/\blanarkshire\b/i, "https://www.nhslanarkshire.scot.nhs.uk"],
+  [/\bayrshire\b/i, "https://www.nhsaaa.net"],
+  [/\bforth valley\b/i, "https://nhsforthvalley.com"],
+  [/\bnhs borders\b/i, "https://www.nhsborders.scot.nhs.uk"],
+  [/\bdumfries\b/i, "https://www.nhsdg.co.uk"],
+  // Northern Ireland HSC trusts
+  [/\bbelfast (health|hsc|trust)/i, "https://belfasttrust.hscni.net"],
+  [/\bsouth eastern (health|hsc|trust)/i, "https://setrust.hscni.net"],
+  [/\bnorthern (health|hsc|trust)/i, "https://www.northerntrust.hscni.net"],
+  [/\bsouthern (health|hsc|trust)/i, "https://southerntrust.hscni.net"],
+  [/\bwestern (health|hsc|trust)/i, "https://westerntrust.hscni.net"],
+  // Welsh health boards
+  [/\bcardiff and vale\b/i, "https://cavuhb.nhs.wales"],
+  [/\bswansea bay\b/i, "https://sbuhb.nhs.wales"],
+  [/\bbetsi cadwaladr\b/i, "https://bcuhb.nhs.wales"],
+  [/\baneurin bevan\b/i, "https://abuhb.nhs.wales"],
+  [/\bcwm taf\b/i, "https://ctmuhb.nhs.wales"],
+  [/\bhywel dda\b/i, "https://hduhb.nhs.wales"],
+  [/\bpowys teaching\b/i, "https://pthb.nhs.wales"],
+]
+function groupSite(h) {
+  const text = `${h.name} ${h.operator ?? ""}`
+  return GROUP_SITES.find(([re]) => re.test(text))?.[1] ?? null
+}
+
 const metres = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180))
 const kept = []
 let dropped = 0
@@ -66,12 +118,17 @@ for (const h of all.hospitals ?? []) {
     if (PRIVATE.test(`${h.name} ${h.operator ?? ""}`)) return false
     return d <= NEAR_M && [...words(k.name)].some((w) => mine.has(w))
   })
-  if (near) dropped++
-  else kept.push(h)
+  if (near) { dropped++; continue }
+  if (!h.website) {
+    const site = groupSite(h)
+    if (site) { h.website = site; h.websiteFrom = "group" }
+  }
+  kept.push(h)
 }
 writeFileSync(LIST, JSON.stringify({ ...all, nonNhsOnly: true, count: kept.length, hospitals: kept }) + "\n")
 const withSite = kept.filter((h) => h.website).length
+const fromGroup = kept.filter((h) => h.websiteFrom === "group").length
 console.log(`UK hospitals in OpenStreetMap: ${(all.hospitals ?? []).length}`)
 console.log(`  already in the app (one of ${nhsCount} NHS register sites or a mapped venue): ${dropped}`)
-console.log(`  not in the app (private, independent, NHS Scotland, Northern Ireland…): ${kept.length}, ${withSite} with a website`)
+console.log(`  not in the app (private, independent, NHS Scotland, Northern Ireland…): ${kept.length}, ${withSite} with a website (${fromGroup} of them their group's)`)
 console.log(`Written: ${LIST} (the full list stays in ${ALL})`)
