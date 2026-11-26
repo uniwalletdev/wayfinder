@@ -27,7 +27,7 @@ export const IMAGE_FILE = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
 export const isImageFile = (file) => IMAGE_FILE.test(String(file ?? ""))
 
 export const OCR_INSTALL = "npm install --no-save tesseract.js@6.0.1 @tesseract.js-data/eng@1.0.0"
-const CACHE_VERSION = 2
+const CACHE_VERSION = 3
 // A word tesseract is less sure of than this is usually a smudge read as text.
 const MIN_WORD_CONFIDENCE = 65
 // OCR reads small print badly; scale small images up, huge ones down.
@@ -141,6 +141,8 @@ export async function extractImageLabels(file) {
           for (const seg of segmentsOf(line)) {
             if (seg.fs < 8) continue
             if (lettersShare(seg.text) < 0.7 || !/[A-Za-z]{3}/.test(seg.text)) continue
+          // Hatching and textured fills read as runs of one letter ("Gggg").
+          if (/([a-z])\1\1/i.test(seg.text) && new Set(seg.text.toLowerCase().replace(/[^a-z]/g, "")).size <= 2) continue
             // The same words read in both passes count once.
             if (frags.some((f) => Math.abs(f.cx - seg.cx) < f.fs && Math.abs(f.cy - seg.cy) < f.fs * 0.6)) continue
             frags.push({ ...seg, ord: frags.length })
