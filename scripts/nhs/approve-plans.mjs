@@ -16,7 +16,7 @@
 // Everything selected records where it came from, so any sheet in the app can be
 // traced back to a URL and a discovery run.
 //
-// Run: node scripts/nhs/approve-plans.mjs [--dry-run] [--limit N]
+// Run: node scripts/nhs/approve-plans.mjs [--dry-run] [--limit N] [--images]
 import { dataPath, readJson, writeJson, log } from "./lib/paths.mjs"
 import { onTrustDomain } from "./lib/discovery-match.mjs"
 import { mappedVenueNames, mappedVenueFor } from "./lib/mapped.mjs"
@@ -40,7 +40,27 @@ const APPROVED_KINDS = new Set(["floor-plan", "site-map"])
 //
 // SVG is excluded for a duller reason — its text is extractable in principle,
 // but extractLabels only speaks PDF, so approving one would just fail at draft.
-const USABLE_FORMATS = new Set(["pdf"])
+// --images: also maps published as pictures (JPEG, PNG, GIF, WebP), read with
+// OCR (scripts/maps/extract-image.mjs), which needs installing on the computer
+// that builds maps.
+const INCLUDE_IMAGES = process.argv.includes("--images")
+const USABLE_FORMATS = new Set(INCLUDE_IMAGES ? ["pdf", "image"] : ["pdf"])
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
+// The extension a download is saved under: draft and build tell PDFs and
+// pictures apart by it.
+function extensionFor(candidate) {
+  if ((candidate.format ?? "pdf") !== "image") return "pdf"
+  const names = [fileNameOf(candidate.url)]
+  try {
+    const u = new URL(candidate.url)
+    for (const k of ["doc", "file", "filename", "download"]) if (u.searchParams.get(k)) names.push(u.searchParams.get(k))
+  } catch {}
+  for (const n of names.reverse()) {
+    const m = IMAGE_EXT.exec(n.trim())
+    if (m) return m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif")
+  }
+  return "jpg"
+}
 
 function fileNameOf(url) {
   try {
@@ -54,7 +74,7 @@ function slugify(s) {
   return s
     .toLowerCase()
     .replace(/['’]/g, "")
-    .replace(/\.pdf$/i, "")
+    .replace(/\.(pdf|png|jpe?g|gif|webp|bmp|tiff?)$/i, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 }
@@ -235,7 +255,7 @@ for (const candidate of candidatesDoc.candidates ?? []) {
     slug,
     // Auto-fetched PDFs live apart from the ten that were collected by hand, so
     // it stays obvious which sheets nobody has ever looked at.
-    file: `map/auto/${slug}.pdf`,
+    file: `map/auto/${slug}.${extensionFor(candidate)}`,
     url: candidate.url,
     sha256: null,
     trustCode: candidate.trustCode,

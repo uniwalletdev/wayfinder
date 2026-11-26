@@ -26,6 +26,12 @@ import { crawlSite } from "./lib/crawl-site.mjs"
 import { dataPath, readJson, writeJson, updateManifest, log } from "./lib/paths.mjs"
 
 const STAGE = "discover-plans"
+
+// An error thrown from a socket's event handler (an undici bug) cannot be
+// caught around fetch(), and across enough servers it kills the run: log it and
+// carry on; the site in hand is recorded as failed and --retry-failed retries.
+process.on("uncaughtException", (err) => console.error(`[${STAGE}] uncaught exception, continuing: ${err?.stack || err}`))
+process.on("unhandledRejection", (err) => console.error(`[${STAGE}] unhandled rejection, continuing: ${err?.stack || err}`))
 const ORD_API = "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations"
 const WEBSITE_CACHE = dataPath("trust-websites.json")
 // How many pages a site gets, how deep, and how fast: lib/crawl-site.mjs,

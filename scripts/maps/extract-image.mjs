@@ -259,6 +259,34 @@ export async function renderPdfPage(file, page, outPng, longSide = 3000) {
   }
 }
 
+// Is this download really a picture (a CMS often answers a missing file with
+// an HTML page)?
+export function looksLikeImage(buf) {
+  const b = buf.subarray(0, 12)
+  const ascii = b.toString("latin1")
+  return (
+    (b[0] === 0x89 && ascii.slice(1, 4) === "PNG") ||
+    (b[0] === 0xff && b[1] === 0xd8) ||
+    ascii.startsWith("GIF8") ||
+    (ascii.startsWith("RIFF") && ascii.slice(8, 12) === "WEBP") ||
+    ascii.startsWith("BM") ||
+    ascii.startsWith("II*") || ascii.startsWith("MM\x00*")
+  )
+}
+
+// The address of a picture's full-size original when the page showed a
+// resized copy:
+//   WordPress  .../campus-map-300x200.jpg                        -> .../campus-map.jpg
+//   Drupal     .../files/styles/scale_975/public/2021/map.jpg     -> .../files/2021/map.jpg
+//   Adobe AEM  .../map.jpg/_jcr_content/renditions/cq5dam.web.1440.1863.jpeg -> .../map.jpg
+export function originalImageUrl(url) {
+  return url
+    .replace(/-\d{2,4}x\d{2,4}(\.(?:png|jpe?g|gif|webp))(\?|$)/i, "$1$2")
+    .replace(/\/files\/styles\/[^/]+\/public\//i, "/files/")
+    .replace(/(\.(?:png|jpe?g|gif|webp))\/_jcr_content\/renditions\/[^?#]*/i, "$1")
+    .replace(/\?itok=[^&#]*$/i, "")
+}
+
 // One entry point for drafting and building: a PDF's text layer, or an
 // image's OCR.
 export async function extractAnyLabels(file, page = 1) {
