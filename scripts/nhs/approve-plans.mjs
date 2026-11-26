@@ -16,7 +16,7 @@
 // Everything selected records where it came from, so any sheet in the app can be
 // traced back to a URL and a discovery run.
 //
-// Run: node scripts/nhs/approve-plans.mjs [--dry-run] [--limit N] [--images]
+// Run: node scripts/nhs/approve-plans.mjs [--dry-run] [--limit N] [--images] [--include-medium]
 import { dataPath, readJson, writeJson, log } from "./lib/paths.mjs"
 import { onTrustDomain } from "./lib/discovery-match.mjs"
 import { mappedVenueNames, mappedVenueFor } from "./lib/mapped.mjs"
@@ -44,6 +44,10 @@ const APPROVED_KINDS = new Set(["floor-plan", "site-map"])
 // OCR (scripts/maps/extract-image.mjs), which needs installing on the computer
 // that builds maps.
 const INCLUDE_IMAGES = process.argv.includes("--images")
+// --include-medium: also medium-confidence floor plans and site maps on the
+// trust's own website. draft-sheets still refuses a sheet whose labels do not
+// name the hospital it is placed at, which is what keeps these honest.
+const INCLUDE_MEDIUM = process.argv.includes("--include-medium")
 const USABLE_FORMATS = new Set(INCLUDE_IMAGES ? ["pdf", "image"] : ["pdf"])
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
 // The extension a download is saved under: draft and build tell PDFs and
@@ -206,7 +210,7 @@ const unusable = []
 for (const candidate of candidatesDoc.candidates ?? []) {
   if (approved.length >= LIMIT) break
 
-  if (candidate.confidence !== "high") { rejected.lowConfidence++; continue }
+  if (candidate.confidence !== "high" && !(INCLUDE_MEDIUM && candidate.confidence === "medium")) { rejected.lowConfidence++; continue }
   if (!APPROVED_KINDS.has(candidate.kind)) { rejected.wrongKind++; continue }
   // Candidates crawled before formats were recorded have no `format` field at
   // all; those are PDFs, because a PDF was all the crawl would collect.
@@ -263,7 +267,7 @@ for (const candidate of candidatesDoc.candidates ?? []) {
     linkText: candidate.linkText,
     kind: candidate.kind,
     approvedAt: new Date().toISOString(),
-    approvedBy: "auto:high-confidence-official-domain",
+    approvedBy: candidate.confidence === "high" ? "auto:high-confidence-official-domain" : "auto:medium-confidence-official-domain",
   })
 }
 

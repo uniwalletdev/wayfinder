@@ -38,11 +38,16 @@ if ($LASTEXITCODE -ne 0) {
   Log "[0] installing the OCR reader for picture maps"
   & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 }
-Stage "1 NHS register"                 3  @("scripts/nhs/fetch-ods.mjs") | Out-Null
+# The register with each site's trust, its postcode's position and its
+# building outline (the same as npm run nhs:refresh): drafting places a map at
+# the right one of its trust's hospitals from these, and gets nowhere without.
+Stage "1a NHS register"                3  @("scripts/nhs/fetch-ods.mjs", "--with-parents") | Out-Null
+Stage "1b positions (postcodes)"       3  @("scripts/nhs/geocode.mjs") | Out-Null
+Stage "1c building outlines (OSM)"     3  @("scripts/nhs/fetch-osm.mjs") | Out-Null
 Stage "2 search trust websites"        20 @("scripts/nhs/discover-plans.mjs") | Out-Null
 Stage "3 retry the sites that failed"  5  @("scripts/nhs/discover-plans.mjs", "--retry-failed") | Out-Null
 Stage "4a sites"                       2  @("scripts/nhs/build-sites.mjs") | Out-Null
-Stage "4b approve PDFs and pictures"   2  @("scripts/nhs/approve-plans.mjs", "--images") | Out-Null
+Stage "4b approve PDFs and pictures"   2  @("scripts/nhs/approve-plans.mjs", "--images", "--include-medium") | Out-Null
 Stage "5a download"                    2  @("scripts/nhs/fetch-plans.mjs") | Out-Null
 Stage "5b read and place"              2  @("scripts/nhs/draft-sheets.mjs") | Out-Null
 Stage "5c draw the plans"              2  @("scripts/maps/generate-all.mjs") | Out-Null
