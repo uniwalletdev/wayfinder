@@ -43,7 +43,15 @@ if ($LASTEXITCODE -ne 0) {
 # the right one of its trust's hospitals from these, and gets nowhere without.
 Stage "1a NHS register"                3  @("scripts/nhs/fetch-ods.mjs", "--with-parents") | Out-Null
 Stage "1b positions (postcodes)"       3  @("scripts/nhs/geocode.mjs") | Out-Null
-Stage "1c building outlines (OSM)"     3  @("scripts/nhs/fetch-osm.mjs") | Out-Null
+# Outlines only size the maps (the scale falls back to an estimate without
+# them), and Overpass is a free service that rate-limits long runs: one try,
+# and none at all when the outlines are less than a week old.
+$outlines = "data/footprints.geojson"
+if ((Test-Path $outlines) -and ((Get-Date) - (Get-Item $outlines).LastWriteTime).TotalDays -lt 7) {
+  Log "[1c building outlines (OSM)] kept: fetched less than a week ago"
+} else {
+  Stage "1c building outlines (OSM)"   1  @("scripts/nhs/fetch-osm.mjs") | Out-Null
+}
 Stage "2 search trust websites"        20 @("scripts/nhs/discover-plans.mjs") | Out-Null
 Stage "3 retry the sites that failed"  5  @("scripts/nhs/discover-plans.mjs", "--retry-failed") | Out-Null
 Stage "4a sites"                       2  @("scripts/nhs/build-sites.mjs") | Out-Null
