@@ -106,6 +106,20 @@ function groupSite(h) {
   return GROUP_SITES.find(([re]) => re.test(text))?.[1] ?? null
 }
 
+// OpenStreetMap tags plenty of places amenity=hospital that are not one: GP
+// surgeries, care homes, health centres, and a ward or department mapped as
+// its own "hospital" ("Accident & Emergency"). The app lists hospitals.
+const NOT_A_HOSPITAL = new RegExp(
+  [
+    "\\bsurgery\\b", "\\bnursing home\\b", "\\bcare home\\b", "\\bcare centre\\b", "\\bresidential\\b", "\\bmedical (practice|centre|center)\\b",
+    "\\bhealth (centre|center|clinic)\\b", "\\bcentre for health\\b", "\\bgp\\b", "\\bdental\\b", "\\bdentist\\b", "\\bpharmacy\\b", "\\bopticians?\\b",
+    "\\bvets?\\b", "\\bveterinary\\b", "\\bclose\\b", "\\bgrange\\b", "\\bhouse\\b$", "\\blodge\\b$", "\\bcourt\\b",
+    "^(accident (and|&) emergency|a ?& ?e|emergency department|maternity( unit)?|outpatients?( department)?|minor injuries( unit)?|urgent (care|treatment) centre|x-?ray|radiology|pathology|physiotherapy|day surgery( unit)?|ward \\w+)$",
+  ].join("|"),
+  "i"
+)
+let notHospital = 0
+
 const metres = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180))
 const kept = []
 let dropped = 0
@@ -119,6 +133,8 @@ for (const h of all.hospitals ?? []) {
     return d <= NEAR_M && [...words(k.name)].some((w) => mine.has(w))
   })
   if (near) { dropped++; continue }
+  // A name that says hospital or infirmary is one ("Aboyne Hospital and Health Centre").
+  if (!/\b(hospital|infirmary|hospice)\b/i.test(h.name) && NOT_A_HOSPITAL.test(h.name.trim())) { notHospital++; continue }
   if (!h.website) {
     const site = groupSite(h)
     if (site) { h.website = site; h.websiteFrom = "group" }
@@ -130,5 +146,6 @@ const withSite = kept.filter((h) => h.website).length
 const fromGroup = kept.filter((h) => h.websiteFrom === "group").length
 console.log(`UK hospitals in OpenStreetMap: ${(all.hospitals ?? []).length}`)
 console.log(`  already in the app (one of ${nhsCount} NHS register sites or a mapped venue): ${dropped}`)
+console.log(`  not a hospital (GP surgeries, care homes, health centres, departments mapped as hospitals): ${notHospital}`)
 console.log(`  not in the app (private, independent, NHS Scotland, Northern Ireland…): ${kept.length}, ${withSite} with a website (${fromGroup} of them their group's)`)
 console.log(`Written: ${LIST} (the full list stays in ${ALL})`)
