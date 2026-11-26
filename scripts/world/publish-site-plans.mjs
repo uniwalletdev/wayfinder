@@ -278,8 +278,20 @@ function misfiled() {
   }
 }
 
+// Maps checked by hand and turned down (data/world/not-these-maps.json).
+function turnedDown() {
+  const f = "data/world/not-these-maps.json"
+  if (!existsSync(f)) return new Set()
+  try {
+    return new Set(JSON.parse(readFileSync(f, "utf8")).ids ?? [])
+  } catch {
+    return new Set()
+  }
+}
+
 function candidates() {
   const wrong = misfiled()
+  const no = turnedDown()
   if (!existsSync(VENUES)) stop(`${VENUES} does not exist. Run: node scripts/world/site-plans/build.mjs`)
   const sources = sourcesByVenue()
   const out = []
@@ -298,6 +310,7 @@ function candidates() {
     let skip = null
     if (!row) skip = "unrecognised id"
     else if (wrong.has(venue.id)) skip = "filed under the wrong hospital (reassign.mjs moves it)"
+    else if (no.has(venue.id)) skip = "checked and turned down (data/world/not-these-maps.json)"
     else if (!plans.length) skip = "no usable plan image"
     else if ((venue.waypoints ?? []).length < MIN_PLACES) skip = `fewer than ${MIN_PLACES} places`
     else if (!INCLUDE_JUNK && src.length && src.every((s) => isJunk(`${s.slug} ${s.url}`)))
