@@ -13,7 +13,7 @@
 // centre lands on the hospital's real coordinates.
 //
 // Run: node scripts/maps/build-venues.mjs
-import { extractLabels } from "./extract.mjs"
+import { extractAnyLabels as extractLabels, closeOcr } from "./extract-image.mjs"
 import { readSheets } from "./sheets.mjs"
 import { writeFileSync } from "fs"
 // The app's own placement solver, imported directly rather than reimplemented:
@@ -215,3 +215,5 @@ if (process.argv[1]?.endsWith("build-venues.mjs")) {
     console.log(`${r.slug}: ${r.count} waypoints${placement}`)
   }
 }
+// The OCR reader keeps the process alive until it is closed.
+await closeOcr()

@@ -1909,6 +1909,726 @@
         "draftedAt": "2026-08-08T11:36:15.527Z"
       },
       "keep": true
+    },
+    {
+      "slug": "cgh-colour-map-1126-v1-model-1",
+      "id": "cgh-colour-map-1126-v1-model-1-venue",
+      "floorOf": null,
+      "stem": "cgh colour map 1126 v1 model",
+      "odsCode": "B3X1B",
+      "name": "Cheltenham General Hospital",
+      "subtitle": "Oxford University Hospitals NHS Foundation Trust · GL53 7AN",
+      "file": "map/auto/cgh-colour-map-1126-v1-model-1.pdf",
+      "page": 1,
+      "center": [
+        51.892128,
+        -2.071875
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Emergency Department",
+        "Gloucestershire Hospitals",
+        "Education Centre Sandford",
+        "Pathology",
+        "Sandford Lido"
+      ],
+      "notes": "Site map published by Oxford University Hospitals NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "B3X1B",
+        "spanSource": "default",
+        "labels": 88,
+        "aspect": 1.42,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.gloshospitals.nhs.uk/documents/27804/CGH_Colour_map_1126_v1_Model_1.pdf",
+        "draftedAt": "2026-11-26T19:45:14.030Z"
+      }
+    },
+    {
+      "slug": "grh-colour-map-1126-v1",
+      "id": "grh-colour-map-1126-v1-venue",
+      "floorOf": null,
+      "stem": "grh colour map 1126 v1",
+      "odsCode": "R1J04",
+      "name": "Gloucestershire Royal Hospital",
+      "subtitle": "Gloucestershire Care Services NHS Trust · GL1 3NN",
+      "file": "map/auto/grh-colour-map-1126-v1.pdf",
+      "page": 1,
+      "center": [
+        51.866386,
+        -2.232069
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Emergency Department",
+        "Main Entrance",
+        "Gloucestershire Royal Hospital",
+        "Gloucestershire Hospitals",
+        "Redwood Education Centre"
+      ],
+      "notes": "Site map published by Gloucestershire Care Services NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "R1J04",
+        "spanSource": "default",
+        "labels": 101,
+        "aspect": 1.42,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.gloshospitals.nhs.uk/documents/27805/GRH_colour_map_1126_v1.pdf",
+        "draftedAt": "2026-11-26T19:45:14.093Z"
+      }
+    },
+    {
+      "slug": "torbay-hospital-map",
+      "id": "torbay-hospital-map-venue",
+      "floorOf": null,
+      "stem": "torbay hospital map",
+      "odsCode": "RA901",
+      "name": "Torbay Hospital",
+      "subtitle": "Torbay and South Devon NHS Foundation Trust · TQ2 7AA",
+      "file": "map/auto/torbay-hospital-map.jpg",
+      "page": 1,
+      "center": [
+        50.482303,
+        -3.553819
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Emergency Department",
+        "Outpatients",
+        "Outpatients Pharmacy",
+        "Main Entrance",
+        "Emergency"
+      ],
+      "notes": "Site map published by Torbay and South Devon NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RA901",
+        "spanSource": "default",
+        "labels": 99,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.torbayandsouthdevon.nhs.uk/uploads/torbay-hospital-map.jpg",
+        "draftedAt": "2026-11-26T19:47:24.150Z"
+      }
+    },
+    {
+      "slug": "north-devon-2d-map",
+      "id": "north-devon-2d-map-venue",
+      "floorOf": null,
+      "stem": "north devon 2d map",
+      "odsCode": "RH880",
+      "name": "North Devon District Hospital",
+      "subtitle": "Royal Devon University Healthcare NHS Foundation Trust · EX31 4JB",
+      "file": "map/auto/north-devon-2d-map.pdf.p1.png",
+      "page": 1,
+      "center": [
+        51.092166,
+        -4.050455
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Reception &",
+        "Outpatients B Ultrasound",
+        "Outpatients",
+        "Reception Information",
+        "Royal Devon"
+      ],
+      "notes": "Site map published by Royal Devon University Healthcare NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RH880",
+        "spanSource": "default",
+        "labels": 73,
+        "aspect": 0.74,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://royaldevon.nhs.uk/media/ih2hsnhi/north-devon-2d-map.pdf",
+        "draftedAt": "2026-11-26T19:43:27.761Z"
+      }
+    },
+    {
+      "slug": "download-cfm-3",
+      "id": "download-cfm-3-venue",
+      "floorOf": null,
+      "stem": "download cfm",
+      "odsCode": "RVR07",
+      "name": "St Helier Hospital and Queen Mary's Hospital for Children",
+      "subtitle": "Epsom and St Helier University Hospitals NHS Trust · SM5 1AA",
+      "file": "map/auto/download-cfm-3.pdf",
+      "page": 1,
+      "center": [
+        51.380188,
+        -0.183708
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Emergency Department (A&E)",
+        "Outpatients",
+        "Outpatients MRI",
+        "Main entrance",
+        "Urgent Treatment Centre"
+      ],
+      "notes": "Site map published by Epsom and St Helier University Hospitals NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RVR07",
+        "spanSource": "default",
+        "labels": 157,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.epsom-sthelier.nhs.uk/download.cfm?doc=docm93jijm4n485.pdf&ver=42148",
+        "draftedAt": "2026-11-26T19:45:33.351Z"
+      }
+    },
+    {
+      "slug": "download-cfm-9",
+      "id": "download-cfm-9-venue",
+      "floorOf": null,
+      "stem": "download cfm",
+      "odsCode": "RJ611",
+      "name": "Croydon University Hospital",
+      "subtitle": "Croydon Health Services NHS Trust · CR7 7YE",
+      "file": "map/auto/download-cfm-9.pdf",
+      "page": 1,
+      "center": [
+        51.389128,
+        -0.108758
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Emergency Department",
+        "A&E",
+        "Emergency Entrance (A&E)",
+        "A&E Car Park Only",
+        "Main Entrance"
+      ],
+      "notes": "Site map published by Croydon Health Services NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RJ611",
+        "spanSource": "default",
+        "labels": 50,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.croydonhealthservices.nhs.uk/download.cfm?doc=docm93jijm4n1510.pdf&ver=2614",
+        "draftedAt": "2026-11-26T19:47:42.290Z"
+      }
+    },
+    {
+      "slug": "download-cfm-5",
+      "id": "download-cfm-5-venue",
+      "floorOf": null,
+      "stem": "download cfm",
+      "odsCode": "Z5O8E",
+      "name": "Nottingham City Hospital - City Campus Elective Surgical Hub",
+      "subtitle": "Nottingham University Hospitals NHS Trust · NG5 1PB",
+      "file": "map/auto/download-cfm-5.pdf",
+      "page": 1,
+      "center": [
+        52.990372,
+        -1.158337
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Outpatients Entrance",
+        "Main entrances",
+        "NHS",
+        "Nottingham City Hospital Campus",
+        "Bestwood Rise Park Top Valley"
+      ],
+      "notes": "Site map published by Nottingham University Hospitals NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "Z5O8E",
+        "spanSource": "default",
+        "labels": 68,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": true,
+        "sourceUrl": "https://www.nuh.nhs.uk/download.cfm?doc=docm93jijm4n14497.pdf&ver=33321",
+        "draftedAt": "2026-11-26T19:45:54.971Z"
+      }
+    },
+    {
+      "slug": "louth-hospital-site-you-are-here-v2",
+      "id": "louth-hospital-site-you-are-here-v2-venue",
+      "floorOf": null,
+      "stem": "louth hospital site you are here v2",
+      "odsCode": "RWDAA",
+      "name": "County Hospital Louth",
+      "subtitle": "United Lincolnshire Teaching Hospitals NHS Trust · LN11 0EU",
+      "file": "map/auto/louth-hospital-site-you-are-here-v2.pdf",
+      "page": 1,
+      "center": [
+        53.371035,
+        -0.008583
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Main Entrance",
+        "Block 45 Manby Ward",
+        "Block 45 Carlton Ward",
+        "Block 44 Urology Unit",
+        "Louth Hospital"
+      ],
+      "notes": "Site map published by United Lincolnshire Teaching Hospitals NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RWDAA",
+        "spanSource": "default",
+        "labels": 70,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.ulh.nhs.uk/wp-content/uploads/2024/10/Louth-Hospital-Site-you-are-here-V2.pdf",
+        "draftedAt": "2026-11-26T19:48:41.051Z"
+      }
+    },
+    {
+      "slug": "springfield-site-map",
+      "id": "springfield-site-map-venue",
+      "floorOf": null,
+      "stem": "springfield site map",
+      "odsCode": "RQY01",
+      "name": "Springfield University Hospital",
+      "subtitle": "South West London and St George's Mental Health NHS Trust · SW17 0YG",
+      "file": "map/auto/springfield-site-map.pdf.p1.png",
+      "page": 1,
+      "center": [
+        51.435746,
+        -0.169894
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Main Entrance",
+        "Springfield Site Map",
+        "© Tooting Bec",
+        "Common",
+        "Chapel Square"
+      ],
+      "notes": "Site map published by South West London and St George's Mental Health NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RQY01",
+        "spanSource": "default",
+        "labels": 67,
+        "aspect": 1.41,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.swlstg.nhs.uk/download/springfield-site-map-.pdf?ver=1600&doc=docm93jijm4n982",
+        "draftedAt": "2026-11-26T19:45:08.368Z"
+      }
+    },
+    {
+      "slug": "stoke-mandeville-hospital-map-of-site-december-2023-2",
+      "id": "stoke-mandeville-hospital-map-of-site-december-2023-2-venue",
+      "floorOf": null,
+      "stem": "stoke mandeville hospital map of site december 2023",
+      "odsCode": "A2L4A",
+      "name": "Stoke Mandeville Hospital",
+      "subtitle": "Buckinghamshire Healthcare NHS Trust · HP21 8AL",
+      "file": "map/auto/stoke-mandeville-hospital-map-of-site-december-2023-2.jpg",
+      "page": 1,
+      "center": [
+        51.797983,
+        -0.801989
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Main Entrance",
+        "Emergency Department Reception",
+        "Emergency Department Majors",
+        "Emergency Department X-Ray",
+        "Staff Parking Willows Day Nursery"
+      ],
+      "notes": "Site map published by Buckinghamshire Healthcare NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "A2L4A",
+        "spanSource": "default",
+        "labels": 48,
+        "aspect": 1.29,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.buckshealthcare.nhs.uk/wp-content/uploads/2023/04/Stoke-Mandeville-Hospital-map-of-site_December-2023.jpg",
+        "draftedAt": "2026-11-26T19:45:29.364Z"
+      }
+    },
+    {
+      "slug": "map-hgs-good-hope",
+      "id": "map-hgs-good-hope-venue",
+      "floorOf": null,
+      "stem": "map hgs good hope",
+      "odsCode": "RRK0B",
+      "name": "Good Hope Hospital Outpatients",
+      "subtitle": "University Hospitals Birmingham NHS Foundation Trust · B75 7RR",
+      "file": "map/auto/map-hgs-good-hope.pdf",
+      "page": 1,
+      "center": [
+        52.567382,
+        -1.812036
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Accident & Emergency Acute Medical SDEC",
+        "Accident & Emergency",
+        "Emergency vehicles and emergency patient drop-off only",
+        "Good Hope Hospital Good Hope Hospital",
+        "Gggg 2 G 1 Gg 1"
+      ],
+      "notes": "Site map published by University Hospitals Birmingham NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RRK0B",
+        "spanSource": "default",
+        "labels": 54,
+        "aspect": 1.41,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.uhb.nhs.uk/media/oponsdtb/map-hgs-good-hope.pdf",
+        "draftedAt": "2026-11-26T19:48:41.109Z"
+      }
+    },
+    {
+      "slug": "map-hgs-heartlands",
+      "id": "map-hgs-heartlands-venue",
+      "floorOf": null,
+      "stem": "map hgs heartlands",
+      "odsCode": "RRK0A",
+      "name": "Heartlands Hospital Outpatients",
+      "subtitle": "University Hospitals Birmingham NHS Foundation Trust · B9 5SS",
+      "file": "map/auto/map-hgs-heartlands.pdf",
+      "page": 1,
+      "center": [
+        52.480233,
+        -1.829961
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Main entrance drop-off (15 mins waiting only)",
+        "A&E",
+        "Main Entrance",
+        "Heartlands Hospital",
+        "Ggg 1 Gggg 2 2"
+      ],
+      "notes": "Site map published by University Hospitals Birmingham NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RRK0A",
+        "spanSource": "default",
+        "labels": 48,
+        "aspect": 1.41,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.uhb.nhs.uk/media/osbk0v4p/map-hgs-heartlands.pdf",
+        "draftedAt": "2026-11-26T19:48:41.146Z"
+      }
+    },
+    {
+      "slug": "hgs-solihull-map",
+      "id": "hgs-solihull-map-venue",
+      "floorOf": null,
+      "stem": "hgs solihull map",
+      "odsCode": "RRK0C",
+      "name": "Solihull Hospital Outpatients",
+      "subtitle": "University Hospitals Birmingham NHS Foundation Trust · B91 2JL",
+      "file": "map/auto/hgs-solihull-map.pdf",
+      "page": 1,
+      "center": [
+        52.417138,
+        -1.774358
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Main Entrance",
+        "Solihull Hospital Site map",
+        "Netherwood House",
+        "Gggg",
+        "G 1 Gg 1 1 G 1 G 1 Gg"
+      ],
+      "notes": "Site map published by University Hospitals Birmingham NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RRK0C",
+        "spanSource": "default",
+        "labels": 48,
+        "aspect": 1.41,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.uhb.nhs.uk/media/gykbiy1p/hgs-solihull-map.pdf",
+        "draftedAt": "2026-11-26T19:48:41.081Z"
+      }
+    },
+    {
+      "slug": "qeh-site-map-with-wardssep2026pdf",
+      "id": "qeh-site-map-with-wardssep2026pdf-venue",
+      "floorOf": null,
+      "stem": "qeh site map with wardssep2026pdf",
+      "odsCode": "RJ2EC",
+      "name": "Queen Elizabeth Hospital, Woolwich",
+      "subtitle": "Lewisham and Greenwich NHS Trust · SE18 4QH",
+      "file": "map/auto/qeh-site-map-with-wardssep2026pdf.pdf",
+      "page": 1,
+      "center": [
+        51.478194,
+        0.050069
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Emergency Department Drop Off Only",
+        "Main Entrance",
+        "Emergency Department",
+        "Outpatients",
+        "A&E (Children’s and Adults)"
+      ],
+      "notes": "Site map published by Lewisham and Greenwich NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RJ2EC",
+        "spanSource": "default",
+        "labels": 117,
+        "aspect": 1.41,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.lewishamandgreenwich.nhs.uk/download/qeh-site-map-with-wardssep2026pdf.pdf?ver=45692&doc=docm93jijm4n23419.pdf",
+        "draftedAt": "2026-11-26T19:45:43.953Z"
+      }
+    },
+    {
+      "slug": "ruh-directory-map",
+      "id": "ruh-directory-map-venue",
+      "floorOf": null,
+      "stem": "ruh directory map",
+      "odsCode": "RD130",
+      "name": "Royal United Hospital",
+      "subtitle": "Royal United Hospitals Bath NHS Foundation Trust · BA1 3NG",
+      "file": "map/auto/ruh-directory-map.pdf.p1.png",
+      "page": 1,
+      "center": [
+        51.391662,
+        -2.391217
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Main entrance",
+        "Emergency Department",
+        "NHS",
+        "Royal United Hospitals Bath",
+        "Gate 3"
+      ],
+      "notes": "Site map published by Royal United Hospitals Bath NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "RD130",
+        "spanSource": "default",
+        "labels": 23,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.ruh.nhs.uk/finding/documents/RUH_directory_map.pdf?t=73036.95",
+        "draftedAt": "2026-11-26T19:44:43.053Z"
+      }
+    },
+    {
+      "slug": "download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window",
+      "id": "download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window-venue",
+      "floorOf": null,
+      "stem": "download map of all at sir robert peel community hospital opens in new window",
+      "odsCode": "Z0A0X",
+      "name": "Sir Robert Peel (Srp) Community Hospital Elective Surgical Hub",
+      "subtitle": "University Hospitals of Derby and Burton NHS Foundation Trust · B78 3NG",
+      "file": "map/auto/download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window.pdf",
+      "page": 1,
+      "center": [
+        52.620682,
+        -1.723861
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Entrance/Exit",
+        "Main Entrance",
+        "Sir Robert Peel Community Hospital",
+        "Key to Main Symbols",
+        "Philip Ward"
+      ],
+      "notes": "Site map published by University Hospitals of Derby and Burton NHS Foundation Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "Z0A0X",
+        "spanSource": "default",
+        "labels": 45,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": true,
+        "sourceUrl": "https://www.uhdb.nhs.uk/download/download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window-.pdf?ver=58613&doc=docm93jijm4n3004",
+        "draftedAt": "2026-11-26T19:48:41.226Z"
+      }
+    },
+    {
+      "slug": "wycombe-hospital-site-map",
+      "id": "wycombe-hospital-site-map-venue",
+      "floorOf": null,
+      "stem": "wycombe hospital site map",
+      "odsCode": "U2N4U",
+      "name": "Wycombe Hospital Elective Surgical Hub",
+      "subtitle": "Buckinghamshire Healthcare NHS Trust · HP11 2TT",
+      "file": "map/auto/wycombe-hospital-site-map.pdf.p1.png",
+      "page": 1,
+      "center": [
+        51.626445,
+        -0.753409
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Urgent treatment",
+        "Day",
+        "Sexual health (bShaw clinic)",
+        "Shelbourne Hospital",
+        "Birth Centre, Antenatal & Gynae Clinic Breast, screening"
+      ],
+      "notes": "Site map published by Buckinghamshire Healthcare NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "U2N4U",
+        "spanSource": "default",
+        "labels": 17,
+        "aspect": 0.75,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": true,
+        "sourceUrl": "https://www.buckshealthcare.nhs.uk/wp-content/uploads/2021/06/Wycombe-Hospital-site-map.pdf",
+        "draftedAt": "2026-11-26T19:43:56.094Z"
+      }
+    },
+    {
+      "slug": "the-shrewsbury-and-telford-hospital-nhs-trust-map",
+      "id": "the-shrewsbury-and-telford-hospital-nhs-trust-map-venue",
+      "floorOf": null,
+      "stem": "the shrewsbury and telford hospital nhs trust map",
+      "odsCode": "R6Y8B",
+      "name": "Royal Shrewsbury Hospital",
+      "subtitle": "The Shrewsbury and Telford Hospital NHS Trust · SY3 8XQ",
+      "file": "map/auto/the-shrewsbury-and-telford-hospital-nhs-trust-map.pdf",
+      "page": 1,
+      "center": [
+        52.709274,
+        -2.793689
+      ],
+      "spanM": 450,
+      "plan": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "quick": [
+        "Entrance 0 - Copthorne Building",
+        "Entrance 1 - Ward Block",
+        "Entrance 2 - Treatment Centre (new main hospital entrance)",
+        "Emergency Department entrance",
+        "Contractor Compound"
+      ],
+      "notes": "Site map published by The Shrewsbury and Telford Hospital NHS Trust. Placement is derived automatically (centre from the NHS ODS register, scale estimated) and has not been checked by eye.",
+      "auto": {
+        "odsCode": "R6Y8B",
+        "spanSource": "default",
+        "labels": 29,
+        "aspect": 0.71,
+        "echoesSiteName": true,
+        "specialtyQualifiedName": false,
+        "sourceUrl": "https://www.sath.nhs.uk/wp-content/uploads/2025/04/RSH-Map-0325.pdf",
+        "draftedAt": "2026-11-26T19:48:38.859Z"
+      }
     }
   ]
 }

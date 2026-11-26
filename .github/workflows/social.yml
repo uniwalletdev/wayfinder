@@ -51,7 +51,7 @@ env:
 jobs:
   draft:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -62,10 +62,13 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       # Not a project dependency: only the drafts and the store screenshots need a browser.
+      # Chromium's download has hung before (the whole run then timed out):
+      # give it ten minutes, and try once more.
       - name: Install Playwright and Chromium
+        timeout-minutes: 12
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium || npx playwright install --with-deps chromium
       - name: Check the drafts' rules
         run: npm run social:test
       - name: Draft the week
@@ -76,6 +79,7 @@ jobs:
           WHATS_NEW: ${{ inputs.whats_new == 'true' && '--whats-new' || '' }}
           AI_VIDEO: ${{ inputs.ai_video == 'true' && '--ai-video' || '' }}
         run: |
+          set -o pipefail
           node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI $WHATS_NEW $AI_VIDEO | tee draft.log
           echo "DIR=$(ls -d content/social/*/ | head -1)" >> "$GITHUB_ENV"
       # A push only checks the scripts still draft a week; the schedule and a

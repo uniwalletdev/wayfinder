@@ -94,7 +94,10 @@ export async function recordWalk(browser, { appUrl, demo, start, dir }) {
   let frames = []
   let end = 0
   try {
-    await page.goto(new URL(demo.url, appUrl).href, { waitUntil: "networkidle", timeout: 90_000 })
+    await page.goto(new URL(demo.url, appUrl).href, { waitUntil: "load", timeout: 90_000 })
+    // The live site never goes fully quiet (the street map keeps loading
+    // tiles): wait for quiet a short while, then go on.
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {})
     // The development server's own badge is not part of the app.
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" }).catch(() => {})
     const stop = await screencast(page, tmp)
@@ -106,6 +109,9 @@ export async function recordWalk(browser, { appUrl, demo, start, dir }) {
     }
     await page.waitForTimeout(2000)
     ;({ frames, end } = await stop())
+  } catch (err) {
+    // One page that will not load costs this video, not the week's drafts.
+    problems.push(err instanceof Error ? err.message.split("\n")[0] : String(err))
   } finally {
     await context.close()
   }

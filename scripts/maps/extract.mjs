@@ -12,6 +12,7 @@
 // tested — this module can only be imported with pdfjs and a real PDF present,
 // which is why the rules went untested long enough to ship a font-decoding
 // failure as a waypoint name.
+import { PDF_OPTIONS } from "./lib/pdf-options.mjs"
 import { getDocument, Util } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { readFileSync } from "fs"
 import { cleanLabel } from "./lib/labels.mjs"
@@ -20,7 +21,7 @@ const CTRL = /[\u0000-\u001F\u007F]/g
 
 export async function extractLabels(file, pageNum) {
   const data = new Uint8Array(readFileSync(file))
-  const doc = await getDocument({ data, useSystemFonts: true }).promise
+  const doc = await getDocument({ data, ...PDF_OPTIONS }).promise
   const page = await doc.getPage(pageNum)
   const vp = page.getViewport({ scale: 1 })
   const W = vp.width, H = vp.height

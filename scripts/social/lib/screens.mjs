@@ -42,7 +42,8 @@ export async function captureScreens(browser, { appUrl, dir, venue, start, desti
     out[name] = file
   }
   try {
-    await page.goto(new URL("/navigate", appUrl).href, { waitUntil: "networkidle", timeout: 90_000 })
+    await page.goto(new URL("/navigate", appUrl).href, { waitUntil: "load", timeout: 90_000 })
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {})
     await settle(3500)
     await shot("home")
     try {
@@ -53,7 +54,8 @@ export async function captureScreens(browser, { appUrl, dir, venue, start, desti
       problems.push("no hospital card to open")
     }
     const q = new URLSearchParams({ venue: venue.id, to: destination.id, floor: String(start.floor), lat: String(start.lat), lng: String(start.lng) })
-    await page.goto(new URL(`/navigate?${q}`, appUrl).href, { waitUntil: "networkidle", timeout: 90_000 })
+    await page.goto(new URL(`/navigate?${q}`, appUrl).href, { waitUntil: "load", timeout: 90_000 })
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {})
     await settle(3500)
     await shot("route")
   } catch (err) {
