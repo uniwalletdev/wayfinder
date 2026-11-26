@@ -154,22 +154,40 @@ function loadDirectory(country: string): Promise<Venue[]> {
   const cached = directoryByCountry.get(country)
   if (cached) return cached
   const p = (country === HOME_COUNTRY
-    ? import("./nhs-hospitals").then((m) => m.NHS_HOSPITAL_VENUES)
-    : fetchJson<WorldCountryFile>(apiUrl(`/api/world/${country}`)).then((file) =>
-        (file?.hospitals ?? []).map((row) => {
-          const v = worldVenueOf(country, row, file?.generatedAt)
-          // The summary must say "walk inside" before the venue is opened, so
-          // a mapped row is given a placeholder plan that the real venue
-          // file replaces on load (see loadVenue).
-          return row.mapped ? { ...v, floorPlans: [MAPPED_PLACEHOLDER] } : v
-        })
-      )
+    ? Promise.all([
+        import("./nhs-hospitals").then((m) => m.NHS_HOSPITAL_VENUES),
+        // The UK's hospitals outside the NHS (private and independent ones),
+        // published like any country's from OpenStreetMap. Optional: the NHS
+        // register stands on its own when they are not there or do not load.
+        worldDirectory(country).catch(() => [] as Venue[]),
+      ]).then(([nhs, others]) => [...nhs, ...notNearAny(others, nhs)])
+    : worldDirectory(country)
   ).catch((err) => {
     directoryByCountry.delete(country)
     throw err
   })
   directoryByCountry.set(country, p)
   return p
+}
+
+// A country's directory as /api/world/<CC> serves it.
+function worldDirectory(country: string): Promise<Venue[]> {
+  return fetchJson<WorldCountryFile>(apiUrl(`/api/world/${country}`)).then((file) =>
+    (file?.hospitals ?? []).map((row) => {
+      const v = worldVenueOf(country, row, file?.generatedAt)
+      // The summary must say "walk inside" before the venue is opened, so
+      // a mapped row is given a placeholder plan that the real venue
+      // file replaces on load (see loadVenue).
+      return row.mapped ? { ...v, floorPlans: [MAPPED_PLACEHOLDER] } : v
+    })
+  )
+}
+
+// The rows of `extra` that are not one of `base`'s hospitals: a UK row from
+// OpenStreetMap within a few hundred metres of an NHS site is that site (or a
+// unit on its grounds), and the NHS register's entry is the one to keep.
+function notNearAny(extra: Venue[], base: Venue[]): Venue[] {
+  return extra.filter((e) => !base.some((b) => Math.abs(b.center.lat - e.center.lat) < 0.005 && metresBetween(b.center, e.center) <= TWIN_M))
 }
 
 // Stands in for a mapped world venue's plans in its directory entry, so that
@@ -226,7 +244,15 @@ export function loadCatalog(country: string = HOME_COUNTRY): Promise<VenueSummar
   const p = loadDirectory(country)
     .then((directory) => {
       const entries = directory.map(summaryOf)
-      const list = [...MAPPED_VENUE_SUMMARIES, ...(country === HOME_COUNTRY ? entries : withoutMappedTwins(entries, MAPPED_VENUE_SUMMARIES))]
+      // The NHS register is built without the mapped venues already
+      // (scripts/nhs/build-sites.mjs); rows from OpenStreetMap, the UK's
+      // non-NHS hospitals included, are not.
+      const fromOsm = (e: VenueSummary) => WORLD_ID.test(e.id)
+      const list = [
+        ...MAPPED_VENUE_SUMMARIES,
+        ...(country === HOME_COUNTRY ? entries.filter((e) => !fromOsm(e)) : []),
+        ...withoutMappedTwins(country === HOME_COUNTRY ? entries.filter(fromOsm) : entries, MAPPED_VENUE_SUMMARIES),
+      ]
       catalogCache.set(country, list)
       return list
     })

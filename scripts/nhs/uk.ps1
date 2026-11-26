@@ -1,12 +1,15 @@
-# UK (NHS): every map the trusts publish on their own websites, as PDFs and as
-# pictures (JPEG, PNG, GIF, WebP), scanned PDFs read with OCR. Unattended and
-# resumable: start it again and it carries on.
+# Every UK hospital: the NHS trusts' maps (part 1), then the hospitals the NHS
+# register does not list, private and independent ones, NHS Scotland and
+# Northern Ireland (part 2). PDFs and pictures (JPEG, PNG, GIF, WebP), scanned
+# PDFs read with OCR. Unattended and resumable: start it again and it carries on.
 #   0. installs the OCR reader for picture maps on this computer (once)
 #   1. NHS register (ODS)
 #   2. searches every trust website for map documents and pictures
 #   3. has another go at the sites that failed
 #   4. approves the maps on each trust's own website, PDFs and pictures
 #   5. downloads, reads and places them, and builds the venues (nhs:ingest)
+#   6. the other UK hospitals: list from OpenStreetMap, minus the NHS register's,
+#      then the same search and build as every other country
 # Nothing goes live: the changed files stay on this computer until they are
 # committed and merged. Log: uk-log.txt.
 $ErrorActionPreference = "Continue"
@@ -50,6 +53,16 @@ Stage "5g previews"                    2  @("scripts/nhs/preview-sheets.mjs") | 
 Stage "5h sites again"                 2  @("scripts/nhs/build-sites.mjs") | Out-Null
 Stage "5i hospital pages"              2  @("scripts/nhs/generate-venues.mjs") | Out-Null
 
+# Part 2: the UK hospitals outside the NHS register, through the world pipeline.
+Stage "6a UK hospital list (OpenStreetMap)" 3  @("scripts/world/fetch-hospitals.mjs", "--countries", "GB", "--skip", "none", "--reuse-days", "7") | Out-Null
+Stage "6b keep the ones not in the app"   2  @("scripts/world/uk-non-nhs.mjs") | Out-Null
+Stage "6c search their websites"          20 @("scripts/world/discover-plans.mjs", "--countries", "GB") | Out-Null
+Stage "6d retry the sites that failed"    5  @("scripts/world/discover-plans.mjs", "--countries", "GB", "--retry-failed") | Out-Null
+Stage "6e read maps on shared websites"   3  @("scripts/world/attribute-shared.mjs", "--countries", "GB") | Out-Null
+Stage "6f build maps"                     3  @("scripts/world/site-plans/more-maps.mjs", "--countries", "GB") | Out-Null
+
 $sheets = (& node -e "console.log(require('./data/mapped-sites.json').sheets.length)")
-Log "=== all done. UK map sheets: $sheets (data/mapped-sites.json). Nothing is live until committed and merged. Log: uk-log.txt ==="
+$others = (& node -e "try{console.log(require('./data/world/hospitals/GB.json').hospitals.length)}catch{console.log(0)}")
+$built = @(Get-ChildItem "public/world/venues" -Filter "osm-gb-*.json" -ErrorAction SilentlyContinue).Count
+Log "=== all done. NHS map sheets: $sheets (data/mapped-sites.json). Other UK hospitals: $others, maps built for $built. Nothing is live yet. Log: uk-log.txt ==="
 [Win.Power]::SetThreadExecutionState([uint32]2147483648) | Out-Null

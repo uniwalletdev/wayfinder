@@ -60,13 +60,14 @@ const RESTART = process.argv.includes("--restart")
 const RETRY_FAILED = process.argv.includes("--retry-failed")
 const KNOWN_ONLY = process.argv.includes("--known-only")
 
-// The UK's hospitals come from the NHS register and are crawled by the NHS
-// script; every other country file is in scope.
+// The UK's NHS hospitals come from the NHS register and are crawled by the NHS
+// script. The UK is crawled here only when asked for by name (--countries GB),
+// for the hospitals that register does not list (scripts/world/uk-non-nhs.mjs).
 const countries = existsSync(HOSPITALS_DIR)
   ? readdirSync(HOSPITALS_DIR)
       .filter((f) => /^[A-Z]{2}\.json$/.test(f))
       .map((f) => f.slice(0, 2))
-      .filter((c) => c !== "GB" && (!only || only.includes(c)))
+      .filter((c) => (only ? only.includes(c) : c !== "GB"))
       .sort()
   : []
 
