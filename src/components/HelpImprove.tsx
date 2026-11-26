@@ -130,12 +130,14 @@ export function HelpSheet({
   }, [onClose])
 
   const note = message.trim()
+  // A face alone is enough; a note alone needs a few words.
   const canSend = !!rating || note.length >= 5
+  const touched = !!rating || !!topic || note.length > 0 || email.trim().length > 0
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!canSend) {
-      setError("Tap a face, or write a few words.")
+      setError(note ? "Please write a few more words, or tap a face." : "Tap a face, or write a few words.")
       return
     }
     if (email.trim() && !isEmail(email.trim())) {
@@ -145,29 +147,27 @@ export function HelpSheet({
     setError(null)
     setState("sending")
     const where = [venueName, context].filter(Boolean).join(", ")
-    const results = []
-    if (rating) {
-      results.push(await sendFeedback({ kind: "support", topic: RATING_TOPIC, message: rating, venueId, venueName, website }))
-    }
-    if (note.length >= 5) {
+    // One message: the face alone, or the note with the face counted too.
+    let result
+    if (note) {
       const face = rating ? RATINGS.find((r) => r.value === rating) : null
       const body = [note, face ? `Rating: ${face.face} ${face.label}` : null, where ? `(Sent from ${where})` : null].filter(Boolean).join("\n\n")
-      results.push(
-        await sendFeedback({
-          kind: "support",
-          topic: topic ?? "other",
-          message: body.slice(0, FEEDBACK_MESSAGE_MAX),
-          email: email.trim() || undefined,
-          venueId,
-          venueName,
-          website,
-        })
-      )
+      result = await sendFeedback({
+        kind: "support",
+        topic: topic ?? "other",
+        message: body.slice(0, FEEDBACK_MESSAGE_MAX),
+        email: email.trim() || undefined,
+        rating: rating ?? undefined,
+        venueId,
+        venueName,
+        website,
+      })
+    } else {
+      result = await sendFeedback({ kind: "support", topic: RATING_TOPIC, message: rating!, venueId, venueName, website })
     }
-    const failed = results.find((r) => !r.ok)
-    if (failed && !failed.ok) {
+    if (!result.ok) {
       setState("idle")
-      setError(feedbackErrorText(failed.error))
+      setError(feedbackErrorText(result.error))
       return
     }
     setState("sent")
@@ -175,13 +175,15 @@ export function HelpSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-[220] flex items-end justify-center bg-wf-ink/35 lg:items-center" onClick={onClose}>
+    // A tap outside closes it only while nothing has been entered: on a phone
+    // that tap is often just to put the keyboard away.
+    <div className="fixed inset-0 z-[220] flex items-end justify-center bg-wf-ink/35 lg:items-center" onClick={() => !touched && onClose()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="help-title"
         onClick={(e) => e.stopPropagation()}
-        className="wf-rise wf-sheet-glass relative m-2.5 w-full max-w-[460px] overflow-hidden rounded-[30px] px-5 pb-6 pt-5 pb-safe-snug lg:bg-white"
+        className="wf-rise relative m-2.5 max-h-[calc(100%-20px)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-[30px] bg-white px-5 pb-6 pt-5 shadow-[0_-10px_40px_rgba(11,27,46,0.18)] pb-safe-snug"
       >
         {state === "sent" ? (
           <div className="relative flex flex-col items-center py-8 text-center" role="status">
@@ -221,7 +223,7 @@ export function HelpSheet({
                   <label
                     key={r.value}
                     className={`flex h-[68px] flex-1 cursor-pointer flex-col items-center justify-center rounded-[20px] transition-transform ${
-                      rating === r.value ? "-translate-y-0.5 bg-white shadow-[0_0_0_2.5px_var(--wf-primary),0_8px_20px_rgba(10,93,194,0.22)]" : "wf-glass-row"
+                      rating === r.value ? "-translate-y-0.5 bg-white shadow-[0_0_0_2.5px_var(--wf-primary),0_8px_20px_rgba(10,93,194,0.22)]" : "bg-[#F1F4F8]"
                     }`}
                   >
                     <input type="radio" name="rating" value={r.value} checked={rating === r.value} onChange={() => setRating(r.value)} className="sr-only" />
@@ -241,7 +243,7 @@ export function HelpSheet({
                   <label
                     key={t.value}
                     className={`cursor-pointer rounded-full px-3 py-1.5 text-[13.5px] font-semibold ${
-                      topic === t.value ? "bg-[#EAF2FD] text-wf-primary shadow-[inset_0_0_0_1.5px_var(--wf-primary)]" : "wf-glass-row text-wf-ink"
+                      topic === t.value ? "bg-[#EAF2FD] text-wf-primary shadow-[inset_0_0_0_1.5px_var(--wf-primary)]" : "bg-[#F1F4F8] text-wf-ink"
                     }`}
                   >
                     <input
@@ -289,8 +291,8 @@ export function HelpSheet({
             )}
             <button
               type="submit"
-              disabled={state === "sending" || !canSend}
-              className="wf-brand-grad mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[18px] text-[16px] font-bold text-white shadow-[0_10px_24px_rgba(10,93,194,0.3)] disabled:opacity-60"
+              disabled={state === "sending"}
+              className={`wf-brand-grad mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[18px] text-[16px] font-bold text-white shadow-[0_10px_24px_rgba(10,93,194,0.3)] disabled:opacity-60 ${canSend ? "" : "opacity-60"}`}
             >
               {state === "sending" ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
               Send

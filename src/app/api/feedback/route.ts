@@ -41,7 +41,10 @@ export async function POST(request: Request) {
   // with anything more optional.
   const rating = kind === "support" && b.topic === RATING_TOPIC
   if (rating && !isRating(message)) return Response.json({ ok: false, error: "bad_request" }, { status: 400 })
-  if (kind === "support" && !rating && message.length < 5) return Response.json({ ok: false, error: "message_required" }, { status: 400 })
+  // The Feedback form sends a face and a note together, as one message, so
+  // trying it a few times does not use up the hourly limit twice as fast.
+  const withRating = kind === "support" && !rating && isRating(b.rating) ? b.rating : null
+  if (kind === "support" && !rating && message.length < (withRating ? 1 : 5)) return Response.json({ ok: false, error: "message_required" }, { status: 400 })
   if (kind === "report" && !venueId) return Response.json({ ok: false, error: "bad_request" }, { status: 400 })
   if (email && !isEmail(email)) return Response.json({ ok: false, error: "bad_email" }, { status: 400 })
 
@@ -56,6 +59,13 @@ export async function POST(request: Request) {
        values ($1, $2, $3, $4, $5, $6, $7, case when $8 then now() end, case when $8 then 'visitor' end, case when $8 then 'rating' end)`,
       [kind, b.topic, venueId || null, venueName || null, message, rating ? null : email || null, source, rating]
     )
+    if (withRating) {
+      await query(
+        `insert into public.feedback (kind, topic, venue_id, venue_name, message, source, resolved_at, resolved_by, resolution)
+         values ('support', $1, $2, $3, $4, $5, now(), 'visitor', 'rating')`,
+        [RATING_TOPIC, venueId || null, venueName || null, withRating, source]
+      )
+    }
   } catch (err) {
     console.warn("Could not store feedback:", err instanceof Error ? err.message : err)
     return Response.json({ ok: false, error: "store_failed" }, { status: 500 })

@@ -14,6 +14,9 @@ export interface FeedbackInput {
   venueName?: string
   // The form's hidden field; only a script fills it in.
   website?: string
+  // A face sent with a note (the Feedback form): stored and counted as its
+  // own rating too.
+  rating?: string
 }
 
 export type FeedbackResult = { ok: true } | { ok: false; error: "unavailable" | "rate_limited" | "bad_email" | "message_required" | "failed" | "offline" }
