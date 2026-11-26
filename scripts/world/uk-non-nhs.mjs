@@ -113,7 +113,7 @@ const NOT_A_HOSPITAL = new RegExp(
   [
     "\\bsurgery\\b", "\\bnursing home\\b", "\\bcare home\\b", "\\bcare centre\\b", "\\bresidential\\b", "\\bmedical (practice|centre|center)\\b",
     "\\bhealth (centre|center|clinic)\\b", "\\bcentre for health\\b", "\\bgp\\b", "\\bdental\\b", "\\bdentist\\b", "\\bpharmacy\\b", "\\bopticians?\\b",
-    "\\bvets?\\b", "\\bveterinary\\b", "\\bclose\\b", "\\bgrange\\b", "\\bhouse\\b$", "\\blodge\\b$", "\\bcourt\\b",
+    "\\bambulance station\\b", "\\bfire station\\b", "\\bpolice\\b", "\\bvets?\\b", "\\bveterinary\\b", "\\bclose\\b", "\\bgrange\\b", "\\bhouse\\b$", "\\blodge\\b$", "\\bcourt\\b",
     "^(accident (and|&) emergency|a ?& ?e|emergency department|maternity( unit)?|outpatients?( department)?|minor injuries( unit)?|urgent (care|treatment) centre|x-?ray|radiology|pathology|physiotherapy|day surgery( unit)?|ward \\w+)$",
   ].join("|"),
   "i"
