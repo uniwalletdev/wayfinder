@@ -1,0 +1,95 @@
+# One post for a given day, outside the weekly drafts (scripts/social/quick.mjs),
+# put in the back office approved and timed, so automatic posting (or Post now)
+# sends it. Its checks still apply: a blocked post stays blocked.
+#
+#   carousel  the day's talk about AI, for Instagram, Facebook and LinkedIn
+#   video     a news-day video for TikTok, Reels, Shorts and Facebook: your
+#             headline on the day's topic ("Email down?"), "your appointment
+#             didn't move", a real walk recorded from the live app, the end card.
+#             Say the topic in plain words: no company's name or look.
+name: Social quick post
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: "carousel (AI talk), video (your headline), daily (story picked for you), verse (Sunday verse) or image (a finished picture: set image below)"
+        type: choice
+        options: [carousel, video, daily, verse, image]
+        default: carousel
+      headline:
+        description: "Video: the day's topic in a few words, e.g. Email down?"
+        default: ""
+      sub:
+        description: "Video: a line under the headline (optional)"
+        default: ""
+      image:
+        description: "Image: the picture's path in the repository, e.g. scripts/social/assets/2026-11-20-never-lost.png"
+        default: ""
+      picture:
+        description: "Video: inbox (a plain inbox that will not load) or none (the route)"
+        type: choice
+        options: [none, inbox]
+        default: none
+      date:
+        description: "The day to post (YYYY-MM-DD); empty for today"
+        default: ""
+      time:
+        description: "London time to post (HH:MM)"
+        default: "13:00"
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install ffmpeg
+        if: inputs.format != 'carousel'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install Playwright and Chromium
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Make the post
+        env:
+          DATE: ${{ inputs.date }}
+          TIME: ${{ inputs.time }}
+          FORMAT: ${{ inputs.format }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Or ChatGPT, used when there is no ANTHROPIC_API_KEY.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          HEADLINE: ${{ inputs.headline }}
+          SUB: ${{ inputs.sub }}
+          PICTURE: ${{ inputs.picture }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          set -o pipefail
+          node scripts/social/quick.mjs --format "$FORMAT" ${DATE:+--date "$DATE"} --time "$TIME" --headline "$HEADLINE" --sub "$SUB" --picture "$PICTURE" ${IMAGE:+--image "$IMAGE"} --site "$SITE_URL" --app "$SITE_URL" | tee quick.log
+      - name: Put it in the back office
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::Add the DATABASE_URL repository secret"; exit 1; fi
+          if [ ! -d content/social/quick ]; then echo "Nothing to publish (Sunday)" | tee -a quick.log; exit 0; fi
+          node scripts/social/publish.mjs --keep-others content/social/quick | tee -a quick.log
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Social quick post"; echo; echo '```'; cat quick.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-quick
+          path: content/social/quick/
+          retention-days: 14

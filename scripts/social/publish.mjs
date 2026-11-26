@@ -11,9 +11,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { basename, join } from "node:path"
 import pg from "pg"
 
-const dir = process.argv[2]
+// --keep-others: a one-off post (quick.mjs) joins its week without
+// removing that week's other drafts.
+const keepOthers = process.argv.includes("--keep-others")
+const dir = process.argv.slice(2).find((a) => !a.startsWith("--"))
 if (!dir || !existsSync(dir)) {
-  console.error("Usage: node scripts/social/publish.mjs content/social/<week>")
+  console.error("Usage: node scripts/social/publish.mjs [--keep-others] content/social/<week>")
   process.exit(1)
 }
 const week = basename(dir)
@@ -49,7 +52,10 @@ let replaced = 0
 let kept = 0
 try {
   await client.query("begin")
-  const { rows: existing } = await client.query("select id, status from public.social_posts where week = $1", [week])
+  const { rows: existing } = await client.query("select id, status from public.social_posts where id = any($1) or week = $2::date", [
+    posts.map((x) => x.post.id),
+    keepOthers ? null : week,
+  ])
   const status = new Map(existing.map((r) => [r.id, r.status]))
 
   for (const { folder, post: p } of posts) {
@@ -62,18 +68,18 @@ try {
     await client.query(
       `insert into public.social_posts
          (id, week, format, audience, hospital, platforms, body, captions, template_captions, links, hashtags, slides, facts, script, demo,
-          site_changing, checks, status, scheduled_at, copy, copy_note, updated_at)
+          site_changing, checks, status, scheduled_at, copy, copy_note, decided_by, decided_at, updated_at)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
-               ($19::date + $20::time) at time zone 'Europe/London', $21, $22, now())
+               ($19::date + $20::time) at time zone 'Europe/London', $21, $22, $23, case when $23::text is null then null else now() end, now())
        on conflict (id) do update set
          format = excluded.format, audience = excluded.audience, hospital = excluded.hospital, platforms = excluded.platforms,
          body = excluded.body, captions = excluded.captions, template_captions = excluded.template_captions, links = excluded.links,
          hashtags = excluded.hashtags, slides = excluded.slides, facts = excluded.facts, script = excluded.script, demo = excluded.demo,
          site_changing = excluded.site_changing, checks = excluded.checks, status = excluded.status, scheduled_at = excluded.scheduled_at,
-         copy = excluded.copy, copy_note = excluded.copy_note, updated_at = now()`,
+         copy = excluded.copy, copy_note = excluded.copy_note, decided_by = excluded.decided_by, decided_at = excluded.decided_at, updated_at = now()`,
       [
         p.id,
-        week,
+        p.week ?? week,
         p.format,
         p.audience,
         p.hospital ? JSON.stringify(p.hospital) : null,
@@ -89,11 +95,13 @@ try {
         p.demo ? JSON.stringify(p.demo) : null,
         !!p.siteChanging,
         JSON.stringify(p.checks ?? []),
-        p.status === "blocked" ? "blocked" : "needs-review",
+        // A one-off post approved when it was made (quick.mjs), if nothing blocks it.
+        p.status === "blocked" ? "blocked" : p.approve ? "approved" : "needs-review",
         p.when.date,
         p.when.time,
         p.copy ?? null,
         p.copyNote ?? null,
+        p.status !== "blocked" && p.approve ? "Quick post" : null,
       ],
     )
     await client.query("delete from public.social_media where post_id = $1", [p.id])
@@ -111,12 +119,11 @@ try {
   }
 
   const made = posts.map((x) => x.post.id)
-  const { rowCount: removed } = await client.query(
-    "delete from public.social_posts where week = $1 and status in ('needs-review','blocked') and not (id = any($2))",
-    [week, made],
-  )
+  const { rowCount: removed } = keepOthers
+    ? { rowCount: 0 }
+    : await client.query("delete from public.social_posts where week = $1 and status in ('needs-review','blocked') and not (id = any($2))", [week, made])
   await client.query("commit")
-  console.log(`Week of ${week}: ${added} added, ${replaced} replaced, ${kept} kept (already decided), ${removed} old drafts removed`)
+  console.log(`${keepOthers ? "Posts" : `Week of ${week}`}: ${added} added, ${replaced} replaced, ${kept} kept (already decided), ${removed} old drafts removed`)
 } catch (err) {
   await client.query("rollback").catch(() => {})
   throw err

@@ -28,20 +28,23 @@ interface Params {
   venueId: string
   position: Coordinates | null
   floor: number
+  // Who is walking: "staff" when they said they work here. The map learns
+  // what works for visitors apart from what works for staff.
+  audience?: "visitor" | "staff"
 }
 
-function flush(venueId: string, floor: number, points: Coordinates[]) {
+function flush(venueId: string, floor: number, points: Coordinates[], audience: "visitor" | "staff") {
   if (!venueId || points.length < MIN_SEGMENT_POINTS) return
   void fetch(apiUrl("/api/signals"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ venueId, deviceId: getDeviceId(), kind: "trail", floor, points }),
+    body: JSON.stringify({ venueId, deviceId: getDeviceId(), kind: "trail", floor, points, audience }),
     // Let the post survive the page being backgrounded/closed on arrival.
     keepalive: true,
   }).catch(() => {})
 }
 
-export function useTrailRecorder({ active, venueId, position, floor }: Params) {
+export function useTrailRecorder({ active, venueId, position, floor, audience = "visitor" }: Params) {
   // The path collected for the floor currently being walked. A trail signal is
   // single-floor (like SurveyTrail), so a floor change flushes the finished
   // segment and starts a new one.
@@ -60,7 +63,7 @@ export function useTrailRecorder({ active, venueId, position, floor }: Params) {
     // Navigation just ended (arrival + Stop, or Clear) — flush what we walked.
     if (!active && wasActive.current) {
       wasActive.current = false
-      flush(venueId, segmentFloor.current, segment.current)
+      flush(venueId, segmentFloor.current, segment.current, audience)
       segment.current = []
       return
     }
@@ -69,7 +72,7 @@ export function useTrailRecorder({ active, venueId, position, floor }: Params) {
 
     // Crossed to another floor — the segment for the previous floor is complete.
     if (floor !== segmentFloor.current) {
-      flush(venueId, segmentFloor.current, segment.current)
+      flush(venueId, segmentFloor.current, segment.current, audience)
       segment.current = []
       segmentFloor.current = floor
     }
@@ -80,5 +83,5 @@ export function useTrailRecorder({ active, venueId, position, floor }: Params) {
         segment.current.push({ lat: position.lat, lng: position.lng })
       }
     }
-  }, [active, position, floor, venueId])
+  }, [active, position, floor, venueId, audience])
 }

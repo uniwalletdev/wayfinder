@@ -40,6 +40,8 @@ check("auto sends an approved post that is due, to all its platforms", due.send 
 check("not before its time", P({ scheduledAt: "2026-11-09T13:00:00Z" }).reason === "not-due")
 check("not without a time", P({ scheduledAt: null }).reason === "not-due")
 check("not more than a day late", P({ scheduledAt: "2026-11-08T12:00:00Z" }).reason === "too-late")
+check("nothing on Sunday", A.plan(post({ scheduledAt: "2026-11-15T09:00:00Z" }), { mode: "autopilot", platforms: ["instagram"] }, new Date("2026-11-15T12:00:00Z")).reason === "sunday")
+check("Sunday ends at London midnight", A.plan(post({ scheduledAt: "2026-11-15T23:30:00Z" }), { mode: "auto", platforms: ["instagram"] }, new Date("2026-11-16T00:05:00Z")).send === true)
 check("auto does not send a draft", P({ status: "needs-review", decidedBy: null }).reason === "not-approved")
 check("nor a rejected, blocked or published post", P({ status: "rejected" }).reason === "not-approved" && P({ status: "blocked" }).reason === "not-approved" && P({ status: "published" }).reason === "done")
 check("only the platforms automatic posting covers", P({}, { mode: "auto", platforms: ["instagram", "linkedin"] }).platforms.join() === "instagram")

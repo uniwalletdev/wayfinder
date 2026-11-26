@@ -77,7 +77,7 @@ export default function PostDrawer({
               {postTitle(post)}
             </h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <Badge tone={STATUS[post.status]?.tone ?? "neutral"}>{STATUS[post.status]?.label ?? post.status}</Badge>
+              <Badge tone={(post.missed ? STATUS.missed : STATUS[post.status])?.tone ?? "neutral"}>{(post.missed ? STATUS.missed : STATUS[post.status])?.label ?? post.status}</Badge>
               {post.hospital && (
                 <Badge tone={post.hospital.tier === "verified" ? "green" : "amber"} title="How far the hospital's map has been checked">
                   Map {post.hospital.tier}
@@ -206,12 +206,16 @@ function Body({
     }
   }
 
-  const postNow = async () => {
-    setBusy("post")
+  // Two presses: the first asks, the second posts to that platform again.
+  const [confirmAgain, setConfirmAgain] = useState<string | null>(null)
+  const postNow = async (again?: string) => {
+    setBusy(again ? `again:${again}` : "post")
+    setConfirmAgain(null)
     try {
       const res = await adminSend<{ post: SocialPost; result: { sent: string[]; failed: { platform: string; error: string }[]; skipped: string[] } }>(
         "POST",
         `/api/admin/social/${encodeURIComponent(post.id)}/publish`,
+        again ? { again } : undefined,
       )
       onChange(res.post)
       const { sent, failed: bad, skipped } = res.result
@@ -348,6 +352,16 @@ function Body({
                             View
                           </a>
                         )}
+                        {canEdit && connected.has(p) && (
+                          <button
+                            type="button"
+                            disabled={busy !== null}
+                            onClick={() => (confirmAgain === p ? postNow(p) : setConfirmAgain(p))}
+                            className="font-semibold text-wf-primary hover:underline disabled:opacity-50"
+                          >
+                            {busy === `again:${p}` ? "Posting…" : confirmAgain === p ? "Sure? It posts again on the account connected now" : "Post again"}
+                          </button>
+                        )}
                         {r.note && <span className="block basis-full text-[12.5px] text-amber-800">{r.note}</span>}
                       </span>
                     ) : r ? (
@@ -371,6 +385,11 @@ function Body({
               )
             })}
           </ul>
+          {post.missed && (
+            <p className="mt-2 text-[12.5px] text-amber-800">
+              Missed: more than a day past its time, so automatic posting leaves it. Post now still sends it; or leave it, if the moment has passed.
+            </p>
+          )}
           {post.publishAttempts >= 3 && failed.length > 0 && <p className="mt-2 text-[12.5px] text-red-700">Automatic posting stopped after three tries. Fix the cause, then Retry.</p>}
         </Section>
 
@@ -390,7 +409,14 @@ function Body({
                           ? `An app feature: ${f.source.feature}`
                           : f.source?.computed
                             ? `Counted from the maps`
-                            : ""}
+                            : f.source?.scripture
+                              ? "The King James Bible"
+                              : ""}
+                  {f.source?.news && /^https:\/\//.test(f.source.news) && (
+                    <a href={f.source.news} target="_blank" rel="noreferrer" className="font-semibold text-wf-primary hover:underline">
+                      Read the story
+                    </a>
+                  )}
                 </span>
               </li>
             ))}
@@ -464,7 +490,7 @@ function Body({
               </Button>
             )}
             {post.status === "approved" && sendable.length > 0 && (
-              <Button tone="primary" busy={busy === "post"} onClick={postNow}>
+              <Button tone="primary" busy={busy === "post"} onClick={() => postNow()}>
                 {failed.length ? <RotateCw size={14} aria-hidden="true" /> : <Rocket size={14} aria-hidden="true" />} {failed.length ? "Retry" : "Post now"}
               </Button>
             )}

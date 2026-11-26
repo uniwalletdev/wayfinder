@@ -4,9 +4,12 @@
 // deployment without a database, or a storage hiccup, must never surface to a
 // navigator as an error. They are navigating; the map improving is a byproduct.
 //
-// First slice handles kind='trail' — the path walked while being routed. Other
-// kinds are reserved in the schema but rejected here until their client emitters
-// exist, so we never store a shape we haven't validated.
+// Kinds: 'trail' — the path walked while being routed; 'off_route' — where
+// someone left the route and which way it was going (on its own when the app
+// re-routes, or with a reason from "Can't go this way"); 'arrival' — where
+// someone stopped at a public place's pin. Each is checked against its shape
+// (src/lib/nav-signals.ts) before it is stored, and carries who it is from,
+// visitor or staff. 'qr_fix' stays reserved until its emitter exists.
 //
 // Data protection (docs/location-data-and-gdpr.md): a trail ending at a ward
 // is a health inference about the device that walked it. So what is stored is
@@ -23,6 +26,7 @@ import { rateLimit, readCappedJson, LIMITS, BODY_LIMITS } from "@/lib/rate-limit
 import { sweepExpiredData } from "@/lib/retention"
 import { distanceMeters } from "@/lib/routing"
 import type { Coordinates } from "@/lib/types"
+import { parseArrival, parseAudience, parseOffRoute } from "@/lib/nav-signals"
 
 const MAX_VENUE_KEY_CHARS = 80
 const MAX_DEVICE_ID_CHARS = 64
@@ -69,7 +73,7 @@ export async function POST(request: Request) {
   const limited = rateLimit(request, "signals", LIMITS.signals.limit, LIMITS.signals.windowMs)
   if (limited) return limited
 
-  const read = await readCappedJson<{ venueId?: unknown; deviceId?: unknown; kind?: unknown; floor?: unknown; points?: unknown }>(
+  const read = await readCappedJson<{ venueId?: unknown; deviceId?: unknown; kind?: unknown; floor?: unknown; points?: unknown; audience?: unknown }>(
     request,
     BODY_LIMITS.signals
   )
@@ -84,19 +88,29 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 400 })
   }
 
-  // Only 'trail' is emitted yet; reject the reserved kinds rather than storing an
-  // unvalidated payload shape.
-  if (kind !== "trail") {
+  // Each kind's own shape; anything else is refused rather than stored.
+  let stored: object
+  if (kind === "trail") {
+    const raw = sanitizeTrailPoints(payload.points)
+    if (!raw) {
+      return Response.json({ ok: false, error: "invalid trail" }, { status: 400 })
+    }
+    const points = blurDestination(raw)
+    // A walk that was all final approach has nothing to pool.
+    if (points.length < 2) {
+      return Response.json({ ok: true, stored: false })
+    }
+    stored = { points, audience: parseAudience(payload.audience) }
+  } else if (kind === "off_route") {
+    const p = parseOffRoute(payload)
+    if (!p) return Response.json({ ok: false, error: "invalid off_route" }, { status: 400 })
+    stored = p
+  } else if (kind === "arrival") {
+    const p = parseArrival(payload)
+    if (!p) return Response.json({ ok: false, error: "invalid arrival" }, { status: 400 })
+    stored = p
+  } else {
     return Response.json({ ok: false, error: "unsupported kind" }, { status: 400 })
-  }
-  const raw = sanitizeTrailPoints(payload.points)
-  if (!raw) {
-    return Response.json({ ok: false, error: "invalid trail" }, { status: 400 })
-  }
-  const points = blurDestination(raw)
-  // A walk that was all final approach has nothing to pool.
-  if (points.length < 2) {
-    return Response.json({ ok: true, stored: false })
   }
 
   if (!isDatabaseConfigured()) {
@@ -110,7 +124,7 @@ export async function POST(request: Request) {
     await query(
       `insert into public.nav_signals (venue_key, device_id, kind, floor, payload)
        values ($1, $2, $3, $4, $5::jsonb)`,
-      [venueId, deviceId, kind, floor, JSON.stringify({ points })]
+      [venueId, deviceId, kind, floor, JSON.stringify(stored)]
     )
   } catch (err) {
     console.warn("Could not store navigation signal:", err instanceof Error ? err.message : err)

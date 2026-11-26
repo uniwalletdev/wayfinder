@@ -32,8 +32,30 @@ function titleOf(p: SocialPost): string {
   return p.slides[0]?.title ?? "Findway"
 }
 
-function input(p: SocialPost, platform: string): PublishInput {
+// The address the platforms fetch media from. A site whose own address
+// redirects (findway.ai to www.findway.ai) would send them a redirect, which
+// TikTok does not follow and Meta not always: so the redirect is followed
+// here once, within the same domain, and its target used.
+let mediaOrigin: string | null = null
+export async function publicOrigin(): Promise<string> {
+  if (mediaOrigin) return mediaOrigin
   const site = siteUrl().origin
+  mediaOrigin = site
+  try {
+    const r = await fetch(`${site}/robots.txt`, { redirect: "manual", signal: AbortSignal.timeout(5000), cache: "no-store" })
+    const location = r.headers.get("location")
+    if (r.status >= 300 && r.status < 400 && location) {
+      const to = new URL(location, site)
+      const root = (h: string) => h.replace(/^www\./, "")
+      if (to.protocol === "https:" && root(to.hostname) === root(new URL(site).hostname)) mediaOrigin = to.origin
+    }
+  } catch {
+    /* keep the configured address */
+  }
+  return mediaOrigin
+}
+
+function input(p: SocialPost, platform: string, site: string): PublishInput {
   const key = mediaKey(secret())
   return {
     postId: p.id,
@@ -58,7 +80,7 @@ async function sendOne(p: SocialPost, platform: string): Promise<PlatformResult>
   const publish = PUBLISHERS[platform]
   if (!publish) return { ok: false, error: `No publisher for ${platform}`, at }
   try {
-    return await publish(input(p, platform))
+    return await publish(input(p, platform, await publicOrigin()))
   } catch (err) {
     const message = err instanceof PlatformError ? err.message : err instanceof Error ? `${platform}: ${err.message}` : "failed"
     return { ok: false, error: explainError(platform, message).slice(0, 500), at }

@@ -2,7 +2,7 @@
 // builder, on shapes whose answer is known.
 //
 // Run: node scripts/maps/test/curated.test.mjs
-import { fitAxes, components, attach, lengthOf, cropAndMask } from "../lib/curated.mjs"
+import { fitAxes, components, attach, lengthOf, cropAndMask, areaPx } from "../lib/curated.mjs"
 import { group, check, report } from "../../nhs/test/harness.mjs"
 
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol
@@ -64,6 +64,17 @@ group("the drawing as a map layer")
   let threw = false
   try { cropAndMask("<div/>", [0, 0, 1, 1], [], 1) } catch { threw = true }
   check("anything but an SVG is refused", threw)
+}
+
+group("staff-only and closed areas from the configuration")
+{
+  check("a rect is its four corners", JSON.stringify(areaPx({ rect: [10, 20, 30, 40] })) === JSON.stringify([[10, 20], [30, 20], [30, 40], [10, 40]]))
+  check("an outline is kept as drawn", areaPx({ px: [[0, 0], [5, 0], [5, 5]] }).length === 3)
+  let threw = 0
+  for (const bad of [{ rect: [1, 1, 1, 9] }, { px: [[0, 0], [1, 1]] }, {}]) {
+    try { areaPx(bad) } catch { threw++ }
+  }
+  check("an area with no size, two corners or nothing is refused", threw === 3)
 }
 
 report()

@@ -22,6 +22,20 @@ Every routed walk emits the path actually taken.
 | Stored | `venue_id`, `device_id`, `kind`, `floor`, `{ points }` as jsonb, `created_at` |
 | Identifier | `device_id` — see below |
 
+### 1b. Leaving the route, "Can't go this way", and arrivals — `POST /api/signals`
+
+Added in November 2026, for the map to learn from use (src/lib/nav-signals.ts):
+
+| Kind | What | Rules |
+|---|---|---|
+| `off_route` | where the walker left an indoor route, and a point 12 m along the way it was going; with a reason (staff only, locked, closed, other) when they tap "Can't go this way" | nothing is sent within 25 m of the destination: if they are there, or left there, nothing is sent at all, and a way ahead pointing there is left out |
+| `arrival` | where they stopped, beside the pin of the place they arrived at | only entrances, receptions, toilets, cafés, lifts and stairs; never a ward, clinic or department; within 60 m of the pin |
+
+Every signal, including the trail, carries `audience`: "staff" when the
+person turned on "I work here", otherwise "visitor". Both the phone and the
+server apply these rules, and the server rounds positions to about a metre.
+They share the trail's retention and its delete-my-data path.
+
 ### 2. Free-text search queries — `POST /api/search-misses`
 
 Every search that returns nothing.

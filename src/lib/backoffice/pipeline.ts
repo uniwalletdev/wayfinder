@@ -14,6 +14,7 @@ export const REPOSITORY =
 export const WORKFLOWS = [
   { file: "world-data.yml", name: "World hospital data" },
   { file: "social.yml", name: "Social drafts" },
+  { file: "funding-finder.yml", name: "Funding finder" },
   { file: "mobile.yml", name: "Mobile apps" },
   { file: "ci.yml", name: "CI" },
 ] as const
@@ -114,6 +115,24 @@ export async function startSocialDrafts(week: string, ai: boolean): Promise<{ ok
     return { ok: true }
   }
   return { ok: false, error: `GitHub answered ${res.status}` }
+}
+
+// Starts the funding finder (scripts/funding/finder.mjs,
+// .github/workflows/funding-finder.yml) now instead of on Monday. `status` is
+// GitHub's answer when it refused.
+export async function startFundingFinder(note: string): Promise<{ ok: boolean; error?: string; status?: number }> {
+  if (!canDispatch()) return { ok: false, error: "not_configured" }
+  const res = await fetch(`https://api.github.com/repos/${REPOSITORY}/actions/workflows/funding-finder.yml/dispatches`, {
+    method: "POST",
+    headers: { ...headers(true), "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main", inputs: { note: note.slice(0, 500) } }),
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (res.status === 204) {
+    cache.delete("funding-finder.yml")
+    return { ok: true }
+  }
+  return { ok: false, error: `GitHub answered ${res.status}`, status: res.status }
 }
 
 export function workflowUrl(file: string): string {

@@ -1,7 +1,7 @@
 "use client"
 import { IS_APP_SHELL, apiUrl } from "./app-shell"
 import type { OfficialEdits } from "./official-edits"
-import type { FloorPlan, SurveyTrail, Waypoint } from "./types"
+import type { FloorPlan, RestrictedArea, SurveyTrail, Waypoint } from "./types"
 
 // The app's side of hospitals' Official map edits (src/lib/official-edits.ts):
 // fetching a hospital's edits to lay over its map, keeping the last copy for
@@ -26,7 +26,7 @@ export function cachedEdits(venueId: string): OfficialEdits | null {
 
 function remember(e: OfficialEdits): void {
   try {
-    if (e.places.length || e.plans.length || e.trails.length) localStorage.setItem(KEY(e.venueId), JSON.stringify(e))
+    if (e.places.length || e.plans.length || e.trails.length || e.areas?.length) localStorage.setItem(KEY(e.venueId), JSON.stringify(e))
     else localStorage.removeItem(KEY(e.venueId))
   } catch {}
 }
@@ -98,8 +98,53 @@ export function publishTrails(venueId: string, trails: SurveyTrail[]): Promise<P
   return send("POST", `${v(venueId)}/trails`, { trails: trails.filter((t) => t.points.length >= 2).map((t) => ({ floor: t.floor, points: t.points })) })
 }
 
+export function publishArea(venueId: string, area: Pick<RestrictedArea, "floor" | "polygon" | "kind" | "label">): Promise<PublishResult> {
+  return send("POST", `${v(venueId)}/areas`, { areas: [{ floor: area.floor, polygon: area.polygon, kind: area.kind, label: area.label ?? null }] })
+}
+
+export function publishAreaRemoval(venueId: string, areaId: string): Promise<PublishResult> {
+  return send("DELETE", `${v(venueId)}/areas/${v(areaId)}`)
+}
+
 export function publishPlan(venueId: string, plan: FloorPlan): Promise<PublishResult> {
   return send("POST", `${v(venueId)}/plans`, { floor: plan.floor, label: plan.label, image: plan.imageUrl, bounds: plan.bounds })
+}
+
+// What the map suggests for this hospital from how people use it
+// (src/lib/learning), for its map managers to approve or dismiss.
+export interface LearningSuggestion {
+  id: string
+  kind: string
+  floor?: number
+  why: string
+  devices: number
+  reports: number
+  lastSeen: string
+}
+
+export async function loadSuggestions(venueId: string): Promise<LearningSuggestion[] | null> {
+  try {
+    const res = await fetch(`/api/official/learning/${v(venueId)}`)
+    if (!res.ok) return null
+    const d = (await res.json()) as { items?: LearningSuggestion[] }
+    return Array.isArray(d.items) ? d.items : []
+  } catch {
+    return null
+  }
+}
+
+export async function decideSuggestion(venueId: string, suggestionId: string, decision: "approved" | "rejected"): Promise<{ ok: true; done: string } | { ok: false; error: string }> {
+  try {
+    const res = await fetch(`/api/official/learning/${v(venueId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ suggestionId, decision }),
+    })
+    const d = (await res.json().catch(() => ({}))) as { done?: string; error?: string }
+    return res.ok ? { ok: true, done: d.done ?? "Recorded." } : { ok: false, error: d.error ?? "failed" }
+  } catch {
+    return { ok: false, error: "offline" }
+  }
 }
 
 export function publishErrorText(error: string): string {

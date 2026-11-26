@@ -11,6 +11,7 @@ import {
 import { Waypoint, Route, RouteStep, TravelMode, Venue, RoutePreference, FloorNaming } from "@/lib/types"
 import { WAYPOINT_TYPE_ICONS, floorLabel, waypointDetail } from "@/lib/waypoint-meta"
 import { isOutdoorDestination, placeName } from "@/lib/routing"
+import type { BlockReason } from "@/lib/nav-signals"
 import { formatMinutes, startIsReal, UNKNOWN, type RouteStart } from "@/lib/route-start"
 import { MAPS_PROVIDER_NAMES, mapsDirectionsUrl, preferredMapsProvider, type MapsProvider } from "@/lib/maps-handoff"
 import Toggle from "@/components/Toggle"
@@ -55,9 +56,14 @@ interface Props {
   onChangeRoutePreference: (p: RoutePreference) => void
   alwaysStepFree: boolean
   onChangeAlwaysStepFree: (v: boolean) => void
+  // "I work here": null where the venue has no staff-only areas.
+  staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   routeOptions: RouteOptionPair | null
   onStart: () => void
   onStop: () => void
+  // "Can't go this way" while navigating: the reason, sent as evidence and
+  // used to find another way at once.
+  onBlocked?: (reason: BlockReason) => void
   onShare: () => void
   showMapTools: boolean
   onMapArea: () => void
@@ -122,9 +128,11 @@ export default function LeftPanel({
   onChangeRoutePreference,
   alwaysStepFree,
   onChangeAlwaysStepFree,
+  staffRoutes,
   routeOptions,
   onStart,
   onStop,
+  onBlocked,
   onShare,
   showMapTools,
   onMapArea,
@@ -346,6 +354,7 @@ export default function LeftPanel({
             speechSupported={speechSupported}
             onChangeSpokenDirections={onChangeSpokenDirections}
             onStop={onStop}
+            onBlocked={onBlocked}
             onScanQR={onScanQR}
             onOpenCamera={onOpenCamera}
             onStepChange={onStepChange}
@@ -390,6 +399,7 @@ export default function LeftPanel({
             onChangeRoutePreference={onChangeRoutePreference}
             alwaysStepFree={alwaysStepFree}
             onChangeAlwaysStepFree={onChangeAlwaysStepFree}
+            staffRoutes={staffRoutes}
             routeOptions={routeOptions}
             onStart={onStart}
             onStop={onStop}
@@ -558,6 +568,7 @@ function RoutePreviewCard({
   onChangeRoutePreference,
   alwaysStepFree,
   onChangeAlwaysStepFree,
+  staffRoutes,
   routeOptions,
   onStart,
   onStop,
@@ -580,6 +591,8 @@ function RoutePreviewCard({
   onChangeRoutePreference: (p: RoutePreference) => void
   alwaysStepFree: boolean
   onChangeAlwaysStepFree: (v: boolean) => void
+  // "I work here": null where the venue has no staff-only areas.
+  staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   routeOptions: RouteOptionPair | null
   onStart: () => void
   onStop: () => void
@@ -722,6 +735,7 @@ function RoutePreviewCard({
           onChangeRoutePreference={onChangeRoutePreference}
           alwaysStepFree={alwaysStepFree}
           onChangeAlwaysStepFree={onChangeAlwaysStepFree}
+          staffRoutes={staffRoutes}
           activeSteps={route.steps}
         />
       ) : (
@@ -895,6 +909,7 @@ function RouteChoice({
   onChangeRoutePreference,
   alwaysStepFree,
   onChangeAlwaysStepFree,
+  staffRoutes,
   activeSteps,
 }: {
   routeOptions: RouteOptionPair
@@ -902,6 +917,8 @@ function RouteChoice({
   onChangeRoutePreference: (p: RoutePreference) => void
   alwaysStepFree: boolean
   onChangeAlwaysStepFree: (v: boolean) => void
+  // "I work here": null where the venue has no staff-only areas.
+  staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   activeSteps: RouteStep[]
 }) {
   const cardClass = (on: boolean) =>
@@ -960,6 +977,58 @@ function RouteChoice({
         <span className="text-[13.5px] text-wf-body">Always prefer step-free routes</span>
         <Toggle on={alwaysStepFree} onChange={onChangeAlwaysStepFree} />
       </div>
+      {staffRoutes && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-[13.5px] text-wf-body">I work here — use staff routes</span>
+            <span className="block text-xs text-wf-muted">Includes staff-only corridors, and says when a step uses one</span>
+          </span>
+          <Toggle on={staffRoutes.on} onChange={staffRoutes.onChange} aria-label="I work here — use staff routes" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// "Can't go this way": a staff-only door, a locked one, a closed corridor.
+// One tap on the reason finds another way at once and tells the map, which
+// learns from it once enough people say the same (src/lib/learning).
+const BLOCK_CHOICES: { reason: BlockReason; label: string }[] = [
+  { reason: "staff", label: "Staff only" },
+  { reason: "locked", label: "Locked" },
+  { reason: "closed", label: "Closed" },
+  { reason: "other", label: "Something else" },
+]
+
+function BlockedWay({ onBlocked }: { onBlocked: (reason: BlockReason) => void }) {
+  const [open, setOpen] = useState(false)
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="-mt-2 mb-3 text-[12.5px] font-semibold text-wf-primary underline-offset-2 hover:underline">
+        Can’t go this way?
+      </button>
+    )
+  }
+  return (
+    <div className="-mt-1 mb-4 rounded-[14px] border border-wf-border-faint bg-[#F7FAFD] px-3.5 py-3">
+      <p className="mb-2 text-[13px] text-wf-body">What’s in the way? We’ll find another route.</p>
+      <div className="flex flex-wrap gap-2">
+        {BLOCK_CHOICES.map((c) => (
+          <button
+            key={c.reason}
+            onClick={() => {
+              setOpen(false)
+              onBlocked(c.reason)
+            }}
+            className="rounded-full border border-wf-border bg-white px-3 py-1.5 text-[12.5px] font-semibold text-wf-ink hover:border-wf-primary"
+          >
+            {c.label}
+          </button>
+        ))}
+        <button onClick={() => setOpen(false)} className="rounded-full px-3 py-1.5 text-[12.5px] text-wf-muted">
+          Cancel
+        </button>
+      </div>
     </div>
   )
 }
@@ -1014,6 +1083,7 @@ function NavigatingSummary({
   speechSupported,
   onChangeSpokenDirections,
   onStop,
+  onBlocked,
   onScanQR,
   onOpenCamera,
   onStepChange,
@@ -1028,6 +1098,7 @@ function NavigatingSummary({
   speechSupported: boolean
   onChangeSpokenDirections: (on: boolean) => void
   onStop: () => void
+  onBlocked?: (reason: BlockReason) => void
   onScanQR: () => void
   onOpenCamera: () => void
   onStepChange: (index: number) => void
@@ -1090,6 +1161,8 @@ function NavigatingSummary({
           Next <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
+
+      {onBlocked && !isArrived && !route.outdoor && <BlockedWay onBlocked={onBlocked} />}
 
       <div className={detail}>
         <div className="mb-4 grid grid-cols-3 gap-2">

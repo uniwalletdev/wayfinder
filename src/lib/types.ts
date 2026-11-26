@@ -164,6 +164,10 @@ export interface Venue {
   // instead of cutting through rooms. Unlike walked trails they are not drawn
   // on the map — the floor-plan image already shows the corridors.
   trails?: SurveyTrail[]
+  // Staff-only and closed parts of the floors, which routing keeps visitors
+  // (and, when closed, everyone) out of. From the hospital's map when it shows
+  // them; the hospital's own Official edits and confirmed reports add more.
+  restrictedAreas?: RestrictedArea[]
   // Waypoint names to surface as shortcuts in search.
   quickAccess?: string[]
   // Where this venue's location came from. Set for venues generated from open
@@ -234,6 +238,11 @@ export interface Route {
   // is a straight-line direction guide rather than a precise walkable path. The
   // map renders these dashed and the UI tells the walker to follow local signs.
   approximate?: boolean
+  // "staff-path": a staff route that uses a staff-only corridor (only when the
+  // person said they work here). "no-public-path": the only mapped way passes
+  // through a staff-only or closed area, so the route is a direction guide and
+  // tells the visitor to ask.
+  restricted?: "staff-path" | "no-public-path"
 }
 
 export type TravelMode = "walking" | "cycling" | "driving"
@@ -263,6 +272,56 @@ export interface SurveyTrail {
   id: string
   floor: number
   points: Coordinates[]
+  // A corridor only staff may use (a back corridor, a staff link bridge).
+  // Routing leaves it out of a visitor's route. Absent means anyone may.
+  access?: "staff"
+}
+
+// Part of a floor routing must not pass through: "staff" for visitors only
+// (staff who say they work there are routed through it), "closed" for
+// everyone (building works, a door locked off). A route may still start or
+// end inside one: a visitor can be sent to a clinic behind a staff door, just
+// never through it to somewhere else.
+export interface RestrictedArea {
+  id: string
+  floor: number
+  // The outline, at least three points, not closed (the last point does not
+  // repeat the first).
+  polygon: Coordinates[]
+  kind: "staff" | "closed"
+  label?: string
+  // ISO time after which the area no longer applies: a closure that lifts on
+  // its own unless someone confirms it.
+  until?: string
+  // Who said so. The hospital's map and its own staff outrank what the map
+  // learned from people using it.
+  source?: "map" | "official" | "learned"
+}
+
+// A spot where, from how people actually walk, routing should prefer another
+// way: a corridor routed visitors keep turning back from costs more for
+// visitors, one people take on their own costs less. Each multiplier scales
+// the length of any corridor inside the circle, and stays within
+// LEARNED_COST_MIN..LEARNED_COST_MAX (routing.ts), so learning steers a route
+// but can never cut one.
+export interface CostZone {
+  floor: number
+  center: Coordinates
+  radiusM: number
+  visitor: number
+  staff: number
+}
+
+// Who a route is for and what it must respect. Everyone shares one map and one
+// routing engine; this is the only thing that differs between them.
+export interface RouteAccess {
+  areas?: RestrictedArea[]
+  // The person works here and may use staff-only corridors.
+  staff?: boolean
+  // Learned preferences (src/lib/learning).
+  zones?: CostZone[]
+  // For expiring areas; defaults to the current time.
+  now?: number
 }
 
 export interface NavigationState {

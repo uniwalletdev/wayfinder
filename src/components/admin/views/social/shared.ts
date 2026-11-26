@@ -45,6 +45,9 @@ export const FORMAT_LABELS: Record<string, string> = {
   quiz: "Quiz",
   "ai-video": "ChatGPT video",
   "map-next": "Map next?",
+  "sunday-verse": "Sunday verse",
+  promo: "Promo image",
+  "news-video": "News video",
 }
 
 export const PLATFORM_LABELS: Record<string, string> = {
@@ -66,6 +69,8 @@ export const STATUS: Record<string, { label: string; tone: Tone; order: number }
   "needs-review": { label: "To review", tone: "amber", order: 0 },
   blocked: { label: "Blocked", tone: "red", order: 1 },
   approved: { label: "Approved", tone: "green", order: 2 },
+  // Shown, not stored: approved but more than a day past its time.
+  missed: { label: "Missed", tone: "amber", order: 2 },
   published: { label: "Published", tone: "teal", order: 3 },
   rejected: { label: "Rejected", tone: "neutral", order: 4 },
 }

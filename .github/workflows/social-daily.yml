@@ -1,0 +1,78 @@
+# A daily story video (scripts/social/quick.mjs --format daily): every morning,
+# Claude reads the day's headlines (BBC and Google News feeds) and picks at
+# most one that touches getting to a hospital appointment (weather, strikes,
+# outages, holidays), never tragedies, politics, health scares, people or
+# brands. When nothing fits, or without ANTHROPIC_API_KEY, it tells one of the
+# everyday moments in scripts/social/lib/news.mjs instead.
+#
+# The video goes into the back office for 19:30 London time as needs-review:
+# a person watches it and approves it (or rejects it). Autopilot never
+# approves it on its own. Needs DATABASE_URL; for the news, ANTHROPIC_API_KEY or
+# OPENAI_API_KEY (ChatGPT; the OPENAI_MODEL variable picks the model).
+name: Social daily story
+
+on:
+  schedule:
+    - cron: "37 6 * * 1-6"   # Monday to Saturday: nothing on Sunday
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "The day (YYYY-MM-DD); empty for today"
+        default: ""
+      time:
+        description: "London time to post (HH:MM)"
+        default: "19:30"
+
+concurrency:
+  group: social-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  daily:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install Playwright and Chromium
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Make the day's video
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Or ChatGPT, used when there is no ANTHROPIC_API_KEY.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          DATE: ${{ inputs.date }}
+          TIME: ${{ inputs.time || '19:30' }}
+        run: |
+          set -o pipefail
+          node scripts/social/quick.mjs --format daily ${DATE:+--date "$DATE"} --time "$TIME" --site "$SITE_URL" --app "$SITE_URL" | tee daily.log
+      - name: Put it in the back office for review
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::Add the DATABASE_URL repository secret"; exit 1; fi
+          if [ ! -d content/social/quick ]; then echo "Nothing to publish (Sunday)" | tee -a daily.log; exit 0; fi
+          node scripts/social/publish.mjs --keep-others content/social/quick | tee -a daily.log
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Social daily story"; echo; echo '```'; cat daily.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-daily
+          path: content/social/quick/
+          retention-days: 14

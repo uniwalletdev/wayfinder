@@ -27,6 +27,8 @@ const FORMAT_PLATFORMS = {
   quiz: ["instagram", "facebook"],
   "ai-video": ["tiktok", "instagram", "youtube", "facebook"],
   "map-next": ["instagram", "facebook", "linkedin"],
+  "news-video": ["tiktok", "instagram", "youtube", "facebook"],
+  promo: ["instagram", "facebook", "linkedin"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
@@ -614,4 +616,104 @@ export function weekNumber(isoDate) {
   d.setUTCDate(d.getUTCDate() - day + 3)
   const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4))
   return 1 + Math.round(((d - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7)
+}
+
+// A one-off post on the day's talk about AI (quick.mjs): the same claims as
+// "Ask AI", led by the day's topic and never by a company in the news, so it
+// cannot read as one's endorsement or as comment on its story.
+export function aiTalkBrief(page, ctx) {
+  const v = page.venue
+  const place = featured(popularPlaces(v, 12)).find((w) => !/[\/;]/.test(w.name) && w.name.length <= 36 && placeWhere(w, v))
+  if (!place) return null
+  const where = placeWhere(place, v)
+  const question = `Where is ${place.name} at ${v.name}?`
+  return finish(
+    base("ask-ai", page, {
+      path: "/ai",
+      variant: ctx.variant,
+      hook: "Everyone's talking about AI today. Here's AI doing something simple: getting you to the right place in a hospital.",
+      slides: [
+        { kind: "cover", eyebrow: "AI, put to work", title: "Less hype. More finding the ward.", sub: "Ask ChatGPT or Claude, and Findway answers with the building, the floor and the way from the entrance." },
+        { kind: "chat", title: question, sub: `${place.name}: ${where}. Here are step-by-step directions from the entrance.` },
+        {
+          kind: "steps",
+          eyebrow: "How it works",
+          title: "One question, then walk",
+          items: ["Ask in your own words", "Findway answers with the building and floor", "Open the link for directions from the entrance"],
+        },
+        { kind: "cta", title: "Try it free", sub: "How to add Findway to your assistant: findway.ai/ai" },
+      ],
+      facts: [
+        fact(`${place.name}: ${where}`, wpSource(v, place)),
+        fact("Findway answers in ChatGPT and Claude with where a place is and a directions link", { page: "/ai" }),
+      ],
+      body:
+        `Ask ChatGPT or Claude "${question}" and Findway answers with where it is and a link to step-by-step directions from the entrance. ` +
+        `findway.ai/ai shows how to add it. ${ON_THE_DAY}`,
+      hashtags: ["ai", "chatgpt", "claude", "hospital", "wayfinding"],
+    }),
+    ctx,
+  )
+}
+
+// A news-day video (quick.mjs --format video, story.mjs): the day's topic in
+// the person's own words (the headline), then that the appointment and the
+// clinic have not moved, and a real walk in the app to an everyday place.
+// The headline goes through the same checks as every caption.
+const APPOINTMENT_CARD = { top: "Your appointment didn't move.", bottom: "Neither did the clinic.", label: "TODAY", big: "10:30", line: "Outpatients appointment", tick: "Still on" }
+
+export function newsVideoBrief(page, ctx, { headline, sub = "", chip = "Today", picture = "none", card = APPOINTMENT_CARD, endChip, source }) {
+  const v = page.venue
+  const start = startingPoint(v)
+  if (!start) return null
+  const to = demoDestination(v, start)
+  if (!to) return null
+  const q = new URLSearchParams({ venue: v.id, to: to.id, floor: String(start.floor), lat: String(start.lat), lng: String(start.lng) })
+  const where = ["Web", ...(appAvailability().includes("iPhone") ? ["iPhone"] : []), "Android"]
+  return finish(
+    base("news-video", page, {
+      path: "/",
+      variant: ctx.variant,
+      hook: `${headline} ${card.top} ${card.bottom}`,
+      demo: { url: `/navigate?${q}`, from: start.waypoint.name, to: to.name },
+      story: { headline, sub, chip, picture, place: `${start.waypoint.name} to ${to.name}, ${v.name}`, pills: ["No sign-in", ...where], card, endChip },
+      slides: [
+        { kind: "cover", eyebrow: chip, title: headline, sub },
+        { kind: "cta", title: "Find any ward or clinic, free", sub: `No sign-in. ${where.join(", ")}.` },
+      ],
+      facts: [
+        fact(`${to.name}: ${placeWhere(to, v) || "on the map"}`, wpSource(v, to)),
+        fact(`Route starts at ${start.waypoint.name}`, wpSource(v, start.waypoint)),
+        ...(source ? [fact(`The day's news: ${source.title}`, { news: source.link })] : []),
+      ],
+      body: `Findway shows where the ward or clinic is inside the hospital, and walks you there from the entrance. Free ${appAvailability()}, no sign-in needed. ${ON_THE_DAY}`,
+      hashtags: ["hospital", "wayfinding", "appointment", "findway"],
+    }),
+    ctx,
+  )
+}
+
+// A finished image someone made (quick.mjs --format image): Findway's own
+// promotional artwork, posted with a caption in the same words as the other
+// posts. The checks read the caption; the words on the image are the maker's
+// to keep within the same rules.
+export function promoBrief(ctx, { headline = "Find your way to any ward, clinic or department.", image }) {
+  return finish(
+    base("promo", null, {
+      path: "/",
+      variant: ctx.variant,
+      hook: headline,
+      image,
+      slides: [{ kind: "cover", title: headline }],
+      facts: [
+        fact(`Findway is free ${appAvailability()}`, { page: "/" }),
+        fact("Step-free routes and spoken directions", { feature: "route options and voice guidance in the app" }),
+      ],
+      body:
+        `Findway gives turn-by-turn directions inside the hospital, from the entrance to the ward, clinic or department: step-free routes, spoken directions, free for patients ${appAvailability()}. ` +
+        `Search "Findway Map" in the App Store or Google Play. ${ON_THE_DAY}`,
+      hashtags: ["hospital", "wayfinding", "accessibility", "findway"],
+    }),
+    ctx,
+  )
 }

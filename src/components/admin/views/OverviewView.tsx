@@ -17,6 +17,7 @@ interface OverviewData {
   ai?: { visits: number; appVisits: number; questions: number; byAssistant: { assistant: Assistant; visits: number; questions: number }[] }
   signals?: { lastWeek: number; lastMonth: number; devicesLastMonth: number }
   staff?: number
+  maps?: { total: number; verified: number }
   world?: { countries: number; hospitals: number; siteMaps: number; indoorMaps: number; lastPublished: string | null } | null
   recentVenues?: { id: string; name: string; visibility: string; createdAt: string }[]
   topSearches?: { venueKey: string; venue: string; query: string; count: number }[]
@@ -52,9 +53,23 @@ export default function OverviewView() {
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label="Hospitals listed" value={fmtNumber(data.world?.hospitals ?? 0)} hint={data.world ? `in ${data.world.countries} countries` : "no world data published"} />
-            <Stat label="Site maps" value={fmtNumber(data.world?.siteMaps ?? 0)} hint="hospital grounds" />
-            <Stat label="Indoor maps" value={fmtNumber(data.world?.indoorMaps ?? 0)} hint="from OpenStreetMap" />
-            <Stat label="Shared venues" value={fmtNumber(data.venues?.total)} hint={`${data.venues?.public ?? 0} public · ${data.venues?.verified ?? 0} verified`} />
+            <Stat label="Site maps" value={fmtNumber(data.world?.siteMaps ?? 0)} hint="hospital grounds, from OpenStreetMap" />
+            {/* Every hospital someone can walk inside with directions: Findway's
+                own maps (from the hospitals' published maps) and the indoor maps
+                OpenStreetMap volunteers drew. Both open in the app. */}
+            <Stat
+              label="Walk-inside maps"
+              value={fmtNumber((data.maps?.total ?? 0) + (data.world?.indoorMaps ?? 0))}
+              hint={
+                <>
+                  {fmtNumber(data.maps?.total ?? 0)} from hospitals&apos; own maps ({data.maps?.verified ?? 0} verified) ·{" "}
+                  <a href="/admin/indoor-maps" className="text-wf-primary hover:underline">
+                    {fmtNumber(data.world?.indoorMaps ?? 0)} from OpenStreetMap
+                  </a>
+                </>
+              }
+            />
+            <Stat label="Venues shared by people" value={fmtNumber(data.venues?.total)} hint={`mapped in the app · ${data.venues?.public ?? 0} public`} />
             <Stat label="Accounts" value={data.accounts == null ? "—" : fmtNumber(data.accounts)} hint={`${(data.staff ?? 0)} with a staff role${data.accounts == null ? " · accounts not set up" : ""}`} />
             <Stat
               label="Searches to review"

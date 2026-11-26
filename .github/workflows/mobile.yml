@@ -341,10 +341,24 @@ jobs:
       - name: Upload to TestFlight
         if: env.HAS_SIGNING == 'true' && inputs.upload
         run: |
+          # altool can print Apple's refusal and still exit 0, which left the
+          # next step waiting 80 minutes for a build that was never coming.
+          # Read its output, and stop here with Apple's reason.
+          set +e
           xcrun altool --upload-app --type ios \
             --file findway-ios-release.ipa \
             --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
+            --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/altool.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          if grep -q "previously approved version\|train version .* is closed" "$RUNNER_TEMP/altool.log"; then
+            echo "::error::Apple has already approved version $(grep -m1 -o 'MARKETING_VERSION = [^;]*' ios/App/App.xcodeproj/project.pbxproj | cut -d' ' -f3). Raise MARKETING_VERSION in ios/App/App.xcodeproj/project.pbxproj (and versionName in android/app/build.gradle, APP_VERSION in src/lib/app-stores.ts) and run again."
+            exit 1
+          fi
+          if [ "$status" -ne 0 ] || grep -q "ERROR: \|Failed to upload\|Validation failed" "$RUNNER_TEMP/altool.log"; then
+            echo "::error::Apple refused the upload; its reason is in the log above."
+            exit 1
+          fi
 
       # Submits the build just uploaded for App Store review, released
       # automatically once Apple approves it. The lane first waits for Apple

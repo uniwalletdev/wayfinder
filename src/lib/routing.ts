@@ -1,4 +1,4 @@
-import { Waypoint, Route, RouteStep, Coordinates, TravelMode, SurveyTrail, RoutePreference, FloorNaming } from "./types"
+import { Waypoint, Route, RouteStep, Coordinates, TravelMode, SurveyTrail, RoutePreference, FloorNaming, RestrictedArea, RouteAccess, CostZone } from "./types"
 import { floorLabel } from "./waypoint-meta"
 import { apiUrl } from "./app-shell"
 
@@ -123,13 +123,21 @@ interface TrailGraph {
   weights: number[][] // weights[i][k] = length of edge adj[i][k] in metres
 }
 
-function buildTrailGraph(trails: SurveyTrail[]): TrailGraph {
+// `blocked` areas are parts of the floor no edge may cross: an edge along a
+// trail or a stitch between two trails that touches one is left out, so the
+// network stops at the area's edge on both sides. Trails that run into one are
+// first cut into short pieces there (densify), so the corridor is kept up to
+// within a couple of metres of the area rather than losing a whole long
+// straight run that merely clips it.
+function buildTrailGraph(trails: SurveyTrail[], blocked: RestrictedArea[] = []): TrailGraph {
   const nodes: Coordinates[] = []
-  for (const t of trails) for (const p of t.points) nodes.push(p)
+  const runs = blocked.length ? trails.map((t) => densifyAcross(t.points, blocked)) : trails.map((t) => t.points)
+  for (const pts of runs) for (const p of pts) nodes.push(p)
 
   const adj: number[][] = nodes.map(() => [])
   const weights: number[][] = nodes.map(() => [])
   const link = (i: number, j: number) => {
+    if (blocked.length && blocked.some((a) => segmentHitsArea(nodes[i], nodes[j], a))) return
     const w = distanceMeters(nodes[i], nodes[j])
     adj[i].push(j)
     weights[i].push(w)
@@ -139,9 +147,9 @@ function buildTrailGraph(trails: SurveyTrail[]): TrailGraph {
 
   // Edges along each walked trail, in the order they were recorded.
   let base = 0
-  for (const t of trails) {
-    for (let k = 0; k < t.points.length - 1; k++) link(base + k, base + k + 1)
-    base += t.points.length
+  for (const pts of runs) {
+    for (let k = 0; k < pts.length - 1; k++) link(base + k, base + k + 1)
+    base += pts.length
   }
 
   // Stitch nearby breadcrumbs (from any walk) into shared junctions.
@@ -187,6 +195,9 @@ function nearestNode(g: TrailGraph, p: Coordinates): number {
   let best = -1
   let bestD = Infinity
   for (let i = 0; i < g.nodes.length; i++) {
+    // A node with no edges is inside a blocked area: snapping onto it would
+    // strand the route there.
+    if (g.adj[i].length === 0) continue
     const d = distanceMeters(p, g.nodes[i])
     if (d < bestD) {
       bestD = d
@@ -249,7 +260,9 @@ class MinHeap {
 // if they're in disconnected parts of the network. Heap-based, so a large
 // imported corridor network costs O(E log V) rather than the O(V²) of scanning
 // for the nearest unvisited node each round.
-function dijkstra(g: TrailGraph, start: number, goal: number): number[] | null {
+// `cost` scales an edge's length by what the map has learned about it (see
+// costFor); the path's reported distance stays the real one.
+function dijkstra(g: TrailGraph, start: number, goal: number, cost?: (u: number, v: number) => number): number[] | null {
   const n = g.nodes.length
   const dist = new Float64Array(n).fill(Infinity)
   const prev = new Int32Array(n).fill(-1)
@@ -266,7 +279,7 @@ function dijkstra(g: TrailGraph, start: number, goal: number): number[] | null {
     const w = g.weights[u]
     for (let k = 0; k < neigh.length; k++) {
       const v = neigh[k]
-      const nd = d + w[k]
+      const nd = d + (cost ? w[k] * cost(u, v) : w[k])
       if (nd < dist[v]) {
         dist[v] = nd
         prev[v] = u
@@ -283,12 +296,114 @@ function dijkstra(g: TrailGraph, start: number, goal: number): number[] | null {
 
 // Build the graph for a set of trails, or null when there is nothing to route
 // along (no trail with two points, or a pathological number of nodes).
-function makeGraph(trails: SurveyTrail[]): TrailGraph | null {
+function makeGraph(trails: SurveyTrail[], blocked: RestrictedArea[] = []): TrailGraph | null {
   const usable = trails.filter((t) => t.points.length >= 2)
   if (usable.length === 0) return null
-  const g = buildTrailGraph(usable)
+  const g = buildTrailGraph(usable, blocked)
   if (g.nodes.length < 2 || g.nodes.length > TRAIL_MAX_NODES) return null
   return g
+}
+
+// ---- who may go where --------------------------------------------------------
+//
+// One map and one routing engine serve everyone. What differs between a
+// visitor and someone who works there is only which parts of the network they
+// may use: staff-only areas and corridors are cut out of a visitor's graph,
+// closed areas out of everyone's. Learned preferences (CostZone) then make some
+// corridors dearer or cheaper without ever cutting one.
+
+// What learning may do to a corridor's length: steer, never cut.
+export const LEARNED_COST_MIN = 0.8
+export const LEARNED_COST_MAX = 5
+// Pieces a trail is cut into where it meets a blocked area.
+const DENSIFY_M = 2
+
+// Planar tests in degrees are fine at the scale of a building.
+export function insidePolygon(p: Coordinates, poly: Coordinates[]): boolean {
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j]
+    if (a.lat > p.lat !== b.lat > p.lat && p.lng < ((b.lng - a.lng) * (p.lat - a.lat)) / (b.lat - a.lat) + a.lng) inside = !inside
+  }
+  return inside
+}
+
+function cross(o: Coordinates, a: Coordinates, b: Coordinates): number {
+  return (a.lng - o.lng) * (b.lat - o.lat) - (a.lat - o.lat) * (b.lng - o.lng)
+}
+
+function segmentsCross(p1: Coordinates, p2: Coordinates, p3: Coordinates, p4: Coordinates): boolean {
+  const d1 = cross(p3, p4, p1), d2 = cross(p3, p4, p2), d3 = cross(p1, p2, p3), d4 = cross(p1, p2, p4)
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))
+}
+
+// Whether walking from a to b enters the area.
+export function segmentHitsArea(a: Coordinates, b: Coordinates, area: Pick<RestrictedArea, "polygon">): boolean {
+  const poly = area.polygon
+  if (poly.length < 3) return false
+  if (insidePolygon(a, poly) || insidePolygon(b, poly)) return true
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (segmentsCross(a, b, poly[j], poly[i])) return true
+  return false
+}
+
+// Whether an area is in force: drawn properly and not past its `until`.
+export function areaApplies(area: RestrictedArea, now: number = Date.now()): boolean {
+  if (!Array.isArray(area.polygon) || area.polygon.length < 3) return false
+  if (!area.until) return true
+  const t = Date.parse(area.until)
+  return Number.isFinite(t) && t > now
+}
+
+// The areas a route must stay out of on a floor. `keep` are the ones the
+// route starts or ends in: going to a clinic behind a staff door is allowed,
+// going through one is not.
+export function blockingAreas(access: RouteAccess | undefined, floor: number, keep: Set<string> = new Set()): RestrictedArea[] {
+  const now = access?.now ?? Date.now()
+  return (access?.areas ?? []).filter(
+    (a) => a.floor === floor && !keep.has(a.id) && areaApplies(a, now) && (a.kind === "closed" || !access?.staff)
+  )
+}
+
+// A trail with every segment that meets a blocked area cut into DENSIFY_M
+// pieces, so the cut falls at the area's edge.
+function densifyAcross(points: Coordinates[], blocked: RestrictedArea[]): Coordinates[] {
+  const out: Coordinates[] = []
+  for (let k = 0; k < points.length; k++) {
+    const a = points[k]
+    out.push(a)
+    const b = points[k + 1]
+    if (!b || !blocked.some((area) => segmentHitsArea(a, b, area))) continue
+    const n = Math.min(500, Math.ceil(distanceMeters(a, b) / DENSIFY_M))
+    for (let i = 1; i < n; i++) out.push({ lat: a.lat + ((b.lat - a.lat) * i) / n, lng: a.lng + ((b.lng - a.lng) * i) / n })
+  }
+  return out
+}
+
+const clampCost = (m: number) => Math.min(LEARNED_COST_MAX, Math.max(LEARNED_COST_MIN, Number.isFinite(m) ? m : 1))
+
+// How much dearer (or cheaper) a corridor is for this person, from the learned
+// zones it passes through. Only the stretch inside each zone's circle is
+// charged at the zone's rate, so a small zone on a long straight corridor
+// counts for its few metres, not the whole run. Bounded, so learning never
+// cuts a corridor.
+export function costMultiplier(a: Coordinates, b: Coordinates, zones: CostZone[], staff: boolean): number {
+  if (!zones.length) return 1
+  const mPerLng = 111320 * Math.cos((a.lat * Math.PI) / 180)
+  const bx = (b.lng - a.lng) * mPerLng, by = (b.lat - a.lat) * 111320
+  const len = Math.hypot(bx, by)
+  if (len === 0) return 1
+  let extra = 0
+  for (const z of zones) {
+    const cx = (z.center.lng - a.lng) * mPerLng, cy = (z.center.lat - a.lat) * 111320
+    // Where along the corridor the zone's centre falls, and how far off it.
+    const t = (cx * bx + cy * by) / len
+    const d = Math.abs(cx * by - cy * bx) / len
+    if (d >= z.radiusM) continue
+    const half = Math.sqrt(z.radiusM ** 2 - d ** 2)
+    const inside = Math.max(0, Math.min(len, t + half) - Math.max(0, t - half))
+    extra += (clampCost(staff ? z.staff : z.visitor) - 1) * inside
+  }
+  return clampCost((len + extra) / len)
 }
 
 // Per-floor graphs, cached against the identity of the trails array they came
@@ -296,34 +411,42 @@ function makeGraph(trails: SurveyTrail[]): TrailGraph | null {
 // corridor every route build — including the off-route rebuilds that fire as a
 // walker moves, and the fastest/step-free comparison the preview runs — reuses
 // the stitched graph instead of rebuilding it. A WeakMap, so a venue's graphs
-// go when its trails do.
-const graphCache = new WeakMap<SurveyTrail[], Map<number, TrailGraph | null>>()
+// go when its trails do. Within one trails array, a graph is kept per floor and
+// per set of cut-out areas: a visitor's graph and a member of staff's differ.
+const graphCache = new WeakMap<SurveyTrail[], Map<string, TrailGraph | null>>()
 
-function trailGraphFor(trails: SurveyTrail[], floor: number): TrailGraph | null {
-  let byFloor = graphCache.get(trails)
-  if (!byFloor) {
-    byFloor = new Map()
-    graphCache.set(trails, byFloor)
+function trailGraphFor(trails: SurveyTrail[], floor: number, blocked: RestrictedArea[] = [], staff = true): TrailGraph | null {
+  let byKey = graphCache.get(trails)
+  if (!byKey) {
+    byKey = new Map()
+    graphCache.set(trails, byKey)
   }
-  const cached = byFloor.get(floor)
+  const key = blocked.length || !staff ? `${floor}|${staff ? 1 : 0}|${JSON.stringify(blocked.map((a) => a.polygon))}` : String(floor)
+  const cached = byKey.get(key)
   if (cached !== undefined) return cached
-  const g = makeGraph(trails.filter((t) => t.floor === floor))
-  byFloor.set(floor, g)
+  const g = makeGraph(trails.filter((t) => t.floor === floor && (staff || t.access !== "staff")), blocked)
+  byKey.set(key, g)
   return g
 }
 
 // Follow a floor's graph from `from` to `to`. Returns the polyline (including
 // the true start/end) and its length, or null when the ends can't be connected
 // or the snapped detour is implausibly long.
-function pathOnGraph(g: TrailGraph, from: Coordinates, to: Coordinates): { geometry: Coordinates[]; distance: number } | null {
+function pathOnGraph(
+  g: TrailGraph,
+  from: Coordinates,
+  to: Coordinates,
+  cost?: (u: number, v: number) => number
+): { geometry: Coordinates[]; distance: number } | null {
   const start = nearestNode(g, from)
   const goal = nearestNode(g, to)
+  if (start < 0 || goal < 0) return null
   if (start === goal) return null // both ends snap to one point — no real path
   // Only follow the trails when both ends are genuinely near them.
   if (distanceMeters(from, g.nodes[start]) > TRAIL_SNAP_MAX_M) return null
   if (distanceMeters(to, g.nodes[goal]) > TRAIL_SNAP_MAX_M) return null
 
-  const path = dijkstra(g, start, goal)
+  const path = dijkstra(g, start, goal, cost)
   if (!path || path.length < 2) return null
 
   const geometry = [from, ...path.map((i) => g.nodes[i]), to]
@@ -352,20 +475,84 @@ export function buildTrailPath(
   return g ? pathOnGraph(g, from, to) : null
 }
 
+// What one route build knows about who it is for.
+interface LegContext {
+  trails: SurveyTrail[]
+  access?: RouteAccess
+  // Areas the route starts or ends in, which it may enter.
+  keep: Set<string>
+}
+
+interface Leg {
+  points: Coordinates[]
+  distance: number
+  mapped: boolean
+  // The only mapped way runs through an area this person may not use.
+  blockedBy?: RestrictedArea
+  // A staff route that uses a staff-only area or corridor.
+  staffArea?: RestrictedArea | true
+}
+
 // One indoor leg: follow the floor's walked trails when they connect the two
 // ends, otherwise a straight hop. Always returns both ends in the points list.
 // `mapped` is false when it fell back to the straight hop — i.e. there was no
 // corridor network to follow, so the drawn line only shows the direction.
-function indoorLeg(
-  a: Coordinates,
-  b: Coordinates,
-  floor: number,
-  trails: SurveyTrail[]
-): { points: Coordinates[]; distance: number; mapped: boolean } {
-  const g = trailGraphFor(trails, floor)
-  const path = g ? pathOnGraph(g, a, b) : null
-  if (path) return { points: path.geometry, distance: path.distance, mapped: true }
-  return { points: [a, b], distance: distanceMeters(a, b), mapped: false }
+function indoorLeg(a: Coordinates, b: Coordinates, floor: number, ctx: LegContext): Leg {
+  const { trails, access, keep } = ctx
+  const staff = !!access?.staff
+  const blocked = blockingAreas(access, floor, keep)
+  const g = trailGraphFor(trails, floor, blocked, staff)
+  const zones = (access?.zones ?? []).filter((z) => z.floor === floor)
+  const cost = g && zones.length ? (u: number, v: number) => costMultiplier(g.nodes[u], g.nodes[v], zones, staff) : undefined
+  const path = g ? pathOnGraph(g, a, b, cost) : null
+  if (path) {
+    const leg: Leg = { points: path.geometry, distance: path.distance, mapped: true }
+    if (staff) leg.staffArea = staffPartOf(path.geometry, floor, ctx)
+    return leg
+  }
+  const straight: Leg = { points: [a, b], distance: distanceMeters(a, b), mapped: false }
+  // Nothing to follow for this person: say so when the network does go there,
+  // just not by a way they may use.
+  const anyBlocked = blocked.length > 0 || (!staff && trails.some((t) => t.floor === floor && t.access === "staff"))
+  if (anyBlocked) {
+    const open = trailGraphFor(trails, floor)
+    const through = open ? pathOnGraph(open, a, b) : null
+    if (through) {
+      const area = blocked.find((ar) => through.geometry.some((p, i) => i > 0 && segmentHitsArea(through.geometry[i - 1], p, ar)))
+      straight.blockedBy = area ?? { id: "staff-corridor", floor, polygon: [], kind: "staff" }
+    }
+  }
+  return straight
+}
+
+// The staff-only area (or corridor) a staff route passes through, if any, so
+// the directions can say so rather than present it as a public way.
+function staffPartOf(geometry: Coordinates[], floor: number, ctx: LegContext): RestrictedArea | true | undefined {
+  const now = ctx.access?.now ?? Date.now()
+  const staffAreas = (ctx.access?.areas ?? []).filter((a) => a.floor === floor && a.kind === "staff" && !ctx.keep.has(a.id) && areaApplies(a, now))
+  for (let i = 1; i < geometry.length; i++) {
+    const hit = staffAreas.find((a) => segmentHitsArea(geometry[i - 1], geometry[i], a))
+    if (hit) return hit
+  }
+  const staffPoints = new Set(
+    ctx.trails.filter((t) => t.floor === floor && t.access === "staff").flatMap((t) => t.points.map((p) => `${p.lat},${p.lng}`))
+  )
+  if (staffPoints.size && geometry.some((p) => staffPoints.has(`${p.lat},${p.lng}`))) return true
+  return undefined
+}
+
+// What to add to a step's instruction about access.
+function accessNote(leg: Leg): string {
+  if (leg.blockedBy) {
+    const what = leg.blockedBy.kind === "closed" ? "a closed area" : "a staff-only area"
+    const named = leg.blockedBy.label ? `${leg.blockedBy.label} (${leg.blockedBy.kind === "closed" ? "closed" : "staff only"})` : what
+    return ` — the mapped way runs through ${named}, so ask at reception or follow the signs`
+  }
+  if (leg.staffArea) {
+    const label = leg.staffArea !== true && leg.staffArea.label ? leg.staffArea.label : "the staff-only corridor"
+    return ` — through ${label}`
+  }
+  return ""
 }
 
 // The SAME physical core as `core`, on `floor`. Two naming conventions are in
@@ -413,8 +600,21 @@ export function buildRoute(
   preference: RoutePreference = "stepfree",
   // The active venue's storey-numbering scheme, so floor-change instructions
   // say "…to Level 5" at GOSH rather than the generic "…to Floor 3".
-  floorNaming?: FloorNaming
+  floorNaming?: FloorNaming,
+  // Who the route is for: the venue's staff-only and closed areas, whether the
+  // person works there, and what the map has learned. Absent: everything is
+  // open, as before.
+  access?: RouteAccess
 ): Route {
+  // Areas the route starts or ends in may be entered: a visitor can be sent to
+  // a clinic behind a staff door, just not through one.
+  const keep = new Set(
+    (access?.areas ?? [])
+      .filter((a) => (a.floor === fromFloor && insidePolygon(from, a.polygon)) || (a.floor === destination.floor && insidePolygon(destination.coordinates, a.polygon)))
+      .map((a) => a.id)
+  )
+  const ctx: LegContext = { trails, access, keep }
+  const legs: Leg[] = []
   const steps: RouteStep[] = []
   // The path the map draws — follows the walked trails where available and is
   // connected through any intermediate waypoints (e.g. the lift) rather than a
@@ -427,8 +627,11 @@ export function buildRoute(
 
   if (fromFloor !== destination.floor) {
     const candidateTypes = preference === "fastest" ? (["lift", "stairs"] as const) : (["lift"] as const)
+    // A lift or stair inside an area this person may not enter is not theirs
+    // to use: a staff lift for a visitor, a closed stair for anyone.
+    const usable = (w: Waypoint) => !blockingAreas(access, w.floor, keep).some((a) => insidePolygon(w.coordinates, a.polygon))
     const candidatesOnFloor = allWaypoints.filter(
-      (w) => (candidateTypes as readonly string[]).includes(w.type) && w.floor === fromFloor
+      (w) => (candidateTypes as readonly string[]).includes(w.type) && w.floor === fromFloor && usable(w)
     )
 
     // Which core to ENTER is not simply the nearest one. The nearest core is
@@ -483,12 +686,14 @@ export function buildRoute(
     }
     const scored = candidatesOnFloor.map((core) => {
       const exit = coreOnFloor(core, destination.floor, allWaypoints) ?? core
-      const leg = indoorLeg(exit.coordinates, destination.coordinates, destination.floor, trails)
+      const leg = indoorLeg(exit.coordinates, destination.coordinates, destination.floor, ctx)
       return {
         core,
         exit,
         leg,
-        serves: sameCoreOn(core, destination.floor),
+        // Coming out into an area this person may not enter is as good as the
+        // core not stopping there.
+        serves: sameCoreOn(core, destination.floor) && (exit === core || usable(exit)),
         walkTo: distanceMeters(from, core.coordinates),
       }
     })
@@ -504,12 +709,13 @@ export function buildRoute(
 
     if (nearest) {
       const via: "lift" | "stairs" = nearest.type === "stairs" ? "stairs" : "lift"
-      const leg1 = indoorLeg(from, nearest.coordinates, fromFloor, trails)
+      const leg1 = indoorLeg(from, nearest.coordinates, fromFloor, ctx)
+      legs.push(leg1)
       approximate = approximate || !leg1.mapped
       totalDistance += leg1.distance
       geometry = leg1.points
       steps.push({
-        instruction: `Head to ${nearest.name}`,
+        instruction: `Head to ${nearest.name}${accessNote(leg1)}`,
         distance: Math.round(leg1.distance),
         heading: bearing(from, nearest.coordinates),
         waypoint: nearest,
@@ -530,11 +736,12 @@ export function buildRoute(
         // The walker re-enters at the lift/stairs on the destination floor, so
         // the drawn path continues from there to the destination.
         const leg2 = best.leg
+        legs.push(leg2)
         approximate = approximate || !leg2.mapped
         totalDistance += leg2.distance
         geometry = geometry.concat(leg2.points)
         steps.push({
-          instruction: `Exit and head to ${placeName(destination)}`,
+          instruction: `Exit and head to ${placeName(destination)}${accessNote(leg2)}`,
           distance: Math.round(leg2.distance),
           heading: bearing(matchOnDestFloor.coordinates, destination.coordinates),
           waypoint: destination,
@@ -545,18 +752,21 @@ export function buildRoute(
       }
     } else {
       // No lift/stairs on the current floor — fall back to a direct hop.
-      const leg = indoorLeg(from, destination.coordinates, fromFloor, trails)
+      const leg = indoorLeg(from, destination.coordinates, fromFloor, ctx)
+      legs.push(leg)
       approximate = approximate || !leg.mapped
       totalDistance += leg.distance
       geometry = leg.points
     }
   } else {
-    const leg = indoorLeg(from, destination.coordinates, fromFloor, trails)
+    const leg = indoorLeg(from, destination.coordinates, fromFloor, ctx)
+    legs.push(leg)
     approximate = approximate || !leg.mapped
     totalDistance += leg.distance
     geometry = leg.points
+    const note = accessNote(leg)
     steps.push({
-      instruction: `${headingToInstruction(bearing(from, destination.coordinates))} toward ${placeName(destination)}${approximate ? " — follow the corridor signs" : ""}`,
+      instruction: `${headingToInstruction(bearing(from, destination.coordinates))} toward ${placeName(destination)}${note || (approximate ? " — follow the corridor signs" : "")}`,
       distance: Math.round(leg.distance),
       heading: bearing(from, destination.coordinates),
     })
@@ -583,6 +793,7 @@ export function buildRoute(
     mode,
     outdoor: false,
     approximate,
+    ...(legs.some((l) => l.blockedBy) ? { restricted: "no-public-path" as const } : legs.some((l) => l.staffArea) ? { restricted: "staff-path" as const } : {}),
   }
 }
 

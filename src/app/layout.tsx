@@ -5,6 +5,7 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar"
 import AppLinkListener from "@/components/AppLinkListener"
 import AiVisitBeacon from "@/components/AiVisitBeacon"
 import UsagePing from "@/components/UsagePing"
+import UpdatePrompt from "@/components/UpdatePrompt"
 import { siteUrl } from "@/lib/site-url"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { APP_STORE_ID } from "@/lib/store-links"
@@ -40,12 +41,12 @@ const instrumentSerif = localFont({
 })
 
 const DESCRIPTION =
-  "Findway maps hospitals floor by floor and guides patients, visitors and staff from the front door to the right ward, clinic or bedside — one clear step at a time."
+  "Intelligent, turn-by-turn indoor navigation to every ward, clinic and department. Findway maps hospitals floor by floor and guides patients, visitors and staff from the front door to the right place, one clear step at a time."
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: {
-    default: "Findway — find your way around any hospital",
+    default: "Findway — never get lost in a hospital again",
     template: "%s · Findway",
   },
   description: DESCRIPTION,
@@ -56,14 +57,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Findway",
-    title: "Findway — find your way around any hospital",
+    title: "Findway — never get lost in a hospital again",
     description: DESCRIPTION,
     locale: "en_GB",
     images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Findway" }],
   },
   twitter: {
     card: "summary",
-    title: "Findway — find your way around any hospital",
+    title: "Findway — never get lost in a hospital again",
     description: DESCRIPTION,
     images: ["/icon-512.png"],
   },
@@ -106,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppLinkListener />
         <AiVisitBeacon />
         <UsagePing />
+        <UpdatePrompt />
         {clerkEnabled ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>
     </html>

@@ -1,3 +1,5 @@
+import { HOME_COUNTRY } from "@/lib/country"
+import { hasHospitalPage } from "@/lib/hospital-pages"
 import type { Metadata } from "next"
 import Link from "next/link"
 import WayfinderApp from "@/components/WayfinderApp"
@@ -32,15 +34,20 @@ const NAV_LINKS: { label: string; href: string }[] = [
 const TRUST_ITEMS = ["A&E", "Outpatients", "Wards", "Pharmacy", "X-Ray & Imaging", "Maternity"]
 
 // Real numbers from the shipped data, not a claim typed into the copy: how
-// many hospitals can be walked inside, and how many more are located.
+// many hospitals can be walked inside, and how many more are located. A
+// hospital counts as mapped by the rule its public page uses (a real
+// hospital, not an illustrative sample, with places on its map), so a test
+// building or a sample map is never counted, and "NHS" counts only the UK's.
 const isMapped = (v: { floorPlans: unknown[]; waypoints: unknown[] }) => v.floorPlans.length > 0 || v.waypoints.length > 0
-const MAPPED_COUNT = SEED_VENUES.filter((v) => v.visibility === "public" && isMapped(v)).length
-const DIRECTORY_COUNT = SEED_VENUES.filter((v) => v.visibility === "public" && !isMapped(v)).length
+const MAPPED = SEED_VENUES.filter(hasHospitalPage)
+const MAPPED_COUNT = MAPPED.length
+const NHS_MAPPED_COUNT = MAPPED.filter((v) => (v.country ?? HOME_COUNTRY) === HOME_COUNTRY).length
+const DIRECTORY_COUNT = SEED_VENUES.filter((v) => v.visibility === "public" && v.category === "hospital" && (v.country ?? HOME_COUNTRY) === HOME_COUNTRY && !isMapped(v)).length
 
-// The floating route card is a real route, built by the same router the app
+// The card beside the phone is a real route, built by the same router the app
 // uses: from the default venue's main entrance to a ward people actually look
-// for. If the data moves under it, the card degrades to the map link rather
-// than a stale number.
+// for. If the data moves under it, the card is left out rather than showing a
+// stale number.
 const HERO_ROUTE = (() => {
   const venue = DEFAULT_VENUE
   const from = venue.waypoints.find((w) => w.id === "main-entrance") ?? venue.waypoints.find((w) => w.type === "exit")
@@ -57,6 +64,27 @@ const HERO_ROUTE = (() => {
     floorChanges: route.floorChanges,
   }
 })()
+
+// A phone showing Findway guiding someone: a frame from a recording of the
+// app on an iPhone (public/brand/app-guiding.webp, 384×650).
+function AppPhone({ small = false }: { small?: boolean }) {
+  return (
+    <div
+      className={`rounded-[42px] border-[9px] border-[#0B1626] bg-[#0B1626] shadow-[0_30px_80px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.08)] ${
+        small ? "w-[248px]" : "w-[300px] xl:w-[320px]"
+      }`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/app-guiding.webp"
+        width={384}
+        height={650}
+        alt="Findway on an iPhone at Great Ormond Street Hospital, guiding to Kangaroo Ward: “Head south-east toward Kangaroo Ward, 75 m”, with the route drawn on the hospital's map"
+        className="block h-auto w-full rounded-[33px]"
+      />
+    </div>
+  )
+}
 
 const FEATURES = [
   {
@@ -140,14 +168,12 @@ function Landing() {
             Hospital wayfinding
           </span>
           <h1 className="mt-6 font-display text-[40px] font-bold leading-[1.08] -tracking-[1.2px] text-white sm:text-[52px] sm:-tracking-[1.6px] xl:text-[60px] xl:leading-[1.06] xl:-tracking-[1.8px]">
-            Find your way around any hospital.
-            <br />
-            Every appointment, <span className="wf-accent whitespace-nowrap text-[#8FDFFF]">on time.</span>
+            Never get lost in a hospital <span className="wf-accent whitespace-nowrap text-[#8FDFFF]">again.</span>
           </h1>
           <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/72 sm:text-[19px]">
-            A hospital is one of the easiest places to get lost — and the worst place to be late. Findway maps
-            hospitals floor by floor, then walks patients, visitors and staff from the front door to the right
-            ward, clinic or bedside — one clear step at a time.
+            Intelligent, turn-by-turn indoor navigation to every ward, clinic and department. Findway maps
+            hospitals floor by floor and guides patients, visitors and staff from the front door to the right
+            place, one clear step at a time.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Link
@@ -181,59 +207,37 @@ function Landing() {
           </p>
         </div>
 
-        {/* Floating route card — a live route from the router, see HERO_ROUTE */}
-        {HERO_ROUTE && (
-          <div className="absolute right-6 top-[120px] z-10 hidden wf-glass w-80 rounded-[24px] p-5 sm:right-10 lg:right-16 xl:right-24 lg:block">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-white/15">
-                <Map size={19} className="text-white" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold text-white">{HERO_ROUTE.destination.name}, {HERO_ROUTE.floor}</p>
-                <p className="truncate text-xs text-white/70">{HERO_ROUTE.venueName}</p>
-              </div>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-center">
-                <p className="font-display text-[15px] font-bold text-white">{HERO_ROUTE.minutes} min</p>
-                <p className="text-[11px] text-white/70">on foot from the entrance</p>
-              </div>
-              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-center">
-                <p className="font-display text-[15px] font-bold text-white">{HERO_ROUTE.distance}</p>
-                <p className="text-[11px] text-white/70">
-                  {HERO_ROUTE.floorChanges === 0 ? "same floor" : `${HERO_ROUTE.floorChanges} floor change${HERO_ROUTE.floorChanges > 1 ? "s" : ""}`}
-                </p>
-              </div>
-            </div>
+        {/* The app itself, as it guides someone: a real screenshot (an iPhone,
+            Great Ormond Street, on the way to Kangaroo Ward), not a drawing. */}
+        <div className="pointer-events-none absolute right-6 top-[96px] z-10 hidden sm:right-10 lg:right-16 lg:block xl:right-24">
+          <AppPhone />
+          {HERO_ROUTE && (
             <Link
               href={`/navigate?venue=${encodeURIComponent(HERO_ROUTE.venueId)}&to=${encodeURIComponent(HERO_ROUTE.destination.id)}`}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] transition-transform active:scale-95"
+              className="pointer-events-auto absolute -left-[150px] bottom-[64px] flex w-[208px] items-center gap-2.5 wf-glass rounded-2xl p-3 text-white transition-transform hover:-translate-y-0.5"
             >
-              <Navigation size={16} aria-hidden="true" />
-              Start guidance
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-wf-primary">
+                <Navigation size={16} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 leading-tight">
+                <b className="block truncate text-[13.5px]">{HERO_ROUTE.destination.name}</b>
+                <span className="text-[12px] text-white/75">
+                  {HERO_ROUTE.minutes} min · {HERO_ROUTE.distance}
+                  {HERO_ROUTE.floorChanges === 0 ? " · step-free" : ""}
+                </span>
+              </span>
             </Link>
-          </div>
-        )}
-
-        {/* Floating floor capsule */}
-        <div className="absolute right-[352px] top-[340px] wf-glass z-10 hidden flex-col gap-1 rounded-full p-2 sm:right-[392px] lg:right-[432px] xl:right-[456px] lg:flex">
-          {["L5", "L4", "L3", "L2"].map((f) => (
-            <span
-              key={f}
-              className={`flex h-[38px] w-[38px] items-center justify-center rounded-full font-display text-[13px] font-bold ${
-                f === "L4" ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.4)]" : "text-white/70"
-              }`}
-            >
-              {f}
-            </span>
-          ))}
+          )}
+        </div>
+        <div className="relative z-10 flex justify-center px-6 pb-14 pt-10 sm:px-10 lg:hidden">
+          <AppPhone small />
         </div>
       </section>
 
       {/* ── Trust strip ──────────────────────────────────────────────────── */}
       <section className="border-b border-[#E8EDF4] px-6 py-8 sm:px-10 lg:px-16 xl:px-24">
         <p className="text-center text-[15px] text-wf-body">
-          <CoverageLine mapped={MAPPED_COUNT} ukLocated={DIRECTORY_COUNT} />
+          <CoverageLine mapped={MAPPED_COUNT} nhsMapped={NHS_MAPPED_COUNT} ukLocated={DIRECTORY_COUNT} />
         </p>
         <p className="mt-5 text-center text-xs font-semibold uppercase tracking-[0.1em] text-wf-muted">Guiding patients to</p>
         <div className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">

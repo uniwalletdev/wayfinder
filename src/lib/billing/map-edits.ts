@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 type PlaceRow = { id: string; base_id: string | null; hidden: boolean; name: string; type: WaypointType; lat: number; lng: number; floor: number; description: string | null; updated_at: string }
 
 export async function getEdits(venueId: string): Promise<OfficialEdits> {
-  const [places, plans, trails] = await Promise.all([
+  const [places, plans, trails, areas] = await Promise.all([
     query<PlaceRow>(
       `select id::text, base_id, hidden, name, type, lat, lng, floor, description, updated_at::text
          from public.wf_official_places where venue_id = $1 and removed_at is null order by created_at`,
@@ -28,8 +28,12 @@ export async function getEdits(venueId: string): Promise<OfficialEdits> {
       "select id::text, floor, points, created_at::text from public.wf_official_trails where venue_id = $1 and removed_at is null order by created_at",
       [venueId]
     ),
+    query<{ id: string; floor: number; polygon: Coordinates[]; kind: "staff" | "closed"; label: string | null; created_at: string }>(
+      "select id::text, floor, polygon, kind, label, created_at::text from public.wf_official_areas where venue_id = $1 and removed_at is null order by created_at",
+      [venueId]
+    ),
   ])
-  const stamps = [...places.rows.map((r) => r.updated_at), ...plans.rows.map((r) => r.created_at), ...trails.rows.map((r) => r.created_at)].sort()
+  const stamps = [...places.rows.map((r) => r.updated_at), ...plans.rows.map((r) => r.created_at), ...trails.rows.map((r) => r.created_at), ...areas.rows.map((r) => r.created_at)].sort()
   return {
     venueId,
     places: places.rows.map((r) => ({
@@ -44,6 +48,7 @@ export async function getEdits(venueId: string): Promise<OfficialEdits> {
     })),
     plans: plans.rows.map((r) => ({ id: r.id, floor: r.floor, label: r.label, imageUrl: `/api/official/plans/${r.id}`, bounds: r.bounds })),
     trails: trails.rows.map((r) => ({ id: r.id, floor: r.floor, points: r.points })),
+    areas: areas.rows.map((r) => ({ id: r.id, floor: r.floor, polygon: r.polygon, kind: r.kind, label: r.label })),
     updatedAt: stamps.length ? stamps[stamps.length - 1] : null,
   }
 }
@@ -154,10 +159,22 @@ export async function addTrails(venueId: string, trails: { floor: number; points
   return trails.length
 }
 
+export async function addAreas(venueId: string, areas: { floor: number; polygon: Coordinates[]; kind: "staff" | "closed"; label: string | null }[], by: string): Promise<string[]> {
+  const ids: string[] = []
+  for (const a of areas) {
+    const r = await query<{ id: string }>(
+      "insert into public.wf_official_areas (venue_id, floor, polygon, kind, label, created_by) values ($1, $2, $3, $4, $5, $6) returning id::text",
+      [venueId, a.floor, JSON.stringify(a.polygon), a.kind, a.label, by]
+    )
+    ids.push(r.rows[0].id)
+  }
+  return ids
+}
+
 // ---- for Findway's staff -----------------------------------------------------
 
 export interface EditSummary {
-  kind: "place" | "plan" | "trail"
+  kind: "place" | "plan" | "trail" | "area"
   id: string
   what: string
   floor: number
@@ -175,13 +192,16 @@ export async function listEdits(venueId: string): Promise<EditSummary[]> {
      union all
      select 'trail', id::text, 'Walked route', floor, created_by, created_at::text
        from public.wf_official_trails where venue_id = $1 and removed_at is null
+     union all
+     select 'area', id::text, case when kind = 'closed' then 'Closed: ' else 'Staff only: ' end || coalesce(label, 'area'), floor, created_by, created_at::text
+       from public.wf_official_areas where venue_id = $1 and removed_at is null
      order by at desc limit 500`,
     [venueId]
   )
   return rows
 }
 
-const TABLE = { place: "wf_official_places", plan: "wf_official_plans", trail: "wf_official_trails" } as const
+const TABLE = { place: "wf_official_places", plan: "wf_official_plans", trail: "wf_official_trails", area: "wf_official_areas" } as const
 
 // Undoes one edit: a changed or hidden shipped place goes back to how the map
 // shipped it, an added one goes, a plan gives way to the one before it.
@@ -225,6 +245,7 @@ export async function editCounts(venueIds: string[]): Promise<Record<string, num
        select venue_id from public.wf_official_places where removed_at is null and venue_id = any($1::text[])
        union all select venue_id from public.wf_official_plans where removed_at is null and venue_id = any($1::text[])
        union all select venue_id from public.wf_official_trails where removed_at is null and venue_id = any($1::text[])
+       union all select venue_id from public.wf_official_areas where removed_at is null and venue_id = any($1::text[])
      ) e group by venue_id`,
     [venueIds]
   )

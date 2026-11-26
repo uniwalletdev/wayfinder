@@ -135,6 +135,19 @@ export function attach(lines, p, maxPx) {
   return { from: at, distancePx: best.d }
 }
 
+// A staff-only or closed area from the configuration, as corners in reference
+// pixels: `rect` [x0, y0, x1, y1] for a box, or `px` [[x, y], …] for any
+// outline of three or more corners.
+export function areaPx(area) {
+  if (Array.isArray(area?.rect) && area.rect.length === 4) {
+    const [x0, y0, x1, y1] = area.rect
+    if (x0 === x1 || y0 === y1) throw new Error(`area ${area.label ?? ""}: the rect has no size`)
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+  }
+  if (Array.isArray(area?.px) && area.px.length >= 3) return area.px.map(([x, y]) => [x, y])
+  throw new Error(`area ${area?.label ?? ""}: give a rect [x0, y0, x1, y1] or px with three or more corners`)
+}
+
 // The drawing as a map layer: cropped to the map's own frame, with the page
 // furniture that sits inside the frame (a key, a QR code, an address box)
 // masked out so the street map shows through where it was. `scale` turns

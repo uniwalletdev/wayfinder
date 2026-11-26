@@ -1,0 +1,47 @@
+# Rebuilds what each hospital's map has learned from being used, every night
+# (src/lib/learning). The evidence is the signals phones send while someone is
+# being guided: where they walked, where they left the route and why, and
+# where they stopped on arriving (src/lib/nav-signals.ts). From it the site
+# works out:
+#   - soft preferences routing applies by itself;
+#   - closures in force;
+#   - suggestions for a person to approve in the back office (Map learning).
+# The work is done by the site (/api/learning/rebuild); this only knocks on
+# its door.
+#
+# Needs the LEARNING_SECRET repository secret, the same value as on the host
+# (at least 32 characters). Without it this does nothing, and the map routes as
+# it always has.
+name: Map learning
+
+on:
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: map-learning
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Rebuild what the maps have learned
+        env:
+          SECRET: ${{ secrets.LEARNING_SECRET }}
+          # The address the site answers on itself (a redirect would drop the
+          # secret), as in social-publish.yml.
+          SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "LEARNING_SECRET is not set: map learning is off"; exit 0; fi
+          code=$(curl -sS --max-time 320 -X POST -H "Authorization: Bearer $SECRET" -o result.json -w "%{http_code}" "$SITE_URL/api/learning/rebuild")
+          cat result.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::The site answered $code instead of 200. A 3xx means SITE_URL redirects: set the FINDWAY_SITE_URL repository variable to the address it redirects to."
+            exit 1
+          fi
+          { echo "### Map learning"; echo; echo '```json'; cat result.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

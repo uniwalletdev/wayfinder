@@ -156,6 +156,7 @@ check("no draft mentions the NHS at all", briefs.every((b) => !/\bNHS\b/.test(al
 group("schedule")
 const scheduled = scheduleWeek(briefs, WEEK)
 check("every post is in its week", scheduled.every((b) => b.when.date >= "2026-11-09" && b.when.date <= "2026-11-15"))
+check("no advert on Sunday", scheduled.every((b) => new Date(`${b.when.date}T12:00:00Z`).getUTCDay() !== 0), scheduled.filter((b) => new Date(`${b.when.date}T12:00:00Z`).getUTCDay() === 0).map((b) => b.id).join(", "))
 check("UK time", scheduled.every((b) => b.when.timezone === "Europe/London"))
 check("no two posts at the same minute", new Set(scheduled.map((b) => `${b.when.date} ${b.when.time}`)).size === scheduled.length)
 check("hospital posts go out before work", scheduled.filter((b) => b.format === "for-hospitals").every((b) => b.when.time < "09:00"))

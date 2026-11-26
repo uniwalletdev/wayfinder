@@ -17,6 +17,7 @@
 #               numbered buildings (legend), lettered main-building entrances,
 #               and cycle parking. NOTE: the sheet is drawn SOUTH-UP (its own
 #               compass points N downward); kept as designed.
+#   (nuh.ts — no longer written here: scripts/maps/build-newham.mjs)
 #   nuh.ts      Newham University Hospital — "Welcome" sheet with a full
 #               Department/Floor/Zone directory where zones are NUMBERED
 #               points (1-12) along the main building; every directory row is
@@ -651,7 +652,8 @@ for cfg, wps, fname in (
     (BARTS, barts_wps(), "barts.ts"),
     (SMH, SMH_WPS, "st-marys.ts"),
     (RLH, RLH_WPS, "rlh.ts"),
-    (NUH, nuh_wps(), "nuh.ts"),
+    # nuh.ts is built by scripts/maps/build-newham.mjs from the current welcome
+    # board; the NUH data above is the older bird's-eye sheet, kept for reference.
     (MEH, meh_wps(), "meh.ts"),
     (WXH, WXH_WPS, "wxh.ts"),
 ):
