@@ -1,6 +1,8 @@
 import { Capacitor } from "@capacitor/core"
 import { apiUrl } from "./app-shell"
 import type { FeedbackKind, FeedbackSource } from "./feedback"
+import type { Lang } from "./i18n/languages"
+import { translate } from "./i18n/strings"
 
 // Posts a report or support message to /api/feedback, from the website or the
 // apps alike, and says plainly whether it arrived: someone is waiting on it.
@@ -47,19 +49,20 @@ export async function sendFeedback(input: FeedbackInput): Promise<FeedbackResult
   return { ok: false, error: "failed" }
 }
 
-export function feedbackErrorText(error: Exclude<FeedbackResult, { ok: true }>["error"]): string {
+export function feedbackErrorText(error: Exclude<FeedbackResult, { ok: true }>["error"], lang: Lang = "en"): string {
+  const tr = (en: string) => translate(en, lang)
   switch (error) {
     case "offline":
-      return "You seem to be offline. Check your connection and try again."
+      return tr("You seem to be offline. Check your connection and try again.")
     case "rate_limited":
-      return "That’s a lot of messages in a short time. Please try again in an hour."
+      return tr("That’s a lot of messages in a short time. Please try again in an hour.")
     case "bad_email":
-      return "That email address doesn’t look right."
+      return tr("That email address doesn’t look right.")
     case "message_required":
-      return "Please say a little about what you need."
+      return tr("Please say a little about what you need.")
     case "unavailable":
-      return "Messages can’t be received on this copy of Findway right now."
+      return tr("Messages can’t be received on this copy of Findway right now.")
     default:
-      return "Something went wrong sending it. Please try again."
+      return tr("Something went wrong sending it. Please try again.")
   }
 }
