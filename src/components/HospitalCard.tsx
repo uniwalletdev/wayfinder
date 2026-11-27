@@ -11,6 +11,7 @@ import { buildNavigateUrl } from "@/lib/share-link"
 import { publicOrigin } from "@/lib/app-shell"
 import { WAYPOINT_TYPE_ICONS } from "@/lib/waypoint-meta"
 import { toast } from "./Toast"
+import { useT } from "@/lib/i18n/strings"
 
 // A hospital's card in the map's home sheet, like a place card in Apple or
 // Google Maps: what it is and how far, the things to do (go inside, get
@@ -32,6 +33,7 @@ export default function HospitalCard({
   onPickPlace: (waypointId: string) => void
 }) {
   const [full, setFull] = useState<Venue | null>(null)
+  const { tr, lang } = useT()
   const key = placeKey({ venueId: venue.id })
   const [saved, setSaved] = useState(false)
 
@@ -58,9 +60,9 @@ export default function HospitalCard({
   const floors = useMemo(() => {
     if (!full) return []
     const seen = new Map<number, string>()
-    for (const p of full.floorPlans) if (p.imageUrl && !seen.has(p.floor)) seen.set(p.floor, p.label || `Floor ${p.floor}`)
+    for (const p of full.floorPlans) if (p.imageUrl && !seen.has(p.floor)) seen.set(p.floor, p.label || tr("Floor {n}", { n: p.floor }))
     return [...seen.entries()].sort((a, b) => a[0] - b[0])
-  }, [full])
+  }, [full, tr])
   const popular = useMemo<Waypoint[]>(() => {
     if (!full) return []
     const names = full.quickAccess ?? []
@@ -80,11 +82,11 @@ export default function HospitalCard({
     const url = buildNavigateUrl(publicOrigin(), { venueId: venue.id })
     try {
       if (navigator.share) {
-        await navigator.share({ title: venue.name, text: `${venue.name} on Findway`, url })
+        await navigator.share({ title: venue.name, text: tr("{name} on Findway", { name: venue.name }), url })
         return
       }
       await navigator.clipboard.writeText(url)
-      toast.success("Link copied", venue.name)
+      toast.success(tr("Link copied"), venue.name)
     } catch {
       // Cancelled.
     }
@@ -93,7 +95,7 @@ export default function HospitalCard({
   function save() {
     const now = toggleSaved({ venueId: venue.id, venueName: venue.name, name: venue.name, ...(where ? { subtitle: where } : {}) })
     setSaved(now)
-    toast.success(now ? "Saved" : "Removed from saved", venue.name)
+    toast.success(now ? tr("Saved") : tr("Removed from saved"), venue.name)
   }
 
   const action = "flex flex-1 flex-col items-center gap-1 rounded-2xl py-2.5 text-[12.5px] font-semibold transition-transform active:scale-95"
@@ -105,18 +107,18 @@ export default function HospitalCard({
           <h2 id="hospital-card-title" className="font-display text-[25px] font-bold leading-[1.1] text-wf-ink">
             {venue.name}
           </h2>
-          <p className="mt-1 text-[14px] text-wf-muted">
-            {[venue.category === "hospital" ? "Hospital" : null, where, distanceM != null ? formatDistance(distanceM, miles) : null]
+          <p className="mt-1 text-[14px] text-wf-muted" lang={lang} dir="auto">
+            {[venue.category === "hospital" ? tr("Hospital") : null, where, distanceM != null ? formatDistance(distanceM, miles) : null]
               .filter(Boolean)
               .join(" · ")}
             {venue.mapped && (
               <span className="ml-1.5 inline-block rounded-md bg-wf-teal-tint px-1.5 py-0.5 align-[1px] text-[11.5px] font-semibold text-wf-teal-text">
-                Inside map
+                {tr("Inside map")}
               </span>
             )}
             {venue.emergency && (
               <span className="ml-1.5 inline-block rounded-md bg-red-50 px-1.5 py-0.5 align-[1px] text-[11.5px] font-semibold text-red-700">
-                Emergency
+                {tr("Emergency")}
               </span>
             )}
           </p>
@@ -124,7 +126,7 @@ export default function HospitalCard({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("Close")}
           className="mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-wf-ink/[0.07] text-wf-muted"
         >
           <X size={16} aria-hidden="true" />
@@ -138,21 +140,21 @@ export default function HospitalCard({
           className={`${action} bg-gradient-to-br from-[#1A73E0] to-wf-primary text-white shadow-[0_6px_16px_rgba(10,93,194,0.35)]`}
         >
           <Navigation2 size={19} aria-hidden="true" />
-          {venue.mapped ? "Go inside" : "Open"}
+          {venue.mapped ? tr("Go inside") : tr("Open")}
         </button>
         {directionsHref && (
           <a href={directionsHref} target="_blank" rel="noopener noreferrer" className={`${action} wf-glass-row text-wf-primary`}>
             <Car size={19} aria-hidden="true" />
-            Directions
+            {tr("Directions")}
           </a>
         )}
         <button type="button" onClick={save} aria-pressed={saved} className={`${action} wf-glass-row text-wf-primary`}>
           <Star size={19} aria-hidden="true" fill={saved ? "currentColor" : "none"} />
-          {saved ? "Saved" : "Save"}
+          {saved ? tr("Saved") : tr("Save")}
         </button>
         <button type="button" onClick={share} className={`${action} wf-glass-row text-wf-primary`}>
           <Share2 size={19} aria-hidden="true" />
-          Share
+          {tr("Share")}
         </button>
       </div>
 
@@ -161,7 +163,7 @@ export default function HospitalCard({
           type="button"
           onClick={() => onGoInside()}
           className="mt-3 block w-full overflow-hidden rounded-2xl bg-white"
-          aria-label={`Open the map of ${venue.name}`}
+          aria-label={tr("Open the map of {name}", { name: venue.name })}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={venue.preview} alt="" className="h-[120px] w-full object-cover" loading="lazy" />
@@ -170,9 +172,9 @@ export default function HospitalCard({
 
       {floors.length > 1 && (
         <>
-          <h3 className="mb-2 mt-4 flex items-center gap-1.5 font-display text-[17px] font-bold text-wf-ink">
+          <h3 className="mb-2 mt-4 flex items-center gap-1.5 font-display text-[17px] font-bold text-wf-ink" lang={lang} dir="auto">
             <Layers size={16} aria-hidden="true" className="text-wf-faint" />
-            Floors
+            {tr("Floors")}
           </h3>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
             {floors.map(([floor, label]) => (
@@ -191,7 +193,9 @@ export default function HospitalCard({
 
       {popular.length > 0 && (
         <>
-          <h3 className="mb-2 mt-4 font-display text-[17px] font-bold text-wf-ink">Popular inside</h3>
+          <h3 className="mb-2 mt-4 font-display text-[17px] font-bold text-wf-ink" lang={lang} dir="auto">
+            {tr("Popular inside")}
+          </h3>
           <div className="flex flex-wrap gap-2">
             {popular.map((w) => (
               <button
@@ -215,7 +219,9 @@ export default function HospitalCard({
             </span>
             <div className="min-w-0">
               <p className="text-[14.5px] font-semibold text-wf-ink">{address || venue.subtitle}</p>
-              <p className="text-[12.5px] text-wf-muted">Address</p>
+              <p className="text-[12.5px] text-wf-muted" lang={lang} dir="auto">
+                {tr("Address")}
+              </p>
             </div>
           </div>
           {!venue.mapped && (
@@ -223,8 +229,8 @@ export default function HospitalCard({
               <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-wf-ink/[0.07] text-wf-muted">
                 <Building2 size={16} aria-hidden="true" />
               </span>
-              <p className="text-[13px] leading-snug text-wf-muted">
-                Findway doesn&apos;t map the inside of this hospital yet. It can take you to the site; follow the signs inside.
+              <p className="text-[13px] leading-snug text-wf-muted" lang={lang} dir="auto">
+                {tr("Findway doesn't map the inside of this hospital yet. It can take you to the site; follow the signs inside.")}
               </p>
             </div>
           )}

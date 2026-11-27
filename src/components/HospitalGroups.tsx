@@ -5,6 +5,7 @@ import type { VenueSummary } from "@/lib/types"
 import { badgeOf, type GroupMemberRow, type HospitalGroup, type NearbyEntry } from "@/lib/hospital-groups"
 import { placeLine } from "@/lib/explore"
 import { IS_APP_SHELL, publicOrigin } from "@/lib/app-shell"
+import { useT } from "@/lib/i18n/strings"
 
 // Hospital groups on the map's home sheet: an NHS trust's hospitals as one
 // card that opens to list them (nearest first), and the letters badge that
@@ -37,8 +38,9 @@ export function HospitalBadge({ name, group }: { name: string; group?: HospitalG
 }
 
 function MemberRow({ row, distanceOf, onPick }: { row: GroupMemberRow; distanceOf: (d: number) => string; onPick: (v: VenueSummary) => void }) {
+  const { tr } = useT()
   const v = row.venue
-  const facts = [Number.isFinite(row.distanceM) ? distanceOf(row.distanceM) : null, v?.emergency ? "A&E" : null].filter(Boolean).join(" · ")
+  const facts = [Number.isFinite(row.distanceM) ? distanceOf(row.distanceM) : null, v?.emergency ? tr("A&E") : null].filter(Boolean).join(" · ")
   return (
     <li>
       <button
@@ -52,9 +54,9 @@ function MemberRow({ row, distanceOf, onPick }: { row: GroupMemberRow; distanceO
           <span className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-wf-muted">
             {facts && <span className="truncate">{facts}</span>}
             {v?.mapped ? (
-              <span className="flex-shrink-0 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">Inside map</span>
+              <span className="flex-shrink-0 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">{tr("Inside map")}</span>
             ) : (
-              <span className="flex-shrink-0 rounded bg-wf-ink/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-wf-muted">Map soon</span>
+              <span className="flex-shrink-0 rounded bg-wf-ink/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-wf-muted">{tr("Map soon")}</span>
             )}
           </span>
         </span>
@@ -81,6 +83,7 @@ export function GroupCard({
   distanceOf: (d: number) => string
   onPick: (v: VenueSummary) => void
 }) {
+  const { tr, lang } = useT()
   const mapped = members.filter((m) => m.venue?.mapped).length
   const listId = `group-${group.id}`
   return (
@@ -93,13 +96,15 @@ export function GroupCard({
         <GroupBadge group={group} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[16px] font-bold text-wf-ink">{group.short}</span>
-          <span className="flex items-center gap-1.5 text-[13px] text-wf-muted">
+          <span className="flex items-center gap-1.5 text-[13px] text-wf-muted" lang={lang} dir="auto">
             <span className="truncate">
-              {members.length} hospitals{Number.isFinite(nearestM) ? ` · nearest ${distanceOf(nearestM)}` : ""}
+              {Number.isFinite(nearestM)
+                ? tr("{n} hospitals · nearest {distance}", { n: members.length, distance: distanceOf(nearestM) })
+                : tr("{n} hospitals", { n: members.length })}
             </span>
             {mapped > 0 && (
               <span className="flex-shrink-0 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">
-                {mapped === members.length ? "All mapped" : `${mapped} mapped`}
+                {mapped === members.length ? tr("All mapped") : tr("{n} mapped", { n: mapped })}
               </span>
             )}
           </span>
@@ -117,8 +122,10 @@ export function GroupCard({
               target={IS_APP_SHELL ? "_blank" : undefined}
               rel={IS_APP_SHELL ? "noopener" : undefined}
               className="block px-3.5 py-2.5 text-center text-[13.5px] font-semibold text-wf-primary"
+              lang={lang}
+              dir="auto"
             >
-              All about {group.short} ›
+              {tr("All about {name} ›", { name: group.short })}
             </a>
           </li>
         </ul>
@@ -141,6 +148,7 @@ export function GroupedNearby({
   distanceOf: (d: number) => string
   onPick: (v: VenueSummary) => void
 }) {
+  const { tr } = useT()
   return (
     <div className="space-y-2.5">
       {entries.map((e) =>
@@ -166,9 +174,9 @@ export function GroupedNearby({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15.5px] font-semibold text-wf-ink">{e.near.venue.name}</span>
               <span className="flex items-center gap-1.5 text-[13px] text-wf-muted">
-                <span className="truncate">{[placeLine(e.near.venue), e.near.venue.emergency ? "A&E" : null].filter(Boolean).join(" · ") || "Hospital"}</span>
+                <span className="truncate">{[placeLine(e.near.venue), e.near.venue.emergency ? tr("A&E") : null].filter(Boolean).join(" · ") || tr("Hospital")}</span>
                 {e.near.venue.mapped && (
-                  <span className="flex-shrink-0 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">Inside map</span>
+                  <span className="flex-shrink-0 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">{tr("Inside map")}</span>
                 )}
               </span>
             </span>
