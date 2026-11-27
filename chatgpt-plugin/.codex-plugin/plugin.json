@@ -1,6 +1,6 @@
 {
   "name": "findway",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Find wards, clinics, departments, entrances and facilities inside UK hospitals, with a link to step-by-step walking directions from the entrance. Also finds a hospital by name, town or postcode and gives directions there.",
   "author": {
     "name": "Universal Wallet LTD",

@@ -18,9 +18,17 @@ export default function PrivacyPage() {
     <InfoPage
       eyebrow="Privacy"
       title="What Findway does with your data"
-      lead="A plain description of what stays on your phone, what leaves it and why. It describes the software as built; the organisation running this copy of Findway is responsible for its own privacy notice."
+      lead="A plain description of what stays on your phone, what leaves it and why."
       updated="November 2026"
     >
+      <h2>Who we are</h2>
+      <p>
+        Findway is run by Universal Wallet Ltd, a company registered in England and Wales (company number{" "}
+        <a href="https://find-and-update.company-information.service.gov.uk/company/16695347">16695347</a>), registered office 128 City Road, London
+        EC1V 2NX. We are responsible for the data described here (the controller, in data protection terms). To ask about it, use the form on
+        the <Link href="/support#contact">Support</Link> page.
+      </p>
+
       <h2>No account needed</h2>
       <p>
         You never have to sign in to find a ward. Signing in is optional and only exists to carry saved places and the venues you have mapped

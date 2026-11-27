@@ -22,8 +22,10 @@ export default function TermsPage() {
     >
       <h2>Who we are</h2>
       <p>
-        Findway is provided by Universal Wallet Ltd (&ldquo;we&rdquo;, &ldquo;us&rdquo;). It covers the website at findway.ai, the Findway apps for
-        iPhone and Android, and Findway in ChatGPT, Claude and other AI assistants (together, &ldquo;Findway&rdquo;).
+        Findway is provided by Universal Wallet Ltd (&ldquo;we&rdquo;, &ldquo;us&rdquo;), a company registered in England and Wales (company number{" "}
+        <a href="https://find-and-update.company-information.service.gov.uk/company/16695347">16695347</a>), registered office 128 City Road, London
+        EC1V 2NX. Findway is our product and brand. It covers the website at findway.ai, the Findway apps for iPhone and Android, and Findway in
+        ChatGPT, Claude and other AI assistants (together, &ldquo;Findway&rdquo;).
       </p>
 
       <h2>Using Findway</h2>

@@ -1,0 +1,147 @@
+{
+  "description": "Hand-checked corrections to the hospital groups that scripts/nhs/build-hospital-groups.mjs builds from the NHS register. groups: by trust code, the display name, short name, badge letters, search aliases, and (only) name patterns a hospital must match to stay in the group, for trusts whose register entries include other organisations' hospitals. names: a hospital's display name, by mapped venue id or ODS code. hide: ODS codes that are not a hospital of their own. merge: lists of codes that are one hospital. owner: the trust that runs a hospital, by code, where the register files it under another. mappedTrusts: the trust of a mapped venue whose subtitle names it differently.",
+  "groups": {
+    "RRV": {
+      "short": "UCLH",
+      "badge": "UC",
+      "aliases": [
+        "uclh",
+        "university college london hospitals",
+        "university college hospital"
+      ],
+      "only": [
+        "^University College Hospital$",
+        "Tropical Diseases",
+        "Neurology",
+        "Throat|\\bENT\\b",
+        "Eastman",
+        "Integrated Medicine|Homeopathic"
+      ]
+    },
+    "RAL": {
+      "short": "Royal Free London",
+      "aliases": [
+        "royal free"
+      ],
+      "only": [
+        "^Royal Free Hospital",
+        "^Barnet Hospital",
+        "^Chase Farm Hospital",
+        "^North Middlesex"
+      ]
+    },
+    "R1H": {
+      "short": "Barts Health",
+      "aliases": [
+        "barts",
+        "bart's"
+      ],
+      "only": [
+        "St Bartholomew",
+        "Royal London Hospital",
+        "Whipps Cross",
+        "Newham",
+        "Mile End"
+      ]
+    },
+    "RYJ": {
+      "short": "Imperial College Healthcare",
+      "badge": "IC",
+      "aliases": [
+        "imperial"
+      ],
+      "only": [
+        "Charing Cross",
+        "Hammersmith Hospital",
+        "Queen Charlotte",
+        "St Mary's Hospital, Paddington|^St Mary's Hospital$",
+        "Western Eye"
+      ]
+    },
+    "RJ1": {
+      "short": "Guy's and St Thomas'",
+      "badge": "GT",
+      "aliases": [
+        "gstt",
+        "guys and st thomas",
+        "guy's",
+        "st thomas"
+      ],
+      "only": [
+        "^Guy's Hospital",
+        "^St Thomas' Hospital",
+        "Evelina",
+        "Royal Brompton",
+        "Harefield"
+      ]
+    },
+    "RJZ": {
+      "short": "King's College Hospital",
+      "badge": "KC",
+      "aliases": [
+        "kings college hospital",
+        "kch"
+      ],
+      "only": [
+        "King'?s College Hospital",
+        "Princess Royal University",
+        "^Orpington Hospital"
+      ]
+    },
+    "RJ7": {
+      "short": "St George's",
+      "badge": "SG",
+      "aliases": [
+        "st georges",
+        "st george's tooting"
+      ],
+      "only": [
+        "St George's Hospital",
+        "Queen Mary's Hospital, Roehampton"
+      ]
+    },
+    "RQM": {
+      "short": "Chelsea and Westminster",
+      "badge": "CW",
+      "aliases": [
+        "chelwest",
+        "chelsea and westminster"
+      ],
+      "only": [
+        "^Chelsea (&|and) Westminster Hospital",
+        "West Middlesex"
+      ]
+    },
+    "RF4": {
+      "short": "Barking, Havering and Redbridge",
+      "badge": "BH",
+      "aliases": [
+        "bhrut",
+        "queens romford"
+      ],
+      "only": [
+        "Queen's Hospital",
+        "King George Hospital"
+      ]
+    }
+  },
+  "names": {
+    "RRVLH": "Royal London Hospital for Integrated Medicine",
+    "RRV60": "Royal London Hospital for Integrated Medicine",
+    "RRVNQ": "National Hospital for Neurology and Neurosurgery",
+    "RRVRN": "Royal National ENT Hospital",
+    "RRVE1": "Eastman Dental Hospital",
+    "RAL27": "North Middlesex University Hospital",
+    "A2T1L": "King's College Hospital"
+  },
+  "hide": [],
+  "merge": [],
+  "owner": {
+    "RJ132": "RJZ",
+    "RJ130": "RJZ",
+    "RAL27": "RAL"
+  },
+  "mappedTrusts": {
+    "cgh-colour-map-1126-v1-model-1-venue": "RTE"
+  }
+}

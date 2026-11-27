@@ -6,6 +6,7 @@ import { Flag, Check, Loader2, EyeOff } from "lucide-react"
 import Overlay from "@/components/Overlay"
 import { REPORT_REASONS, FEEDBACK_MESSAGE_MAX, isEmail } from "@/lib/feedback"
 import { sendFeedback, feedbackErrorText } from "@/lib/send-feedback"
+import { useT } from "@/lib/i18n/strings"
 
 // Report a place someone else published: why, optionally more detail and an
 // email for a reply. It goes to the back office Inbox, where staff remove a
@@ -24,6 +25,17 @@ export default function ReportPlaceDialog({
   onHide: (id: string) => void
   onClose: () => void
 }) {
+  const { tr, lang } = useT()
+  // Only the shown words change; the stored values stay.
+  const reasonText: Record<(typeof REPORT_REASONS)[number]["value"], string> = {
+    offensive: tr("Offensive or inappropriate"),
+    spam: tr("Spam or advertising"),
+    misleading: tr("Wrong or misleading"),
+    permission: tr("Published without permission"),
+    other: tr("Something else"),
+  }
+  // The place's name sits in bold inside the sentence, wherever the language puts it.
+  const [byBefore, byAfter = ""] = tr("{place} was published by someone using Findway. Tell us what is wrong and the team will review it within a day.").split("{place}")
   const [reason, setReason] = useState<string>("")
   const [message, setMessage] = useState("")
   const [email, setEmail] = useState("")
@@ -52,23 +64,23 @@ export default function ReportPlaceDialog({
     })
     setSending(false)
     if (result.ok) setSent(true)
-    else setError(feedbackErrorText(result.error))
+    else setError(feedbackErrorText(result.error, lang))
   }
 
   if (sent) {
     return (
-      <Overlay title="Report sent" onClose={onClose}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-safe-bar text-center">
+      <Overlay title={tr("Report sent")} onClose={onClose} dismissLabel={tr("Close")}>
+        <div lang={lang} dir="auto" className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-safe-bar text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-wf-green-tint text-wf-green-text">
             <Check size={26} aria-hidden="true" />
           </span>
-          <p className="font-display text-lg font-semibold text-wf-ink">Thank you</p>
+          <p className="font-display text-lg font-semibold text-wf-ink">{tr("Thank you")}</p>
           <p className="max-w-sm text-sm leading-relaxed text-wf-muted">
-            The Findway team will look at “{place.name}” within a day and remove it if it breaks the rules.
-            {hide && " It is hidden from your places list already."}
+            {tr("The Findway team will look at “{place}” within a day and remove it if it breaks the rules.", { place: place.name })}
+            {hide && ` ${tr("It is hidden from your places list already.")}`}
           </p>
           <button onClick={onClose} className="mt-3 rounded-xl bg-wf-primary px-6 py-3 text-sm font-semibold text-white">
-            Done
+            {tr("Done")}
           </button>
         </div>
       </Overlay>
@@ -76,8 +88,10 @@ export default function ReportPlaceDialog({
   }
 
   return (
-    <Overlay title="Report this place" onClose={onClose} dismissLabel="Close report">
+    <Overlay title={tr("Report this place")} onClose={onClose} dismissLabel={tr("Close report")}>
       <form
+        lang={lang}
+        dir="auto"
         className="flex-1 overflow-y-auto px-4 py-4 pb-safe-bar lg:px-6"
         onSubmit={(e) => {
           e.preventDefault()
@@ -88,16 +102,17 @@ export default function ReportPlaceDialog({
           <div className="mb-4 flex items-start gap-3 rounded-xl bg-wf-surface px-3.5 py-3">
             <Flag size={16} className="mt-0.5 flex-shrink-0 text-red-600" aria-hidden="true" />
             <p className="text-[13px] leading-snug text-wf-body">
-              <span className="font-semibold text-wf-ink">{place.name}</span> was published by someone using Findway. Tell us what is wrong and
-              the team will review it within a day.{" "}
+              {byBefore}
+              <span className="font-semibold text-wf-ink">{place.name}</span>
+              {byAfter}{" "}
               <Link href="/support#place-rules" className="font-semibold text-wf-primary underline-offset-2 hover:underline">
-                Rules for shared places
+                {tr("Rules for shared places")}
               </Link>
             </p>
           </div>
 
           <fieldset className="mb-4">
-            <legend className="mb-2 text-sm font-semibold text-wf-ink">What’s wrong with it?</legend>
+            <legend className="mb-2 text-sm font-semibold text-wf-ink">{tr("What’s wrong with it?")}</legend>
             <div className="flex flex-col gap-2">
               {REPORT_REASONS.map((r) => (
                 <label
@@ -107,37 +122,37 @@ export default function ReportPlaceDialog({
                   }`}
                 >
                   <input type="radio" name="reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="h-4 w-4 accent-wf-primary" />
-                  {r.label}
+                  {reasonText[r.value]}
                 </label>
               ))}
             </div>
           </fieldset>
 
           <label className="mb-4 block">
-            <span className="mb-1.5 block text-sm font-semibold text-wf-ink">Anything else we should know? (optional)</span>
+            <span className="mb-1.5 block text-sm font-semibold text-wf-ink">{tr("Anything else we should know? (optional)")}</span>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={FEEDBACK_MESSAGE_MAX}
               rows={4}
-              placeholder="What you saw, and where"
+              placeholder={tr("What you saw, and where")}
               className={`${inputClass} resize-y`}
             />
           </label>
 
           <label className="mb-4 block">
-            <span className="mb-1.5 block text-sm font-semibold text-wf-ink">Your email (optional)</span>
+            <span className="mb-1.5 block text-sm font-semibold text-wf-ink">{tr("Your email (optional)")}</span>
             <input
               type="email"
               inputMode="email"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Only if you’d like to hear back"
+              placeholder={tr("Only if you’d like to hear back")}
               aria-invalid={emailBad}
               className={inputClass}
             />
-            {emailBad && <span className="mt-1 block text-xs text-red-600">That email address doesn’t look right.</span>}
+            {emailBad && <span className="mt-1 block text-xs text-red-600">{tr("That email address doesn’t look right.")}</span>}
           </label>
 
           {/* Hidden from people; a script that fills every field fills this. */}
@@ -147,7 +162,7 @@ export default function ReportPlaceDialog({
             <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} className="mt-0.5 h-4 w-4 accent-wf-primary" />
             <span className="text-[13px] leading-snug text-wf-body">
               <EyeOff size={13} className="mb-0.5 mr-1 inline text-wf-primary" aria-hidden="true" />
-              Hide this place from my places list
+              {tr("Hide this place from my places list")}
             </span>
           </label>
 
@@ -163,9 +178,9 @@ export default function ReportPlaceDialog({
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-wf-primary py-3.5 text-base font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] disabled:opacity-50 disabled:shadow-none"
           >
             {sending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Flag size={18} aria-hidden="true" />}
-            Send report
+            {tr("Send report")}
           </button>
-          {!reason && <p className="mt-2 text-center text-xs text-wf-muted">Choose what’s wrong to send the report.</p>}
+          {!reason && <p className="mt-2 text-center text-xs text-wf-muted">{tr("Choose what’s wrong to send the report.")}</p>}
         </div>
       </form>
     </Overlay>

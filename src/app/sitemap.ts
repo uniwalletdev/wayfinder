@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { siteUrl } from "@/lib/site-url"
 import { SEED_VENUES } from "@/lib/venues"
 import { hospitalPages, hospitalPath, HOSPITALS_PATH } from "@/lib/hospital-pages"
+import { HOSPITAL_GROUPS } from "@/lib/venues/hospital-groups-data"
 
 // Every public page, plus a page per mapped hospital (src/app/hospitals/). A
 // search for "<hospital> map", or an AI assistant asked where a ward is, should
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    ...HOSPITAL_GROUPS.map((g) => ({ url: at(`${HOSPITALS_PATH}/groups/${g.id}`), lastModified: now, changeFrequency: "monthly" as const, priority: 0.6 })),
   ]
 }
 

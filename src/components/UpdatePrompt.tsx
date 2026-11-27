@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Download, X } from "lucide-react"
 import { apiUrl, IS_APP_SHELL } from "@/lib/app-shell"
 import { updateNeed, type AppVersions, type UpdateNeed } from "@/lib/app-update"
+import { useT } from "@/lib/i18n/strings"
 
 // Inside the iPhone and Android apps: when the store has a newer version than
 // the one installed, a small card says so, with Update (opens the store) and
@@ -33,6 +34,7 @@ function openStore(url: string, fallback: string) {
 
 export default function UpdatePrompt() {
   const [offer, setOffer] = useState<Offer | null>(null)
+  const { tr, lang } = useT()
 
   useEffect(() => {
     if (!IS_APP_SHELL) return
@@ -77,16 +79,18 @@ export default function UpdatePrompt() {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl wf-brand-grad text-white">
             <Download size={26} aria-hidden="true" />
           </span>
-          <h2 id="update-title" className="mt-4 font-display text-[21px] font-bold text-wf-ink">
-            Please update Findway
+          <h2 id="update-title" className="mt-4 font-display text-[21px] font-bold text-wf-ink" lang={lang} dir="auto">
+            {tr("Please update Findway")}
           </h2>
-          <p className="mt-2 text-[14.5px] leading-snug text-wf-muted">This version no longer works properly. The update is free and takes a moment.</p>
+          <p className="mt-2 text-[14.5px] leading-snug text-wf-muted" lang={lang} dir="auto">
+            {tr("This version no longer works properly. The update is free and takes a moment.")}
+          </p>
           <button
             type="button"
             onClick={() => openStore(offer.url, fallback)}
             className="mt-5 w-full rounded-2xl bg-wf-primary py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(10,93,194,0.35)]"
           >
-            Update
+            {tr("Update")}
           </button>
         </div>
       </div>
@@ -104,14 +108,14 @@ export default function UpdatePrompt() {
       <div className="wf-rise pointer-events-auto flex w-full max-w-[420px] items-center gap-3 rounded-[20px] border border-white/70 bg-white/90 px-3 py-2.5 shadow-[0_10px_30px_rgba(11,27,46,0.2)] backdrop-blur-xl" role="status">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-192.png" alt="" className="h-10 w-10 rounded-[10px]" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <b className="block text-[14.5px] text-wf-ink">A new version of Findway</b>
-          <span className="text-[12.5px] text-wf-muted">{offer.live ? `Version ${offer.live} is ready to install` : "An update is ready to install"}</span>
+        <div className="min-w-0 flex-1 leading-tight" lang={lang} dir="auto">
+          <b className="block text-[14.5px] text-wf-ink">{tr("A new version of Findway")}</b>
+          <span className="text-[12.5px] text-wf-muted">{offer.live ? tr("Version {version} is ready to install", { version: offer.live }) : tr("An update is ready to install")}</span>
         </div>
         <button type="button" onClick={() => { dismiss(); openStore(offer.url, fallback) }} className="rounded-full bg-wf-primary px-4 py-2 text-[13.5px] font-bold text-white">
-          Update
+          {tr("Update")}
         </button>
-        <button type="button" aria-label="Not now" onClick={dismiss} className="p-1 text-wf-faint">
+        <button type="button" aria-label={tr("Not now")} onClick={dismiss} className="p-1 text-wf-faint">
           <X size={18} aria-hidden="true" />
         </button>
       </div>

@@ -1,6 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { t } from "@/lib/i18n/ui"
+import { useT } from "@/lib/i18n/strings"
+import { StepText } from "./StepText"
+import { LanguageButton } from "./LanguagePicker"
 import { useRef, useState } from "react"
 import {
   Building, ChevronsUpDown, Search, BadgeCheck, X, Navigation, Share2, ChevronRight,
@@ -152,6 +156,7 @@ export default function LeftPanel({
   onRouteFromHereAnyway,
   onEditPlace,
 }: Props) {
+  const { tr, lang } = useT()
   const [expanded, setExpanded] = useState(false)
   const touchY = useRef<number | null>(null)
   const swiped = useRef(false)
@@ -183,7 +188,7 @@ export default function LeftPanel({
       {/* Grab handle (phones): tap or swipe to expand/collapse */}
       <button
         type="button"
-        aria-label={expanded ? "Collapse panel" : "Expand panel"}
+        aria-label={expanded ? tr("Collapse panel") : tr("Expand panel")}
         onClick={() => {
           if (swiped.current) {
             swiped.current = false
@@ -214,7 +219,7 @@ export default function LeftPanel({
 
       {/* Brand row */}
       <div className={`${expandable} items-center justify-between px-6 pt-1 lg:pt-[22px]`}>
-        <Link href="/" className="flex items-center gap-2.5" title="Back to home">
+        <Link href="/" className="flex items-center gap-2.5" title={tr("Back to home")}>
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-[10px] bg-gradient-to-br from-wf-primary to-wf-teal">
             <Navigation size={15} className="text-white" />
           </span>
@@ -226,11 +231,11 @@ export default function LeftPanel({
       {gpsStatus !== "active" && (
         <div className="mx-6 mt-3 flex items-center gap-2 rounded-xl bg-wf-surface px-3 py-2 text-xs">
           {gpsStatus === "requesting" ? (
-            <span className="text-wf-muted">Finding your location…</span>
+            <span className="text-wf-muted" lang={lang} dir="auto">{tr("Finding your location…")}</span>
           ) : (
             <>
-              <span className="flex-1 text-wf-muted">GPS unavailable</span>
-              <button onClick={onUseDemo} className="font-semibold text-wf-primary">Use demo</button>
+              <span className="flex-1 text-wf-muted" lang={lang} dir="auto">{tr("GPS unavailable")}</span>
+              <button onClick={onUseDemo} className="font-semibold text-wf-primary">{tr("Use demo")}</button>
             </>
           )}
         </div>
@@ -240,7 +245,7 @@ export default function LeftPanel({
         {/* Venue switcher */}
         <button
           onClick={onOpenVenues}
-          aria-label={`${venue.name}. Change hospital`}
+          aria-label={tr("{venue}. Change hospital", { venue: venue.name })}
           className="wf-glass-row flex items-center gap-2.5 rounded-[16px] px-3.5 py-3 text-left"
         >
           <span className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center overflow-hidden rounded-[11px] bg-[#E7F2FF]">
@@ -254,15 +259,15 @@ export default function LeftPanel({
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14.5px] font-semibold text-wf-ink">{venue.name}</p>
             {official && !venue.illustrative ? (
-              <p className="flex items-center gap-1 truncate text-xs text-wf-muted" title={`Kept up to date by ${official.org}`}>
+              <p className="flex items-center gap-1 truncate text-xs text-wf-muted" title={tr("Kept up to date by {org}", { org: official.org })}>
                 <BadgeCheck size={12} style={{ color: official.brandColor ?? undefined }} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
-                <span className="font-semibold text-wf-ink">Official</span> · {official.org}
+                <span className="font-semibold text-wf-ink">{tr("Official")}</span> · {official.org}
               </p>
             ) : venue.illustrative ? (
-              <p className="truncate text-xs font-medium text-amber-700">Illustrative layout · not the real building</p>
+              <p className="truncate text-xs font-medium text-amber-700" lang={lang} dir="auto">{tr("Illustrative layout · not the real building")}</p>
             ) : venue.visibility === "public" && venue.verified && (
               <p className="flex items-center gap-1 truncate text-xs text-wf-muted">
-                Public <BadgeCheck size={12} className="text-wf-primary" /> Verified
+                {tr("Public")} <BadgeCheck size={12} className="text-wf-primary" /> {tr("Verified")}
               </p>
             )}
           </div>
@@ -270,12 +275,12 @@ export default function LeftPanel({
         </button>
         {sharedBy && (
           <div className={`${expandable} -mt-1.5 items-center justify-between gap-2 px-1 text-xs text-wf-muted`}>
-            <span className="min-w-0 truncate">
-              {sharedBy === "you" ? "You published this place" : venue.verified ? "Shared by a Findway user" : "Shared by a Findway user · not yet verified"}
+            <span className="min-w-0 truncate" lang={lang} dir="auto">
+              {sharedBy === "you" ? tr("You published this place") : venue.verified ? tr("Shared by a Findway user") : tr("Shared by a Findway user · not yet verified")}
             </span>
             {sharedBy === "someone" && (
               <button onClick={onReportPlace} className="flex flex-shrink-0 items-center gap-1 font-semibold text-wf-muted hover:text-red-600">
-                <Flag size={12} aria-hidden="true" /> Report
+                <Flag size={12} aria-hidden="true" /> {tr("Report")}
               </button>
             )}
           </div>
@@ -301,7 +306,7 @@ export default function LeftPanel({
             >
               <Search size={17} className="flex-shrink-0 text-wf-primary" />
               <span className="flex-1 truncate text-sm text-wf-faint">
-                {destination ? destination.name : "Search a room, place or address…"}
+                {destination ? destination.name : tr("Search a room, place or address…")}
               </span>
               <span className="hidden flex-shrink-0 rounded-md border border-wf-border px-1.5 py-0.5 text-[11px] text-wf-faint lg:block">/</span>
             </button>
@@ -327,13 +332,13 @@ export default function LeftPanel({
                   onClick={onScanQR}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border py-2 text-xs font-semibold text-wf-body"
                 >
-                  <QrCode size={14} /> Scan QR code
+                  <QrCode size={14} /> {tr("Scan QR code")}
                 </button>
                 <button
                   onClick={onOpenCamera}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border py-2 text-xs font-semibold text-wf-body"
                 >
-                  <Camera size={14} /> Live camera
+                  <Camera size={14} /> {tr("Live camera")}
                 </button>
               </div>
             )}
@@ -450,10 +455,11 @@ function NearbyList({
   floorNaming?: FloorNaming
   onSelect: (w: Waypoint) => void
 }) {
+  const { tr } = useT()
   if (nearby.length === 0) return null
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-wf-faint">Nearby on this floor</p>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-wf-faint">{tr("Nearby on this floor")}</p>
       <div className="flex flex-col">
         {nearby.map((w) => (
           <button
@@ -497,6 +503,7 @@ function FarFromVenueCard({
   onRouteFromHereAnyway: () => void
   onStop: () => void
 }) {
+  const { tr, lang } = useT()
   return (
     <div className="rounded-[18px] border border-wf-border p-[18px] shadow-[0_10px_30px_rgba(11,27,46,0.08)]">
       <div className="mb-3.5 flex items-start justify-between gap-2">
@@ -509,18 +516,17 @@ function FarFromVenueCard({
             <p className="truncate text-xs text-wf-muted">{floorLabel(destination.floor, venue.floorNaming)} · {venue.name}</p>
           </div>
         </div>
-        <button onClick={onStop} aria-label="Clear destination" className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <button onClick={onStop} aria-label={tr("Clear destination")} className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
           <X size={15} />
         </button>
       </div>
 
       <div className="mb-4 rounded-[14px] border border-[#F0E3B4] bg-[#FFFAEA] px-3.5 py-3">
-        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#8A6D1A]">
-          <MapPin size={14} /> You&apos;re {fmtDistance(distanceM)} from {venue.name}
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#8A6D1A]" lang={lang} dir="auto">
+          <MapPin size={14} /> {tr("You’re {distance} from {venue}", { distance: fmtDistance(distanceM), venue: venue.name })}
         </p>
-        <p className="mt-1 text-[12.5px] leading-snug text-[#9C8137]">
-          Indoor directions start making sense once you arrive. Preview the route from the venue, or keep
-          routing from where you are now.
+        <p className="mt-1 text-[12.5px] leading-snug text-[#9C8137]" lang={lang} dir="auto">
+          {tr("Indoor directions start making sense once you arrive. Preview the route from the venue, or keep routing from where you are now.")}
         </p>
       </div>
 
@@ -530,24 +536,24 @@ function FarFromVenueCard({
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
         >
           <Building size={16} />
-          Preview from {venue.name}
+          {tr("Preview from {venue}", { venue: venue.name })}
         </button>
         <button
           onClick={onRouteFromHereAnyway}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-wf-border py-3 text-sm font-semibold text-wf-ink"
         >
           <Navigation size={16} />
-          Route from my location anyway
+          {tr("Route from my location anyway")}
         </button>
       </div>
     </div>
   )
 }
 
-const TRAVEL_MODES: { mode: TravelMode; label: string; Icon: typeof PersonStanding }[] = [
-  { mode: "walking", label: "Walk", Icon: PersonStanding },
-  { mode: "cycling", label: "Cycle", Icon: Bike },
-  { mode: "driving", label: "Drive", Icon: Car },
+const TRAVEL_MODES: { mode: TravelMode; Icon: typeof PersonStanding }[] = [
+  { mode: "walking", Icon: PersonStanding },
+  { mode: "cycling", Icon: Bike },
+  { mode: "driving", Icon: Car },
 ]
 
 function RoutePreviewCard({
@@ -598,6 +604,9 @@ function RoutePreviewCard({
   onStop: () => void
   onShare: () => void
 }) {
+  const { tr, lang } = useT()
+  const modeButton: Record<TravelMode, string> = { walking: tr("Walk"), cycling: tr("Cycle"), driving: tr("Drive") }
+  const modeLabel: Record<TravelMode, string> = { walking: tr("walking"), cycling: tr("cycling"), driving: tr("driving") }
   const hasArrivalInfo = !!(destination.hours || destination.arrivalNotes || destination.typicalWait)
   const isOpen = destination.hours?.toLowerCase().includes("open") ?? false
   // Phones peek the destination header + Start button and fold away the options
@@ -630,7 +639,7 @@ function RoutePreviewCard({
             </p>
           </div>
         </div>
-        <button onClick={onStop} aria-label="Clear destination" className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <button onClick={onStop} aria-label={tr("Clear destination")} className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
           <X size={15} />
         </button>
       </div>
@@ -639,13 +648,13 @@ function RoutePreviewCard({
           long it is — the two things that were hidden until now — and the start
           is a tap away. Unfolded, the From/To block below carries this. */}
       {!expanded && outdoor && (
-        <p className="mb-3.5 rounded-xl bg-wf-surface px-3 py-2 text-[13px] text-wf-body lg:hidden">
+        <p className="mb-3.5 rounded-xl bg-wf-surface px-3 py-2 text-[13px] text-wf-body lg:hidden" lang={lang} dir="auto">
           {known ? (
             <>
-              From <span className="font-semibold text-wf-ink">{start.label}</span> · <span className="font-semibold text-wf-ink">{timeText} · {distanceText}</span>
+              {tr("From")} <span className="font-semibold text-wf-ink">{start.label}</span> · <span className="font-semibold text-wf-ink">{timeText} · {distanceText}</span>
             </>
           ) : (
-            "Turn on location to see how far you are"
+            tr("Turn on location to see how far you are")
           )}
         </p>
       )}
@@ -655,8 +664,8 @@ function RoutePreviewCard({
           className="mb-3.5 flex w-full items-center gap-2 rounded-xl bg-wf-surface px-3 py-2 text-left lg:hidden"
         >
           <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full border-2 border-[#CFE3FA] bg-wf-primary" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate text-[13px] text-wf-body">
-            From <span className="font-semibold text-wf-ink">{start.label}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] text-wf-body" dir="auto">
+            {tr("From")} <span className="font-semibold text-wf-ink">{start.label}</span>
           </span>
           <span className="flex-shrink-0 text-[13px] font-semibold text-wf-ink">
             {routeLoading ? "…" : `${timeText} · ${distanceText}`}
@@ -681,14 +690,14 @@ function RoutePreviewCard({
           {destination.arrivalNotes && (
             <div className="rounded-[14px] border border-[#D9E9FB] bg-[#F2F8FF] px-3.5 py-3">
               <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-wf-primary">
-                <Info size={13} /> When you arrive
+                <Info size={13} /> {tr("When you arrive")}
               </p>
               <p className="text-[13.5px] leading-snug text-wf-body">{destination.arrivalNotes}</p>
             </div>
           )}
           {destination.typicalWait && (
             <div className="mt-2 flex items-center justify-between rounded-[14px] border border-wf-border px-3.5 py-2.5">
-              <span className="flex items-center gap-2 text-[13.5px] text-wf-body">🕐 Typical wait</span>
+              <span className="flex items-center gap-2 text-[13.5px] text-wf-body">🕐 {tr("Typical wait")}</span>
               <span className="font-display text-[13px] font-semibold text-wf-ink">{destination.typicalWait}</span>
             </div>
           )}
@@ -697,7 +706,7 @@ function RoutePreviewCard({
 
       {(outdoor || route.outdoor) && (
         <div className="mb-3 flex gap-2">
-          {TRAVEL_MODES.map(({ mode, label, Icon }) => {
+          {TRAVEL_MODES.map(({ mode, Icon }) => {
             const active = mode === travelMode
             return (
               <button
@@ -708,7 +717,7 @@ function RoutePreviewCard({
                 }`}
               >
                 <Icon size={14} />
-                {label}
+                {modeButton[mode]}
               </button>
             )
           })}
@@ -741,16 +750,16 @@ function RoutePreviewCard({
       ) : (
         <>
           <div className="mb-4 grid grid-cols-3 gap-2">
-            <StatTile label={routeLoading ? "…" : outdoor ? travelMode : "walking"} value={timeText} />
+            <StatTile label={routeLoading ? "…" : outdoor ? modeLabel[travelMode] : tr("walking")} value={timeText} />
             <StatTile
-              label={outdoor ? "distance" : route.floorChanges > 0 ? `${route.floorChanges} floor change${route.floorChanges > 1 ? "s" : ""}` : "same floor"}
+              label={outdoor ? tr("distance") : route.floorChanges > 1 ? tr("{n} floor changes", { n: route.floorChanges }) : route.floorChanges === 1 ? tr("1 floor change") : tr("same floor")}
               value={distanceText}
             />
             {/* The real fix, not a number typed into the design: what the
                 positioning actually reports right now. */}
             <StatTile
-              label={gpsStatus !== "active" ? "location" : positionAccuracy === 0 ? "demo position" : "position"}
-              value={gpsStatus === "requesting" ? "finding…" : gpsStatus === "denied" ? "off" : positionAccuracy === 0 ? "virtual" : `±${Math.round(positionAccuracy)} m`}
+              label={gpsStatus !== "active" ? tr("location") : positionAccuracy === 0 ? tr("demo position") : tr("position")}
+              value={gpsStatus === "requesting" ? tr("finding…") : gpsStatus === "denied" ? tr("off") : positionAccuracy === 0 ? tr("virtual") : tr("±{n} m", { n: Math.round(positionAccuracy) })}
             />
           </div>
           {/* The drawn line is a direction guide, not a precise path: indoors
@@ -758,16 +767,16 @@ function RoutePreviewCard({
               (an address, or directions to a hospital's site) because street
               routing is not configured on this deployment. Say which. */}
           {outdoor && !routeLoading && (
-            <p className="mb-4 rounded-xl bg-wf-surface px-3 py-2.5 text-[12.5px] leading-snug text-wf-body">
-              {known ? "" : "Turn on location to see how far you are. "}
-              {MAPS_PROVIDER_NAMES[provider]} gives step-by-step directions there, with live traffic and public transport.
+            <p className="mb-4 rounded-xl bg-wf-surface px-3 py-2.5 text-[12.5px] leading-snug text-wf-body" lang={lang} dir="auto">
+              {known ? "" : `${tr("Turn on location to see how far you are.")} `}
+              {tr("{app} gives step-by-step directions there, with live traffic and public transport.", { app: MAPS_PROVIDER_NAMES[provider] })}
             </p>
           )}
           {!outdoor && route.approximate && !routeLoading && (
             <div className="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5">
               <MapPin size={14} className="mt-0.5 flex-shrink-0 text-amber-600" aria-hidden="true" />
-              <p className="text-[12px] leading-snug text-amber-700">
-                Approximate direction — corridors aren’t mapped inside this building yet, so follow the on-site signs for the exact route.
+              <p className="text-[12px] leading-snug text-amber-700" lang={lang} dir="auto">
+                {tr("Approximate direction — corridors aren’t mapped inside this building yet, so follow the on-site signs for the exact route.")}
               </p>
             </div>
           )}
@@ -784,7 +793,7 @@ function RoutePreviewCard({
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
           >
             <Navigation size={16} aria-hidden="true" />
-            Open in {MAPS_PROVIDER_NAMES[provider]}
+            {tr("Open in {app}", { app: MAPS_PROVIDER_NAMES[provider] })}
           </a>
         ) : (
           <button
@@ -792,12 +801,12 @@ function RoutePreviewCard({
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
           >
             {routeLoading ? <Loader2 size={16} className="animate-spin" /> : <Navigation size={16} />}
-            {routeLoading ? "Finding route…" : routeOptions ? `Start ${routePreference === "fastest" ? "fastest" : "step-free"} route` : "Start"}
+            {routeLoading ? tr("Finding route…") : routeOptions ? (routePreference === "fastest" ? tr("Start fastest route") : tr("Start step-free route")) : tr("Start")}
           </button>
         )}
         <button
           onClick={onShare}
-          aria-label="Share this destination"
+          aria-label={tr("Share this destination")}
           className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-wf-border text-wf-ink"
         >
           <Share2 size={17} />
@@ -810,7 +819,7 @@ function RoutePreviewCard({
           rel="noopener noreferrer"
           className="mt-2.5 flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-wf-muted hover:text-wf-primary"
         >
-          Or open in {MAPS_PROVIDER_NAMES[other]} <ExternalLink size={12} aria-hidden="true" />
+          {tr("Or open in {app}", { app: MAPS_PROVIDER_NAMES[other] })} <ExternalLink size={12} aria-hidden="true" />
         </a>
       )}
     </div>
@@ -821,7 +830,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-wf-surface px-2.5 py-2.5 text-center">
       <p className="font-display text-[15px] font-bold text-wf-ink">{value}</p>
-      <p className="mt-0.5 truncate text-[11px] text-wf-muted">{label}</p>
+      <p className="mt-0.5 truncate text-[11px] text-wf-muted" dir="auto">{label}</p>
     </div>
   )
 }
@@ -846,6 +855,7 @@ function RouteEndpoints({
   onResetOrigin: () => void
   onSwapEnds: () => void
 }) {
+  const { tr } = useT()
   const canSwap = !!start.waypoint
   return (
     <div className="mb-4 flex items-stretch gap-2">
@@ -854,15 +864,15 @@ function RouteEndpoints({
           <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full border-2 border-[#CFE3FA] bg-wf-primary" aria-hidden="true" />
           <button
             onClick={onEditOrigin}
-            aria-label={`Starting point: ${start.label}. Change`}
+            aria-label={tr("Starting point: {place}. Change", { place: start.label })}
             className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1 text-left hover:bg-[#F7FAFD]"
           >
-            <span className="w-9 flex-shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted">From</span>
+            <span className="w-9 flex-shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted">{tr("From")}</span>
             <span className="min-w-0 flex-1">
               <span className={`block truncate text-[13.5px] ${start.kind === "live" ? "text-wf-body" : "font-medium text-wf-ink"}`}>{start.label}</span>
               {(start.note || start.waypoint) && (
                 <span className="block truncate text-[11.5px] text-wf-muted">
-                  {start.note ? `${start.note} · tap to change` : floorLabel(start.waypoint!.floor, floorNaming)}
+                  {start.note ? tr("{note} · tap to change", { note: start.note }) : floorLabel(start.waypoint!.floor, floorNaming)}
                 </span>
               )}
             </span>
@@ -871,7 +881,7 @@ function RouteEndpoints({
           {start.kind === "chosen" && (
             <button
               onClick={onResetOrigin}
-              aria-label="Start from my location instead"
+              aria-label={tr("Start from my location instead")}
               className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-wf-faint hover:bg-wf-surface hover:text-wf-ink"
             >
               <X size={13} />
@@ -882,7 +892,7 @@ function RouteEndpoints({
         <div className="flex items-center gap-3">
           <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full border-2 border-[#CFF3EF] bg-wf-teal" aria-hidden="true" />
           <span className="flex min-w-0 flex-1 items-center gap-2 py-1">
-            <span className="w-9 flex-shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted">To</span>
+            <span className="w-9 flex-shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted">{tr("To")}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13.5px] font-medium text-wf-ink">{destination.name}</span>
               <span className="block truncate text-[11.5px] text-wf-muted">{floorLabel(destination.floor, floorNaming)}</span>
@@ -893,8 +903,8 @@ function RouteEndpoints({
       <button
         onClick={onSwapEnds}
         disabled={!canSwap}
-        aria-label="Swap start and destination"
-        title={canSwap ? "Swap start and destination" : "Pick a starting place to swap"}
+        aria-label={tr("Swap start and destination")}
+        title={canSwap ? tr("Swap start and destination") : tr("Pick a starting place to swap")}
         className="flex w-9 flex-shrink-0 items-center justify-center self-center rounded-full border border-wf-border text-wf-body hover:border-wf-primary hover:text-wf-primary disabled:cursor-not-allowed disabled:opacity-35 h-9"
       >
         <ArrowUpDown size={15} aria-hidden="true" />
@@ -921,6 +931,7 @@ function RouteChoice({
   staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   activeSteps: RouteStep[]
 }) {
+  const { tr, lang } = useT()
   const cardClass = (on: boolean) =>
     `flex w-full items-center justify-between gap-3 rounded-[14px] border-[1.5px] px-4 py-[13px] text-left transition-colors ${
       on ? "border-wf-teal bg-[#F2FBF9] shadow-[0_6px_18px_rgba(15,181,174,0.15)]" : "border-wf-border bg-white"
@@ -931,13 +942,13 @@ function RouteChoice({
 
   return (
     <div className="mb-4">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-wf-faint">Choose a route</p>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-wf-faint">{tr("Choose a route")}</p>
       <div className="flex flex-col gap-2.5">
         <button className={cardClass(routePreference === "fastest")} onClick={() => onChangeRoutePreference("fastest")}>
           <div className="min-w-0">
-            <p className="text-[14px] font-semibold text-wf-ink">Fastest</p>
+            <p className="text-[14px] font-semibold text-wf-ink">{tr("Fastest")}</p>
             <p className="truncate text-xs text-wf-muted">
-              {fastestFloorChange?.via === "stairs" ? "Includes stairs" : "Via lift"}
+              {fastestFloorChange?.via === "stairs" ? tr("Includes stairs") : tr("Via lift")}
             </p>
           </div>
           <div className="flex-shrink-0 text-right">
@@ -948,11 +959,11 @@ function RouteChoice({
         <button className={cardClass(routePreference === "stepfree")} onClick={() => onChangeRoutePreference("stepfree")}>
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-[14px] font-semibold text-wf-ink">
-              Step-free
-              <span className="rounded-full bg-wf-teal px-2 py-[2px] text-[10.5px] font-bold text-white">RECOMMENDED</span>
+              {tr("Step-free")}
+              <span className="rounded-full bg-wf-teal px-2 py-[2px] text-[10.5px] font-bold text-white">{tr("RECOMMENDED")}</span>
             </p>
             <p className="truncate text-xs text-wf-muted">
-              {stepfreeFloorChange ? "Via lift, no stairs" : "No floor change"}
+              {stepfreeFloorChange ? tr("Via lift, no stairs") : tr("No floor change")}
             </p>
           </div>
           <div className="flex-shrink-0 text-right">
@@ -963,27 +974,30 @@ function RouteChoice({
       </div>
 
       <div className="mt-3 rounded-[14px] border border-wf-border-faint bg-[#F7FAFD] px-4 py-3.5">
+        <div className="mb-2.5 flex justify-end">
+          <LanguageButton />
+        </div>
         {activeSteps.filter((s) => !s.instruction.startsWith("You have arrived")).map((s, i) => (
           <div key={i} className={`flex items-start gap-2.5 ${i > 0 ? "mt-2" : ""}`}>
             <span className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full bg-[#E7F2FF] font-display text-[11px] font-bold text-wf-primary">
               {i + 1}
             </span>
-            <span className="text-[13.5px] leading-snug text-wf-body">{s.instruction}</span>
+            <StepText step={s} lang={lang} className="block min-w-0 flex-1 text-[13.5px] leading-snug text-wf-body" />
           </div>
         ))}
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-[13.5px] text-wf-body">Always prefer step-free routes</span>
+        <span className="text-[13.5px] text-wf-body" lang={lang} dir="auto">{tr("Always prefer step-free routes")}</span>
         <Toggle on={alwaysStepFree} onChange={onChangeAlwaysStepFree} />
       </div>
       {staffRoutes && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <span className="min-w-0">
-            <span className="block text-[13.5px] text-wf-body">I work here — use staff routes</span>
-            <span className="block text-xs text-wf-muted">Includes staff-only corridors, and says when a step uses one</span>
+          <span className="min-w-0" lang={lang} dir="auto">
+            <span className="block text-[13.5px] text-wf-body">{tr("I work here — use staff routes")}</span>
+            <span className="block text-xs text-wf-muted">{tr("Includes staff-only corridors, and says when a step uses one")}</span>
           </span>
-          <Toggle on={staffRoutes.on} onChange={staffRoutes.onChange} aria-label="I work here — use staff routes" />
+          <Toggle on={staffRoutes.on} onChange={staffRoutes.onChange} aria-label={tr("I work here — use staff routes")} />
         </div>
       )}
     </div>
@@ -993,40 +1007,37 @@ function RouteChoice({
 // "Can't go this way": a staff-only door, a locked one, a closed corridor.
 // One tap on the reason finds another way at once and tells the map, which
 // learns from it once enough people say the same (src/lib/learning).
-const BLOCK_CHOICES: { reason: BlockReason; label: string }[] = [
-  { reason: "staff", label: "Staff only" },
-  { reason: "locked", label: "Locked" },
-  { reason: "closed", label: "Closed" },
-  { reason: "other", label: "Something else" },
-]
+const BLOCK_CHOICES: BlockReason[] = ["staff", "locked", "closed", "other"]
 
 function BlockedWay({ onBlocked }: { onBlocked: (reason: BlockReason) => void }) {
+  const { tr, lang } = useT()
+  const blockLabel: Record<BlockReason, string> = { staff: tr("Staff only"), locked: tr("Locked"), closed: tr("Closed"), other: tr("Something else") }
   const [open, setOpen] = useState(false)
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className="-mt-2 mb-3 text-[12.5px] font-semibold text-wf-primary underline-offset-2 hover:underline">
-        Can’t go this way?
+        {tr("Can’t go this way?")}
       </button>
     )
   }
   return (
     <div className="-mt-1 mb-4 rounded-[14px] border border-wf-border-faint bg-[#F7FAFD] px-3.5 py-3">
-      <p className="mb-2 text-[13px] text-wf-body">What’s in the way? We’ll find another route.</p>
+      <p className="mb-2 text-[13px] text-wf-body" lang={lang} dir="auto">{tr("What’s in the way? We’ll find another route.")}</p>
       <div className="flex flex-wrap gap-2">
-        {BLOCK_CHOICES.map((c) => (
+        {BLOCK_CHOICES.map((reason) => (
           <button
-            key={c.reason}
+            key={reason}
             onClick={() => {
               setOpen(false)
-              onBlocked(c.reason)
+              onBlocked(reason)
             }}
             className="rounded-full border border-wf-border bg-white px-3 py-1.5 text-[12.5px] font-semibold text-wf-ink hover:border-wf-primary"
           >
-            {c.label}
+            {blockLabel[reason]}
           </button>
         ))}
         <button onClick={() => setOpen(false)} className="rounded-full px-3 py-1.5 text-[12.5px] text-wf-muted">
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </div>
@@ -1105,6 +1116,7 @@ function NavigatingSummary({
 }) {
   const step = route.steps[currentStepIndex] ?? route.steps[route.steps.length - 1]
   const isArrived = step.instruction.includes("arrived")
+  const { tr, lang } = useT()
   // Steps move on by themselves as the walker's position reaches each one, but
   // indoors the position often cannot tell, so they can also be stepped
   // through by hand, or picked from the list.
@@ -1125,10 +1137,13 @@ function NavigatingSummary({
           </span>
           <div className="min-w-0">
             <p className="truncate text-[15.5px] font-semibold text-wf-ink">{destination.name}</p>
-            <p className="text-xs text-wf-muted">Step {currentStepIndex + 1} of {route.steps.length}</p>
+            <p className="text-xs text-wf-muted" lang={lang} dir="auto">
+              {t("stepOf", lang, { i: currentStepIndex + 1, n: route.steps.length })}
+            </p>
           </div>
         </div>
-        <button onClick={onStop} aria-label="Stop navigating" className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <LanguageButton className="ml-auto flex-shrink-0" />
+        <button onClick={onStop} aria-label={tr("Stop navigating")} className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
           <X size={15} />
         </button>
       </div>
@@ -1137,8 +1152,14 @@ function NavigatingSummary({
         <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${isArrived ? "bg-wf-green" : "bg-wf-primary-deep"}`}>
           <StepIcon step={step} heading={heading} />
         </span>
-        <div className="min-w-0">
-          <p className={`line-clamp-2 text-[14.5px] font-semibold leading-snug ${isArrived ? "text-wf-green-text" : "text-white"}`}>{step.instruction}</p>
+        <div className="min-w-0 flex-1">
+          <StepText
+            step={step}
+            lang={lang}
+            english
+            className={`line-clamp-3 block text-[14.5px] font-semibold leading-snug ${isArrived ? "text-wf-green-text" : "text-white"}`}
+            englishClassName={`mt-0.5 block text-[11.5px] leading-snug ${isArrived ? "text-wf-green-text/80" : "text-white/75"}`}
+          />
           {step.distance > 0 && <p className={`text-xs ${isArrived ? "text-wf-green-text" : "text-white/80"}`}>{fmtDistance(step.distance)}</p>}
         </div>
       </div>
@@ -1147,18 +1168,18 @@ function NavigatingSummary({
         <button
           onClick={() => onStepChange(currentStepIndex - 1)}
           disabled={!canBack}
-          aria-label="Previous step"
+          aria-label={tr("Previous step")}
           className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-wf-border text-[13px] font-semibold text-wf-ink disabled:opacity-40"
         >
-          <ChevronLeft size={16} aria-hidden="true" /> Back
+          <ChevronLeft size={16} aria-hidden="true" /> {t("back", lang)}
         </button>
         <button
           onClick={() => onStepChange(currentStepIndex + 1)}
           disabled={!canNext}
-          aria-label="Next step"
+          aria-label={tr("Next step")}
           className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-wf-primary text-[13px] font-semibold text-wf-primary disabled:border-wf-border disabled:text-wf-ink disabled:opacity-40"
         >
-          Next <ChevronRight size={16} aria-hidden="true" />
+          {t("next", lang)} <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
 
@@ -1166,9 +1187,9 @@ function NavigatingSummary({
 
       <div className={detail}>
         <div className="mb-4 grid grid-cols-3 gap-2">
-          <StatTile label="time" value={formatMinutes(route)} />
-          <StatTile label="distance" value={route.totalDistance > 0 ? fmtDistance(route.totalDistance) : UNKNOWN} />
-          <StatTile label="floor" value={floorLabel(destination.floor, floorNaming)} />
+          <StatTile label={tr("time")} value={formatMinutes(route)} />
+          <StatTile label={tr("distance")} value={route.totalDistance > 0 ? fmtDistance(route.totalDistance) : UNKNOWN} />
+          <StatTile label={tr("floor")} value={floorLabel(destination.floor, floorNaming)} />
         </div>
 
         <button
@@ -1178,7 +1199,7 @@ function NavigatingSummary({
         >
           <span className="flex items-center gap-2">
             <ListOrdered size={15} className="text-wf-primary" aria-hidden="true" />
-            All steps
+            {t("allSteps", lang)}
           </span>
           <span className="flex items-center gap-1.5 text-wf-muted">
             {route.steps.length}
@@ -1203,7 +1224,7 @@ function NavigatingSummary({
                   >
                     {i + 1}
                   </span>
-                  <span className={`min-w-0 flex-1 text-[13px] leading-snug ${i < currentStepIndex ? "text-wf-faint" : "text-wf-ink"}`}>{s.instruction}</span>
+                  <StepText step={s} lang={lang} className={`block min-w-0 flex-1 text-[13px] leading-snug ${i < currentStepIndex ? "text-wf-faint" : "text-wf-ink"}`} />
                   {s.distance > 0 && <span className="flex-shrink-0 text-[12px] text-wf-muted">{fmtDistance(s.distance)}</span>}
                 </button>
               </li>
@@ -1215,9 +1236,9 @@ function NavigatingSummary({
           <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] border border-wf-border-faint bg-[#F7FAFD] px-3.5 py-2.5">
             <span className="flex items-center gap-2 text-[13.5px] text-wf-body">
               <Volume2 size={15} className="text-wf-primary" aria-hidden="true" />
-              Spoken directions
+              {t("spoken", lang)}
             </span>
-            <Toggle on={spokenDirections} onChange={onChangeSpokenDirections} aria-label="Spoken directions" />
+            <Toggle on={spokenDirections} onChange={onChangeSpokenDirections} aria-label={t("spoken", lang)} />
           </div>
         )}
 
@@ -1226,13 +1247,13 @@ function NavigatingSummary({
             onClick={onScanQR}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-wf-primary py-2.5 text-xs font-semibold text-white"
           >
-            <QrCode size={14} /> Scan to locate me
+            <QrCode size={14} /> {tr("Scan to locate me")}
           </button>
           <button
             onClick={onOpenCamera}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border py-2.5 text-xs font-semibold text-wf-ink"
           >
-            <Camera size={14} /> Live camera
+            <Camera size={14} /> {tr("Live camera")}
           </button>
         </div>
 
@@ -1240,7 +1261,7 @@ function NavigatingSummary({
           onClick={onStop}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-wf-border py-3 text-sm font-semibold text-wf-ink"
         >
-          Stop navigating
+          {tr("Stop navigating")}
         </button>
       </div>
     </div>

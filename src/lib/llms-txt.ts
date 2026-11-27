@@ -1,6 +1,7 @@
 import type { Venue } from "./types"
 import { countsPhrase, hospitalAddress, hospitalPages, hospitalPath, placeCounts, HOSPITALS_PATH } from "./hospital-pages"
 import { APP_STORE_URL, PLAY_STORE_URL, appAvailability } from "./store-links"
+import { COMPANY_LINE } from "./company"
 
 // /llms.txt (https://llmstxt.org): a plain summary of Findway and its pages for
 // AI assistants, which read a short Markdown file far more reliably than an app
@@ -23,6 +24,7 @@ export function llmsTxt(venues: Venue[], base: URL): string {
     "",
     `- ${pages.length} hospitals are mapped inside, each with a page listing its wards, departments, clinics and entrances.`,
     ...(located > 0 ? [`- ${located.toLocaleString("en-GB")} more NHS hospitals and clinics are located on the map, with directions to the site.`] : []),
+    `- ${COMPANY_LINE}`,
     "- Findway guides you inside, from the entrance. Each hospital's page gives its address and links to directions there in Apple Maps or Google Maps.",
     "- Spoken directions, a vibration at each turn, and routes across floors by lift.",
     "- For a question like \"where is <ward> at <hospital>?\", the hospital's page below answers it and links to directions.",

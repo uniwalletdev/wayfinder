@@ -1,6 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useT } from "@/lib/i18n/strings"
+import { stepText } from "./StepText"
 import * as THREE from "three"
 import { X, QrCode, Crosshair, Loader2, Compass } from "lucide-react"
 import type { Coordinates, Route, RouteStep, Waypoint } from "@/lib/types"
@@ -55,6 +57,7 @@ export default function ArNavView({
   onScanQR,
   onFallback,
 }: Props) {
+  const { tr, lang } = useT()
   const overlayRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
   const sessionRef = useRef<XRSession | null>(null)
@@ -210,14 +213,14 @@ export default function ArNavView({
           <div className="mt-2 bg-[#005EB8] text-white rounded-2xl px-4 py-2.5 shadow-lg flex items-center gap-2.5">
             <span className="text-2xl flex-shrink-0">{WAYPOINT_TYPE_ICONS[destination.type]}</span>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-sm leading-tight truncate">{currentStep.instruction}</p>
+              <p className="font-bold text-sm leading-tight truncate" dir="auto">{stepText(currentStep, lang)}</p>
               {distToNext != null && (
-                <p className="text-white/80 text-xs">
-                  {distToNext < 1000 ? `${Math.round(distToNext)}m` : `${(distToNext / 1000).toFixed(1)}km`} away
+                <p className="text-white/80 text-xs" dir="auto">
+                  {tr("{distance} away", { distance: distToNext < 1000 ? `${Math.round(distToNext)}m` : `${(distToNext / 1000).toFixed(1)}km` })}
                 </p>
               )}
             </div>
-            <button onClick={onExit} aria-label="Exit AR" className="bg-white/20 rounded-full p-1.5 flex-shrink-0">
+            <button onClick={onExit} aria-label={tr("Exit AR")} className="bg-white/20 rounded-full p-1.5 flex-shrink-0">
               <X size={18} />
             </button>
           </div>
@@ -227,30 +230,30 @@ export default function ArNavView({
       {/* Starting / aligning coach marks */}
       {phase !== "guiding" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center pointer-events-none">
-          <div className="bg-black/55 backdrop-blur-sm rounded-3xl px-6 py-7 max-w-xs pointer-events-auto">
+          <div className="bg-black/55 backdrop-blur-sm rounded-3xl px-6 py-7 max-w-xs pointer-events-auto" lang={lang} dir="auto">
             {phase === "starting" ? (
               <>
                 <Loader2 size={40} className="text-[#00BFFF] mx-auto mb-3 animate-spin" />
-                <h2 className="text-white text-lg font-bold mb-1">Starting AR…</h2>
-                <p className="text-gray-200 text-sm">Point your phone at the corridor ahead.</p>
+                <h2 className="text-white text-lg font-bold mb-1">{tr("Starting AR…")}</h2>
+                <p className="text-gray-200 text-sm">{tr("Point your phone at the corridor ahead.")}</p>
               </>
             ) : (
               <>
                 <Compass size={40} className="text-[#00BFFF] mx-auto mb-3" />
-                <h2 className="text-white text-lg font-bold mb-1">Line up the view</h2>
+                <h2 className="text-white text-lg font-bold mb-1">{tr("Line up the view")}</h2>
                 <p className="text-gray-200 text-sm mb-5">
-                  Hold the phone upright and face down the corridor, then drop the trail on the floor.
+                  {tr("Hold the phone upright and face down the corridor, then drop the trail on the floor.")}
                 </p>
                 <button
                   onClick={requestAlign}
                   className="w-full flex items-center justify-center gap-2 bg-[#009639] text-white rounded-xl py-3 font-bold"
                 >
                   <Crosshair size={18} />
-                  Drop the trail
+                  {tr("Drop the trail")}
                 </button>
                 {heading == null && (
                   <p className="text-amber-300 text-xs mt-3">
-                    Waiting for the compass — move the phone in a figure-8.
+                    {tr("Waiting for the compass — move the phone in a figure-8.")}
                   </p>
                 )}
               </>
@@ -268,20 +271,20 @@ export default function ArNavView({
               className="flex-1 flex items-center justify-center gap-2 bg-white/15 backdrop-blur text-white rounded-xl py-2.5 text-sm font-semibold"
             >
               <Crosshair size={16} />
-              Re-align
+              {tr("Re-align")}
             </button>
             <button
               onClick={onScanQR}
               className="flex-1 flex items-center justify-center gap-2 bg-white/15 backdrop-blur text-white rounded-xl py-2.5 text-sm font-semibold"
             >
               <QrCode size={16} />
-              Scan to re-fix
+              {tr("Scan to re-fix")}
             </button>
             <button
               onClick={onExit}
               className="flex items-center justify-center gap-2 bg-white text-[#005EB8] rounded-xl px-4 py-2.5 text-sm font-semibold"
             >
-              Exit
+              {tr("Exit")}
             </button>
           </div>
         </div>

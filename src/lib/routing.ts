@@ -1,6 +1,7 @@
 import { Waypoint, Route, RouteStep, Coordinates, TravelMode, SurveyTrail, RoutePreference, FloorNaming, RestrictedArea, RouteAccess, CostZone } from "./types"
 import { floorLabel } from "./waypoint-meta"
 import { apiUrl } from "./app-shell"
+import { compassOf, type AccessSay } from "./i18n/directions"
 
 // Geocoded destinations (beyond the hospital's mapped floors) carry a "geo-"
 // id. Those are the ones worth routing along real streets/footpaths; indoor
@@ -541,6 +542,13 @@ function staffPartOf(geometry: Coordinates[], floor: number, ctx: LegContext): R
   return undefined
 }
 
+// The same, as meaning, for directions in other languages (src/lib/i18n).
+function accessSay(leg: Leg): AccessSay | undefined {
+  if (leg.blockedBy) return { blocked: leg.blockedBy.kind === "closed" ? "closed" : "staff", ...(leg.blockedBy.label ? { label: leg.blockedBy.label } : {}) }
+  if (leg.staffArea) return { staffWay: leg.staffArea !== true && leg.staffArea.label ? leg.staffArea.label : null }
+  return undefined
+}
+
 // What to add to a step's instruction about access.
 function accessNote(leg: Leg): string {
   if (leg.blockedBy) {
@@ -716,6 +724,7 @@ export function buildRoute(
       geometry = leg1.points
       steps.push({
         instruction: `Head to ${nearest.name}${accessNote(leg1)}`,
+        say: { k: "headTo", place: nearest.name, access: accessSay(leg1) },
         distance: Math.round(leg1.distance),
         heading: bearing(from, nearest.coordinates),
         waypoint: nearest,
@@ -725,6 +734,7 @@ export function buildRoute(
         distance: 0,
         heading: 0,
         floorChange: { from: fromFloor, to: destination.floor, via },
+        say: { k: via, floor: destination.floor, naming: floorNaming },
       })
 
       // Where the walker steps out: the SAME physical core on the destination
@@ -742,6 +752,7 @@ export function buildRoute(
         geometry = geometry.concat(leg2.points)
         steps.push({
           instruction: `Exit and head to ${placeName(destination)}${accessNote(leg2)}`,
+          say: { k: "exitTo", place: placeName(destination), access: accessSay(leg2) },
           distance: Math.round(leg2.distance),
           heading: bearing(matchOnDestFloor.coordinates, destination.coordinates),
           waypoint: destination,
@@ -767,6 +778,7 @@ export function buildRoute(
     const note = accessNote(leg)
     steps.push({
       instruction: `${headingToInstruction(bearing(from, destination.coordinates))} toward ${placeName(destination)}${note || (approximate ? " — follow the corridor signs" : "")}`,
+      say: { k: "toward", dir: compassOf(bearing(from, destination.coordinates)), place: placeName(destination), approx: approximate, access: accessSay(leg) },
       distance: Math.round(leg.distance),
       heading: bearing(from, destination.coordinates),
     })
@@ -777,6 +789,7 @@ export function buildRoute(
 
   steps.push({
     instruction: `You have arrived at ${placeName(destination)}`,
+    say: { k: "arrive", place: placeName(destination) },
     distance: 0,
     heading: 0,
     waypoint: destination,
@@ -855,10 +868,11 @@ export async function fetchOutdoorRoute(
       steps: [
         {
           instruction: `${headingToInstruction(bearing(from, destination.coordinates))} toward ${placeName(destination)}`,
+          say: { k: "toward", dir: compassOf(bearing(from, destination.coordinates)), place: placeName(destination) },
           distance,
           heading: bearing(from, destination.coordinates),
         },
-        { instruction: `You have arrived at ${placeName(destination)}`, distance: 0, heading: 0, waypoint: destination },
+        { instruction: `You have arrived at ${placeName(destination)}`, say: { k: "arrive", place: placeName(destination) }, distance: 0, heading: 0, waypoint: destination },
       ],
       totalDistance: distance,
       estimatedMinutes: minutes,
