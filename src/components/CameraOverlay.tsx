@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useLang } from "@/lib/i18n/lang-store"
+import { stepText } from "./StepText"
 import jsQR from "jsqr"
 import { X, QrCode, Search, Compass, ArrowUp, RotateCw, CheckCircle2, MapPin, Sparkles } from "lucide-react"
 import type { Coordinates, FloorNaming, Route, RouteStep, Waypoint } from "@/lib/types"
@@ -201,6 +203,7 @@ function turnLabel(rel: number): string {
 // instruction, distance to the next turn and remaining ETA over the video.
 function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) {
   const { position, heading, route, currentStep, stepIndex, destination } = nav
+  const lang = useLang()
 
   const guide = useMemo(() => {
     if (!route || !destination || !currentStep) return null
@@ -225,13 +228,13 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
       arrived,
       isFloorChange: !!currentStep.floorChange,
       floorChange: currentStep.floorChange,
-      instruction: currentStep.instruction,
+      instruction: stepText(currentStep, lang),
       distToNext,
       remaining,
       eta,
       rel,
     }
-  }, [route, destination, currentStep, stepIndex, position, heading])
+  }, [route, destination, currentStep, stepIndex, position, heading, lang])
 
   // No destination chosen yet — live camera can still be opened from the idle
   // sheet, so guide the user to pick somewhere rather than showing a bare feed.
@@ -265,7 +268,7 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
             {destination ? WAYPOINT_TYPE_ICONS[destination.type] : "📍"}
           </span>
           <div className="min-w-0">
-            <p className="font-bold text-sm leading-tight truncate">{guide.instruction}</p>
+            <p className="font-bold text-sm leading-tight truncate" dir="auto">{guide.instruction}</p>
             {!guide.arrived && (
               <p className="text-white/80 text-xs">{fmtDistance(guide.distToNext)} away</p>
             )}

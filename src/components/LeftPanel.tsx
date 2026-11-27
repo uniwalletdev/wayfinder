@@ -1,6 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { useLang } from "@/lib/i18n/lang-store"
+import { t } from "@/lib/i18n/ui"
+import { StepText } from "./StepText"
+import { LanguageButton } from "./LanguagePicker"
 import { useRef, useState } from "react"
 import {
   Building, ChevronsUpDown, Search, BadgeCheck, X, Navigation, Share2, ChevronRight,
@@ -921,6 +925,7 @@ function RouteChoice({
   staffRoutes: { on: boolean; onChange: (v: boolean) => void } | null
   activeSteps: RouteStep[]
 }) {
+  const lang = useLang()
   const cardClass = (on: boolean) =>
     `flex w-full items-center justify-between gap-3 rounded-[14px] border-[1.5px] px-4 py-[13px] text-left transition-colors ${
       on ? "border-wf-teal bg-[#F2FBF9] shadow-[0_6px_18px_rgba(15,181,174,0.15)]" : "border-wf-border bg-white"
@@ -963,12 +968,15 @@ function RouteChoice({
       </div>
 
       <div className="mt-3 rounded-[14px] border border-wf-border-faint bg-[#F7FAFD] px-4 py-3.5">
+        <div className="mb-2.5 flex justify-end">
+          <LanguageButton />
+        </div>
         {activeSteps.filter((s) => !s.instruction.startsWith("You have arrived")).map((s, i) => (
           <div key={i} className={`flex items-start gap-2.5 ${i > 0 ? "mt-2" : ""}`}>
             <span className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full bg-[#E7F2FF] font-display text-[11px] font-bold text-wf-primary">
               {i + 1}
             </span>
-            <span className="text-[13.5px] leading-snug text-wf-body">{s.instruction}</span>
+            <StepText step={s} lang={lang} className="block min-w-0 flex-1 text-[13.5px] leading-snug text-wf-body" />
           </div>
         ))}
       </div>
@@ -1105,6 +1113,7 @@ function NavigatingSummary({
 }) {
   const step = route.steps[currentStepIndex] ?? route.steps[route.steps.length - 1]
   const isArrived = step.instruction.includes("arrived")
+  const lang = useLang()
   // Steps move on by themselves as the walker's position reaches each one, but
   // indoors the position often cannot tell, so they can also be stepped
   // through by hand, or picked from the list.
@@ -1125,9 +1134,12 @@ function NavigatingSummary({
           </span>
           <div className="min-w-0">
             <p className="truncate text-[15.5px] font-semibold text-wf-ink">{destination.name}</p>
-            <p className="text-xs text-wf-muted">Step {currentStepIndex + 1} of {route.steps.length}</p>
+            <p className="text-xs text-wf-muted" lang={lang} dir="auto">
+              {t("stepOf", lang, { i: currentStepIndex + 1, n: route.steps.length })}
+            </p>
           </div>
         </div>
+        <LanguageButton className="ml-auto flex-shrink-0" />
         <button onClick={onStop} aria-label="Stop navigating" className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
           <X size={15} />
         </button>
@@ -1137,8 +1149,14 @@ function NavigatingSummary({
         <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${isArrived ? "bg-wf-green" : "bg-wf-primary-deep"}`}>
           <StepIcon step={step} heading={heading} />
         </span>
-        <div className="min-w-0">
-          <p className={`line-clamp-2 text-[14.5px] font-semibold leading-snug ${isArrived ? "text-wf-green-text" : "text-white"}`}>{step.instruction}</p>
+        <div className="min-w-0 flex-1">
+          <StepText
+            step={step}
+            lang={lang}
+            english
+            className={`line-clamp-3 block text-[14.5px] font-semibold leading-snug ${isArrived ? "text-wf-green-text" : "text-white"}`}
+            englishClassName={`mt-0.5 block text-[11.5px] leading-snug ${isArrived ? "text-wf-green-text/80" : "text-white/75"}`}
+          />
           {step.distance > 0 && <p className={`text-xs ${isArrived ? "text-wf-green-text" : "text-white/80"}`}>{fmtDistance(step.distance)}</p>}
         </div>
       </div>
@@ -1150,7 +1168,7 @@ function NavigatingSummary({
           aria-label="Previous step"
           className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-wf-border text-[13px] font-semibold text-wf-ink disabled:opacity-40"
         >
-          <ChevronLeft size={16} aria-hidden="true" /> Back
+          <ChevronLeft size={16} aria-hidden="true" /> {t("back", lang)}
         </button>
         <button
           onClick={() => onStepChange(currentStepIndex + 1)}
@@ -1158,7 +1176,7 @@ function NavigatingSummary({
           aria-label="Next step"
           className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-wf-primary text-[13px] font-semibold text-wf-primary disabled:border-wf-border disabled:text-wf-ink disabled:opacity-40"
         >
-          Next <ChevronRight size={16} aria-hidden="true" />
+          {t("next", lang)} <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
 
@@ -1178,7 +1196,7 @@ function NavigatingSummary({
         >
           <span className="flex items-center gap-2">
             <ListOrdered size={15} className="text-wf-primary" aria-hidden="true" />
-            All steps
+            {t("allSteps", lang)}
           </span>
           <span className="flex items-center gap-1.5 text-wf-muted">
             {route.steps.length}
@@ -1203,7 +1221,7 @@ function NavigatingSummary({
                   >
                     {i + 1}
                   </span>
-                  <span className={`min-w-0 flex-1 text-[13px] leading-snug ${i < currentStepIndex ? "text-wf-faint" : "text-wf-ink"}`}>{s.instruction}</span>
+                  <StepText step={s} lang={lang} className={`block min-w-0 flex-1 text-[13px] leading-snug ${i < currentStepIndex ? "text-wf-faint" : "text-wf-ink"}`} />
                   {s.distance > 0 && <span className="flex-shrink-0 text-[12px] text-wf-muted">{fmtDistance(s.distance)}</span>}
                 </button>
               </li>
@@ -1215,7 +1233,7 @@ function NavigatingSummary({
           <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] border border-wf-border-faint bg-[#F7FAFD] px-3.5 py-2.5">
             <span className="flex items-center gap-2 text-[13.5px] text-wf-body">
               <Volume2 size={15} className="text-wf-primary" aria-hidden="true" />
-              Spoken directions
+              {t("spoken", lang)}
             </span>
             <Toggle on={spokenDirections} onChange={onChangeSpokenDirections} aria-label="Spoken directions" />
           </div>

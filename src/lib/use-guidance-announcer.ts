@@ -5,6 +5,9 @@ import type { Route } from "./types"
 import { Capacitor } from "@capacitor/core"
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics"
 import { speak, speechAvailable, spokenStep, stopSpeaking } from "./voice"
+import { useLang } from "./i18n/lang-store"
+import { spokenIn, speechLangOf, stepIn, voiceOnIn } from "./i18n/directions"
+import type { Lang } from "./i18n/languages"
 
 // Turn-by-turn guidance you can hear and feel, not just read.
 //
@@ -16,7 +19,9 @@ import { speak, speechAvailable, spokenStep, stopSpeaking } from "./voice"
 // short vibration where the device supports it. Nothing here blocks or
 // interrupts navigation; every capability is feature-detected and optional.
 //
-// The spoken-directions preference is remembered on the device.
+// The spoken-directions preference is remembered on the device. Steps are
+// read in the language chosen in Findway (src/lib/i18n); where the phone has
+// no voice for it, they are read in English rather than not at all.
 
 const SPOKEN_KEY = "wayfinder.spokenDirections"
 
@@ -56,6 +61,11 @@ export function useGuidanceAnnouncer({ active, route, stepIndex }: Params) {
   // assistive tech does not re-read the same instruction on every re-render.
   const [announcement, setAnnouncement] = useState("")
   const lastKeyRef = useRef<string | null>(null)
+  const lang = useLang()
+  const langRef = useRef<Lang>(lang)
+  useEffect(() => {
+    langRef.current = lang
+  }, [lang])
   const spokenRef = useRef(false)
 
   useEffect(() => {
@@ -73,7 +83,12 @@ export function useGuidanceAnnouncer({ active, route, stepIndex }: Params) {
     try {
       window.localStorage.setItem(SPOKEN_KEY, String(on))
     } catch {}
-    if (on) void speak("Spoken directions are on. I'll guide you, step by step.")
+    if (on) {
+      const l = langRef.current
+      void speak(voiceOnIn(l), speechLangOf(l)).then((ok) => {
+        if (!ok && l !== "en") void speak(voiceOnIn("en"))
+      })
+    }
     else stopSpeaking()
   }, [])
 
@@ -87,21 +102,29 @@ export function useGuidanceAnnouncer({ active, route, stepIndex }: Params) {
     if (!step) return
     // Keyed on the route's own identity so a re-route announces its new first
     // step even when the index is 0 both times.
-    const key = `${route.steps.length}:${route.totalDistance}:${stepIndex}:${step.instruction}`
+    const key = `${route.steps.length}:${route.totalDistance}:${stepIndex}:${step.instruction}:${lang}`
     if (lastKeyRef.current === key) return
     const isFirst = lastKeyRef.current === null
     lastKeyRef.current = key
 
     const arrived = /arrived/i.test(step.instruction)
     const distance = step.distance > 0 ? `, ${Math.round(step.distance)} metres` : ""
-    const text = `${step.instruction}${distance}`
+    const written = lang !== "en" && step.say ? stepIn(step.say, lang) : step.instruction
+    const text = `${written}${distance}`
     // Announcing is a reaction to the walker reaching a step, not derived state.
     setAnnouncement(text)
-    if (spokenRef.current) void speak(spokenStep(step.instruction, step.distance, { first: isFirst }))
+    if (spokenRef.current) {
+      const english = spokenStep(step.instruction, step.distance, { first: isFirst })
+      if (lang !== "en" && step.say) {
+        void speak(spokenIn(step.say, step.distance, lang, { first: isFirst }), speechLangOf(lang)).then((ok) => {
+          if (!ok) void speak(english)
+        })
+      } else void speak(english)
+    }
     // The first step buzzes as a "guidance started" cue; arrival is a longer
     // double buzz; every turn in between a short one.
     buzz(arrived ? [120, 80, 160] : isFirst ? 60 : 40)
-  }, [active, route, stepIndex])
+  }, [active, route, stepIndex, lang])
 
   return { announcement, spoken, speechSupported, setSpokenDirections }
 }

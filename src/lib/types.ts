@@ -252,7 +252,10 @@ export type TravelMode = "walking" | "cycling" | "driving"
 export type RoutePreference = "fastest" | "stepfree"
 
 export interface RouteStep {
+  // In English; also read by code ("arrived"). `say` is what it means, for
+  // writing it in the walker's language (src/lib/i18n/directions.ts).
   instruction: string
+  say?: import("./i18n/directions").StepSay
   distance: number
   heading: number
   waypoint?: Waypoint

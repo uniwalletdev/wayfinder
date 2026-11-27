@@ -12,6 +12,9 @@ import { loadRecents, loadSaved, placeKey, removeRecent, PLACES_EVENT, type Plac
 import { useVoiceSearch } from "@/lib/use-voice-search"
 import { countryName } from "@/lib/country"
 import HospitalCard from "./HospitalCard"
+import { LanguageSheet } from "./LanguagePicker"
+import { useLang } from "@/lib/i18n/lang-store"
+import { langInfo } from "@/lib/i18n/languages"
 import { GroupCard, GroupedNearby, HospitalBadge } from "./HospitalGroups"
 import { groupMembers, groupNearby, groupOf, indexGroups, keysOf, matchGroups, type HospitalGroup } from "@/lib/hospital-groups"
 
@@ -125,6 +128,8 @@ export default function ExploreSheet({
   // loaded wherever the visitor is, since anyone may search for one).
   const [groupData, setGroupData] = useState<{ groups: HospitalGroup[]; skip: Set<string> } | null>(null)
   const [openGroup, setOpenGroup] = useState<string | null>(null)
+  const lang = useLang()
+  const [langOpen, setLangOpen] = useState(false)
   useEffect(() => {
     if (groupData) return
     let live = true
@@ -536,6 +541,9 @@ export default function ExploreSheet({
                 <nav aria-label="About Findway" className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-wf-muted">
                   <Link href="/support" className="hover:text-wf-primary">Help</Link>
                   <button type="button" onClick={onFeedback} className="hover:text-wf-primary">Feedback</button>
+                  <button type="button" onClick={() => setLangOpen(true)} className="hover:text-wf-primary" lang={lang}>
+                    {lang === "en" ? "Language" : `Language · ${langInfo(lang).native}`}
+                  </button>
                   <Link href="/privacy" className="hover:text-wf-primary">Privacy</Link>
                   <Link href="/terms" className="hover:text-wf-primary">Terms</Link>
                 </nav>
@@ -544,6 +552,7 @@ export default function ExploreSheet({
           </>
         )}
       </div>
+      {langOpen && <LanguageSheet onClose={() => setLangOpen(false)} />}
     </aside>
   )
 }

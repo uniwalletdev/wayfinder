@@ -66,15 +66,16 @@ function qualityScore(v: VoiceInfo): number {
   return s
 }
 
-// The best voice for reading English directions, or null when there is no
-// English voice at all (the engine then uses its default).
+// The best voice for reading directions in a language (English unless
+// asked), or null when the phone has no voice for it.
 export function rankVoices(voices: VoiceInfo[], preferredLang = "en-GB"): VoiceInfo | null {
   const pref = preferredLang.toLowerCase().replace("_", "-")
+  const base = pref.split("-")[0]
   let best: VoiceInfo | null = null
   let bestScore = -Infinity
   for (const v of voices) {
     const lang = (v.lang || "").toLowerCase().replace("_", "-")
-    if (!lang.startsWith("en")) continue
+    if (lang.split("-")[0] !== base) continue
     if (NOVELTY.test(v.voiceURI) || NOVELTY.test(v.name)) continue
     const score = (lang === pref ? 40 : 20) + genderScore(v) + qualityScore(v)
     if (score > bestScore) {
@@ -107,65 +108,81 @@ export function spokenStep(instruction: string, distance: number, opts: { first?
 
 // ── Speaking ────────────────────────────────────────────────────────────────
 
-let nativeVoiceIndex: number | null | undefined // undefined: not looked up yet
-let webVoice: SpeechSynthesisVoice | null = null
+// Per language: the voice's index (native) or the voice (web); null when the
+// phone has none for that language. Missing: not looked up yet.
+const nativeVoiceIndex = new Map<string, number | null>()
+const webVoices = new Map<string, SpeechSynthesisVoice | null>()
 
 export function speechAvailable(): boolean {
   if (typeof window === "undefined") return false
   return Capacitor.isNativePlatform() || "speechSynthesis" in window
 }
 
-async function nativeVoice(): Promise<number | null> {
-  if (nativeVoiceIndex !== undefined) return nativeVoiceIndex
+async function nativeVoice(lang: string): Promise<number | null> {
+  if (nativeVoiceIndex.has(lang)) return nativeVoiceIndex.get(lang)!
+  let index: number | null = null
   try {
     const { TextToSpeech } = await import("@capacitor-community/text-to-speech")
     const { voices } = await TextToSpeech.getSupportedVoices()
-    const best = rankVoices(voices as VoiceInfo[])
-    nativeVoiceIndex = best ? voices.indexOf(best as never) : null
-  } catch {
-    nativeVoiceIndex = null
-  }
-  return nativeVoiceIndex
+    const best = rankVoices(voices as VoiceInfo[], lang)
+    index = best ? voices.indexOf(best as never) : null
+  } catch {}
+  nativeVoiceIndex.set(lang, index)
+  return index
 }
 
-function pickWebVoice(): SpeechSynthesisVoice | null {
-  if (webVoice) return webVoice
-  const voices = window.speechSynthesis.getVoices()
-  const best = rankVoices(voices)
-  webVoice = (best as SpeechSynthesisVoice | null) ?? null
-  return webVoice
+function pickWebVoice(lang: string): SpeechSynthesisVoice | null {
+  const known = webVoices.get(lang)
+  if (known) return known
+  const best = (rankVoices(window.speechSynthesis.getVoices(), lang) as SpeechSynthesisVoice | null) ?? null
+  if (best) webVoices.set(lang, best)
+  return best
 }
 
 if (typeof window !== "undefined" && "speechSynthesis" in window) {
   // Browsers load their voice list after the page; choose once it arrives.
-  window.speechSynthesis.addEventListener?.("voiceschanged", () => {
-    webVoice = null
-    pickWebVoice()
-  })
+  window.speechSynthesis.addEventListener?.("voiceschanged", () => webVoices.clear())
 }
 
-export async function speak(text: string): Promise<void> {
-  if (typeof window === "undefined") return
+// Whether this phone has a voice for a language ("bn-BD"). English always
+// counts: the engine's default reads it.
+export async function hasVoiceFor(lang: string): Promise<boolean> {
+  if (typeof window === "undefined") return false
+  if (lang.toLowerCase().startsWith("en")) return speechAvailable()
+  if (Capacitor.isNativePlatform()) return (await nativeVoice(lang)) !== null
+  if (!("speechSynthesis" in window)) return false
+  return pickWebVoice(lang) !== null
+}
+
+// Says `text` in `lang` (en-GB unless asked). Resolves false when it could
+// not: no voice for that language, or the engine refused.
+export async function speak(text: string, lang = "en-GB"): Promise<boolean> {
+  if (typeof window === "undefined") return false
+  const english = lang.toLowerCase().startsWith("en")
   try {
     if (Capacitor.isNativePlatform()) {
       const { TextToSpeech } = await import("@capacitor-community/text-to-speech")
-      const voice = await nativeVoice()
-      await TextToSpeech.speak({ text, lang: "en-GB", rate: RATE, pitch: PITCH, volume: 1, ...(voice !== null ? { voice } : {}) })
-      return
+      const voice = await nativeVoice(lang)
+      if (voice === null && !english) return false
+      await TextToSpeech.speak({ text, lang, rate: RATE, pitch: PITCH, volume: 1, ...(voice !== null ? { voice } : {}) })
+      return true
     }
-    if (!("speechSynthesis" in window)) return
+    if (!("speechSynthesis" in window)) return false
+    const v = pickWebVoice(lang)
+    if (!v && !english) return false
     const synth = window.speechSynthesis
     synth.cancel()
     const u = new SpeechSynthesisUtterance(text)
-    const v = pickWebVoice()
     if (v) u.voice = v
-    u.lang = v?.lang ?? "en-GB"
+    u.lang = v?.lang ?? lang
     u.rate = RATE
     u.pitch = PITCH
     synth.speak(u)
+    return true
   } catch {
     // An engine that lists itself but refuses to speak (no voices installed,
     // autoplay rules) simply stays silent; the written step is still there.
+    return false
   }
 }
 

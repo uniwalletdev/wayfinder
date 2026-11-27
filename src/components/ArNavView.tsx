@@ -1,6 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useLang } from "@/lib/i18n/lang-store"
+import { stepText } from "./StepText"
 import * as THREE from "three"
 import { X, QrCode, Crosshair, Loader2, Compass } from "lucide-react"
 import type { Coordinates, Route, RouteStep, Waypoint } from "@/lib/types"
@@ -55,6 +57,7 @@ export default function ArNavView({
   onScanQR,
   onFallback,
 }: Props) {
+  const lang = useLang()
   const overlayRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
   const sessionRef = useRef<XRSession | null>(null)
@@ -210,7 +213,7 @@ export default function ArNavView({
           <div className="mt-2 bg-[#005EB8] text-white rounded-2xl px-4 py-2.5 shadow-lg flex items-center gap-2.5">
             <span className="text-2xl flex-shrink-0">{WAYPOINT_TYPE_ICONS[destination.type]}</span>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-sm leading-tight truncate">{currentStep.instruction}</p>
+              <p className="font-bold text-sm leading-tight truncate" dir="auto">{stepText(currentStep, lang)}</p>
               {distToNext != null && (
                 <p className="text-white/80 text-xs">
                   {distToNext < 1000 ? `${Math.round(distToNext)}m` : `${(distToNext / 1000).toFixed(1)}km`} away
