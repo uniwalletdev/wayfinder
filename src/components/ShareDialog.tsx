@@ -10,6 +10,7 @@ import { useDialog } from "@/lib/use-dialog"
 import Toggle from "@/components/Toggle"
 import { toast } from "@/components/Toast"
 import { publicOrigin } from "@/lib/app-shell"
+import { useT } from "@/lib/i18n/strings"
 
 interface Props {
   venue: Venue
@@ -31,6 +32,7 @@ function posterAnchor(venue: Venue): { name: string; floor: number; lat: number;
 }
 
 export default function ShareDialog({ venue, waypoint, onClose }: Props) {
+  const { tr, lang } = useT()
   const [stepFree, setStepFree] = useState(true)
   const [copied, setCopied] = useState(false)
   const [qrThumb, setQrThumb] = useState<string | null>(null)
@@ -80,14 +82,14 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      toast.error("Couldn’t copy the link", "Select the address and copy it by hand.")
+      toast.error(tr("Couldn’t copy the link"), tr("Select the address and copy it by hand."))
     }
   }
 
   const handleShare = async () => {
     if (!url) return
     try {
-      await navigator.share({ title: `${waypoint.name} — ${venue.name}`, text: `Directions to ${waypoint.name} at ${venue.name}`, url })
+      await navigator.share({ title: `${waypoint.name} — ${venue.name}`, text: tr("Directions to {place} at {venue}", { place: waypoint.name, venue: venue.name }), url })
     } catch {
       // The share sheet was dismissed, or the platform refused. Nothing to say.
     }
@@ -102,7 +104,7 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
       a.download = `${waypoint.name.replace(/\s+/g, "-").toLowerCase()}-qr.png`
       a.click()
     } catch {
-      toast.error("Couldn’t create the QR image")
+      toast.error(tr("Couldn’t create the QR image"))
     }
   }
 
@@ -132,10 +134,10 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
         className="w-full max-w-[420px] rounded-[20px] bg-white p-0 shadow-[0_24px_60px_rgba(11,27,46,0.25)]"
       >
         <div className="flex items-center justify-between px-6 pt-5 pb-1">
-          <h2 id="share-dialog-title" className="font-display text-lg font-semibold text-wf-ink">Share this destination</h2>
+          <h2 id="share-dialog-title" className="font-display text-lg font-semibold text-wf-ink" lang={lang} dir="auto">{tr("Share this destination")}</h2>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("Close")}
             className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-wf-surface text-wf-muted"
           >
             <X size={16} />
@@ -158,7 +160,7 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
             )}
           </div>
 
-          <p className="mb-1.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-wf-muted">Link</p>
+          <p className="mb-1.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-wf-muted">{tr("Link")}</p>
           <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-wf-border px-3.5 py-2.5">
             <Link2 size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
             <span className="flex-1 truncate text-sm text-wf-body" title={url}>{shown}</span>
@@ -170,16 +172,16 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
               }`}
             >
               {copied ? (
-                <span className="flex items-center gap-1"><Check size={13} aria-hidden="true" /> Copied</span>
+                <span className="flex items-center gap-1"><Check size={13} aria-hidden="true" /> {tr("Copied")}</span>
               ) : (
-                "Copy"
+                tr("Copy")
               )}
             </button>
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-sm text-wf-body">Link opens the step-free route</span>
-            <Toggle on={stepFree} onChange={setStepFree} aria-label="Link opens the step-free route" />
+            <span className="text-sm text-wf-body" lang={lang} dir="auto">{tr("Link opens the step-free route")}</span>
+            <Toggle on={stepFree} onChange={setStepFree} aria-label={tr("Link opens the step-free route")} />
           </div>
 
           <div className="mt-5 flex flex-col gap-2.5">
@@ -190,7 +192,7 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] disabled:opacity-50"
               >
                 <Share2 size={16} aria-hidden="true" />
-                Share…
+                {tr("Share…")}
               </button>
             )}
             <button
@@ -201,18 +203,18 @@ export default function ShareDialog({ venue, waypoint, onClose }: Props) {
               }`}
             >
               <Download size={16} aria-hidden="true" />
-              Print poster (PDF)
+              {tr("Print poster (PDF)")}
             </button>
             <button
               onClick={handleDownloadPng}
               disabled={!posterUrl}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-wf-border py-3 text-sm font-semibold text-wf-ink disabled:opacity-50"
             >
-              QR only (PNG)
+              {tr("QR only (PNG)")}
             </button>
           </div>
-          <p className="mt-3 text-center text-[11.5px] leading-snug text-wf-muted">
-            The poster’s code also places whoever scans it at {anchor.name}, so directions start from where it’s posted.
+          <p className="mt-3 text-center text-[11.5px] leading-snug text-wf-muted" lang={lang} dir="auto">
+            {tr("The poster’s code also places whoever scans it at {place}, so directions start from where it’s posted.", { place: anchor.name })}
           </p>
         </div>
       </div>
@@ -235,6 +237,7 @@ function Poster({
   url: string
   onClose: () => void
 }) {
+  const { tr } = useT()
   const [qrLarge, setQrLarge] = useState<string | null>(null)
 
   useEffect(() => {
@@ -254,7 +257,7 @@ function Poster({
         <div className="flex items-center justify-between bg-wf-ink px-9 py-[26px] print:hidden">
           <button
             onClick={onClose}
-            aria-label="Close poster"
+            aria-label={tr("Close poster")}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white"
           >
             <X size={16} />
