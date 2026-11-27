@@ -12,6 +12,8 @@ import { loadRecents, loadSaved, placeKey, removeRecent, PLACES_EVENT, type Plac
 import { useVoiceSearch } from "@/lib/use-voice-search"
 import { countryName } from "@/lib/country"
 import HospitalCard from "./HospitalCard"
+import { GroupCard, GroupedNearby, HospitalBadge } from "./HospitalGroups"
+import { groupMembers, groupNearby, groupOf, indexGroups, keysOf, matchGroups, type HospitalGroup } from "@/lib/hospital-groups"
 
 // The map's home sheet, before a hospital is open: one search for hospitals
 // and places anywhere, quick filters, the hospitals nearest the visitor as
@@ -119,6 +121,28 @@ export default function ExploreSheet({
     setSize("full")
   })
 
+  // NHS trusts with several hospitals, shown as one card (England for now;
+  // loaded wherever the visitor is, since anyone may search for one).
+  const [groupData, setGroupData] = useState<{ groups: HospitalGroup[]; skip: Set<string> } | null>(null)
+  const [openGroup, setOpenGroup] = useState<string | null>(null)
+  useEffect(() => {
+    if (groupData) return
+    let live = true
+    import("@/lib/venues/hospital-groups-data")
+      .then((m) => live && setGroupData({ groups: m.HOSPITAL_GROUPS, skip: new Set(m.NOT_SEPARATE_HOSPITALS) }))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [groupData])
+  const groupIndex = useMemo(() => indexGroups(groupData?.groups ?? []), [groupData])
+  const venueByKey = useMemo(() => {
+    const m = new Map<string, VenueSummary>()
+    if (!groupData) return m
+    for (const v of venues) for (const k of keysOf(v)) if (!m.has(k)) m.set(k, v)
+    return m
+  }, [venues, groupData])
+
   const ref = focus?.center ?? position
   const trimmed = query.trim()
   const searching = trimmed.length > 0
@@ -167,6 +191,9 @@ export default function ExploreSheet({
     return scored.slice(0, 6).map((s) => ({ venue: s.venue, distanceM: s.d }))
   }, [searching, trimmed, venues, ref])
 
+  // Groups a search names ("barts", "uclh"), the first one open.
+  const groupHits = useMemo(() => (searching && groupData ? matchGroups(trimmed, groupData.groups) : []), [searching, trimmed, groupData])
+
   const cities = geo.filter((g) => g.kind && CITY_KINDS.has(g.kind)).slice(0, 3)
   const places = geo.filter((g) => !g.kind || !CITY_KINDS.has(g.kind)).slice(0, 5)
 
@@ -174,6 +201,13 @@ export default function ExploreSheet({
     () => (ref ? nearestHospitals(venues, ref, { limit: 10, emergencyOnly: chip === "emergency" && venues.some((v) => v.emergency) }) : []),
     [venues, ref, chip]
   )
+  // The same hospitals with a trust's gathered into its card. Shown as a
+  // list when a group is among them; otherwise the picture cards as before.
+  const nearbyEntries = useMemo(
+    () => (groupData && ref && chip !== "emergency" ? groupNearby(nearby, groupIndex, venueByKey, ref, groupData.skip).slice(0, 8) : []),
+    [groupData, ref, chip, nearby, groupIndex, venueByKey]
+  )
+  const showGroups = nearbyEntries.some((e) => e.kind === "group")
   // Without a position: the country's hospitals with inside maps, or, where
   // there are none, the first of its directory.
   const inCountry = useMemo(() => {
@@ -367,6 +401,8 @@ export default function ExploreSheet({
                 onGeo={chooseGeo}
                 sectionTitle={sectionTitle}
                 query={trimmed}
+                groups={groupHits.map((g) => ({ group: g, members: groupMembers(g, venueByKey, ref) }))}
+                groupFor={(v) => groupOf(v, groupIndex)}
               />
             ) : (
               <>
@@ -411,7 +447,7 @@ export default function ExploreSheet({
                       {recents.slice(0, 4).map((p) => (
                         <li key={placeKey(p)} className="flex items-center">
                           <button type="button" onClick={() => onOpenRecent(p)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left">
-                            <RoundIcon kind={p.waypointId ? "place" : "hospital"} />
+                            {p.waypointId ? <RoundIcon kind="place" /> : <HospitalBadge name={p.name} />}
                             <span className="min-w-0">
                               <span className="block truncate text-[15.5px] font-semibold text-wf-ink">{p.name}</span>
                               <span className="block truncate text-[13px] text-wf-muted">
@@ -448,7 +484,9 @@ export default function ExploreSheet({
                     </h2>
                     {nearby.length > 0 ? (
                       chip === "emergency" ? (
-                        <HospitalList items={nearby.slice(0, 6)} distanceOf={distanceOf} onPick={chooseHospital} />
+                        <HospitalList items={nearby.slice(0, 6)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
+                      ) : showGroups ? (
+                        <GroupedNearby entries={nearbyEntries} openId={openGroup} onOpen={setOpenGroup} distanceOf={distanceOf} onPick={chooseHospital} />
                       ) : (
                         <Carousel items={nearby} distanceOf={distanceOf} onPick={chooseHospital} />
                       )
@@ -570,13 +608,23 @@ function Carousel({ items, distanceOf, onPick }: { items: NearVenue[]; distanceO
   )
 }
 
-function HospitalList({ items, distanceOf, onPick }: { items: NearVenue[]; distanceOf: (d: number) => string; onPick: (v: VenueSummary) => void }) {
+function HospitalList({
+  items,
+  distanceOf,
+  onPick,
+  groupFor,
+}: {
+  items: NearVenue[]
+  distanceOf: (d: number) => string
+  onPick: (v: VenueSummary) => void
+  groupFor?: (v: VenueSummary) => HospitalGroup | null
+}) {
   return (
     <ul className="wf-glass-row divide-y divide-wf-ink/10 overflow-hidden rounded-2xl">
       {items.map(({ venue, distanceM }) => (
         <li key={venue.id}>
           <button type="button" onClick={() => onPick(venue)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
-            <RoundIcon kind="hospital" />
+            <HospitalBadge name={venue.name} group={groupFor?.(venue)} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15.5px] font-semibold text-wf-ink">{venue.name}</span>
               <span className="block truncate text-[13px] text-wf-muted">
@@ -604,7 +652,11 @@ function SearchResults({
   onGeo,
   sectionTitle,
   query,
+  groups = [],
+  groupFor,
 }: {
+  groups?: { group: HospitalGroup; members: ReturnType<typeof groupMembers> }[]
+  groupFor?: (v: VenueSummary) => HospitalGroup | null
   hospitals: NearVenue[]
   cities: GeoHit[]
   places: GeoHit[]
@@ -632,19 +684,43 @@ function SearchResults({
       </button>
     </li>
   )
-  const nothing = !loading && hospitals.length === 0 && cities.length === 0 && places.length === 0
+  // The first group a search names opens by itself; "none" when closed.
+  const [openFor, setOpenFor] = useState<{ q: string; id: string | null } | null>(null)
+  const openId = openFor && openFor.q === query ? openFor.id : (groups[0]?.group.id ?? null)
+  const inGroups = new Set(groups.flatMap((g) => g.members.map((m) => m.venue?.id).filter(Boolean)))
+  const otherHospitals = hospitals.filter((h) => !inGroups.has(h.venue.id))
+  const nothing = !loading && groups.length === 0 && hospitals.length === 0 && cities.length === 0 && places.length === 0
   return (
     <div aria-live="polite">
+      {groups.length > 0 && (
+        <>
+          <h2 className={sectionTitle}>{groups.length > 1 ? "Hospital groups" : "Hospital group"}</h2>
+          <div className="space-y-2.5">
+            {groups.map(({ group, members }) => (
+              <GroupCard
+                key={group.id}
+                group={group}
+                members={members}
+                nearestM={Math.min(...members.map((m) => m.distanceM).filter(Number.isFinite))}
+                open={openId === group.id}
+                onToggle={() => setOpenFor({ q: query, id: openId === group.id ? null : group.id })}
+                distanceOf={distanceOf}
+                onPick={onHospital}
+              />
+            ))}
+          </div>
+        </>
+      )}
       {cities.length > 0 && (
         <>
           <h2 className={sectionTitle}>Cities</h2>
           <ul className="wf-glass-row divide-y divide-wf-ink/10 overflow-hidden rounded-2xl">{cities.map((c) => geoRow(c, "city"))}</ul>
         </>
       )}
-      {hospitals.length > 0 && (
+      {otherHospitals.length > 0 && (
         <>
           <h2 className={sectionTitle}>Hospitals</h2>
-          <HospitalList items={hospitals} distanceOf={distanceOf} onPick={onHospital} />
+          <HospitalList items={otherHospitals} distanceOf={distanceOf} onPick={onHospital} groupFor={groupFor} />
         </>
       )}
       {places.length > 0 && (

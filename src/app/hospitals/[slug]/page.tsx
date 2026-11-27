@@ -29,6 +29,10 @@ import { siteUrl } from "@/lib/site-url"
 import { indoorPage, worldAvailable, type IndoorEntry } from "@/lib/world-db"
 import { countryName } from "@/lib/country"
 import type { HospitalPage as Page } from "@/lib/hospital-pages"
+import { HOSPITAL_GROUPS } from "@/lib/venues/hospital-groups-data"
+import { groupOf, indexGroups } from "@/lib/hospital-groups"
+
+const GROUP_INDEX = indexGroups(HOSPITAL_GROUPS)
 
 // One page per mapped hospital (src/lib/hospital-pages.ts): where it is, its
 // entrances, and every ward, clinic and department with where to find it, each
@@ -105,6 +109,7 @@ export default async function HospitalPage({ params }: Props) {
   const availability = appAvailability()
   const questions = hospitalQuestions(v, availability)
   const related = world ? [] : sameTrust(page, PAGES)
+  const group = world ? null : groupOf(v, GROUP_INDEX)
   const osm = world ? osmLink(v.id) : null
   const counts = countsPhrase(placeCounts(v))
   const base = siteUrl()
@@ -155,7 +160,7 @@ export default async function HospitalPage({ params }: Props) {
               {address.trust && (
                 <>
                   <br />
-                  Run by {address.trust}
+                  Run by {group ? <Link href={`${HOSPITALS_PATH}/groups/${group.id}`}>{address.trust}</Link> : address.trust}
                 </>
               )}
             </span>
@@ -245,6 +250,11 @@ export default async function HospitalPage({ params }: Props) {
               </li>
             ))}
           </ul>
+          {group && (
+            <p>
+              <Link href={`${HOSPITALS_PATH}/groups/${group.id}`}>All {group.short} hospitals ›</Link>
+            </p>
+          )}
         </>
       )}
     </InfoPage>
