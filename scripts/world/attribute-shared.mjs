@@ -24,6 +24,7 @@ import { createHash } from "crypto"
 import { fetchFile } from "../nhs/lib/net.mjs"
 import { readJson, writeJson, repoPath, log } from "../nhs/lib/paths.mjs"
 import { attributeByText } from "./lib/plans.mjs"
+import { browserAvailable, browserBuffer, closeBrowser, refusedDownload } from "../nhs/lib/browser.mjs"
 import { isImageFile, ocrText, closeOcr, OCR_INSTALL } from "../maps/extract-image.mjs"
 
 const STAGE = "attribute-shared"
@@ -83,7 +84,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 async function readOne(c) {
   const file = `${DIR}/${createHash("sha1").update(c.url).digest("hex").slice(0, 16)}.${extOf(c)}`
   if (!existsSync(file)) {
-    const { buf } = await fetchFile(c.url)
+    let buf
+    try {
+      ;({ buf } = await fetchFile(c.url))
+    } catch (err) {
+      // Refused by a site's firewall: once more in a real browser.
+      if (!refusedDownload(err.message) || !(await browserAvailable())) throw err
+      ;({ buf } = await browserBuffer(c.url))
+    }
     if (buf.length > MAX_BYTES) throw new Error("too large")
     writeFileSync(file, buf)
     await sleep(PAUSE_MS)
@@ -141,6 +149,7 @@ async function worker(queue) {
 }
 await Promise.all(queues.map(worker))
 await closeOcr()
+await closeBrowser()
 writeJson(OUT, doc)
 log(STAGE, `done: ${named} matched to a hospital, ${none} name none or several, ${failed} could not be read`)
 if (ocrMissing) log(STAGE, `pictures were skipped: the OCR reader is not installed. Run once: ${OCR_INSTALL}`)

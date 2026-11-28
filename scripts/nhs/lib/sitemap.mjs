@@ -44,16 +44,23 @@ function extractLocs(xml) {
 // wrapper element is what distinguishes them.
 const isIndex = (xml) => /<sitemapindex[\s>]/i.test(xml)
 
-async function fetchXml(url) {
+async function fetchXml(url, fetchText) {
   if (!(await isAllowed(url))) return null
   try {
-    const res = await fetchRetry(
-      url,
-      { headers: { accept: "application/xml,text/xml,*/*" } },
-      { retries: 1, timeoutMs: 30_000 }
-    )
-    const type = res.headers.get("content-type") ?? ""
-    const body = await res.text()
+    let type = ""
+    let body
+    if (fetchText) {
+      body = await fetchText(url)
+      if (!body) return null
+    } else {
+      const res = await fetchRetry(
+        url,
+        { headers: { accept: "application/xml,text/xml,*/*" } },
+        { retries: 1, timeoutMs: 30_000 }
+      )
+      type = res.headers.get("content-type") ?? ""
+      body = await res.text()
+    }
     // Some servers answer 200 with an HTML "not found" page rather than a 404.
     if (!/xml/i.test(type) && !/<(urlset|sitemapindex)[\s>]/i.test(body)) return null
     return body
@@ -63,10 +70,11 @@ async function fetchXml(url) {
 }
 
 // Sitemaps declared in robots.txt — the authoritative pointer when present.
-async function sitemapsFromRobots(origin) {
+async function sitemapsFromRobots(origin, fetchText) {
   try {
-    const res = await fetchRetry(`${origin}/robots.txt`, { headers: BROWSER_HEADERS }, { retries: 1, timeoutMs: 15_000 })
-    const text = await res.text()
+    const text = fetchText
+      ? (await fetchText(`${origin}/robots.txt`)) ?? ""
+      : await (await fetchRetry(`${origin}/robots.txt`, { headers: BROWSER_HEADERS }, { retries: 1, timeoutMs: 15_000 })).text()
     return [...text.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1].trim())
   } catch {
     return []
@@ -75,16 +83,18 @@ async function sitemapsFromRobots(origin) {
 
 // Every URL the site admits to having. Empty when there is no usable sitemap,
 // which is the caller's signal to fall back to following links.
-export async function fetchSitemapUrls(origin, { log } = {}) {
+// `fetchText` replaces the plain request (a real browser's, for a site that
+// refuses plain requests).
+export async function fetchSitemapUrls(origin, { log, fetchText } = {}) {
   const host = new URL(origin).host
-  const declared = await sitemapsFromRobots(origin)
+  const declared = await sitemapsFromRobots(origin, fetchText)
   const roots = [...new Set([...declared, ...COMMON_PATHS.map((p) => `${origin}${p}`)])]
 
   const urls = new Set()
   let usedRoot = null
 
   for (const root of roots) {
-    const xml = await fetchXml(root)
+    const xml = await fetchXml(root, fetchText)
     if (!xml) continue
     usedRoot = root
 
@@ -101,7 +111,7 @@ export async function fetchSitemapUrls(origin, { log } = {}) {
         })
         .slice(0, MAX_CHILD_SITEMAPS)
       for (const child of children) {
-        const childXml = await fetchXml(child)
+        const childXml = await fetchXml(child, fetchText)
         if (!childXml) continue
         for (const loc of extractLocs(childXml)) {
           urls.add(loc)

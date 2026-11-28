@@ -38,6 +38,13 @@ function parse(text) {
   return { rules, crawlDelayMs }
 }
 
+// Record a robots.txt fetched another way (a real browser, for a site that
+// refuses plain requests), so isAllowed honours it rather than reading the
+// refusal as "no rules".
+export function primeRobots(origin, text) {
+  cache.set(origin, text ? parse(text) : { rules: [], crawlDelayMs: 0 })
+}
+
 export async function robotsFor(origin) {
   if (cache.has(origin)) return cache.get(origin)
   let result = { rules: [], crawlDelayMs: 0 }

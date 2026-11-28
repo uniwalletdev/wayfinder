@@ -109,3 +109,9 @@ published-site-plans.txt
 published-site-plans-backup.jsonl
 maps-review.csv
 europe-done.txt
+
+# Secrets: any .env-style file, whatever it is called (notepad.env once went
+# to GitHub). The template is the one exception.
+*.env
+.env*
+!.env.example

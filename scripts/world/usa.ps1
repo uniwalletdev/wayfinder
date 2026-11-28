@@ -5,6 +5,7 @@
 #   1. the US hospital list (kept for a week)
 #   2. searches every hospital website for map documents and map pictures
 #   3. has another go at the sites that failed
+#   3a. searches again, in a real browser, the sites that refused plain requests
 #   3b. reads the maps found on shared health-system websites for the name of
 #      the hospital printed on them
 #   4. downloads, reads and builds the maps (PDFs and pictures)
@@ -35,14 +36,19 @@ function Stage($name, $attempts, $scriptArgs) {
 }
 
 Log "=== start: $Countries, hospital maps as PDFs and pictures ==="
-& node -e "require.resolve('tesseract.js');require.resolve('@tesseract.js-data/eng/package.json')" 2>$null
+# The OCR reader for picture maps and the real browser for sites that refuse
+# plain requests, installed together: npm removes "--no-save" packages it was
+# not asked for in the same command.
+& node -e "require.resolve('tesseract.js');require.resolve('@tesseract.js-data/eng/package.json');require.resolve('playwright')" 2>$null
 if ($LASTEXITCODE -ne 0) {
-  Log "[0] installing the OCR reader for picture maps"
-  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
+  Log "[0] installing the OCR reader and the real browser"
+  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" playwright@1.49.1 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 }
+& npx playwright install chromium 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 Stage "1 hospital lists"            3  @("scripts/world/fetch-hospitals.mjs", "--countries", $Countries, "--reuse-days", "7") | Out-Null
 Stage "2 search hospital websites"    40 @("scripts/world/discover-plans.mjs", "--countries", $Countries) | Out-Null
 Stage "3 retry the sites that failed" 10 @("scripts/world/discover-plans.mjs", "--countries", $Countries, "--retry-failed") | Out-Null
+Stage "3a real-browser search of the sites that refused" 3 @("scripts/world/browser-crawl.mjs", "--countries", $Countries) | Out-Null
 Stage "3b read maps on shared websites" 3 @("scripts/world/attribute-shared.mjs", "--countries", $Countries) | Out-Null
 Stage "4 build maps (PDFs and pictures)" 3 @("scripts/world/site-plans/more-maps.mjs", "--countries", $Countries) | Out-Null
 Stage "5 review list"                 2  @("scripts/world/publish-site-plans.mjs", "--review-csv", "maps-review.csv") | Out-Null

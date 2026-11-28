@@ -33,11 +33,15 @@ function Stage($name, $attempts, $scriptArgs) {
 }
 
 Log "=== start: UK (NHS), hospital maps as PDFs and pictures ==="
-& node -e "require.resolve('tesseract.js');require.resolve('@tesseract.js-data/eng/package.json')" 2>$null
+# The OCR reader for picture maps and the real browser for sites that refuse
+# plain requests, installed together: npm removes "--no-save" packages it was
+# not asked for in the same command.
+& node -e "require.resolve('tesseract.js');require.resolve('@tesseract.js-data/eng/package.json');require.resolve('playwright')" 2>$null
 if ($LASTEXITCODE -ne 0) {
-  Log "[0] installing the OCR reader for picture maps"
-  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
+  Log "[0] installing the OCR reader and the real browser"
+  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" playwright@1.49.1 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 }
+& npx playwright install chromium 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 # The register with each site's trust, its postcode's position and its
 # building outline (the same as npm run nhs:refresh): drafting places a map at
 # the right one of its trust's hospitals from these, and gets nowhere without.
@@ -71,6 +75,7 @@ Stage "6a UK hospital list (OpenStreetMap)" 3  @("scripts/world/fetch-hospitals.
 Stage "6b keep the ones not in the app"   2  @("scripts/world/uk-non-nhs.mjs") | Out-Null
 Stage "6c search their websites"          20 @("scripts/world/discover-plans.mjs", "--countries", "GB") | Out-Null
 Stage "6d retry the sites that failed"    5  @("scripts/world/discover-plans.mjs", "--countries", "GB", "--retry-failed") | Out-Null
+Stage "6d2 real-browser search of the sites that refused" 3 @("scripts/world/browser-crawl.mjs", "--countries", "GB") | Out-Null
 Stage "6e read maps on shared websites"   3  @("scripts/world/attribute-shared.mjs", "--countries", "GB") | Out-Null
 Stage "6f build maps"                     3  @("scripts/world/site-plans/more-maps.mjs", "--countries", "GB") | Out-Null
 

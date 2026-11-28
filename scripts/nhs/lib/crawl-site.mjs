@@ -150,7 +150,11 @@ export const isBotChallenge = (message) =>
 // https://system.org/our-hospital rather than the system's homepage) is the
 // best lead there is, and it may not be reachable from the homepage at all.
 // `label` names the site in log lines; `log` receives them.
-export async function crawlSite(origin, { seeds = [], label = origin, log = () => {}, minPauseMs = MIN_PAUSE_MS } = {}) {
+// `fetchHtml` and `fetchText` replace the plain requests: a real browser's, for
+// sites that refuse anything else (scripts/nhs/lib/browser.mjs).
+export async function crawlSite(origin, { seeds = [], label = origin, log = () => {}, minPauseMs = MIN_PAUSE_MS, fetchHtml: fetchPage = fetchHtml, fetchText } = {}) {
+  // robots.txt decides for every page, whoever fetches it.
+  const getHtml = async (url) => ((await isAllowed(url)) ? fetchPage(url) : null)
   const found = new Map()
   const visited = new Set()
   let via = "links"
@@ -187,14 +191,14 @@ export async function crawlSite(origin, { seeds = [], label = origin, log = () =
     // is. Solent is recorded in ODS under one domain and serves its sitemap
     // listing another; comparing against the recorded host discarded all 424 of
     // its URLs and the crawl quietly fell back to following links.
-    const home = await fetchHtml(origin)
+    const home = await getHtml(origin)
     const effectiveOrigin = home ? new URL(home.finalUrl).origin : origin
     const host = new URL(effectiveOrigin).host
     if (effectiveOrigin !== origin) log(`  ${label}: redirects to ${host}`)
 
     // Ask the site for its own index. Where a sitemap exists it finds pages —
     // and often PDFs — that no amount of following navigation reaches.
-    const sitemapUrls = await fetchSitemapUrls(effectiveOrigin, { log })
+    const sitemapUrls = await fetchSitemapUrls(effectiveOrigin, { log, fetchText })
     if (sitemapUrls.length) {
       via = "sitemap"
       collect(sitemapUrls.map((url) => ({ url, text: "", host })))
@@ -253,7 +257,7 @@ export async function crawlSite(origin, { seeds = [], label = origin, log = () =
       fetched++
       if (page.depth === 1) fetchedAtDepthOne++
       try {
-        const page_ = await fetchHtml(page.url)
+        const page_ = await getHtml(page.url)
         if (!page_) continue
         const links = extractLinks(page_.html, page_.finalUrl)
         collect(links)
