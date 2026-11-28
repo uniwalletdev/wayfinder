@@ -238,3 +238,56 @@ export async function approveIntoOfficial(venueId: string, suggestionId: string,
   }
   return decide(venueId, suggestionId, "approved", by)
 }
+
+// Whether the maps are learning, for the top of Map learning in the back
+// office: when they last learned, what evidence has come in, and what routes
+// avoid because of it. Counts only: no device ids.
+export interface LearningStatus {
+  // When the last rebuild wrote a layer; null if none ever has.
+  lastLearned: string | null
+  venuesLearned: number
+  // In force from the last rebuild: spots routes go round, and closures.
+  zones: number
+  closures: number
+  // Evidence in the last 30 days.
+  signals30: number
+  phones30: number
+  lastSignal: string | null
+  searches30: number
+  // Signals that arrived after the last rebuild, waiting to be learned from.
+  waiting: number
+}
+
+export async function learningStatus(): Promise<LearningStatus> {
+  const [layers, signals, searches] = await Promise.all([
+    query<{ last: Date | null; venues: number; zones: number; closures: number }>(
+      `select max(generated_at) as last, count(*)::int as venues,
+              coalesce(sum(jsonb_array_length(coalesce(layer->'zones', '[]'::jsonb))), 0)::int as zones,
+              coalesce(sum(jsonb_array_length(coalesce(layer->'closures', '[]'::jsonb))), 0)::int as closures
+         from public.wf_learned_layers`
+    ),
+    query<{ n: number; phones: number; last: Date | null }>(
+      `select count(*)::int as n, count(distinct device_id)::int as phones, max(created_at) as last
+         from public.nav_signals where created_at > now() - interval '30 days'`
+    ),
+    query<{ n: number }>("select count(*)::int as n from public.search_misses where created_at > now() - interval '30 days'"),
+  ])
+  const l = layers.rows[0]
+  const last = l?.last ?? null
+  const waiting = await query<{ n: number }>(
+    "select count(*)::int as n from public.nav_signals where created_at > coalesce($1::timestamptz, '-infinity'::timestamptz)",
+    [last]
+  )
+  const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null)
+  return {
+    lastLearned: iso(last),
+    venuesLearned: l?.venues ?? 0,
+    zones: l?.zones ?? 0,
+    closures: l?.closures ?? 0,
+    signals30: signals.rows[0]?.n ?? 0,
+    phones30: signals.rows[0]?.phones ?? 0,
+    lastSignal: iso(signals.rows[0]?.last),
+    searches30: searches.rows[0]?.n ?? 0,
+    waiting: waiting.rows[0]?.n ?? 0,
+  }
+}

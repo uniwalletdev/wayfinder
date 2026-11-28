@@ -90,6 +90,14 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Undid a map change on “${s("name")}”${s("what") ? `: ${s("what")}` : ""}`
     case "map.undo_all":
       return `Undid all ${String(detail.count ?? "")} map changes on “${s("name")}”`
+    case "learning.rebuild":
+      return `Map learning run with Learn now: ${String(detail.suggestions ?? 0)} to review from ${String(detail.venues ?? 0)} hospital(s)`
+    case "learning.approved":
+      return `Map learning: approved “${s("suggestion")}”`
+    case "learning.rejected":
+      return `Map learning: dismissed “${s("suggestion")}”`
+    case "learning.undo":
+      return "Map learning: an approval taken off the map"
     case "data.refresh":
       return `Data refresh started for ${s("countries")}`
     case "session.sign_in":

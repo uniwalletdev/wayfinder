@@ -312,7 +312,7 @@ function main() {
   const footprints = readFootprints(FOOTPRINTS)
   const rows = []
   for (const file of readdirSync(VENUE_DIR)) {
-    if (!file.endsWith(".ts") || file === "index.ts" || file === "generated-sheets.ts") continue
+    if (!file.endsWith(".ts") || file === "index.ts" || file === "generated-sheets.ts" || file === "hospital-groups-data.ts") continue
     let venues = []
     try {
       venues = loadVenues(readFileSync(join(VENUE_DIR, file), "utf8"))

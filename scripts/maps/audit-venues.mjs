@@ -380,7 +380,7 @@ function main() {
         f.endsWith(".ts") &&
         // The registry, the helpers split out of it, the client's catalog of
         // summaries, and the directory data — none of them is a venue module.
-        !["index.ts", "core.ts", "catalog.ts", "catalog-data.ts", "generated-sheets.ts", "nhs-hospitals.ts", "nhs-hospitals-data.ts"].includes(f)
+        !["index.ts", "core.ts", "catalog.ts", "catalog-data.ts", "generated-sheets.ts", "nhs-hospitals.ts", "nhs-hospitals-data.ts", "hospital-groups-data.ts"].includes(f)
     )
     .map((f) => f.replace(/\.ts$/, ""))
   const files = onDisk.filter((s) => shipped.has(s)).map((s) => `${s}.ts`)

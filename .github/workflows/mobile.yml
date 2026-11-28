@@ -106,6 +106,10 @@ jobs:
       # platform or build-tools itself.
 
       - run: npm ci
+      # The apps are useless if the address they call redirects them (it did:
+      # findway.ai to www). A build to be uploaded fails here; a test build warns.
+      - name: Check the apps can reach their API
+        run: node scripts/check-app-api.mjs ${{ inputs.upload && '--strict' || '' }}
       - name: Build the pages the app carries
         run: npm run mobile:build
       - name: Package them into the Android project
@@ -159,7 +163,10 @@ jobs:
         run: echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set, so the Android build was not sent to Play. Upload findway-android-release.aab by hand, or add the secret (docs/mobile.md)."
 
   ios:
-    runs-on: macos-15
+    # GitHub's Xcode 27 image (arm64, macOS 27). Apple requires the iOS 27 SDK
+    # for uploads from April 2027 (ITMS-90725), and the macos-15 and macos-26
+    # images carry Xcode 26 only.
+    runs-on: xcode-27
     timeout-minutes: 130
     env:
       HAS_SIGNING: ${{ secrets.APP_STORE_CONNECT_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
@@ -173,24 +180,35 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The apps are useless if the address they call redirects them (it did:
+      # findway.ai to www). A build to be uploaded fails here; a test build warns.
+      - name: Check the apps can reach their API
+        run: node scripts/check-app-api.mjs ${{ inputs.upload && '--strict' || '' }}
       - name: Build the pages the app carries
         run: npm run mobile:build
       - name: Package them into the iOS project
         run: npx cap sync ios
 
-      # App Store Connect only accepts apps built with the current iOS SDK
-      # (iOS 26 as of 2026: "All iOS and iPadOS apps must be built with the
-      # iOS 26 SDK or later"), and the runner's default Xcode trails it. The
-      # image ships several versions, so pick the newest Xcode 26 present.
-      - name: Select Xcode 26
+      # App Store Connect only accepts apps built with a recent iOS SDK: the
+      # iOS 26 SDK until April 2027, then the iOS 27 SDK (ITMS-90725). Pick
+      # the newest Xcode 27 or later on the image; an image with none fails
+      # here, saying what it has, rather than uploading a build Apple warns
+      # about or refuses.
+      - name: Select Xcode 27 or later
         run: |
-          xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          xcode=$( (ls -d /Applications/Xcode_2[7-9]*.app /Applications/Xcode_[3-9][0-9]*.app 2>/dev/null || true) | sort -V | tail -1)
           if [ -z "$xcode" ]; then
-            echo "::error::No Xcode 26 on this runner image. Installed: $(ls /Applications | grep -i xcode | tr '\n' ' ')"
-            exit 1
+            current=$(xcodebuild -version 2>/dev/null | awk 'NR==1{print $2}')
+            if [ "${current%%.*}" -ge 27 ] 2>/dev/null; then
+              xcode=$(dirname "$(dirname "$(xcode-select -p)")")
+            else
+              echo "::error::No Xcode 27 or later on this runner image. Installed: $(ls /Applications | grep -i xcode | tr '\n' ' ')"
+              exit 1
+            fi
           fi
           sudo xcode-select -s "$xcode"
           xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
 
       # Every Capacitor plugin depends on capacitor-swift-pm, and Swift Package
       # Manager can download its two xcframeworks twice at once and fail on

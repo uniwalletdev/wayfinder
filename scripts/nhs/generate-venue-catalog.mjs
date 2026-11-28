@@ -24,7 +24,7 @@ const VENUE_DIR = new URL("../../src/lib/venues/", import.meta.url)
 const OUT = fileURLToPath(new URL("catalog-data.ts", VENUE_DIR))
 
 // Files in the venues folder that are not venue modules.
-const NOT_MODULES = new Set(["index.ts", "core.ts", "catalog.ts", "catalog-data.ts", "generated-sheets.ts", "nhs-hospitals.ts", "nhs-hospitals-data.ts"])
+const NOT_MODULES = new Set(["index.ts", "core.ts", "catalog.ts", "catalog-data.ts", "generated-sheets.ts", "nhs-hospitals.ts", "nhs-hospitals-data.ts", "hospital-groups-data.ts"])
 
 // The registry decides which venues ship and in what order; the modules on
 // disk say where each one lives. Match the two by id.

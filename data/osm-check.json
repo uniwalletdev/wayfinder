@@ -1,7 +1,7 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-11-23T16:50:05.329Z",
+ "generatedAt": "2026-11-23T17:39:24.838Z",
  "summary": {
   "ok": 2,
   "pins-off": 30,
@@ -196,7 +196,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T11:05:18.371Z"
+   "checkedAt": "2026-11-23T17:06:29.510Z"
   },
   {
    "slug": "ch-hospital-sitemap",
@@ -3084,7 +3084,7 @@
    "slug": "community-diagnostic-centre-site-map",
    "name": "Wakefield Community Diagnostic Centre",
    "considered": 9,
-   "features": 183,
+   "features": 16,
    "matches": [
     {
      "waypoint": "wickes-f0",
@@ -3575,7 +3575,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T10:39:22.666Z"
+   "checkedAt": "2026-11-23T17:04:10.386Z"
   },
   {
    "slug": "cuh",
@@ -5551,7 +5551,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T11:10:08.777Z"
+   "checkedAt": "2026-11-23T17:07:21.696Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -8731,12 +8731,12 @@
    "slug": "hull-royal-infirmary-site-map",
    "name": "Hull Royal Infirmary",
    "considered": 17,
-   "features": 49,
+   "features": 51,
    "matches": [],
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:00:01.793Z"
+   "checkedAt": "2026-11-23T17:13:25.982Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -9188,7 +9188,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:00:44.256Z"
+   "checkedAt": "2026-11-23T17:14:08.095Z"
   },
   {
    "slug": "james-cook-campus-map-jul25",
@@ -10289,7 +10289,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:01:22.672Z"
+   "checkedAt": "2026-11-23T17:14:50.645Z"
   },
   {
    "slug": "lincoln-county-hospital",
@@ -14637,7 +14637,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:10:28.822Z"
+   "checkedAt": "2026-11-23T17:28:42.751Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -16556,7 +16556,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:03:33.736Z"
+   "checkedAt": "2026-11-23T17:20:32.260Z"
   },
   {
    "slug": "pilgrim-ground-floor",
@@ -17131,7 +17131,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:07:15.684Z"
+   "checkedAt": "2026-11-23T17:22:58.046Z"
   },
   {
    "slug": "princess-of-wales-community-hospital-site-map",
@@ -18284,7 +18284,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:09:07.316Z"
+   "checkedAt": "2026-11-23T17:25:14.354Z"
   },
   {
    "slug": "qehb",
@@ -21609,7 +21609,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:11:16.273Z"
+   "checkedAt": "2026-11-23T17:29:27.399Z"
   },
   {
    "slug": "queen-marys-roehampton",
@@ -21620,7 +21620,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:14:30.732Z"
+   "checkedAt": "2026-11-23T17:32:14.526Z"
   },
   {
    "slug": "queens-hospital-romford",
@@ -25078,7 +25078,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:19:11.865Z"
+   "checkedAt": "2026-11-23T17:36:19.047Z"
   },
   {
    "slug": "st-bartholomews",
@@ -27793,7 +27793,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:19:34.726Z"
+   "checkedAt": "2026-11-23T17:36:54.860Z"
   },
   {
    "slug": "st-marys-paddington",
@@ -28605,7 +28605,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:20:00.863Z"
+   "checkedAt": "2026-11-23T17:37:37.931Z"
   },
   {
    "slug": "trafford",
@@ -28616,7 +28616,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:20:40.718Z"
+   "checkedAt": "2026-11-23T17:39:24.185Z"
   },
   {
    "slug": "trust-map-june-2026",

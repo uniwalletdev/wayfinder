@@ -101,7 +101,16 @@ const nextConfig: NextConfig = {
     ? {}
     : {
         async headers() {
-          return [{ source: "/:path*", headers: securityHeaders }];
+          return [
+            { source: "/:path*", headers: securityHeaders },
+            // The apps read the list of maps (src/lib/live-maps.ts) and,
+            // for a map improved since they were built, its plans from this
+            // site, from their own origins. The 3D view draws a plan into a
+            // canvas, which a browser allows only with this header. Nothing
+            // here is private, and no cookies go with it.
+            { source: "/maps-manifest.json", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+            { source: "/floorplans/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+          ];
         },
       }),
 

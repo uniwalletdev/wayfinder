@@ -63,7 +63,7 @@ const MARGIN_M = 250
 function venues() {
   const out = []
   for (const file of readdirSync(VENUE_DIR).sort()) {
-    if (!file.endsWith(".ts") || ["index.ts", "generated-sheets.ts", "catalog-data.ts", "catalog.ts", "core.ts"].includes(file)) continue
+    if (!file.endsWith(".ts") || ["index.ts", "generated-sheets.ts", "catalog-data.ts", "catalog.ts", "core.ts", "hospital-groups-data.ts"].includes(file)) continue
     let list = []
     try {
       list = loadVenues(readFileSync(join(VENUE_DIR, file), "utf8"))

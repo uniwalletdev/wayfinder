@@ -8,11 +8,11 @@ import { Waypoint, NavigationState, SurveyTrail, Coordinates, Venue, VenueSummar
 import { getAvailableFloors, floorLabel } from "@/lib/waypoint-meta"
 import { venueBuildings, buildingAt } from "@/lib/buildings"
 import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/lib/venues/core"
-import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf } from "@/lib/venues/catalog"
+import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf, prefetchLiveMaps } from "@/lib/venues/catalog"
 import { track } from "@/lib/usage-client"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
 import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
-import { apiUrl } from "@/lib/app-shell"
+import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
 import { isSiteOnly, siteDestination } from "@/lib/site-destination"
 import {
@@ -826,8 +826,24 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // Read before applyVenue below records the default as the open venue.
     const saved = loadActiveVenueId()
     applyVenue(DEFAULT_VENUE, { floor })
+    // Inside the apps, ask the website now which built-in maps it has improved.
+    prefetchLiveMaps()
     const wanted = link?.venueId ?? saved ?? DEFAULT_VENUE.id
     if (wanted !== DEFAULT_VENUE.id) void switchToVenueId(wanted, { silent: true, floor })
+    else if (IS_APP_SHELL) {
+      // The default hospital is on screen from the app's copy; if the website
+      // has a newer map of it, that replaces it in place, on the same floor,
+      // unless the person has moved on to another hospital by then.
+      const seq = switchSeqRef.current
+      void loadVenue(DEFAULT_VENUE.id).then(
+        (v) => {
+          if (!v || v === DEFAULT_VENUE || seq !== switchSeqRef.current || baseVenueRef.current.id !== v.id) return
+          baseVenueRef.current = v
+          setVenue(applyOfficialEdits(v, cachedEdits(v.id)))
+        },
+        () => {},
+      )
+    }
 
     // Which country's hospitals to show. A visitor outside the home country
     // who has not picked a place (nothing saved, or only what the app chose

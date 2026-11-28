@@ -15,6 +15,7 @@ export const WORKFLOWS = [
   { file: "world-data.yml", name: "World hospital data" },
   { file: "social.yml", name: "Social drafts" },
   { file: "funding-finder.yml", name: "Funding finder" },
+  { file: "map-learning.yml", name: "Map learning" },
   { file: "mobile.yml", name: "Mobile apps" },
   { file: "ci.yml", name: "CI" },
 ] as const

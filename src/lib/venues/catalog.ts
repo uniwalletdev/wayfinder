@@ -1,8 +1,9 @@
 import type { Venue, VenueSummary } from "../types"
 import { DEFAULT_VENUE, openingFloor, slugify } from "./core"
 import { HOME_COUNTRY, countryName } from "../country"
-import { apiUrl } from "../app-shell"
+import { IS_APP_SHELL, apiUrl } from "../app-shell"
 import { MAPPED_VENUE_SUMMARIES, VENUE_LOADERS } from "./catalog-data"
+import { MAPS_MANIFEST_PATH, isVenueFor, liveRevToFetch, parseMapsManifest, shippedSummaries, type ShippedSummary } from "../live-maps"
 
 // The client's view of the seed venues: summaries up front, interiors on
 // demand, and only the visitor's own country's directory.
@@ -129,8 +130,8 @@ const FETCH_TIMEOUT_MS = 20_000
 // null for what is not there (a country never published, a hospital with no
 // map). A deployment without the database answers 404 for everything, which
 // reads the same way: nothing listed yet.
-async function fetchJson<T>(url: string): Promise<T | null> {
-  const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined
+async function fetchJson<T>(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<T | null> {
+  const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(timeoutMs) : undefined
   const res = await fetch(url, signal ? { signal } : undefined)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`${url}: ${res.status}`)
@@ -138,8 +139,9 @@ async function fetchJson<T>(url: string): Promise<T | null> {
   return (await res.json()) as T
 }
 
-// A world venue's plans are served by the API; inside the apps that is the
-// website's API, so the paths need its origin.
+// A world venue's plans are served by the API, and a map fetched from the
+// website has its plans there too. Inside the apps that is the website, so the
+// paths need its origin.
 function withPlanUrls(v: Venue): Venue {
   return { ...v, floorPlans: v.floorPlans.map((p) => ({ ...p, imageUrl: p.imageUrl.startsWith("/") ? apiUrl(p.imageUrl) : p.imageUrl })) }
 }
@@ -241,19 +243,22 @@ const catalogCache = new Map<string, VenueSummary[]>()
 export function loadCatalog(country: string = HOME_COUNTRY): Promise<VenueSummary[]> {
   const cached = catalogByCountry.get(country)
   if (cached) return cached
-  const p = loadDirectory(country)
-    .then((directory) => {
+  const p = Promise.all([loadDirectory(country), mappedSummaries()])
+    .then(([directory, { mapped, final }]) => {
       const entries = directory.map(summaryOf)
       // The NHS register is built without the mapped venues already
       // (scripts/nhs/build-sites.mjs); rows from OpenStreetMap, the UK's
       // non-NHS hospitals included, are not.
       const fromOsm = (e: VenueSummary) => WORLD_ID.test(e.id)
       const list = [
-        ...MAPPED_VENUE_SUMMARIES,
+        ...mapped,
         ...(country === HOME_COUNTRY ? entries.filter((e) => !fromOsm(e)) : []),
-        ...withoutMappedTwins(country === HOME_COUNTRY ? entries.filter(fromOsm) : entries, MAPPED_VENUE_SUMMARIES),
+        ...withoutMappedTwins(country === HOME_COUNTRY ? entries.filter(fromOsm) : entries, mapped),
       ]
       catalogCache.set(country, list)
+      // Without the website's list of maps (an app offline), this holds only
+      // until the website can be asked again.
+      if (!final) catalogByCountry.delete(country)
       return list
     })
     .catch((err) => {
@@ -267,7 +272,7 @@ export function loadCatalog(country: string = HOME_COUNTRY): Promise<VenueSummar
 // What is known without waiting: the mapped venues always, the country's
 // directory too once it has loaded.
 export function catalogSnapshot(country: string = HOME_COUNTRY): VenueSummary[] {
-  return catalogCache.get(country) ?? MAPPED_VENUE_SUMMARIES
+  return catalogCache.get(country) ?? liveMapsNow?.summaries ?? MAPPED_VENUE_SUMMARIES
 }
 
 // Whether the country's directory has already loaded in this session, so the
@@ -276,19 +281,109 @@ export function catalogLoaded(country: string = HOME_COUNTRY): boolean {
   return catalogCache.has(country)
 }
 
+// The website's list of Findway's own maps and the app's, as the apps compare
+// them (src/lib/live-maps.ts). Read once; a failure (offline, a slow
+// signal) means the app's own maps for now, and the website is asked again a
+// minute later.
+interface LiveMaps {
+  live: Map<string, ShippedSummary> | null
+  bundled: Map<string, string>
+  summaries: VenueSummary[]
+}
+
+// How long the website gets before the app opens its own copy instead.
+const LIVE_TIMEOUT_MS = 6_000
+const LIVE_RETRY_MS = 60_000
+
+let liveMaps: { promise: Promise<LiveMaps>; settled: boolean; ok: boolean; at: number } | null = null
+let liveMapsNow: LiveMaps | null = null
+let bundledManifest: Promise<ShippedSummary[] | null> | null = null
+
+// The app's own manifest, a file inside the app. Read as text: the apps' local
+// file servers do not all label .json files as JSON.
+function readBundledManifest(): Promise<ShippedSummary[] | null> {
+  bundledManifest ??= fetch(MAPS_MANIFEST_PATH)
+    .then((res) => (res.ok ? res.text() : ""))
+    .then((text) => (text ? parseMapsManifest(JSON.parse(text)) : null))
+    .catch(() => null)
+  return bundledManifest
+}
+
+function loadLiveMaps(): Promise<LiveMaps> {
+  if (liveMaps && (!liveMaps.settled || liveMaps.ok || Date.now() - liveMaps.at < LIVE_RETRY_MS)) return liveMaps.promise
+  const state = {
+    settled: false,
+    ok: false,
+    at: Date.now(),
+    promise: Promise.all([
+      readBundledManifest(),
+      fetchJson<unknown>(apiUrl(MAPS_MANIFEST_PATH), LIVE_TIMEOUT_MS).then(parseMapsManifest, () => null),
+    ]).then(([own, theirs]) => {
+      const bundled = new Map((own ?? []).map((v) => [v.id, v.rev]))
+      const maps: LiveMaps = {
+        live: theirs ? new Map(theirs.map((v) => [v.id, v])) : null,
+        bundled,
+        summaries: shippedSummaries(MAPPED_VENUE_SUMMARIES, theirs, bundled, apiUrl),
+      }
+      Object.assign(state, { settled: true, ok: !!theirs, at: Date.now() })
+      liveMapsNow = maps
+      return maps
+    }),
+  }
+  liveMaps = state
+  return state.promise
+}
+
+// The mapped venues to list: the app's and the website's together inside the
+// apps, the built-in list on the website. Not final when the website's list
+// could not be had.
+function mappedSummaries(): Promise<{ mapped: VenueSummary[]; final: boolean }> {
+  if (!IS_APP_SHELL) return Promise.resolve({ mapped: MAPPED_VENUE_SUMMARIES, final: true })
+  return loadLiveMaps().then((m) => ({ mapped: m.summaries, final: !!m.live }))
+}
+
+const hasLoader = (id: string) => Object.prototype.hasOwnProperty.call(VENUE_LOADERS, id)
+
+// One of Findway's own maps inside the apps: the website's copy when it
+// differs from the app's, else (or when the website cannot be reached) the
+// app's. A map the app does not carry at all fails rather than reads as
+// missing, so it is not remembered as missing. Not final when the website's
+// list could not be had: the map is checked again on the next open.
+async function loadShippedVenue(id: string, own: (() => Promise<Venue>) | undefined): Promise<{ venue: Venue | null; final: boolean }> {
+  const maps = await loadLiveMaps()
+  const rev = liveRevToFetch(id, maps.live, maps.bundled)
+  if (rev) {
+    try {
+      const raw = await fetchJson<unknown>(apiUrl(`/api/maps/${encodeURIComponent(id)}?rev=${encodeURIComponent(rev)}`), LIVE_TIMEOUT_MS)
+      if (isVenueFor(raw, id)) return { venue: withPlanUrls(raw), final: true }
+    } catch {}
+    if (!own) throw new Error(`Could not load ${id} from the website`)
+    return { venue: await own(), final: false }
+  }
+  return { venue: own ? await own() : null, final: !!maps.live }
+}
+
 const venueCache = new Map<string, Promise<Venue | null>>()
 
 // A seed venue by id, fetching its module or file if this is the first time it
 // is opened. null for an id no seed venue has (a user-created or server venue
 // — the caller checks those itself — or a stale link).
 export function loadVenue(id: string): Promise<Venue | null> {
-  if (id === DEFAULT_VENUE.id) return Promise.resolve(DEFAULT_VENUE)
+  if (id === DEFAULT_VENUE.id && !IS_APP_SHELL) return Promise.resolve(DEFAULT_VENUE)
   const cached = venueCache.get(id)
   if (cached) return cached
   let p: Promise<Venue | null>
-  const loader = VENUE_LOADERS[id]
+  const loader = id === DEFAULT_VENUE.id ? () => Promise.resolve(DEFAULT_VENUE) : hasLoader(id) ? VENUE_LOADERS[id] : undefined
   const world = id.match(WORLD_ID)
-  if (loader) p = loader()
+  if (IS_APP_SHELL && !world && !id.startsWith(NHS_PREFIX)) {
+    // Kept for the session only when final, and when it is a map: an id that
+    // is neither the app's nor the website's (someone's own venue) is asked
+    // about again next time.
+    p = loadShippedVenue(id, loader).then(({ venue, final }) => {
+      if (!final || !venue) venueCache.delete(id)
+      return venue
+    })
+  } else if (loader) p = loader()
   else if (id.startsWith(NHS_PREFIX)) p = loadDirectory(HOME_COUNTRY).then((list) => list.find((v) => v.id === id) ?? null)
   else if (world) {
     const country = world[1].toUpperCase()
@@ -309,11 +404,17 @@ export function loadVenue(id: string): Promise<Venue | null> {
   return guarded
 }
 
+// Inside the apps, start reading the website's list of maps as soon as the
+// app opens, so the first hospital opened does not wait for it.
+export function prefetchLiveMaps(): void {
+  if (IS_APP_SHELL) void loadLiveMaps()
+}
+
 // Whether an id names a seed venue this client could load, without loading
 // it. Directory ids are only knowable once the directory is in, so they are
 // assumed possible.
 export function isSeedVenueId(id: string): boolean {
-  return id === DEFAULT_VENUE.id || id in VENUE_LOADERS || id.startsWith(NHS_PREFIX) || WORLD_ID.test(id)
+  return id === DEFAULT_VENUE.id || hasLoader(id) || !!liveMapsNow?.live?.has(id) || id.startsWith(NHS_PREFIX) || WORLD_ID.test(id)
 }
 
 // The country a seed venue id belongs to, when the id says: a world directory
@@ -322,5 +423,5 @@ export function countryOfVenueId(id: string): string | null {
   const world = id.match(WORLD_ID)
   if (world) return world[1].toUpperCase()
   if (id.startsWith(NHS_PREFIX)) return HOME_COUNTRY
-  return MAPPED_VENUE_SUMMARIES.find((v) => v.id === id)?.country ?? null
+  return (liveMapsNow?.summaries ?? MAPPED_VENUE_SUMMARIES).find((v) => v.id === id)?.country ?? null
 }

@@ -74,6 +74,10 @@ let status = 1
 try {
   for (const [src, held] of MOVES) renameSync(src, held)
   rmSync("out", { recursive: true, force: true })
+  // The list of the maps this app carries, each with its fingerprint, so the
+  // app can tell which the website has improved since (src/lib/live-maps.ts).
+  const manifest = spawnSync(process.execPath, ["scripts/maps/maps-manifest.mjs"], { stdio: "inherit" })
+  if (manifest.status !== 0) throw new Error("Could not write public/maps-manifest.json")
   const result = spawnSync(process.execPath, [nextBin, "build"], {
     stdio: "inherit",
     env: {
