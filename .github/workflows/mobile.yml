@@ -106,6 +106,10 @@ jobs:
       # platform or build-tools itself.
 
       - run: npm ci
+      # The apps are useless if the address they call redirects them (it did:
+      # findway.ai to www). A build to be uploaded fails here; a test build warns.
+      - name: Check the apps can reach their API
+        run: node scripts/check-app-api.mjs ${{ inputs.upload && '--strict' || '' }}
       - name: Build the pages the app carries
         run: npm run mobile:build
       - name: Package them into the Android project
@@ -176,6 +180,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The apps are useless if the address they call redirects them (it did:
+      # findway.ai to www). A build to be uploaded fails here; a test build warns.
+      - name: Check the apps can reach their API
+        run: node scripts/check-app-api.mjs ${{ inputs.upload && '--strict' || '' }}
       - name: Build the pages the app carries
         run: npm run mobile:build
       - name: Package them into the iOS project

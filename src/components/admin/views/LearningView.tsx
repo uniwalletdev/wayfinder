@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
-import { Check, X, Undo2 } from "lucide-react"
-import { useAdmin, adminSend, PageHeader, Card, Table, Td, Badge, Button, Loading, ErrorState, Empty, fmtAgo, errorText } from "../ui"
+import { Check, X, Undo2, RefreshCw } from "lucide-react"
+import { useAdmin, adminSend, PageHeader, Card, Table, Td, Badge, Button, Loading, ErrorState, Empty, Stat, fmtAgo, fmtNumber, errorText } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
 
@@ -34,6 +34,23 @@ interface Confirmed {
   at: string
 }
 
+// Whether the maps are learning (learningStatus in src/lib/learning/store.ts).
+interface Status {
+  lastLearned: string | null
+  venuesLearned: number
+  zones: number
+  closures: number
+  signals30: number
+  phones30: number
+  lastSignal: string | null
+  searches30: number
+  waiting: number
+  nightly: boolean
+}
+
+// A day and a half: the nightly job has missed a night.
+const STALE_MS = 36 * 3_600_000
+
 const KIND: Record<Item["kind"], { label: string; tone: "amber" | "red" | "green" | "teal" | "primary" | "neutral"; effect: string }> = {
   "staff-area": { label: "Staff only", tone: "amber", effect: "Approving keeps visitors out of it" },
   "closed-area": { label: "Closed", tone: "red", effect: "Approving keeps everyone out of it" },
@@ -47,8 +64,21 @@ const KIND: Record<Item["kind"], { label: string; tone: "amber" | "red" | "green
 export default function LearningView() {
   const staff = useStaff()
   const canEdit = staff.can("learning.edit")
-  const { data, error, loading, reload } = useAdmin<{ items: Item[]; confirmed: Confirmed[] }>("/api/admin/learning")
+  const { data, error, loading, reload } = useAdmin<{ items: Item[]; confirmed: Confirmed[]; status?: Status }>("/api/admin/learning")
   const [busy, setBusy] = useState<string | null>(null)
+
+  const learnNow = async () => {
+    setBusy("rebuild")
+    try {
+      const r = await adminSend<{ done: string }>("POST", "/api/admin/learning", { rebuild: true })
+      toast.success("Learned", r.done)
+      reload()
+    } catch (err) {
+      toast.error("Could not learn just now", errorText(err))
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const decideOn = async (item: Item, decision: "approved" | "rejected") => {
     setBusy(`${item.venueId}|${item.id}`)
@@ -88,7 +118,9 @@ export default function LearningView() {
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <Card title="Suggestions">
+          {data?.status && <LearningStatusCard status={data.status} canEdit={canEdit} busy={busy === "rebuild"} onLearn={learnNow} />}
+
+          <Card title="Suggestions" className={data?.status ? "mt-6" : ""}>
             {!data?.items.length ? (
               <Empty title="Nothing to review">Suggestions appear here after the nightly rebuild, once enough people have used a hospital’s map.</Empty>
             ) : (
@@ -174,5 +206,65 @@ export default function LearningView() {
         </>
       )}
     </>
+  )
+}
+
+// Is it learning? When the maps last learned, what has come in from phones,
+// what routes go round because of it, and, when something is wrong, what to
+// do about it.
+function LearningStatusCard({ status: s, canEdit, busy, onLearn }: { status: Status; canEdit: boolean; busy: boolean; onLearn: () => void }) {
+  // Rendered from data loaded once, so the age is read when it arrives.
+  const [now] = useState(() => Date.now())
+  const stale = !s.lastLearned || now - new Date(s.lastLearned).getTime() > STALE_MS
+  const problems: string[] = []
+  if (!s.nightly) {
+    problems.push(
+      "Nightly learning is off: LEARNING_SECRET is not set on this website. Make up a random value of 32 characters or more, add it as LEARNING_SECRET in Vercel (Settings → Environment Variables, then redeploy) and as a GitHub repository secret with the same name. Until then, press Learn now."
+    )
+  } else if (stale) {
+    problems.push(
+      `The nightly job has not run ${s.lastLearned ? `since ${fmtAgo(s.lastLearned)}` : "yet"}. It runs from GitHub Actions (Map learning in System), which stops when GitHub cannot take payment. Press Learn now meanwhile.`
+    )
+  }
+  if (!s.signals30) {
+    problems.push(
+      "No signals from phones in 30 days. Phones send them while someone is guided. If people are using the apps, check System: the apps' address must answer them itself, not redirect."
+    )
+  }
+  return (
+    <Card
+      title="Is it learning?"
+      action={
+        canEdit && (
+          <Button size="sm" tone="primary" busy={busy} onClick={onLearn}>
+            <RefreshCw size={13} aria-hidden="true" /> Learn now
+          </Button>
+        )
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat
+          label="Last learned"
+          value={s.lastLearned ? fmtAgo(s.lastLearned) : "Never"}
+          tone={stale ? "attention" : "default"}
+          hint={s.lastLearned ? `${fmtNumber(s.venuesLearned)} hospitals · ${fmtNumber(s.waiting)} signals since` : `${fmtNumber(s.waiting)} signals waiting`}
+        />
+        <Stat
+          label="Signals from phones"
+          value={fmtNumber(s.signals30)}
+          tone={s.signals30 ? "default" : "attention"}
+          hint={`${fmtNumber(s.phones30)} phones in 30 days${s.lastSignal ? ` · last ${fmtAgo(s.lastSignal)}` : ""}`}
+        />
+        <Stat label="Missed searches" value={fmtNumber(s.searches30)} hint="in 30 days" />
+        <Stat label="Routes go round" value={fmtNumber(s.zones + s.closures)} hint={`${fmtNumber(s.zones)} spots people turn back from · ${fmtNumber(s.closures)} closures`} />
+      </div>
+      {problems.length > 0 && (
+        <ul className="mt-4 space-y-2 rounded-xl bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+    </Card>
   )
 }

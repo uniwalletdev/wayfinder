@@ -18,7 +18,8 @@ interface Run {
 }
 interface SystemData {
   database: { ok: boolean; latencyMs: number | null; tables: { name: string; rows: number }[]; error?: string }
-  integrations: { accounts: boolean; ownerEmails: number; outdoorRouting: boolean; signReading: boolean; siteUrl: string | null; dataRefreshFromHere: boolean }
+  integrations: { accounts: boolean; ownerEmails: number; outdoorRouting: boolean; signReading: boolean; siteUrl: string | null; dataRefreshFromHere: boolean; nightlyLearning?: boolean }
+  appReach?: { url: string; ok: boolean; status: number | null; redirectsTo?: string; problem?: "redirect" | "no_cors" | "error" | "unreachable" }
   build: { commit: string | null; branch: string | null; environment: string | null; region: string | null; repository: string }
   workflows: { file: string; name: string; url: string; runs: Run[]; error?: string }[]
 }
@@ -63,6 +64,7 @@ export default function SystemView() {
         <Loading />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
+          {data.appReach && !data.appReach.ok && <AppReachWarning reach={data.appReach} />}
           <Card title="Integrations">
             <div className="divide-y divide-wf-border-faint">
               <Row label="Accounts and back office sign-in (Clerk)"><On on={data.integrations.accounts} /></Row>
@@ -71,6 +73,14 @@ export default function SystemView() {
               <Row label="Street map, street routing and address search (Mapbox)"><On on={data.integrations.outdoorRouting} /></Row>
               <Row label="Sign reading in Survey Mode (Anthropic)"><On on={data.integrations.signReading} /></Row>
               <Row label="Data refresh from the back office"><On on={data.integrations.dataRefreshFromHere} /></Row>
+              {data.integrations.nightlyLearning !== undefined && (
+                <Row label="Nightly map learning (LEARNING_SECRET)"><On on={data.integrations.nightlyLearning} /></Row>
+              )}
+              {data.appReach && (
+                <Row label={`The apps reach this site (${data.appReach.url.replace(/^https:\/\//, "")})`}>
+                  <On on={data.appReach.ok} yes="Yes" no={data.appReach.problem === "redirect" ? "No: it redirects" : "No"} />
+                </Row>
+              )}
               <Row label="Public site address"><span className="text-wf-ink">{data.integrations.siteUrl ?? <span className="text-wf-faint">inferred from the host</span>}</span></Row>
             </div>
           </Card>
@@ -183,5 +193,32 @@ export default function SystemView() {
         </div>
       )}
     </>
+  )
+}
+
+// The apps call the site at the address they were built with. When that
+// address redirects, or does not answer them, nothing they send arrives.
+function AppReachWarning({ reach }: { reach: NonNullable<SystemData["appReach"]> }) {
+  const host = reach.url.replace(/^https:\/\//, "")
+  const to = reach.redirectsTo ? new URL(reach.redirectsTo, reach.url).host : null
+  return (
+    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] text-amber-900 lg:col-span-2">
+      <p className="font-semibold">The apps cannot reach this site</p>
+      <p className="mt-1">
+        The Android and iOS apps call {host}
+        {reach.problem === "redirect"
+          ? `, which redirects them${to ? ` to ${to}` : ""}. Their browser refuses a redirect there`
+          : reach.problem === "unreachable"
+            ? ", which did not answer"
+            : `, which does not answer them (${reach.status ?? "no answer"})`}
+        , so nothing from the apps arrives: no signals for Map learning and Activity, no missed searches, no reports, no hospital lists.
+      </p>
+      {reach.problem === "redirect" && (
+        <p className="mt-1">
+          Fix it in Vercel: Project → Settings → Domains → {host} → Edit, and connect it to Production instead of redirecting{to ? ` to ${to}` : ""}. The
+          apps already installed start working at once; no app update is needed.
+        </p>
+      )}
+    </div>
   )
 }
