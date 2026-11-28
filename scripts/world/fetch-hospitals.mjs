@@ -25,11 +25,13 @@ const arg = (name) => {
 const only = arg("--countries")?.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean)
 const skip = new Set((arg("--skip") ?? "GB").split(",").map((s) => s.trim().toUpperCase()))
 const reuseDays = Number(arg("--reuse-days") ?? 0)
+const LIST_VERSION = 2
 const fresh = (file) => {
   if (!reuseDays || !existsSync(file)) return false
   try {
-    const at = JSON.parse(readFileSync(file, "utf8")).generatedAt
-    return !!at && Date.now() - Date.parse(at) < reuseDays * 86_400_000
+    const doc = JSON.parse(readFileSync(file, "utf8"))
+    // A list from before the Wikidata ids were kept is fetched again.
+    return !!doc.generatedAt && (doc.listVersion ?? 1) >= LIST_VERSION && Date.now() - Date.parse(doc.generatedAt) < reuseDays * 86_400_000
   } catch {
     return false
   }
@@ -76,7 +78,11 @@ function hospitalRow(el) {
   const website = String(t.website || t["contact:website"] || t.url || "").split(";")[0].trim()
   if (website) row.website = website
   if (t.emergency === "yes") row.emergency = true
-  if (t.website || t["contact:website"]) row.website = t.website || t["contact:website"]
+  // Wikidata ids, for scripts/world/add-websites.mjs to look up the hospital's
+  // website, and its health system's, where OpenStreetMap has none.
+  if (/^Q\d+$/.test(t.wikidata ?? "")) row.wikidata = t.wikidata
+  const org = [t["operator:wikidata"], t["brand:wikidata"]].flatMap((v) => String(v ?? "").split(";")).map((v) => v.trim()).filter((v) => /^Q\d+$/.test(v))
+  if (org.length) row.operatorWikidata = [...new Set(org)]
   if (el.bounds) row.bbox = [r5(el.bounds.minlat), r5(el.bounds.minlon), r5(el.bounds.maxlat), r5(el.bounds.maxlon)]
   return row
 }
@@ -121,7 +127,7 @@ out tags center bb qt;`)
       if (!dup) kept.push(r)
     }
     kept.sort((a, b) => a.name.localeCompare(b.name))
-    writeFileSync(`${OUT}/${code}.json`, JSON.stringify({ country: code, name: all[code], generatedAt: new Date().toISOString(), hospitals: kept }) + "\n")
+    writeFileSync(`${OUT}/${code}.json`, JSON.stringify({ country: code, name: all[code], generatedAt: new Date().toISOString(), listVersion: LIST_VERSION, hospitals: kept }) + "\n")
     total += kept.length
     console.log(`${code} ${all[code]}: ${kept.length} hospitals`)
   } catch (err) {

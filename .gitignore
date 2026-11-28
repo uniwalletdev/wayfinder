@@ -115,3 +115,6 @@ europe-done.txt
 *.env
 .env*
 !.env.example
+
+# Wikidata answers kept for 30 days by scripts/world/add-websites.mjs.
+/data/world/wikidata/

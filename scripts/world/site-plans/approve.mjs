@@ -9,6 +9,7 @@ import { dataPath, readJson, writeJson, log } from "../../nhs/lib/paths.mjs"
 import { onTrustDomain } from "../../nhs/lib/discovery-match.mjs"
 import { mappedVenueNames, mappedVenueFor } from "../../nhs/lib/mapped.mjs"
 import { countriesFromArgs } from "./lib.mjs"
+import { unarchived } from "../lib/wayback.mjs"
 
 const STAGE = "site-plans-approve"
 const COUNTRIES = countriesFromArgs()
@@ -83,7 +84,12 @@ function siteOf(url) {
   const keep = parts.length > 2 && parts.at(-1).length === 2 && ["co", "com", "org", "net", "gov", "edu", "ac"].includes(parts.at(-2)) ? 3 : 2
   return parts.slice(-keep).join(".")
 }
-const ownWebsite = (url, website) => onTrustDomain(url, [website]) || (siteOf(url) && siteOf(url) === siteOf(website))
+// A saved copy from the Internet Archive (scripts/world/wayback-maps.mjs) is
+// judged by the hospital address it was saved from.
+const ownWebsite = (url, website) => {
+  const real = unarchived(url)
+  return onTrustDomain(real, [website]) || (siteOf(real) && siteOf(real) === siteOf(website))
+}
 
 // Metres between two points, for "is that mapped venue this hospital?".
 function metres(a, b) {
@@ -172,7 +178,7 @@ function approveCountry(countryCode, mappedVenues) {
     if (!USABLE_FORMATS.has(format)) { skip(`format not used: ${format}`); rejected.unusableFormat++; continue }
     if (existingUrls.has(candidate.url)) { rejected.alreadyApproved++; continue }
 
-    const host = hostOf(candidate.url)
+    const host = hostOf(unarchived(candidate.url))
     if (!host) { rejected.badUrl++; continue }
     if (!ownWebsite(candidate.url, candidate.website)) { skip("off the hospital's website"); rejected.offDomain++; continue }
 

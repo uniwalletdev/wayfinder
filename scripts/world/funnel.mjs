@@ -15,7 +15,6 @@ const count = (xs, key) => xs.reduce((m, x) => ((m[key(x)] = (m[key(x)] ?? 0) + 
 
 const hospitals = read(`data/world/hospitals/${CC}.json`, { hospitals: [] }).hospitals ?? []
 const sites = sitesOf(hospitals)
-const withSite = sites.reduce((n, s) => n + s.hospitals.length, 0)
 const disc = read("data/world/plan-candidates.json", { candidates: [], crawled: {} })
 const outcomes = sites.map((s) => disc.crawled?.[s.origin] ?? "not crawled")
 const byOutcome = count(outcomes, (o) => o)
@@ -31,7 +30,10 @@ const venues = existsSync("public/world/venues") ? readdirSync("public/world/ven
 
 console.log(`\n${CC}: from hospital to map\n`)
 line("hospitals in the list", hospitals.length)
-line("  ...with a website recorded (OpenStreetMap)", withSite, hospitals.length)
+line("  ...with a website to search", hospitals.filter((h) => h.website || h.moreWebsites?.length).length, hospitals.length)
+line("       its own, from OpenStreetMap", hospitals.filter((h) => h.website && !h.websiteFrom).length, hospitals.length)
+line("       its own, from Wikidata", hospitals.filter((h) => h.websiteFrom === "wikidata").length, hospitals.length)
+line("       its health system's (Wikidata), as one more to search", hospitals.filter((h) => h.websiteFrom === "health-system" || h.moreWebsites?.length).length, hospitals.length)
 line(`  ...on how many different websites`, sites.length)
 console.log("\n  websites, by how the search went:")
 for (const [k, n] of Object.entries(byOutcome).sort((a, b) => b[1] - a[1])) line(`    ${k}`, n, sites.length)
@@ -40,6 +42,8 @@ console.log("\n  map documents found:")
 line("    total", cands.length)
 for (const [k, n] of Object.entries(count(cands, (c) => `${c.format ?? "pdf"} / ${c.confidence}`)).sort((a, b) => b[1] - a[1])) line(`    ${k}`, n, cands.length)
 line("    on a shared website, not tied to one hospital (left out)", unattributed.length, cands.length)
+line("    found in a real browser", cands.filter((c) => c.foundBy === "browser").length, cands.length)
+line("    from the Internet Archive's saved copies", cands.filter((c) => c.foundBy === "archive").length, cands.length)
 line("  hospitals with at least one map document", hospWithCand.size, hospitals.length)
 console.log("\n  building maps:")
 line("    approved to download", sources.length)

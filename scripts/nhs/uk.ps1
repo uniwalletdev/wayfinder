@@ -73,9 +73,11 @@ Stage "5i hospital pages"              2  @("scripts/nhs/generate-venues.mjs") |
 # Part 2: the UK hospitals outside the NHS register, through the world pipeline.
 Stage "6a UK hospital list (OpenStreetMap)" 3  @("scripts/world/fetch-hospitals.mjs", "--countries", "GB", "--skip", "none", "--reuse-days", "7") | Out-Null
 Stage "6b keep the ones not in the app"   2  @("scripts/world/uk-non-nhs.mjs") | Out-Null
+Stage "6b2 more hospital websites (Wikidata, hospital groups)" 3 @("scripts/world/add-websites.mjs", "--countries", "GB") | Out-Null
 Stage "6c search their websites"          20 @("scripts/world/discover-plans.mjs", "--countries", "GB") | Out-Null
 Stage "6d retry the sites that failed"    5  @("scripts/world/discover-plans.mjs", "--countries", "GB", "--retry-failed") | Out-Null
 Stage "6d2 real-browser search of the sites that refused" 3 @("scripts/world/browser-crawl.mjs", "--countries", "GB") | Out-Null
+Stage "6d3 saved copies from the Internet Archive" 3 @("scripts/world/wayback-maps.mjs", "--countries", "GB") | Out-Null
 Stage "6e read maps on shared websites"   3  @("scripts/world/attribute-shared.mjs", "--countries", "GB") | Out-Null
 Stage "6f build maps"                     3  @("scripts/world/site-plans/more-maps.mjs", "--countries", "GB") | Out-Null
 

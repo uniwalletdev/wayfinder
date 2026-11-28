@@ -92,8 +92,10 @@ const inScope = sites.slice(0, LIMIT === Infinity ? undefined : LIMIT)
 const crawled = new Map()
 let candidates = []
 
+let keptFromLater = {}
 if (!RESTART) {
   const prior = readJson(OUT)
+  for (const key of ["browserTried", "archiveTried"]) if (prior?.[key]) keptFromLater[key] = prior[key]
   if (prior?.candidates && (prior.crawlerVersion ?? 1) !== CRAWLER_VERSION) {
     log(STAGE, `previous results came from crawler v${prior.crawlerVersion ?? 1}, this is v${CRAWLER_VERSION} — re-crawling so the improvements apply (previous candidates are kept)`)
     candidates = prior.candidates.map((c) => {
@@ -143,6 +145,9 @@ function writeCheckpoint() {
     stats: summarise(),
     count: candidates.length,
     crawled: Object.fromEntries([...crawled.entries()].sort()),
+    // What the later stages recorded (browser-crawl.mjs, wayback-maps.mjs), kept
+    // so they do not ask about the same sites again.
+    ...keptFromLater,
     candidates,
   })
   return candidates

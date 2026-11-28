@@ -45,14 +45,18 @@ export function websiteOf(row) {
 export function sitesOf(hospitals) {
   const byHost = new Map()
   for (const row of hospitals) {
-    const site = websiteOf(row)
-    if (!site) continue
-    const key = new URL(site.origin).hostname.toLowerCase().replace(/^www\./, "")
-    const entry = byHost.get(key) ?? { origin: site.origin, seeds: [], hospitals: [] }
-    if (entry.origin.startsWith("http:") && site.origin.startsWith("https:")) entry.origin = site.origin
-    if (site.page && !entry.seeds.includes(site.page)) entry.seeds.push(site.page)
-    entry.hospitals.push(row)
-    byHost.set(key, entry)
+    // Its own website, then any the other sources added (scripts/world/
+    // add-websites.mjs: Wikidata, the health system's site): each is searched.
+    for (const url of [row.website, ...(row.moreWebsites ?? []).map((w) => w.url)]) {
+      const site = websiteOf({ website: url })
+      if (!site) continue
+      const key = new URL(site.origin).hostname.toLowerCase().replace(/^www\./, "")
+      const entry = byHost.get(key) ?? { origin: site.origin, seeds: [], hospitals: [] }
+      if (entry.origin.startsWith("http:") && site.origin.startsWith("https:")) entry.origin = site.origin
+      if (site.page && !entry.seeds.includes(site.page)) entry.seeds.push(site.page)
+      if (!entry.hospitals.includes(row)) entry.hospitals.push(row)
+      byHost.set(key, entry)
+    }
   }
   return [...byHost.values()]
 }
