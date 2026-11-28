@@ -12,6 +12,7 @@ import { loadRecents, loadSaved, placeKey, removeRecent, PLACES_EVENT, type Plac
 import { useVoiceSearch } from "@/lib/use-voice-search"
 import { countryName } from "@/lib/country"
 import HospitalCard from "./HospitalCard"
+import { useSheetDrag } from "@/lib/use-sheet-drag"
 import { LanguageSheet } from "./LanguagePicker"
 import { useT } from "@/lib/i18n/strings"
 import { langInfo } from "@/lib/i18n/languages"
@@ -20,7 +21,7 @@ import { groupMembers, groupNearby, groupOf, indexGroups, keysOf, matchGroups, t
 
 // The map's home sheet, before a hospital is open: one search for hospitals
 // and places anywhere, quick filters, the hospitals nearest the visitor as
-// picture cards, what they saved and opened recently (kept on this device
+// compact rows, what they saved and opened recently (kept on this device
 // only), and a hospital's card when one is chosen. Glass over the map on a
 // phone, a column beside it on a wide screen.
 
@@ -207,7 +208,7 @@ export default function ExploreSheet({
     [venues, ref, chip]
   )
   // The same hospitals with a trust's gathered into its card. Shown as a
-  // list when a group is among them; otherwise the picture cards as before.
+  // list when a group is among them; otherwise as rows.
   const nearbyEntries = useMemo(
     () => (groupData && ref && chip !== "emergency" ? groupNearby(nearby, groupIndex, venueByKey, ref, groupData.skip).slice(0, 8) : []),
     [groupData, ref, chip, nearby, groupIndex, venueByKey]
@@ -249,13 +250,26 @@ export default function ExploreSheet({
     onSelect(v)
   }
 
-  // A swipe on the handle moves between the three heights; a tap steps up.
-  const touchY = useRef<number | null>(null)
-  const order: Size[] = ["peek", "half", "full"]
-  const step = (dir: 1 | -1) => setSize((s) => order[Math.min(2, Math.max(0, order.indexOf(s) + dir))])
+  // The grab bar follows the finger to any height and stays there; a tap
+  // steps between the usual sizes; let go near the bottom and it tucks away.
+  const { sheetRef, height: dragHeight, setHeight: setDragHeight, dragging, handleProps } = useSheetDrag({
+    minPx: 120,
+    onTap: (dragged) => setSize((s) => (dragged ? "half" : s === "full" ? "half" : s === "half" ? "full" : "half")),
+  })
+  // Any size set by the app (search opened, a hospital chosen) replaces a
+  // dragged height.
+  useEffect(() => {
+    setDragHeight(null)
+  }, [size, setDragHeight])
 
   const sizeClass =
-    size === "full" ? "max-lg:h-[calc(100dvh-56px)]" : size === "half" ? "max-lg:h-[54dvh]" : "max-lg:h-auto"
+    dragHeight != null
+      ? ""
+      : size === "full"
+        ? "max-lg:h-[calc(100dvh-56px)]"
+        : size === "half"
+          ? "max-lg:h-[54dvh]"
+          : "max-lg:h-auto"
   const sectionTitle = "mb-2.5 mt-5 flex items-center gap-1 px-1 font-display text-[21px] font-bold text-wf-ink"
 
   const distanceOf = (d: number | null | undefined) => (d != null && ref ? formatDistance(d, miles) : "")
@@ -264,24 +278,16 @@ export default function ExploreSheet({
 
   return (
     <aside
+      ref={sheetRef}
       aria-label={tr("Find a hospital")}
-      className={`wf-sheet-glass wf-sheet-anim pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex flex-col overflow-hidden rounded-[28px] pb-safe-snug ${sizeClass} max-lg:max-h-[calc(100dvh-56px)] lg:static lg:h-full lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.08)]`}
+      style={dragHeight != null ? { height: dragHeight } : undefined}
+      className={`wf-sheet-glass ${dragging ? "" : "wf-sheet-anim"} pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex flex-col overflow-hidden rounded-[28px] pb-safe-snug ${sizeClass} max-lg:max-h-[calc(100dvh-56px)] lg:static lg:h-full lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.08)]`}
     >
       <button
         type="button"
         aria-label={size === "full" ? tr("Make the panel smaller") : tr("Make the panel bigger")}
-        onClick={() => setSize((s) => (s === "full" ? "half" : s === "half" ? "full" : "half"))}
-        onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
-        onTouchEnd={(e) => {
-          if (touchY.current == null) return
-          const dy = e.changedTouches[0].clientY - touchY.current
-          touchY.current = null
-          if (Math.abs(dy) > 30) {
-            e.preventDefault()
-            step(dy < 0 ? 1 : -1)
-          }
-        }}
-        className="flex w-full flex-shrink-0 justify-center pb-1.5 pt-2.5 lg:hidden"
+        {...handleProps}
+        className="flex w-full flex-shrink-0 cursor-grab justify-center pb-2 pt-3 lg:hidden"
       >
         <span className="h-[5px] w-10 rounded-full bg-wf-ink/20" />
       </button>
@@ -502,7 +508,7 @@ export default function ExploreSheet({
                       ) : showGroups ? (
                         <GroupedNearby entries={nearbyEntries} openId={openGroup} onOpen={setOpenGroup} distanceOf={distanceOf} onPick={chooseHospital} />
                       ) : (
-                        <Carousel items={nearby} distanceOf={distanceOf} onPick={chooseHospital} />
+                        <HospitalList items={nearby.slice(0, 8)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
                       )
                     ) : (
                       catalogFailed && !catalogReady ? (
@@ -543,7 +549,7 @@ export default function ExploreSheet({
                             <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
                           </button>
                         </h2>
-                        <Carousel items={inCountry.list.map((venue) => ({ venue, distanceM: NaN }))} distanceOf={() => ""} onPick={chooseHospital} />
+                        <HospitalList items={inCountry.list.map((venue) => ({ venue, distanceM: NaN }))} distanceOf={() => ""} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
                       </>
                     )}
                   </>
@@ -589,51 +595,6 @@ function RoundIcon({ kind }: { kind: "hospital" | "place" | "city" | "address" }
     <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${style} text-[15px] font-bold text-white`}>
       {kind === "hospital" ? "H" : kind === "place" ? <Clock3 size={16} aria-hidden="true" /> : kind === "city" ? <MapPin size={16} aria-hidden="true" /> : <MapPin size={16} className="text-wf-muted" aria-hidden="true" />}
     </span>
-  )
-}
-
-function Carousel({ items, distanceOf, onPick }: { items: NearVenue[]; distanceOf: (d: number) => string; onPick: (v: VenueSummary) => void }) {
-  const { tr } = useT()
-  return (
-    <div className="-mx-3.5 flex snap-x scroll-px-3.5 gap-3 overflow-x-auto px-3.5 pb-2 [scrollbar-width:none] lg:-mx-5 lg:scroll-px-5 lg:px-5">
-      {items.map(({ venue, distanceM }) => {
-        const where = placeLine(venue)
-        const far = Number.isFinite(distanceM) ? distanceOf(distanceM) : ""
-        return (
-          <button
-            key={venue.id}
-            type="button"
-            onClick={() => onPick(venue)}
-            className="wf-glass-row w-[216px] flex-shrink-0 snap-start overflow-hidden rounded-[20px] text-left shadow-[0_4px_16px_rgba(11,27,46,0.08)]"
-          >
-            <span className="relative block h-[104px] bg-gradient-to-br from-[#EAF2FD] to-[#E9FBF6]">
-              {venue.preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={venue.preview} alt="" loading="lazy" className="h-full w-full object-cover" />
-              ) : (
-                <span className="flex h-full items-center justify-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B6F] to-[#D93036] text-[20px] font-bold text-white shadow-[0_3px_10px_rgba(217,48,54,0.35)]">
-                    H
-                  </span>
-                </span>
-              )}
-              {venue.floors ? (
-                <span className="absolute bottom-2 left-2 rounded-full bg-wf-ink/60 px-2 py-0.5 text-[11.5px] font-bold text-white backdrop-blur">
-                  {venue.floors === 1 ? tr("1 floor") : tr("{n} floors", { n: venue.floors })}
-                </span>
-              ) : null}
-              {venue.mapped && (
-                <span className="absolute right-2 top-2 rounded-full bg-wf-teal-tint/95 px-2 py-0.5 text-[11.5px] font-bold text-wf-teal-text">{tr("Inside map")}</span>
-              )}
-            </span>
-            <span className="block px-3 pb-3 pt-2.5">
-              <span className="line-clamp-2 block text-[15px] font-bold leading-tight text-wf-ink">{venue.name}</span>
-              <span className="mt-0.5 block truncate text-[13px] text-wf-muted">{[where, far].filter(Boolean).join(" · ") || tr("Hospital")}</span>
-            </span>
-          </button>
-        )
-      })}
-    </div>
   )
 }
 

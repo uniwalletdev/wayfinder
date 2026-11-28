@@ -108,6 +108,9 @@ interface MapHandle {
 
 // Remembered across visits, like the active venue.
 const MAP_VIEW_KEY = "wayfinder.mapView"
+// The 3D view is hidden while it is improved: the map is 2D, and a 3D choice
+// saved on a phone is not restored. true brings the switch back.
+const SHOW_3D_SWITCH = false
 const MAP_STYLE_KEY = "wayfinder.mapStyle"
 const ALWAYS_STEPFREE_KEY = "wayfinder.alwaysStepFree"
 // "I work here" (staff routes), per hospital: wayfinder.staffRoutes.<venue id>.
@@ -792,7 +795,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       // localStorage only exists in the browser, so this cannot be a lazy
       // initial state without a server/client hydration mismatch.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (window.localStorage.getItem(MAP_VIEW_KEY) === "3d") setMapView("3d")
+      if (SHOW_3D_SWITCH && window.localStorage.getItem(MAP_VIEW_KEY) === "3d") setMapView("3d")
       const savedStyle = window.localStorage.getItem(MAP_STYLE_KEY)
       // "satellite" is a legacy value from before it was removed — fall back to dark.
       if (savedStyle === "dark" || savedStyle === "satellite") setMapStyle("dark")
@@ -2048,6 +2051,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
         <MapControls
           mapView={mapView}
+          showViewSwitch={SHOW_3D_SWITCH}
           onToggleMapView={changeMapView}
           mapStyle={mapStyle}
           onToggleMapStyle={toggleMapStyle}
