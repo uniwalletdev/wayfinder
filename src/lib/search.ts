@@ -1,4 +1,5 @@
 import { Waypoint } from "./types"
+import { englishFor } from "./i18n/glossary"
 
 // Smarter on-venue search: rank a venue's own waypoints by how well they match
 // what the user typed, instead of a flat substring filter that returns hits in
@@ -63,12 +64,34 @@ function scoreField(q: string, tokens: string[], field: string, fuzzy = true): n
 // Combined relevance of a waypoint: the best of its name (full weight),
 // description (half) and human type label (e.g. "Toilet", lighter still), plus a
 // small nudge that favours shorter, more specific names when scores are close.
+// The English words someone means when they search in another language
+// ("apteka" → Pharmacy), remembered for the last few queries since every
+// place is scored against the same one.
+const englishCache = new Map<string, string[]>()
+function englishOf(query: string): string[] {
+  let hit = englishCache.get(query)
+  if (!hit) {
+    hit = englishFor(query)
+    if (englishCache.size > 50) englishCache.clear()
+    englishCache.set(query, hit)
+  }
+  return hit
+}
+
 export function scoreWaypoint(
   query: string,
   name: string,
   description: string | undefined,
   typeLabel: string
 ): number {
+  // Searched in another language: the English words it means count too, a
+  // little below a direct match.
+  let best = scoreOne(query, name, description, typeLabel)
+  for (const en of englishOf(query)) best = Math.max(best, scoreOne(en, name, description, typeLabel) * 0.9)
+  return best
+}
+
+function scoreOne(query: string, name: string, description: string | undefined, typeLabel: string): number {
   const q = normalize(query)
   if (!q) return 0
   const tokens = q.split(" ").filter(Boolean)

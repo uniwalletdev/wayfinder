@@ -11,9 +11,10 @@
 // reproducible without redistributing the sources.
 //
 // Run: node scripts/nhs/fetch-plans.mjs
-import { writeFileSync } from "fs"
+import { writeFileSync, rmSync } from "fs"
 import { dirname } from "path"
 import { fetchBuffer } from "./lib/net.mjs"
+import { isImageFile, looksLikeImage, originalImageUrl } from "../maps/extract-image.mjs"
 import { dataPath, repoPath, readJson, writeJson, ensureDir, log } from "./lib/paths.mjs"
 
 const STAGE = "fetch-plans"
@@ -34,8 +35,25 @@ let changed = 0
 for (const source of pending) {
   const target = repoPath(source.file)
   try {
-    const { buf, sha256, contentType } = await fetchBuffer(source.url)
-    if (!/pdf/i.test(contentType) && !buf.subarray(0, 5).toString("latin1").startsWith("%PDF")) {
+    // A picture shown resized ("map-300x200.jpg") is too small to read: try
+    // the full-size original first.
+    let got = null
+    if (isImageFile(source.file)) {
+      const original = originalImageUrl(source.url)
+      if (original !== source.url) {
+        try {
+          got = await fetchBuffer(original)
+          if (!looksLikeImage(got.buf)) got = null
+        } catch {
+          got = null
+        }
+      }
+    }
+    const { buf, sha256, contentType } = got ?? (await fetchBuffer(source.url))
+    if (isImageFile(source.file)) {
+      if (!looksLikeImage(buf)) throw new Error(`not an image (content-type: ${contentType || "none"})`)
+      if (buf.length < 30 * 1024) throw new Error(`image too small to be a readable map (${(buf.length / 1024).toFixed(0)}KB)`)
+    } else if (!/pdf/i.test(contentType) && !buf.subarray(0, 5).toString("latin1").startsWith("%PDF")) {
       throw new Error(`not a PDF (content-type: ${contentType || "none"})`)
     }
     // A recorded hash is a contract: if the trust has republished a different
@@ -50,6 +68,8 @@ for (const source of pending) {
     }
     ensureDir(dirname(target))
     writeFileSync(target, buf)
+    // Words read from an earlier copy of this file no longer apply.
+    for (const f of [`${target}.labels.json`, `${target}.text.json`, `${target}.p1.png`, `${target}.p1.png.labels.json`]) rmSync(f, { force: true })
     source.sha256 = sha256
     source.bytes = buf.length
     source.fetchedAt = new Date().toISOString()

@@ -30,6 +30,18 @@ import { readJson, writeJson, repoPath, log } from "../nhs/lib/paths.mjs"
 import { sitesOf, candidateFrom, knownMapCandidates, sortCandidates } from "./lib/plans.mjs"
 
 const STAGE = "world-discover"
+
+// An error thrown from a socket's event handler (an undici bug, seen in the
+// NHS and site-plans crawls too) is not catchable around fetch(), and across
+// enough servers it kills the whole run, which then crashes again on resume
+// at the same site. Log it and carry on: the site in hand is recorded as
+// failed by its own timeout, and --retry-failed has another go.
+process.on("uncaughtException", (err) => {
+  console.error(`[${STAGE}] uncaught exception, continuing: ${err?.stack || err}`)
+})
+process.on("unhandledRejection", (err) => {
+  console.error(`[${STAGE}] unhandled rejection, continuing: ${err?.stack || err}`)
+})
 const HOSPITALS_DIR = repoPath("data", "world", "hospitals")
 const OUT = repoPath("data", "world", "plan-candidates.json")
 const KNOWN = repoPath("data", "world", "known-maps.json")
@@ -48,13 +60,14 @@ const RESTART = process.argv.includes("--restart")
 const RETRY_FAILED = process.argv.includes("--retry-failed")
 const KNOWN_ONLY = process.argv.includes("--known-only")
 
-// The UK's hospitals come from the NHS register and are crawled by the NHS
-// script; every other country file is in scope.
+// The UK's NHS hospitals come from the NHS register and are crawled by the NHS
+// script. The UK is crawled here only when asked for by name (--countries GB),
+// for the hospitals that register does not list (scripts/world/uk-non-nhs.mjs).
 const countries = existsSync(HOSPITALS_DIR)
   ? readdirSync(HOSPITALS_DIR)
       .filter((f) => /^[A-Z]{2}\.json$/.test(f))
       .map((f) => f.slice(0, 2))
-      .filter((c) => c !== "GB" && (!only || only.includes(c)))
+      .filter((c) => (only ? only.includes(c) : c !== "GB"))
       .sort()
   : []
 

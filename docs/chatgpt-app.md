@@ -1,6 +1,6 @@
 # Findway in ChatGPT, Claude and other AI assistants
 
-Findway runs an MCP server at **`https://findway.ai/api/mcp`**. It is submitted to ChatGPT's plugin directory and Claude's connector directory, and any assistant that connects to MCP servers can use it by address. How to use it is on [findway.ai/ai](https://findway.ai/ai), which both directories link to as documentation.
+Findway runs an MCP server at **`https://findway.ai/api/mcp`**. It is submitted to ChatGPT's plugin directory and published in Claude's connector directory; Gemini and Copilot are below, and any assistant that connects to MCP servers can use it by address. How to use it is on [findway.ai/ai](https://findway.ai/ai), which both directories link to as documentation.
 
 The server is read-only and needs no sign-in. It answers from the same map data as the app and the hospital pages, and keeps nothing it is asked.
 
@@ -19,7 +19,9 @@ Code: `src/lib/mcp/` and `src/app/api/mcp/route.ts`. Tests: `scripts/lib-test/mc
 | Where | Status | Managed at |
 | --- | --- | --- |
 | ChatGPT plugin directory | Submitted for review (UK only) | [platform.openai.com/plugins](https://platform.openai.com/plugins) |
-| Claude connector directory | Submitting | [claude.ai/directory/manage](https://claude.ai/directory/manage) |
+| Claude connector directory | **Published** (slug `findway`; usage in the portal) | [claude.ai/directory/manage](https://claude.ai/directory/manage) |
+| Google Gemini (Connected Apps Platform) | To apply: preview, US developers first, by waitlist | Google Connected Console |
+| Microsoft Copilot | Consumer app takes no outside apps yet; Microsoft 365 Copilot (work) can, via the Agent Store | Partner Center |
 | Official MCP Registry | Listed as `io.github.uniwalletdev/findway` | `server.json`, *Actions → MCP Registry* |
 
 When ChatGPT approves it and it is published, set `CHATGPT_APP_URL` in `src/lib/store-links.ts` to the listing's link: the home page's "Use in ChatGPT" and `/ai` then open it.
@@ -78,6 +80,26 @@ Submitted through [claude.ai/directory/manage](https://claude.ai/directory/manag
 | Compliance | All seven acknowledgements |
 
 Anthropic scans it automatically and normally lists it as a **Community** connector; some get a person's review too. Status and feedback are in the portal; escalations to `mcp-review@anthropic.com`.
+
+## Gemini: the Connected Apps Platform
+
+Google's way into the Gemini app and AI Mode in Search (preview since 28 October 2026). An MCP server is registered, tested and submitted in **Google Connected Console**, choosing Gemini, Search or both, and Google reviews it. Access opens in phases, US developers first by waitlist; apply now so Findway is queued for the UK.
+
+What the console asks for, and Findway's answers:
+
+- **MCP server:** `https://findway.ai/api/mcp`. No sign-in, so no OAuth and no reviewer test account.
+- **Domain check:** Google gives a token to serve from a `.well-known` file on findway.ai. Send the file name and token and it is added like `openai-apps-challenge`.
+- **Description (under 30 words):** Step-by-step walking directions inside NHS hospitals: find any ward, clinic, department, entrance or facility and get guided there from the entrance.
+- **Capabilities:** find where a ward, clinic or department is (`find_place`); find a hospital and directions to it (`find_hospital`); list what a hospital's map holds (`list_places`).
+- **Example prompts:** "Where is Kangaroo Ward at Great Ormond Street Hospital?"; "Find Medway Maritime Hospital"; "What wards are at Great Ormond Street?"
+- **Links:** privacy https://findway.ai/privacy, terms https://findway.ai/terms, documentation https://findway.ai/ai, demo video https://findway.ai/review/findway-demo.mp4.
+- **Owner:** Universal Wallet Ltd (company 16695347).
+
+The Android app can later join through AppFunctions, the platform's other route.
+
+## Copilot
+
+The consumer Copilot app (copilot.microsoft.com) has no way yet for outside developers to add apps or MCP servers. Microsoft 365 Copilot, the work version, does: MCP apps run in Copilot chat, published as an app package through Partner Center to the Microsoft 365 Agent Store. That reaches NHS and other organisations' staff, not the public. Until then, Copilot users reach Findway through the website, which counts their visits as Copilot.
 
 ## Test cases
 

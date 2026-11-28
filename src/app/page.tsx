@@ -17,6 +17,7 @@ import { floorLabel } from "@/lib/waypoint-meta"
 import { HOSPITALS_PATH } from "@/lib/hospital-pages"
 import { appNode, graph, organizationNode, websiteNode } from "@/lib/structured-data"
 import { siteUrl } from "@/lib/site-url"
+import { COMPANY, COMPANY_LINE } from "@/lib/company"
 
 // One address for the home page, whichever host or query string reached it.
 export const metadata: Metadata = { alternates: { canonical: "/" } }
@@ -370,9 +371,10 @@ function Landing() {
           <Link href="/privacy" className="transition-colors hover:text-wf-primary">Privacy</Link>
           <Link href="/terms" className="transition-colors hover:text-wf-primary">Terms</Link>
           <Link href="/accessibility" className="transition-colors hover:text-wf-primary">Accessibility</Link>
-          <span>© 2026 Findway</span>
+          <span>© 2026 {COMPANY.legalName}</span>
         </div>
       </footer>
+      <p className="border-t border-[#E8EDF4] px-6 py-4 text-center text-[12px] text-wf-faint sm:px-10">{COMPANY_LINE}</p>
       <AppBar />
     </main>
   )

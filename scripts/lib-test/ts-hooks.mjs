@@ -11,25 +11,32 @@
 //     runtime exports to satisfy it. `load` therefore transpiles through
 //     TypeScript itself (already a devDependency), which elides imports left
 //     unused in value positions.
-import { existsSync } from "node:fs"
+import { existsSync, statSync } from "node:fs"
 import { readFile } from "node:fs/promises"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import ts from "typescript"
 
 // tsconfig's "@/..." alias for src/, so a module under src/lib that reaches a
 // sibling through the alias loads the same way as one using a relative path.
 const SRC = new URL("../../src/", import.meta.url)
 
+const isDir = (url) => statSync(fileURLToPath(url)).isDirectory()
+
 export async function resolve(specifier, context, nextResolve) {
+  // import(fileURLToPath(...)) hands over a plain path. On Linux that resolves
+  // as a file; on Windows "C:\\…" reads as a URL whose scheme is "c:", and the
+  // load below then fails with ERR_INVALID_URL_SCHEME. Make it a file URL.
+  if (/^[a-zA-Z]:[\\/]/.test(specifier)) specifier = pathToFileURL(specifier).href
   if (specifier.startsWith("@/")) {
     const target = new URL(specifier.slice(2), SRC)
-    for (const ext of ["", ".ts", ".tsx"]) {
+    // A folder imports its index, as TypeScript and Next resolve it.
+    for (const ext of [".ts", ".tsx", "/index.ts", "/index.tsx", ""]) {
       const candidate = new URL(target.href + ext)
-      if (existsSync(fileURLToPath(candidate))) return nextResolve(candidate.href, context)
+      if (existsSync(fileURLToPath(candidate)) && !isDir(candidate)) return nextResolve(candidate.href, context)
     }
   }
   if (specifier.startsWith(".") && !/\.[a-z]+$/i.test(specifier)) {
-    for (const ext of [".ts", ".tsx"]) {
+    for (const ext of [".ts", ".tsx", "/index.ts", "/index.tsx"]) {
       const candidate = new URL(specifier + ext, context.parentURL)
       if (existsSync(fileURLToPath(candidate))) return nextResolve(specifier + ext, context)
     }

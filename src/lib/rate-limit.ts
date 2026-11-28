@@ -133,7 +133,7 @@ export const LIMITS = {
   // Reports and support messages land in a person's inbox: a handful an hour
   // is plenty for someone with something to say, and keeps a script from
   // burying the real ones.
-  feedback: { limit: 10, windowMs: 60 * 60 * 1000 }, // 10/hour
+  feedback: { limit: 20, windowMs: 60 * 60 * 1000 }, // 20/hour
   // Back office password sign-in: enough for someone mistyping, far too few
   // to guess a 12-character password.
   backofficeLogin: { limit: 10, windowMs: 15 * 60 * 1000 }, // 10 per 15 min

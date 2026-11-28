@@ -12,6 +12,11 @@ import { loadRecents, loadSaved, placeKey, removeRecent, PLACES_EVENT, type Plac
 import { useVoiceSearch } from "@/lib/use-voice-search"
 import { countryName } from "@/lib/country"
 import HospitalCard from "./HospitalCard"
+import { LanguageSheet } from "./LanguagePicker"
+import { useT } from "@/lib/i18n/strings"
+import { langInfo } from "@/lib/i18n/languages"
+import { GroupCard, GroupedNearby, HospitalBadge } from "./HospitalGroups"
+import { groupMembers, groupNearby, groupOf, indexGroups, keysOf, matchGroups, type HospitalGroup } from "@/lib/hospital-groups"
 
 // The map's home sheet, before a hospital is open: one search for hospitals
 // and places anywhere, quick filters, the hospitals nearest the visitor as
@@ -119,6 +124,30 @@ export default function ExploreSheet({
     setSize("full")
   })
 
+  // NHS trusts with several hospitals, shown as one card (England for now;
+  // loaded wherever the visitor is, since anyone may search for one).
+  const [groupData, setGroupData] = useState<{ groups: HospitalGroup[]; skip: Set<string> } | null>(null)
+  const [openGroup, setOpenGroup] = useState<string | null>(null)
+  const { tr, lang } = useT()
+  const [langOpen, setLangOpen] = useState(false)
+  useEffect(() => {
+    if (groupData) return
+    let live = true
+    import("@/lib/venues/hospital-groups-data")
+      .then((m) => live && setGroupData({ groups: m.HOSPITAL_GROUPS, skip: new Set(m.NOT_SEPARATE_HOSPITALS) }))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [groupData])
+  const groupIndex = useMemo(() => indexGroups(groupData?.groups ?? []), [groupData])
+  const venueByKey = useMemo(() => {
+    const m = new Map<string, VenueSummary>()
+    if (!groupData) return m
+    for (const v of venues) for (const k of keysOf(v)) if (!m.has(k)) m.set(k, v)
+    return m
+  }, [venues, groupData])
+
   const ref = focus?.center ?? position
   const trimmed = query.trim()
   const searching = trimmed.length > 0
@@ -167,6 +196,9 @@ export default function ExploreSheet({
     return scored.slice(0, 6).map((s) => ({ venue: s.venue, distanceM: s.d }))
   }, [searching, trimmed, venues, ref])
 
+  // Groups a search names ("barts", "uclh"), the first one open.
+  const groupHits = useMemo(() => (searching && groupData ? matchGroups(trimmed, groupData.groups) : []), [searching, trimmed, groupData])
+
   const cities = geo.filter((g) => g.kind && CITY_KINDS.has(g.kind)).slice(0, 3)
   const places = geo.filter((g) => !g.kind || !CITY_KINDS.has(g.kind)).slice(0, 5)
 
@@ -174,6 +206,13 @@ export default function ExploreSheet({
     () => (ref ? nearestHospitals(venues, ref, { limit: 10, emergencyOnly: chip === "emergency" && venues.some((v) => v.emergency) }) : []),
     [venues, ref, chip]
   )
+  // The same hospitals with a trust's gathered into its card. Shown as a
+  // list when a group is among them; otherwise the picture cards as before.
+  const nearbyEntries = useMemo(
+    () => (groupData && ref && chip !== "emergency" ? groupNearby(nearby, groupIndex, venueByKey, ref, groupData.skip).slice(0, 8) : []),
+    [groupData, ref, chip, nearby, groupIndex, venueByKey]
+  )
+  const showGroups = nearbyEntries.some((e) => e.kind === "group")
   // Without a position: the country's hospitals with inside maps, or, where
   // there are none, the first of its directory.
   const inCountry = useMemo(() => {
@@ -225,12 +264,12 @@ export default function ExploreSheet({
 
   return (
     <aside
-      aria-label="Find a hospital"
+      aria-label={tr("Find a hospital")}
       className={`wf-sheet-glass wf-sheet-anim pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex flex-col overflow-hidden rounded-[28px] pb-safe-snug ${sizeClass} max-lg:max-h-[calc(100dvh-56px)] lg:static lg:h-full lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.08)]`}
     >
       <button
         type="button"
-        aria-label={size === "full" ? "Make the panel smaller" : "Make the panel bigger"}
+        aria-label={size === "full" ? tr("Make the panel smaller") : tr("Make the panel bigger")}
         onClick={() => setSize((s) => (s === "full" ? "half" : s === "half" ? "full" : "half"))}
         onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
         onTouchEnd={(e) => {
@@ -248,7 +287,7 @@ export default function ExploreSheet({
       </button>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-3.5 pb-4 lg:px-5 lg:pt-5">
-        <Link href="/" className="mb-4 hidden items-center gap-2.5 lg:flex" aria-label="Findway home">
+        <Link href="/" className="mb-4 hidden items-center gap-2.5 lg:flex" aria-label={tr("Findway home")}>
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-wf-primary to-wf-teal">
             <Navigation size={16} className="text-white" aria-hidden="true" />
           </span>
@@ -286,19 +325,20 @@ export default function ExploreSheet({
                   type="search"
                   enterKeyHint="search"
                   autoComplete="off"
-                  placeholder="Search hospitals and places"
-                  aria-label="Search hospitals and places"
+                  placeholder={tr("Search hospitals and places")}
+                  aria-label={tr("Search hospitals and places")}
+                  dir="auto"
                   className="min-w-0 flex-1 bg-transparent text-[16.5px] text-wf-ink outline-none placeholder:text-wf-faint [&::-webkit-search-cancel-button]:hidden"
                 />
                 {query && (
-                  <button type="button" aria-label="Clear the search" onClick={() => setQuery("")} className="text-wf-faint">
+                  <button type="button" aria-label={tr("Clear the search")} onClick={() => setQuery("")} className="text-wf-faint">
                     <X size={17} aria-hidden="true" />
                   </button>
                 )}
                 {voice.supported && !query && (
                   <button
                     type="button"
-                    aria-label={voice.listening ? "Stop listening" : "Search by voice"}
+                    aria-label={voice.listening ? tr("Stop listening") : tr("Search by voice")}
                     aria-pressed={voice.listening}
                     onClick={() => (voice.listening ? voice.stop() : voice.start())}
                     className={voice.listening ? "animate-pulse text-red-600" : "text-wf-ink"}
@@ -307,7 +347,7 @@ export default function ExploreSheet({
                   </button>
                 )}
                 {!query && (
-                  <button type="button" aria-label="Scan a hospital QR code" onClick={onScanQR} className="text-wf-ink">
+                  <button type="button" aria-label={tr("Scan a hospital QR code")} onClick={onScanQR} className="text-wf-ink">
                     <QrCode size={19} aria-hidden="true" />
                   </button>
                 )}
@@ -323,7 +363,7 @@ export default function ExploreSheet({
                   }}
                   className="text-[15px] font-medium text-wf-primary lg:hidden"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
               )}
             </div>
@@ -331,10 +371,10 @@ export default function ExploreSheet({
             <div className="-mx-3.5 mt-3 flex gap-2 overflow-x-auto px-3.5 pb-1 [scrollbar-width:none] lg:-mx-5 lg:px-5">
               {(
                 [
-                  ["emergency", "🚑", "Emergency"],
-                  ["hospitals", "🏥", "Hospitals"],
-                  ["pharmacy", "💊", "Pharmacy"],
-                  ["parking", "🅿️", "Parking"],
+                  ["emergency", "🚑", tr("Emergency")],
+                  ["hospitals", "🏥", tr("Hospitals")],
+                  ["pharmacy", "💊", tr("Pharmacy")],
+                  ["parking", "🅿️", tr("Parking")],
                 ] as const
               ).map(([id, icon, label]) => {
                 const on = chip === id
@@ -367,6 +407,8 @@ export default function ExploreSheet({
                 onGeo={chooseGeo}
                 sectionTitle={sectionTitle}
                 query={trimmed}
+                groups={groupHits.map((g) => ({ group: g, members: groupMembers(g, venueByKey, ref) }))}
+                groupFor={(v) => groupOf(v, groupIndex)}
               />
             ) : (
               <>
@@ -376,12 +418,12 @@ export default function ExploreSheet({
                     className="mt-4 flex items-center gap-3 rounded-2xl bg-red-600 px-4 py-3 text-white shadow-[0_6px_18px_rgba(220,38,38,0.35)]"
                   >
                     <Phone size={20} aria-hidden="true" />
-                    <span className="flex-1">
-                      <b className="block text-[15.5px]">In an emergency, call {emergencyNumber(country)}</b>
+                    <span className="flex-1" lang={lang} dir="auto">
+                      <b className="block text-[15.5px]">{tr("In an emergency, call {number}", { number: emergencyNumber(country) })}</b>
                       <span className="text-[13px] text-white/85">
                         {venues.some((v) => v.emergency)
-                          ? "Below: the nearest hospitals with an emergency department."
-                          : "Not every hospital has an emergency department. Check before you go."}
+                          ? tr("Below: the nearest hospitals with an emergency department.")
+                          : tr("Not every hospital has an emergency department. Check before you go.")}
                       </span>
                     </span>
                   </a>
@@ -389,7 +431,9 @@ export default function ExploreSheet({
 
                 {saved.length > 0 && chip !== "emergency" && (
                   <>
-                    <h2 className={sectionTitle}>Saved</h2>
+                    <h2 className={sectionTitle} lang={lang} dir="auto">
+                      {tr("Saved")}
+                    </h2>
                     <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
                       {saved.map((p) => (
                         <button key={placeKey(p)} type="button" onClick={() => onOpenRecent(p)} className="w-[76px] flex-shrink-0 text-center">
@@ -406,22 +450,24 @@ export default function ExploreSheet({
 
                 {recents.length > 0 && chip !== "emergency" && (
                   <>
-                    <h2 className={sectionTitle}>Recents</h2>
+                    <h2 className={sectionTitle} lang={lang} dir="auto">
+                      {tr("Recents")}
+                    </h2>
                     <ul className="wf-glass-row divide-y divide-wf-ink/10 overflow-hidden rounded-2xl">
                       {recents.slice(0, 4).map((p) => (
                         <li key={placeKey(p)} className="flex items-center">
                           <button type="button" onClick={() => onOpenRecent(p)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left">
-                            <RoundIcon kind={p.waypointId ? "place" : "hospital"} />
+                            {p.waypointId ? <RoundIcon kind="place" /> : <HospitalBadge name={p.name} />}
                             <span className="min-w-0">
                               <span className="block truncate text-[15.5px] font-semibold text-wf-ink">{p.name}</span>
                               <span className="block truncate text-[13px] text-wf-muted">
-                                {p.waypointId ? [p.venueName, p.subtitle].filter(Boolean).join(" · ") : p.subtitle ?? "Hospital"}
+                                {p.waypointId ? [p.venueName, p.subtitle].filter(Boolean).join(" · ") : p.subtitle ?? tr("Hospital")}
                               </span>
                             </span>
                           </button>
                           <button
                             type="button"
-                            aria-label={`Remove ${p.name} from recents`}
+                            aria-label={tr("Remove {name} from recents", { name: p.name })}
                             onClick={() => removeRecent(placeKey(p))}
                             className="px-3 py-3 text-wf-faint"
                           >
@@ -435,39 +481,47 @@ export default function ExploreSheet({
 
                 {ref ? (
                   <>
-                    <h2 className={sectionTitle}>
+                    <h2 className={sectionTitle} lang={lang} dir="auto">
                       <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
-                        {chip === "emergency" ? "Nearest hospitals" : focus ? `Hospitals near ${focus.label}` : "Hospitals near you"}
+                        {chip === "emergency"
+                          ? tr("Nearest hospitals")
+                          : focus
+                            ? tr("Hospitals near {place}", { place: focus.label })
+                            : tr("Hospitals near you")}
                         <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
                       </button>
                       {focus && (
                         <button type="button" onClick={() => onFocus(null)} className="ml-auto text-[13px] font-medium text-wf-primary">
-                          Near me
+                          {tr("Near me")}
                         </button>
                       )}
                     </h2>
                     {nearby.length > 0 ? (
                       chip === "emergency" ? (
-                        <HospitalList items={nearby.slice(0, 6)} distanceOf={distanceOf} onPick={chooseHospital} />
+                        <HospitalList items={nearby.slice(0, 6)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
+                      ) : showGroups ? (
+                        <GroupedNearby entries={nearbyEntries} openId={openGroup} onOpen={setOpenGroup} distanceOf={distanceOf} onPick={chooseHospital} />
                       ) : (
                         <Carousel items={nearby} distanceOf={distanceOf} onPick={chooseHospital} />
                       )
                     ) : (
                       catalogFailed && !catalogReady ? (
-                        <p className="flex items-center gap-3 px-1 text-[14px] text-wf-muted" role="status">
-                          <span className="min-w-0 flex-1">Couldn&apos;t load hospitals. Check your connection.</span>
+                        <p className="flex items-center gap-3 px-1 text-[14px] text-wf-muted" role="status" lang={lang} dir="auto">
+                          <span className="min-w-0 flex-1">{tr("Couldn't load hospitals. Check your connection.")}</span>
                           {onRetryCatalog && (
                             <button
                               type="button"
                               onClick={onRetryCatalog}
                               className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-[13px] font-semibold text-white"
                             >
-                              Try again
+                              {tr("Try again")}
                             </button>
                           )}
                         </p>
                       ) : (
-                        <p className="px-1 text-[14px] text-wf-muted">{catalogReady ? "No hospitals on the map near here yet." : "Finding hospitals…"}</p>
+                        <p className="px-1 text-[14px] text-wf-muted" lang={lang} dir="auto">
+                          {catalogReady ? tr("No hospitals on the map near here yet.") : tr("Finding hospitals…")}
+                        </p>
                       )
                     )}
                   </>
@@ -475,17 +529,17 @@ export default function ExploreSheet({
                   <>
                     <div className="wf-glass-row mt-4 flex items-center gap-3 rounded-2xl px-3.5 py-3">
                       <LocateFixed size={20} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
-                      <p className="flex-1 text-[14px] leading-snug text-wf-body">
+                      <p className="flex-1 text-[14px] leading-snug text-wf-body" lang={lang} dir="auto">
                         {gpsStatus === "requesting"
-                          ? "Finding where you are…"
-                          : "Turn on location to see hospitals near you, or search for a city or hospital."}
+                          ? tr("Finding where you are…")
+                          : tr("Turn on location to see hospitals near you, or search for a city or hospital.")}
                       </p>
                     </div>
                     {inCountry.list.length > 0 && (
                       <>
-                        <h2 className={sectionTitle}>
+                        <h2 className={sectionTitle} lang={lang} dir="auto">
                           <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
-                            {inCountry.mapped ? "Hospitals with inside maps" : `Hospitals in ${countryName(country)}`}
+                            {inCountry.mapped ? tr("Hospitals with inside maps") : tr("Hospitals in {country}", { country: countryName(country) })}
                             <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
                           </button>
                         </h2>
@@ -495,17 +549,29 @@ export default function ExploreSheet({
                   </>
                 )}
 
-                <nav aria-label="About Findway" className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-wf-muted">
-                  <Link href="/support" className="hover:text-wf-primary">Help</Link>
-                  <button type="button" onClick={onFeedback} className="hover:text-wf-primary">Feedback</button>
-                  <Link href="/privacy" className="hover:text-wf-primary">Privacy</Link>
-                  <Link href="/terms" className="hover:text-wf-primary">Terms</Link>
+                <nav aria-label={tr("About Findway")} className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-wf-muted">
+                  <Link href="/support" className="hover:text-wf-primary">
+                    {tr("Help")}
+                  </Link>
+                  <button type="button" onClick={onFeedback} className="hover:text-wf-primary">
+                    {tr("Feedback")}
+                  </button>
+                  <button type="button" onClick={() => setLangOpen(true)} className="hover:text-wf-primary" lang={lang}>
+                    {lang === "en" ? "Language" : `Language · ${langInfo(lang).native}`}
+                  </button>
+                  <Link href="/privacy" className="hover:text-wf-primary">
+                    {tr("Privacy")}
+                  </Link>
+                  <Link href="/terms" className="hover:text-wf-primary">
+                    {tr("Terms")}
+                  </Link>
                 </nav>
               </>
             )}
           </>
         )}
       </div>
+      {langOpen && <LanguageSheet onClose={() => setLangOpen(false)} />}
     </aside>
   )
 }
@@ -527,6 +593,7 @@ function RoundIcon({ kind }: { kind: "hospital" | "place" | "city" | "address" }
 }
 
 function Carousel({ items, distanceOf, onPick }: { items: NearVenue[]; distanceOf: (d: number) => string; onPick: (v: VenueSummary) => void }) {
+  const { tr } = useT()
   return (
     <div className="-mx-3.5 flex snap-x scroll-px-3.5 gap-3 overflow-x-auto px-3.5 pb-2 [scrollbar-width:none] lg:-mx-5 lg:scroll-px-5 lg:px-5">
       {items.map(({ venue, distanceM }) => {
@@ -552,16 +619,16 @@ function Carousel({ items, distanceOf, onPick }: { items: NearVenue[]; distanceO
               )}
               {venue.floors ? (
                 <span className="absolute bottom-2 left-2 rounded-full bg-wf-ink/60 px-2 py-0.5 text-[11.5px] font-bold text-white backdrop-blur">
-                  {venue.floors} {venue.floors === 1 ? "floor" : "floors"}
+                  {venue.floors === 1 ? tr("1 floor") : tr("{n} floors", { n: venue.floors })}
                 </span>
               ) : null}
               {venue.mapped && (
-                <span className="absolute right-2 top-2 rounded-full bg-wf-teal-tint/95 px-2 py-0.5 text-[11.5px] font-bold text-wf-teal-text">Inside map</span>
+                <span className="absolute right-2 top-2 rounded-full bg-wf-teal-tint/95 px-2 py-0.5 text-[11.5px] font-bold text-wf-teal-text">{tr("Inside map")}</span>
               )}
             </span>
             <span className="block px-3 pb-3 pt-2.5">
               <span className="line-clamp-2 block text-[15px] font-bold leading-tight text-wf-ink">{venue.name}</span>
-              <span className="mt-0.5 block truncate text-[13px] text-wf-muted">{[where, far].filter(Boolean).join(" · ") || "Hospital"}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-wf-muted">{[where, far].filter(Boolean).join(" · ") || tr("Hospital")}</span>
             </span>
           </button>
         )
@@ -570,18 +637,29 @@ function Carousel({ items, distanceOf, onPick }: { items: NearVenue[]; distanceO
   )
 }
 
-function HospitalList({ items, distanceOf, onPick }: { items: NearVenue[]; distanceOf: (d: number) => string; onPick: (v: VenueSummary) => void }) {
+function HospitalList({
+  items,
+  distanceOf,
+  onPick,
+  groupFor,
+}: {
+  items: NearVenue[]
+  distanceOf: (d: number) => string
+  onPick: (v: VenueSummary) => void
+  groupFor?: (v: VenueSummary) => HospitalGroup | null
+}) {
+  const { tr } = useT()
   return (
     <ul className="wf-glass-row divide-y divide-wf-ink/10 overflow-hidden rounded-2xl">
       {items.map(({ venue, distanceM }) => (
         <li key={venue.id}>
           <button type="button" onClick={() => onPick(venue)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
-            <RoundIcon kind="hospital" />
+            <HospitalBadge name={venue.name} group={groupFor?.(venue)} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15.5px] font-semibold text-wf-ink">{venue.name}</span>
               <span className="block truncate text-[13px] text-wf-muted">
-                {[placeLine(venue), venue.emergency ? "Emergency department" : null].filter(Boolean).join(" · ") || "Hospital"}
-                {venue.mapped && <span className="ml-1.5 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">Inside map</span>}
+                {[placeLine(venue), venue.emergency ? tr("Emergency department") : null].filter(Boolean).join(" · ") || tr("Hospital")}
+                {venue.mapped && <span className="ml-1.5 rounded bg-wf-teal-tint px-1.5 py-0.5 text-[11px] font-semibold text-wf-teal-text">{tr("Inside map")}</span>}
               </span>
             </span>
             <span className="flex-shrink-0 text-[13px] text-wf-muted">{distanceOf(distanceM)}</span>
@@ -604,7 +682,11 @@ function SearchResults({
   onGeo,
   sectionTitle,
   query,
+  groups = [],
+  groupFor,
 }: {
+  groups?: { group: HospitalGroup; members: ReturnType<typeof groupMembers> }[]
+  groupFor?: (v: VenueSummary) => HospitalGroup | null
   hospitals: NearVenue[]
   cities: GeoHit[]
   places: GeoHit[]
@@ -617,6 +699,7 @@ function SearchResults({
   sectionTitle: string
   query: string
 }) {
+  const { tr, lang } = useT()
   const geoDistance = (g: GeoHit) => (refPoint ? formatDistance(distanceMeters(refPoint, { lat: g.lat, lng: g.lng }), miles) : "")
   const geoRow = (g: GeoHit, kind: "city" | "address") => (
     <li key={g.id}>
@@ -625,38 +708,72 @@ function SearchResults({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15.5px] font-semibold text-wf-ink">{g.name}</span>
           <span className="block truncate text-[13px] text-wf-muted">
-            {kind === "city" ? [g.country ? countryName(g.country) : null, "Show hospitals here"].filter(Boolean).join(" · ") : g.description}
+            {kind === "city" ? [g.country ? countryName(g.country) : null, tr("Show hospitals here")].filter(Boolean).join(" · ") : g.description}
           </span>
         </span>
         <span className="flex-shrink-0 text-[13px] text-wf-muted">{geoDistance(g)}</span>
       </button>
     </li>
   )
-  const nothing = !loading && hospitals.length === 0 && cities.length === 0 && places.length === 0
+  // The first group a search names opens by itself; "none" when closed.
+  const [openFor, setOpenFor] = useState<{ q: string; id: string | null } | null>(null)
+  const openId = openFor && openFor.q === query ? openFor.id : (groups[0]?.group.id ?? null)
+  const inGroups = new Set(groups.flatMap((g) => g.members.map((m) => m.venue?.id).filter(Boolean)))
+  const otherHospitals = hospitals.filter((h) => !inGroups.has(h.venue.id))
+  const nothing = !loading && groups.length === 0 && hospitals.length === 0 && cities.length === 0 && places.length === 0
   return (
     <div aria-live="polite">
+      {groups.length > 0 && (
+        <>
+          <h2 className={sectionTitle} lang={lang} dir="auto">
+            {groups.length > 1 ? tr("Hospital groups") : tr("Hospital group")}
+          </h2>
+          <div className="space-y-2.5">
+            {groups.map(({ group, members }) => (
+              <GroupCard
+                key={group.id}
+                group={group}
+                members={members}
+                nearestM={Math.min(...members.map((m) => m.distanceM).filter(Number.isFinite))}
+                open={openId === group.id}
+                onToggle={() => setOpenFor({ q: query, id: openId === group.id ? null : group.id })}
+                distanceOf={distanceOf}
+                onPick={onHospital}
+              />
+            ))}
+          </div>
+        </>
+      )}
       {cities.length > 0 && (
         <>
-          <h2 className={sectionTitle}>Cities</h2>
+          <h2 className={sectionTitle} lang={lang} dir="auto">
+            {tr("Cities")}
+          </h2>
           <ul className="wf-glass-row divide-y divide-wf-ink/10 overflow-hidden rounded-2xl">{cities.map((c) => geoRow(c, "city"))}</ul>
         </>
       )}
-      {hospitals.length > 0 && (
+      {otherHospitals.length > 0 && (
         <>
-          <h2 className={sectionTitle}>Hospitals</h2>
-          <HospitalList items={hospitals} distanceOf={distanceOf} onPick={onHospital} />
+          <h2 className={sectionTitle} lang={lang} dir="auto">
+            {tr("Hospitals")}
+          </h2>
+          <HospitalList items={otherHospitals} distanceOf={distanceOf} onPick={onHospital} groupFor={groupFor} />
         </>
       )}
       {places.length > 0 && (
         <>
-          <h2 className={sectionTitle}>Places</h2>
+          <h2 className={sectionTitle} lang={lang} dir="auto">
+            {tr("Places")}
+          </h2>
           <ul className="wf-glass-row divide-y divide-wf-ink/10 overflow-hidden rounded-2xl">{places.map((p) => geoRow(p, "address"))}</ul>
         </>
       )}
-      {loading && hospitals.length === 0 && <p className="mt-5 px-1 text-[14px] text-wf-muted">Searching…</p>}
+      {loading && hospitals.length === 0 && <p className="mt-5 px-1 text-[14px] text-wf-muted" lang={lang} dir="auto">
+          {tr("Searching…")}
+        </p>}
       {nothing && query.length >= 2 && (
-        <p className="mt-5 px-1 text-[14px] text-wf-muted">
-          Nothing found for &ldquo;{query}&rdquo;. Try a hospital&apos;s name or a city.
+        <p className="mt-5 px-1 text-[14px] text-wf-muted" lang={lang} dir="auto">
+          {tr("Nothing found for “{query}”. Try a hospital's name or a city.", { query })}
         </p>
       )}
     </div>

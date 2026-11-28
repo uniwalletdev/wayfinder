@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Waypoint, Coordinates, FloorNaming, VenueSummary } from "@/lib/types"
-import { WAYPOINT_TYPE_ICONS, WAYPOINT_TYPE_LABELS, floorLabel, waypointDetail } from "@/lib/waypoint-meta"
+import { WAYPOINT_TYPE_ICONS, WAYPOINT_TYPE_LABELS, waypointDetail } from "@/lib/waypoint-meta"
 import { rankWaypoints, rankNearMisses, scoreWaypoint } from "@/lib/search"
 import type { CrossVenueHit } from "@/lib/cross-venue-search"
 import Overlay from "@/components/Overlay"
 import { Search, X, ChevronRight, MapPin, Loader2, Building2, ArrowRightLeft, LocateFixed } from "lucide-react"
 import { mainEntrance } from "@/lib/route-start"
 import { apiUrl } from "@/lib/app-shell"
+import { useT } from "@/lib/i18n/strings"
+import { floorIn } from "@/lib/i18n/directions"
 
 interface Props {
   // Which venue the search ran against — recorded with unmatched queries so
@@ -43,6 +45,35 @@ interface Props {
   onSelectRemote?: (venueId: string, waypointId: string) => void
   onSelect: (waypoint: Waypoint) => void
   onClose: () => void
+}
+
+// A place's kind in the reader's language (the English labels in
+// WAYPOINT_TYPE_LABELS stay what search matches on).
+function typeLabel(type: string, tr: (en: string) => string): string {
+  switch (type) {
+    case "ward":
+      return tr("Ward")
+    case "department":
+      return tr("Department")
+    case "lift":
+      return tr("Lift")
+    case "stairs":
+      return tr("Stairs")
+    case "toilet":
+      return tr("Toilets")
+    case "exit":
+      return tr("Exit / Entrance")
+    case "reception":
+      return tr("Reception")
+    case "canteen":
+      return tr("Café / Restaurant")
+    case "pharmacy":
+      return tr("Pharmacy")
+    case "other":
+      return tr("Other")
+    default:
+      return WAYPOINT_TYPE_LABELS[type] ?? type
+  }
 }
 
 // How many other hospitals to offer for a query.
@@ -88,8 +119,9 @@ interface Item {
 }
 
 export default function SearchModal({ venueId, waypoints, quickAccess = [], floorNaming, proximity, purpose = "destination", liveLocationAvailable = false, onUseLiveLocation, otherVenues = [], country, onSwitchVenue, onSelectRemote, onSelect, onClose }: Props) {
+  const { tr, lang } = useT()
   const isOrigin = purpose === "origin"
-  const searchPlaceholder = isOrigin ? "Where are you starting from?" : "Search a room, place or address…"
+  const searchPlaceholder = isOrigin ? tr("Where are you starting from?") : tr("Search a room, place or address…")
   const [query, setQuery] = useState("")
   const [geoResults, setGeoResults] = useState<GeoResult[]>([])
   const [geoLoading, setGeoLoading] = useState(false)
@@ -275,24 +307,24 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
         })
       }
       items.push(...entrances.map((w) => wpItem(w, "door")))
-      if (items.length > 0) sections.push({ label: "Start from", items, tone: "primary" })
+      if (items.length > 0) sections.push({ label: tr("Start from"), items, tone: "primary" })
     }
     const quick = isOrigin ? quickWaypoints.filter((w) => w.type !== "exit") : quickWaypoints
-    if (quick.length > 0) sections.push({ label: "Quick access", items: quick.map((w) => wpItem(w, "quick")) })
+    if (quick.length > 0) sections.push({ label: tr("Quick access"), items: quick.map((w) => wpItem(w, "quick")) })
     for (const [floor, list] of byFloor) {
-      sections.push({ label: floorLabel(floor, floorNaming), items: list.map((w) => wpItem(w, `f${floor}`)) })
+      sections.push({ label: floorIn(floor, floorNaming, lang), items: list.map((w) => wpItem(w, `f${floor}`)) })
     }
   } else {
     if (filtered.length > 0) {
       sections.push({
-        label: `In this place · ${filtered.length} result${filtered.length !== 1 ? "s" : ""}`,
+        label: filtered.length === 1 ? tr("In this place · 1 result") : tr("In this place · {n} results", { n: filtered.length }),
         items: filtered.map((w) => wpItem(w, "hit")),
         tone: "primary",
       })
     }
     if (remoteHits.length > 0 && onSelectRemote) {
       sections.push({
-        label: "At other hospitals",
+        label: tr("At other hospitals"),
         items: remoteHits.map((h) => ({
           id: `remote-${h.venueId}-${h.waypoint.id}`,
           select: () => onSelectRemote(h.venueId, h.waypoint.id),
@@ -302,7 +334,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
     }
     if (extraResults.length > 0) {
       sections.push({
-        label: "On the map",
+        label: tr("On the map"),
         items: extraResults.map((r) => ({
           id: `geo-${r.id}`,
           select: () => onSelect(geoToWaypoint(r)),
@@ -312,7 +344,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
     }
     if (venueHits.length > 0 && onSwitchVenue) {
       sections.push({
-        label: "Other hospitals",
+        label: tr("Other hospitals"),
         items: venueHits.map((v) => ({
           id: `venue-${v.id}`,
           select: () => onSwitchVenue(v.id),
@@ -321,7 +353,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
       })
     }
     if (showEmpty && nearMisses.length > 0) {
-      sections.push({ label: "Did you mean…", items: nearMisses.map((w) => wpItem(w, "near")) })
+      sections.push({ label: tr("Did you mean…"), items: nearMisses.map((w) => wpItem(w, "near")) })
     }
   }
   const flat = sections.flatMap((s) => s.items)
@@ -364,7 +396,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
 
   const header = (
     <>
-      <h2 id={titleId} className="sr-only">{isOrigin ? "Choose a starting point" : "Search this place"}</h2>
+      <h2 id={titleId} className="sr-only">{isOrigin ? tr("Choose a starting point") : tr("Search this place")}</h2>
       <div className="flex items-center gap-2 rounded-[14px] border-[1.5px] border-wf-primary bg-white px-3.5 shadow-[0_4px_14px_rgba(10,93,194,0.12)]">
         <Search size={17} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
         <input
@@ -376,7 +408,8 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
           aria-controls={listId}
           aria-activedescendant={activeId}
           aria-autocomplete="list"
-          aria-label={isOrigin ? "Starting point" : "Search a room, place or address"}
+          aria-label={isOrigin ? tr("Starting point") : tr("Search a room, place or address")}
+          dir="auto"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
@@ -389,7 +422,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Clear search"
+            aria-label={tr("Clear search")}
             className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-wf-faint hover:bg-wf-surface hover:text-wf-ink"
           >
             <X size={15} />
@@ -400,11 +433,13 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   )
 
   return (
-    <Overlay header={header} labelledBy={titleId} onClose={onClose} dismissLabel={isOrigin ? "Close starting point picker" : "Close search"}>
-      <div ref={listRef} id={listId} role="listbox" aria-label={isOrigin ? "Starting points" : "Places"} className="flex-1 overflow-y-auto pb-safe-bar">
+    <Overlay header={header} labelledBy={titleId} onClose={onClose} dismissLabel={isOrigin ? tr("Close starting point picker") : tr("Close search")}>
+      <div ref={listRef} id={listId} role="listbox" aria-label={isOrigin ? tr("Starting points") : tr("Places")} className="flex-1 overflow-y-auto pb-safe-bar">
         {sections.map((section, i) => (
           <div key={i} role="group" aria-label={typeof section.label === "string" ? section.label : undefined}>
             <p
+              lang={lang}
+              dir="auto"
               className={`sticky top-0 z-10 border-b border-wf-border-faint bg-white/95 px-4 pb-1.5 pt-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] backdrop-blur lg:px-6 ${
                 section.tone === "primary" ? "text-wf-primary" : "text-wf-muted"
               }`}
@@ -418,37 +453,37 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
         ))}
 
         {trimmed === "" && waypoints.length === 0 && (
-          <p className="px-6 py-10 text-center text-sm text-wf-muted">
-            Nothing is mapped inside this place yet. Type an address to route to it from outside.
+          <p lang={lang} dir="auto" className="px-6 py-10 text-center text-sm text-wf-muted">
+            {tr("Nothing is mapped inside this place yet. Type an address to route to it from outside.")}
           </p>
         )}
 
         {showLoading && (
           <div className="flex items-center justify-center gap-2 py-6 text-wf-muted" role="status">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-            <span className="text-sm">Searching the map…</span>
+            <span lang={lang} dir="auto" className="text-sm">
+              {tr("Searching the map…")}
+            </span>
           </div>
         )}
 
         {showEmpty && (
-          <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+          <div lang={lang} dir="auto" className="flex flex-col items-center justify-center px-6 py-10 text-center">
             <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-wf-surface text-wf-primary" aria-hidden="true">
               <Search size={24} />
             </span>
-            <p className="font-display text-[16px] font-semibold text-wf-ink">No results for &ldquo;{query}&rdquo;</p>
+            <p className="font-display text-[16px] font-semibold text-wf-ink">{tr("No results for “{query}”", { query })}</p>
             {geoError === "not_configured" ? (
               <p className="mt-1 max-w-xs text-sm text-wf-muted">
-                It isn&apos;t mapped here yet, and address search isn&apos;t enabled on this deployment —
-                only mapped places can be found.
+                {tr("It isn’t mapped here yet, and address search isn’t enabled on this deployment — only mapped places can be found.")}
               </p>
             ) : geoError ? (
               <p className="mt-1 max-w-xs text-sm text-wf-muted">
-                Couldn&apos;t reach the map search just now — check your connection, or try a room,
-                place or floor number.
+                {tr("Couldn’t reach the map search just now — check your connection, or try a room, place or floor number.")}
               </p>
             ) : (
               <p className="mt-1 max-w-xs text-sm text-wf-muted">
-                It may not be mapped yet. Try another name, or a nearby address.
+                {tr("It may not be mapped yet. Try another name, or a nearby address.")}
               </p>
             )}
 
@@ -479,7 +514,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
               }`}
             >
               <MapPin size={15} aria-hidden="true" />
-              {suggestSent ? "Thanks — noted for the venue team" : "Suggest this place to the venue team"}
+              {suggestSent ? tr("Thanks — noted for the venue team") : tr("Suggest this place to the venue team")}
             </button>
           </div>
         )}
@@ -494,6 +529,7 @@ const rowClass = (active: boolean) =>
   }`
 
 function WaypointRow({ id, active, waypoint, floorNaming, onSelect }: { id: string; active: boolean; waypoint: Waypoint; floorNaming?: FloorNaming; onSelect: (w: Waypoint) => void }) {
+  const { tr, lang } = useT()
   return (
     <button id={id} role="option" aria-selected={active} tabIndex={-1} onClick={() => onSelect(waypoint)} className={rowClass(active)}>
       <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[12px] bg-wf-surface text-xl" aria-hidden="true">
@@ -501,8 +537,8 @@ function WaypointRow({ id, active, waypoint, floorNaming, onSelect }: { id: stri
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px] font-semibold text-wf-ink">{waypoint.name}</span>
-        <span className="block truncate text-xs text-wf-muted">
-          {WAYPOINT_TYPE_LABELS[waypoint.type]} · {floorLabel(waypoint.floor, floorNaming)}
+        <span lang={lang} dir="auto" className="block truncate text-xs text-wf-muted">
+          {typeLabel(waypoint.type, tr)} · {floorIn(waypoint.floor, floorNaming, lang)}
           {waypointDetail(waypoint) ? ` · ${waypointDetail(waypoint)}` : ""}
         </span>
       </span>
@@ -515,6 +551,7 @@ function WaypointRow({ id, active, waypoint, floorNaming, onSelect }: { id: stri
 // start from, with the reason, rather than hidden: it tells the walker why the
 // route starts at the entrance, and what would change that.
 function LiveLocationRow({ id, active, available, onSelect }: { id: string; active: boolean; available: boolean; onSelect: () => void }) {
+  const { tr, lang } = useT()
   return (
     <button
       id={id}
@@ -528,10 +565,10 @@ function LiveLocationRow({ id, active, available, onSelect }: { id: string; acti
       <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[12px] ${available ? "bg-[#E7F2FF]" : "bg-wf-surface"}`} aria-hidden="true">
         <LocateFixed size={18} className={available ? "text-wf-primary" : "text-wf-faint"} />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className={`block truncate text-[14.5px] font-semibold ${available ? "text-wf-ink" : "text-wf-muted"}`}>Your location</span>
+      <span lang={lang} dir="auto" className="min-w-0 flex-1">
+        <span className={`block truncate text-[14.5px] font-semibold ${available ? "text-wf-ink" : "text-wf-muted"}`}>{tr("Your location")}</span>
         <span className="block truncate text-xs text-wf-muted">
-          {available ? "Where you are now" : "Location is off — turn it on to start from where you stand"}
+          {available ? tr("Where you are now") : tr("Location is off — turn it on to start from where you stand")}
         </span>
       </span>
       {available && <ChevronRight size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />}
@@ -555,6 +592,7 @@ function GeoRow({ id, active, result, onSelect }: { id: string; active: boolean;
 }
 
 function VenueHitRow({ id, active, venue, onSelect }: { id: string; active: boolean; venue: VenueSummary; onSelect: () => void }) {
+  const { tr, lang } = useT()
   return (
     <button id={id} role="option" aria-selected={active} tabIndex={-1} onClick={onSelect} className={rowClass(active)}>
       <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[12px] bg-[#E7F2FF]" aria-hidden="true">
@@ -562,8 +600,8 @@ function VenueHitRow({ id, active, venue, onSelect }: { id: string; active: bool
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px] font-semibold text-wf-ink">{venue.name}</span>
-        <span className="block truncate text-xs text-wf-muted">
-          {venue.mapped ? "Mapped · switch to this hospital" : "Location only · switch to this hospital"}
+        <span lang={lang} dir="auto" className="block truncate text-xs text-wf-muted">
+          {venue.mapped ? tr("Mapped · switch to this hospital") : tr("Location only · switch to this hospital")}
           {venue.subtitle ? ` · ${venue.subtitle}` : ""}
         </span>
       </span>

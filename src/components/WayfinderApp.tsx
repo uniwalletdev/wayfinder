@@ -65,17 +65,19 @@ import { useTrailRecorder } from "@/lib/use-trail-recorder"
 import { AHEAD_M, arrivalSignal, offRouteSignal, pointAlong, postSignal, type Audience, type BlockReason } from "@/lib/nav-signals"
 import { motionNeedsPermission, motionRefused } from "@/lib/motion-permission"
 import { useArSupport } from "@/lib/use-ar-support"
+import { useT } from "@/lib/i18n/strings"
 import { fetchServerVenues, createServerVenue, addServerWaypoints, deleteServerVenue, ownsVenue, isServerVenueId, type PublishRefusal } from "@/lib/venues-server"
 
 // While a map chunk loads (Leaflet on first visit, three.js on the first
 // switch to 3D) the canvas is not left blank: a quiet placeholder says what is
 // happening, so a slow hospital connection does not look like a broken app.
 function MapLoading() {
+  const { tr, lang } = useT()
   return (
     <div className="flex h-full w-full items-center justify-center bg-wf-map-light-bg" role="status" aria-live="polite">
-      <div className="flex items-center gap-2.5 rounded-full bg-white/96 px-4 py-2.5 text-[13px] font-medium text-wf-muted shadow-[0_8px_24px_rgba(11,27,46,0.16)]">
+      <div lang={lang} dir="auto" className="flex items-center gap-2.5 rounded-full bg-white/96 px-4 py-2.5 text-[13px] font-medium text-wf-muted shadow-[0_8px_24px_rgba(11,27,46,0.16)]">
         <span className="h-2 w-2 animate-pulse rounded-full bg-wf-primary" aria-hidden="true" />
-        Loading the map…
+        {tr("Loading the map…")}
       </div>
     </div>
   )
@@ -143,6 +145,13 @@ function refusalBody(r: PublishRefusal): string {
 
 export default function WayfinderApp({ initialMode = "navigate" }: { initialMode?: WayfinderMode }) {
   const router = useRouter()
+  const { tr } = useT()
+  // Messages raised from callbacks and effects read the current language
+  // through this, so changing language does not re-run them.
+  const trRef = useRef(tr)
+  useEffect(() => {
+    trRef.current = tr
+  }, [tr])
   const mapHandleRef = useRef<MapHandle | null>(null)
   const gpsActiveRef = useRef(false)
 
@@ -757,7 +766,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           target = await loadVenue(id)
         } catch {
           target = null
-          toast.error("Couldn’t load that hospital’s map", "Check your connection and try again.")
+          const tr = trRef.current
+          toast.error(tr("Couldn’t load that hospital’s map"), tr("Check your connection and try again."))
         } finally {
           if (venueLoadingRef.current === id) venueLoadingRef.current = null
         }
@@ -880,7 +890,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           void switchToVenueId(id, { silent: true }).then((v) => {
             if (!v) return
             saveVenueChoice("app")
-            toast.info(`Showing ${v.name}`, `The nearest hospital to you in ${countryName(country)}.`)
+            const tr = trRef.current
+            toast.info(tr("Showing {name}", { name: v.name }), tr("The nearest hospital to you in {country}.", { country: countryName(country) }))
           })
         })
         .catch(() => {
@@ -917,7 +928,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     void switchToVenueId(pick.id, { silent: true }).then((v) => {
       if (!v) return
       saveVenueChoice("app")
-      if (withFix) toast.info(`Showing ${v.name}`, `The nearest hospital to you in ${countryName(country)}.`)
+      const tr = trRef.current
+      if (withFix) toast.info(tr("Showing {name}", { name: v.name }), tr("The nearest hospital to you in {country}.", { country: countryName(country) }))
     })
     // activeVenueId is read, not reacted to: a venue switch must not re-run this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1155,8 +1167,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     const ahead = pointAlong(route.geometry, here, AHEAD_M)
     const signal = offRouteSignal({ geometry: route.geometry, destination: dest.coordinates, at: here, audience, reason, reported: true })
     if (signal) postSignal(activeVenueId, "off_route", navState.currentFloor, signal)
+    const tr = trRef.current
     if (!ahead) {
-      toast.info("Thanks for telling us", "There’s no other mapped way from here — ask a member of staff nearby.")
+      toast.info(tr("Thanks for telling us"), tr("There’s no other mapped way from here — ask a member of staff nearby."))
       return
     }
     const half = 4
@@ -1180,8 +1193,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     setLocalBlocks((b) => [...b, block])
     const rebuilt = buildRoute(here, navState.currentFloor, dest, allWaypoints, navState.travelMode, allTrails, routePreference, venue.floorNaming, access)
     setNavState((s) => (s.isNavigating && s.destination?.id === dest.id ? { ...s, route: rebuilt, currentStepIndex: 0 } : s))
-    if (rebuilt.restricted === "no-public-path" || rebuilt.approximate) toast.info("Thanks for telling us", "There’s no other mapped way from here — ask a member of staff nearby.")
-    else toast.success("Found another way", "Thanks — this helps the map for the next person.")
+    if (rebuilt.restricted === "no-public-path" || rebuilt.approximate) toast.info(tr("Thanks for telling us"), tr("There’s no other mapped way from here — ask a member of staff nearby."))
+    else toast.success(tr("Found another way"), tr("Thanks — this helps the map for the next person."))
   }, [navState.isNavigating, navState.route, navState.destination, navState.currentPosition, navState.currentFloor, navState.travelMode, audience, activeVenueId, venue.id, venue.floorNaming, routeAccess, allWaypoints, allTrails, routePreference])
 
   const handleStopNavigation = useCallback(() => {
@@ -1245,8 +1258,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // position pipeline (the parser drops it).
   const handleQRDetected = useCallback((data: string) => {
     const link = parseWayfinderLink(data)
+    const tr = trRef.current
     if (!link) {
-      toast.warning("That isn’t a Findway code", "Look for a Findway poster at an entrance or lift lobby.")
+      toast.warning(tr("That isn’t a Findway code"), tr("Look for a Findway poster at an entrance or lift lobby."))
       return
     }
     track("qr_scan")
@@ -1267,9 +1281,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     if (link.destinationId) {
       const wp = allWaypoints.find((w) => w.id === link.destinationId)
       if (wp) handleDestinationSelect(wp, link.stepFree ? "stepfree" : undefined)
-      else toast.warning("That place isn’t on this map", "The code points somewhere this map doesn’t have yet.")
+      else toast.warning(tr("That place isn’t on this map"), tr("The code points somewhere this map doesn’t have yet."))
     } else if (link.anchor) {
-      toast.success("Position updated", "You’re now placed where this code is posted.")
+      toast.success(tr("Position updated"), tr("You’re now placed where this code is posted."))
     }
   }, [setAnchor, allWaypoints, activeVenueId, handleDestinationSelect, switchToVenueId])
 
@@ -1514,7 +1528,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     const t = setTimeout(() => {
       if (!helpNudgeDue()) return
       markHelpNudged()
-      setHelpNudge("How is Findway working for you? Your feedback makes these maps better for everyone 🧭")
+      const tr = trRef.current
+      setHelpNudge(tr("How is Findway working for you? Your feedback makes these maps better for everyone 🧭"))
     }, 60_000)
     return () => clearTimeout(t)
   }, [])
@@ -1544,7 +1559,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     setAskedFor(arrivalKey)
     if (helpNudgeDue()) {
       markHelpNudged()
-      setHelpNudge("You've arrived 🎉 How was today? Your feedback makes these maps better for the next visitor 🧭")
+      setHelpNudge(tr("You’ve arrived 🎉 How was today? Your feedback makes these maps better for the next visitor 🧭"))
     }
   }
 
@@ -1566,7 +1581,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       }
       if (serverChecked) {
         pendingLinkRef.current = null
-        toast.warning("That place isn’t available here", "The link points at a venue this deployment doesn’t have.")
+        const tr = trRef.current
+        toast.warning(tr("That place isn’t available here"), tr("The link points at a venue this deployment doesn’t have."))
       }
       return
     }
@@ -1585,7 +1601,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     }
     if (serverChecked) {
       pendingLinkRef.current = null
-      toast.warning("That place isn’t on this map", "The link points somewhere this map doesn’t have yet.")
+      const tr = trRef.current
+      toast.warning(tr("That place isn’t on this map"), tr("The link points somewhere this map doesn’t have yet."))
     }
   }, [activeVenueId, userVenues, allWaypoints, serverChecked, navState.currentPosition, goToVenue, handleDestinationSelect, officialReadyFor])
 
@@ -1698,7 +1715,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   const handleShowHiddenPlaces = useCallback(() => {
     setHiddenPlaces([])
     saveHiddenPlaces([])
-    toast.success("Hidden places are back in your list")
+    const tr = trRef.current
+    toast.success(tr("Hidden places are back in your list"))
   }, [])
 
   const currentStep = navState.route?.steps[navState.currentStepIndex] ?? null
@@ -1837,9 +1855,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   }, [])
 
   const gpsLabel =
-    gpsStatus === "requesting" ? "Locating…" :
-    gpsStatus === "denied" ? "GPS unavailable" :
-    navState.positionAccuracy === 0 ? "Demo mode" : `GPS ±${Math.round(navState.positionAccuracy)}m`
+    gpsStatus === "requesting" ? tr("Locating…") :
+    gpsStatus === "denied" ? tr("GPS unavailable") :
+    navState.positionAccuracy === 0 ? tr("Demo mode") : tr("GPS ±{n}m", { n: Math.round(navState.positionAccuracy) })
 
   const gpsDotClass =
     gpsStatus !== "active" ? "bg-gray-300" :

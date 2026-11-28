@@ -48,10 +48,51 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // costs us a missed candidate, which a human reviewing the queue can live with.
 const LINK_RE = /<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi
 
+const IMG_RE = /<img\b[^>]*>/gi
+const attr = (tag, name) => new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag)?.slice(1).find((v) => v !== undefined) ?? null
+
+// The picture's own words, for a link whose only content is an image: a map
+// thumbnail linking to the full map says "Campus map" only in its alt text.
+const altOf = (html) => {
+  const tag = /<img\b[^>]*>/i.exec(html)?.[0]
+  return tag ? (attr(tag, "alt") ?? attr(tag, "title") ?? "") : ""
+}
+
+// Map pictures shown on the page itself, not linked: many hospitals put the
+// campus map straight onto their "Maps & directions" page as an <img>. The
+// largest version is taken (srcset, then lazy-loading attributes, then src),
+// with the alt text as its words.
+export function extractImages(html, baseUrl) {
+  const images = []
+  for (const [tag] of html.matchAll(IMG_RE)) {
+    const srcset = attr(tag, "srcset") ?? attr(tag, "data-srcset")
+    let best = null
+    if (srcset) {
+      let bestW = -1
+      for (const part of srcset.split(",")) {
+        const [u, d] = part.trim().split(/\s+/)
+        const w = parseFloat(d) || 0
+        if (u && w >= bestW) { best = u; bestW = w }
+      }
+    }
+    const src = best ?? attr(tag, "data-src") ?? attr(tag, "data-lazy-src") ?? attr(tag, "data-original") ?? attr(tag, "src")
+    if (!src || /^data:/i.test(src)) continue
+    try {
+      const url = new URL(decodeEntities(src), baseUrl)
+      url.hash = ""
+      const text = decodeEntities([attr(tag, "alt"), attr(tag, "title")].filter(Boolean).join(" ").replace(/\s+/g, " ").trim())
+      images.push({ url: url.href, text, host: url.host })
+    } catch {
+      // Not a URL we can fetch.
+    }
+  }
+  return images
+}
+
 export function extractLinks(html, baseUrl) {
   const links = []
   for (const m of html.matchAll(LINK_RE)) {
-    const text = decodeEntities(m[2].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim())
+    const text = decodeEntities(m[2].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || altOf(m[2]))
     try {
       // Decode entities before parsing. An href written as
       // "…?ver=42880&amp;doc=…" is a corrupt query string once taken literally,
@@ -167,6 +208,7 @@ export async function crawlSite(origin, { seeds = [], label = origin, log = () =
 
     const homeLinks = home ? extractLinks(home.html, home.finalUrl) : []
     collect(homeLinks)
+    if (home) collect(extractImages(home.html, home.finalUrl))
 
     // Two separate budgets. Pooling them let hundreds of sitemap entries crowd
     // out the homepage's own navigation, and sites whose maps had been found
@@ -215,6 +257,7 @@ export async function crawlSite(origin, { seeds = [], label = origin, log = () =
         if (!page_) continue
         const links = extractLinks(page_.html, page_.finalUrl)
         collect(links)
+        collect(extractImages(page_.html, page_.finalUrl))
 
         if (page.depth < MAX_DEPTH) {
           const next = rankPages(links, { host, limit: budget })

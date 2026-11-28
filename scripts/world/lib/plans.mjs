@@ -90,6 +90,39 @@ export function attribute(hospitals, text, url) {
   return hospitals.length === 1 ? hospitals[0] : null
 }
 
+// Which of a shared site's hospitals a document names INSIDE it: the title
+// printed on the map ("Mercy Hospital Jefferson — Campus Map") when neither the
+// link nor the file name said. Stricter than attribute(), because a document's
+// text can mention other hospitals ("next to the Children's Hospital"):
+//   - words most of the site's hospitals share are the health system's brand
+//     ("mercy" on mercy.net) and prove nothing, so they are set aside;
+//   - a hospital is named when every one of its remaining words is in the text;
+//   - exactly one hospital may be named, except that a longer name containing
+//     a shorter one's words wins ("Jefferson South" over "Jefferson").
+// Returns { row, words } or null when the text names none of them, or several.
+const WEAK = new Set(["north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest", "main", "central",
+  "downtown", "city", "county", "valley", "lake", "river", "park", "heights", "hills", "west", "upper", "lower", "new", "old"])
+
+export function attributeByText(hospitals, text) {
+  const haystack = ` ${normaliseForMatching(text).toLowerCase().replace(/['’]s?\b/g, "").replace(/[^a-z0-9]+/g, " ")} `
+  const lists = hospitals.map((row) => ({ row, words: [...new Set(distinctiveWords(row.name))] }))
+  const share = new Map()
+  for (const { words } of lists) for (const w of words) share.set(w, (share.get(w) ?? 0) + 1)
+  const brand = (w) => hospitals.length >= 3 && share.get(w) / hospitals.length > 0.5
+  // "South" in "Mercy Hospital South" is also "South Entrance" on every map of
+  // the system: a name whose own words are only such words must appear whole.
+  const phrase = (name) => ` ${normaliseForMatching(name).toLowerCase().replace(/['’]s?\b/g, "").replace(/[^a-z0-9]+/g, " ").trim()} `
+  const named = lists
+    .map(({ row, words }) => ({ row, words: words.filter((w) => !brand(w)) }))
+    .filter(({ words }) => words.length && words.every((w) => haystack.includes(` ${w} `)))
+    .filter(({ row, words }) => !words.every((w) => WEAK.has(w)) || haystack.includes(phrase(row.name)))
+  if (!named.length) return null
+  named.sort((a, b) => b.words.length - a.words.length)
+  const [best, ...rest] = named
+  if (rest.some((o) => o.row.id !== best.row.id && !(o.words.length < best.words.length && o.words.every((w) => best.words.includes(w))))) return null
+  return best
+}
+
 const summary = (row) => ({ id: row.id, name: row.name, ...(row.city ? { city: row.city } : {}) })
 
 // One candidate per document found on a site.

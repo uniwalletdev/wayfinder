@@ -12,9 +12,35 @@ import { countriesFromArgs } from "./lib.mjs"
 
 const STAGE = "site-plans-approve"
 const COUNTRIES = countriesFromArgs()
+// --include-medium: also take medium-confidence floor plans and site maps (same
+// kinds, PDF only, the hospital's own website). More of them are not maps, so
+// what this adds is for hospitals that have nothing, and is reviewed before
+// publishing (scripts/world/publish-site-plans.mjs --review-csv).
+const INCLUDE_MEDIUM = process.argv.includes("--include-medium")
+// --images: also take maps published as pictures (JPEG, PNG, GIF, WebP). Their
+// words are read with OCR (scripts/maps/extract-image.mjs), so they need it
+// installed on this computer.
+const INCLUDE_IMAGES = process.argv.includes("--images")
 
 const APPROVED_KINDS = new Set(["floor-plan", "site-map"])
-const USABLE_FORMATS = new Set(["pdf"])
+const USABLE_FORMATS = new Set(INCLUDE_IMAGES ? ["pdf", "image"] : ["pdf"])
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
+
+// The file name to save a download under: a picture keeps its own extension
+// (draft and build tell PDFs and pictures apart by it).
+function extensionFor(candidate) {
+  if ((candidate.format ?? "pdf") !== "image") return "pdf"
+  const names = [fileNameOf(candidate.url)]
+  try {
+    const u = new URL(candidate.url)
+    for (const k of ["doc", "file", "filename", "download"]) if (u.searchParams.get(k)) names.push(u.searchParams.get(k))
+  } catch {}
+  for (const n of names.reverse()) {
+    const m = IMAGE_EXT.exec(n.trim())
+    if (m) return m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif")
+  }
+  return "jpg"
+}
 
 function fileNameOf(url) {
   try {
@@ -28,7 +54,7 @@ function slugify(s) {
   return s
     .toLowerCase()
     .replace(/['’]/g, "")
-    .replace(/\.pdf$/i, "")
+    .replace(/\.(pdf|png|jpe?g|gif|webp|bmp|tiff?)$/i, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 }
@@ -46,6 +72,25 @@ function slugFor(candidate) {
   const fromFile = slugify(fileNameOf(candidate.url))
   const slug = informativeFilename(fromFile) ? fromFile : `${slugify(candidate.hospitalName)}-map`
   return /^[0-9]/.test(slug) ? `site-${slug}` : slug
+}
+
+// The registrable part of a host: dam.ahn.org and hospital.ahn.org are both
+// ahn.org, the health system's own website.
+function siteOf(url) {
+  const h = hostOf(url)
+  if (!h) return null
+  const parts = h.split(".")
+  const keep = parts.length > 2 && parts.at(-1).length === 2 && ["co", "com", "org", "net", "gov", "edu", "ac"].includes(parts.at(-2)) ? 3 : 2
+  return parts.slice(-keep).join(".")
+}
+const ownWebsite = (url, website) => onTrustDomain(url, [website]) || (siteOf(url) && siteOf(url) === siteOf(website))
+
+// Metres between two points, for "is that mapped venue this hospital?".
+function metres(a, b) {
+  const k = Math.PI / 180
+  const x = (b.lng - a.lng) * k * Math.cos(((a.lat + b.lat) / 2) * k)
+  const y = (b.lat - a.lat) * k
+  return Math.hypot(x, y) * 6371000
 }
 
 function hostOf(url) {
@@ -109,27 +154,41 @@ function approveCountry(countryCode, mappedVenues) {
     }
   }
 
+  // Why each attributed map document was not approved, for funnel checks:
+  // data/world/plan-unapproved-<cc>.json.
+  const unapproved = []
+  const skip = (why) => unapproved.push({ url: currentCandidate.url, hospitalName: currentCandidate.hospitalName, website: currentCandidate.website, reason: why })
+  let currentCandidate = null
+  const hospitalsDoc = readJson(dataPath("world", `hospitals-${countryCode.toLowerCase()}.json`), { hospitals: [] })
+  const positions = new Map((hospitalsDoc.hospitals ?? []).filter((h) => Number.isFinite(h.lat)).map((h) => [h.code, { lat: h.lat, lng: h.lng }]))
   const approved = []
   const rejected = { lowConfidence: 0, wrongKind: 0, offDomain: 0, alreadyApproved: 0, badUrl: 0, alreadyMapped: 0, duplicateDocument: 0, unusableFormat: 0 }
 
   for (const candidate of candidatesDoc.candidates ?? []) {
-    if (candidate.confidence !== "high") { rejected.lowConfidence++; continue }
+    currentCandidate = candidate
+    if (candidate.confidence !== "high" && !(INCLUDE_MEDIUM && candidate.confidence === "medium")) { rejected.lowConfidence++; continue }
     if (!APPROVED_KINDS.has(candidate.kind)) { rejected.wrongKind++; continue }
     const format = candidate.format ?? "pdf"
-    if (!USABLE_FORMATS.has(format)) { rejected.unusableFormat++; continue }
+    if (!USABLE_FORMATS.has(format)) { skip(`format not used: ${format}`); rejected.unusableFormat++; continue }
     if (existingUrls.has(candidate.url)) { rejected.alreadyApproved++; continue }
 
     const host = hostOf(candidate.url)
     if (!host) { rejected.badUrl++; continue }
-    if (!onTrustDomain(candidate.url, [candidate.website])) { rejected.offDomain++; continue }
+    if (!ownWebsite(candidate.url, candidate.website)) { skip("off the hospital's website"); rejected.offDomain++; continue }
 
     if (documentKeys(candidate).some((key) => preferredUrl.get(key) !== candidate.url)) {
+      skip("a copy of a document listed under another address")
       rejected.duplicateDocument++
       continue
     }
 
+    // A hand-built venue in the app with a matching name is this hospital only
+    // when it is where this hospital is: a UK "Royal" venue says nothing about
+    // a US "Royal Oak" map.
     const covered = mappedVenueFor(`${candidate.linkText ?? ""} ${fileNameOf(candidate.url)}`, mappedVenues, null)
-    if (covered) { rejected.alreadyMapped++; continue }
+    const here = positions.get(candidate.hospitalCode)
+    const coveredAt = covered ? mappedVenues.find((v) => v.slug === covered.slug) : null
+    if (covered && (!here || !coveredAt || metres(here, coveredAt) < 2000)) { skip(`already mapped in the app (${covered.matchedName})`); rejected.alreadyMapped++; continue }
 
     let slug = slugFor(candidate)
     if (usedSlugs.has(slug)) {
@@ -141,7 +200,8 @@ function approveCountry(countryCode, mappedVenues) {
 
     approved.push({
       slug,
-      file: `map/world/auto/${countryCode.toLowerCase()}/${slug}.pdf`,
+      file: `map/world/auto/${countryCode.toLowerCase()}/${slug}.${extensionFor(candidate)}`,
+      format: candidate.format ?? "pdf",
       url: candidate.url,
       sha256: null,
       hospitalCode: candidate.hospitalCode,
@@ -150,13 +210,14 @@ function approveCountry(countryCode, mappedVenues) {
       linkText: candidate.linkText,
       kind: candidate.kind,
       approvedAt: new Date().toISOString(),
-      approvedBy: "auto:high-confidence-official-domain",
+      approvedBy: candidate.confidence === "high" ? "auto:high-confidence-official-domain" : "auto:medium-confidence-official-domain",
     })
   }
 
   log(STAGE, `${countryCode}: ${candidatesDoc.candidates?.length ?? 0} candidates -> ${approved.length} approved`)
   log(STAGE, `${countryCode}: rejected: ${JSON.stringify(rejected)}`)
 
+  writeJson(dataPath("world", `plan-unapproved-${countryCode.toLowerCase()}.json`), { generatedAt: new Date().toISOString(), count: unapproved.length, documents: unapproved })
   sourcesDoc.sources = [...sourcesDoc.sources, ...approved]
   writeJson(sourcesPath, sourcesDoc)
   log(STAGE, `${countryCode}: plan-sources now lists ${sourcesDoc.sources.length} source(s)`)

@@ -9,6 +9,7 @@ import { appAvailability } from "@/lib/store-links"
 import { siteUrl } from "@/lib/site-url"
 import { indoorCatalog, worldAvailable, type IndoorEntry } from "@/lib/world-db"
 import { countryName } from "@/lib/country"
+import { HOSPITAL_GROUPS } from "@/lib/venues/hospital-groups-data"
 
 // Every hospital with a page (src/app/hospitals/[slug]), grouped by the trust
 // that runs it: the way into those pages for people and crawlers alike. Then
@@ -87,6 +88,20 @@ export default async function HospitalsPage() {
           </>
         )}
       </p>
+      {HOSPITAL_GROUPS.length > 0 && (
+        <section>
+          <h2>Hospital groups</h2>
+          <p>NHS trusts that run several hospitals, with all their hospitals on one page.</p>
+          <ul className="wf-cols">
+            {HOSPITAL_GROUPS.map((g) => (
+              <li key={g.id}>
+                <Link href={`${HOSPITALS_PATH}/groups/${g.id}`}>{g.short}</Link>
+                <span className="text-wf-muted"> · {g.members.length} hospitals</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {byTrust(PAGES).map(([trust, pages]) => (
         <section key={trust}>
           <h2>{trust}</h2>

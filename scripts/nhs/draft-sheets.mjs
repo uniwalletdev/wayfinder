@@ -18,7 +18,7 @@
 //
 // Run: node scripts/nhs/draft-sheets.mjs [--force]
 import { existsSync } from "fs"
-import { extractLabels } from "../maps/extract.mjs"
+import { extractAnyLabels, isImageFile, closeOcr, renderPdfPage, extractImageLabels } from "../maps/extract-image.mjs"
 import { nameTokens, documentContainment, footprintSpanM, DOCUMENT_STOPWORDS } from "./lib/match.mjs"
 import { identifyingTokens, looksSpecialtyQualified } from "./lib/site-name.mjs"
 import { looksLikeHospital } from "./lib/ods.mjs"
@@ -413,14 +413,36 @@ for (const source of sourcesDoc.sources) {
   }
 
   let labels, W, H
+  const image = isImageFile(file)
   try {
     // The resolved path, not source.file — the existence check above already
     // resolved it, and reading the relative one would only work when the stage
-    // happens to be run from the repo root.
-    ({ labels, W, H } = await extractLabels(file, 1))
+    // happens to be run from the repo root. A picture's words are read with OCR.
+    ({ labels, W, H } = await extractAnyLabels(file, 1))
   } catch (err) {
-    reject("unreadable-pdf", err.message)
+    if (/OCR, which is not installed/.test(err.message)) console.error(`[${STAGE}] ${err.message}`)
+    reject(image ? "unreadable-image" : "unreadable-pdf", err.message)
     continue
+  }
+  // A thumbnail, icon or banner is not a readable map.
+  if (image && Math.max(W, H) < 900) { reject("image-too-small", `${W}x${H}`); continue }
+
+  // A scanned PDF, or one whose lettering became shapes, has no text to read:
+  // draw the page as a picture and read that. When it finds more names, the
+  // sheet uses the picture from here on.
+  let sheetFile = source.file
+  if (!image && labels.length < MIN_WAYPOINTS) {
+    const png = `${source.file}.p1.png`
+    try {
+      if (!existsSync(repoPath(png))) await renderPdfPage(file, 1, repoPath(png))
+      const read = await extractImageLabels(repoPath(png))
+      if (read.labels.length > labels.length) {
+        ({ labels, W, H } = read)
+        sheetFile = png
+      }
+    } catch (err) {
+      if (/OCR, which is not installed/.test(err.message)) console.error(`[${STAGE}] ${err.message}`)
+    }
   }
 
   const aspect = H / W
@@ -493,7 +515,7 @@ for (const source of sourcesDoc.sources) {
     odsCode: site.odsCode,
     name: site.name,
     subtitle: `${site.trustName ?? source.trustName} · ${address}`,
-    file: source.file,
+    file: sheetFile,
     page: 1,
     center: [site.lat, site.lng],
     spanM,
@@ -669,3 +691,5 @@ if (crossTrust.length) {
 log(STAGE, `data/mapped-sites.json now has ${sheetsDoc.sheets.length} sheet(s)`)
 if (rejectedDoc.rejections.length) log(STAGE, "rejections recorded in data/plan-rejected.json")
 log(STAGE, "done — next: node scripts/maps/generate-all.mjs data/previews")
+// The OCR reader keeps the process alive until it is closed.
+await closeOcr()

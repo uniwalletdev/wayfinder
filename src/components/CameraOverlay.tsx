@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useT, type Vars } from "@/lib/i18n/strings"
+import { stepText } from "./StepText"
 import jsQR from "jsqr"
 import { X, QrCode, Search, Compass, ArrowUp, RotateCw, CheckCircle2, MapPin, Sparkles } from "lucide-react"
 import type { Coordinates, FloorNaming, Route, RouteStep, Waypoint } from "@/lib/types"
@@ -48,8 +50,9 @@ export default function CameraOverlay({ mode, onQRDetected, onClose, nav }: Prop
   const [detected, setDetected] = useState(false)
   const [permissionDenied, setPermissionDenied] = useState(false)
 
+  const { tr, lang } = useT()
   const dialogRef = useDialog<HTMLDivElement>(onClose)
-  const label = mode === "qr" ? "Scan a QR code" : "Live camera navigation"
+  const label = mode === "qr" ? tr("Scan a QR code") : tr("Live camera navigation")
 
   async function startCamera() {
     try {
@@ -116,12 +119,12 @@ export default function CameraOverlay({ mode, onQRDetected, onClose, nav }: Prop
     return (
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-black p-6 text-center text-white">
         <span className="mb-4 text-5xl" aria-hidden="true">📷</span>
-        <h2 className="mb-2 font-display text-xl font-semibold">Camera access needed</h2>
-        <p className="mb-6 text-sm text-white/70">
-          Allow camera access in your browser settings to use QR scanning and live camera navigation.
+        <h2 className="mb-2 font-display text-xl font-semibold" lang={lang} dir="auto">{tr("Camera access needed")}</h2>
+        <p className="mb-6 text-sm text-white/70" lang={lang} dir="auto">
+          {tr("Allow camera access in your browser settings to use QR scanning and live camera navigation.")}
         </p>
         <button onClick={onClose} className="rounded-xl bg-wf-primary px-6 py-3 font-semibold text-white">
-          Go back
+          {tr("Go back")}
         </button>
       </div>
     )
@@ -134,11 +137,11 @@ export default function CameraOverlay({ mode, onQRDetected, onClose, nav }: Prop
 
       {/* Top bar */}
       <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/70 to-transparent px-4 pt-safe-snug pb-4 flex items-center justify-between">
-        <button onClick={onClose} aria-label="Close camera" className="rounded-full bg-black/40 p-2 text-white">
+        <button onClick={onClose} aria-label={tr("Close camera")} className="rounded-full bg-black/40 p-2 text-white">
           <X size={22} />
         </button>
-        <p className="font-display text-sm font-semibold text-white">
-          {mode === "qr" ? "Scan QR code" : "Live camera"}
+        <p className="font-display text-sm font-semibold text-white" lang={lang} dir="auto">
+          {mode === "qr" ? tr("Scan QR code") : tr("Live camera")}
         </p>
         <div className="w-10" />
       </div>
@@ -151,6 +154,7 @@ export default function CameraOverlay({ mode, onQRDetected, onClose, nav }: Prop
 }
 
 function QRFinder({ detected }: { detected: boolean }) {
+  const { tr, lang } = useT()
   return (
     <>
       <div className="absolute inset-0 flex items-center justify-center">
@@ -168,8 +172,8 @@ function QRFinder({ detected }: { detected: boolean }) {
         </div>
       </div>
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-8 pt-8 pb-safe-bar text-center">
-        <p className="text-sm text-white" role="status" aria-live="polite">
-          {detected ? "Code found — placing you on the map…" : "Point the camera at a Findway poster or QR code"}
+        <p className="text-sm text-white" role="status" aria-live="polite" lang={lang} dir="auto">
+          {detected ? tr("Code found — placing you on the map…") : tr("Point the camera at a Findway poster or QR code")}
         </p>
       </div>
     </>
@@ -187,13 +191,13 @@ function relativeAngle(target: number, heading: number): number {
   return ((((target - heading) % 360) + 540) % 360) - 180
 }
 
-function turnLabel(rel: number): string {
+function turnLabel(rel: number, tr: (en: string, vars?: Vars) => string): string {
   const a = Math.abs(rel)
-  if (a <= 20) return "Straight ahead"
-  if (a >= 150) return "Turn around"
-  const side = rel > 0 ? "right" : "left"
-  if (a <= 75) return `Bear ${side}`
-  return `Turn ${side}`
+  if (a <= 20) return tr("Straight ahead")
+  if (a >= 150) return tr("Turn around")
+  const right = rel > 0
+  if (a <= 75) return right ? tr("Bear right") : tr("Bear left")
+  return right ? tr("Turn right") : tr("Turn left")
 }
 
 // The live camera turned into an AR walking guide. A big arrow rotates to point
@@ -201,6 +205,7 @@ function turnLabel(rel: number): string {
 // instruction, distance to the next turn and remaining ETA over the video.
 function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) {
   const { position, heading, route, currentStep, stepIndex, destination } = nav
+  const { tr, lang } = useT()
 
   const guide = useMemo(() => {
     if (!route || !destination || !currentStep) return null
@@ -225,31 +230,31 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
       arrived,
       isFloorChange: !!currentStep.floorChange,
       floorChange: currentStep.floorChange,
-      instruction: currentStep.instruction,
+      instruction: stepText(currentStep, lang),
       distToNext,
       remaining,
       eta,
       rel,
     }
-  }, [route, destination, currentStep, stepIndex, position, heading])
+  }, [route, destination, currentStep, stepIndex, position, heading, lang])
 
   // No destination chosen yet — live camera can still be opened from the idle
   // sheet, so guide the user to pick somewhere rather than showing a bare feed.
   if (!guide) {
     return (
       <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-        <div className="bg-black/55 backdrop-blur-sm rounded-3xl px-6 py-7 max-w-xs">
+        <div className="bg-black/55 backdrop-blur-sm rounded-3xl px-6 py-7 max-w-xs" lang={lang} dir="auto">
           <Compass size={40} className="text-wf-route-cyan mx-auto mb-3" />
-          <h2 className="text-white text-lg font-bold mb-1.5">Point the way with live camera</h2>
+          <h2 className="text-white text-lg font-bold mb-1.5">{tr("Point the way with live camera")}</h2>
           <p className="text-white/80 text-sm mb-5">
-            Choose where you&apos;re going and an arrow will appear over the camera, guiding you turn by turn.
+            {tr("Choose where you’re going and an arrow will appear over the camera, guiding you turn by turn.")}
           </p>
           <button
             onClick={nav.onPickDestination}
             className="w-full flex items-center justify-center gap-2 bg-wf-green text-white rounded-xl py-3 font-bold"
           >
             <Search size={18} />
-            Choose destination
+            {tr("Choose destination")}
           </button>
         </div>
       </div>
@@ -265,9 +270,9 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
             {destination ? WAYPOINT_TYPE_ICONS[destination.type] : "📍"}
           </span>
           <div className="min-w-0">
-            <p className="font-bold text-sm leading-tight truncate">{guide.instruction}</p>
+            <p className="font-bold text-sm leading-tight truncate" dir="auto">{guide.instruction}</p>
             {!guide.arrived && (
-              <p className="text-white/80 text-xs">{fmtDistance(guide.distToNext)} away</p>
+              <p className="text-white/80 text-xs" dir="auto">{tr("{distance} away", { distance: fmtDistance(guide.distToNext) })}</p>
             )}
           </div>
         </div>
@@ -281,7 +286,7 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
             className="flex items-center gap-2 bg-white/90 text-wf-primary rounded-full pl-3 pr-4 py-1.5 text-xs font-bold shadow-lg"
           >
             <Sparkles size={14} />
-            Try immersive AR
+            {tr("Try immersive AR")}
           </button>
         </div>
       )}
@@ -291,23 +296,25 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
         {guide.arrived ? (
           <div className="flex flex-col items-center">
             <CheckCircle2 size={96} className="text-wf-green drop-shadow-lg" strokeWidth={2.5} />
-            <p className="text-white font-bold text-lg mt-3 drop-shadow">You&apos;ve arrived</p>
+            <p className="text-white font-bold text-lg mt-3 drop-shadow" lang={lang} dir="auto">{tr("You’ve arrived")}</p>
           </div>
         ) : guide.isFloorChange ? (
           <div className="flex flex-col items-center">
             <div className="w-32 h-32 rounded-full bg-wf-primary/85 flex items-center justify-center shadow-2xl border-4 border-white/70">
               <span className="text-6xl">{guide.floorChange?.via === "stairs" ? "🪜" : "🛗"}</span>
             </div>
-            <p className="text-white font-bold text-base mt-3 drop-shadow text-center px-6">
-              Take the {guide.floorChange?.via} to {guide.floorChange ? floorLabel(guide.floorChange.to, nav.floorNaming) : ""}
+            <p className="text-white font-bold text-base mt-3 drop-shadow text-center px-6" lang={lang} dir="auto">
+              {guide.floorChange?.via === "stairs"
+                ? tr("Take the stairs to {floor}", { floor: floorLabel(guide.floorChange.to, nav.floorNaming) })
+                : tr("Take the lift to {floor}", { floor: guide.floorChange ? floorLabel(guide.floorChange.to, nav.floorNaming) : "" })}
             </p>
           </div>
         ) : guide.rel == null ? (
           // No compass fix yet — can't orient the arrow, so ask for a calibration wave.
           <div className="flex flex-col items-center px-8 text-center">
             <RotateCw size={72} className="text-wf-route-cyan animate-spin drop-shadow" style={{ animationDuration: "3s" }} />
-            <p className="text-white font-semibold text-sm mt-4 drop-shadow max-w-[15rem]">
-              Hold your phone upright and move it in a figure-8 to find the compass
+            <p className="text-white font-semibold text-sm mt-4 drop-shadow max-w-[15rem]" lang={lang} dir="auto">
+              {tr("Hold your phone upright and move it in a figure-8 to find the compass")}
             </p>
           </div>
         ) : (
@@ -320,7 +327,7 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
                 <ArrowUp size={92} className="text-white" strokeWidth={3} />
               </div>
             </div>
-            <p className="text-white font-extrabold text-xl mt-4 drop-shadow-lg">{turnLabel(guide.rel)}</p>
+            <p className="text-white font-extrabold text-xl mt-4 drop-shadow-lg" lang={lang} dir="auto">{turnLabel(guide.rel, tr)}</p>
           </div>
         )}
       </div>
@@ -329,13 +336,13 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-safe-bar">
         <div className="flex items-center justify-center gap-6 mb-3">
           <div className="text-center">
-            <p className="text-white text-lg font-bold leading-none">{guide.eta} min</p>
-            <p className="text-white/70 text-[11px] mt-0.5">arrival</p>
+            <p className="text-white text-lg font-bold leading-none" dir="auto">{tr("{n} min", { n: guide.eta })}</p>
+            <p className="text-white/70 text-[11px] mt-0.5" lang={lang} dir="auto">{tr("arrival")}</p>
           </div>
           <div className="w-px h-8 bg-white/25" />
           <div className="text-center">
             <p className="text-white text-lg font-bold leading-none">{fmtDistance(guide.remaining)}</p>
-            <p className="text-white/70 text-[11px] mt-0.5">to destination</p>
+            <p className="text-white/70 text-[11px] mt-0.5" lang={lang} dir="auto">{tr("to destination")}</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -344,14 +351,14 @@ function LiveArOverlay({ nav, onClose }: { nav: LiveNav; onClose: () => void }) 
             className="flex-1 flex items-center justify-center gap-2 bg-white/15 backdrop-blur text-white rounded-xl py-2.5 text-sm font-semibold"
           >
             <QrCode size={16} />
-            Scan to locate me
+            {tr("Scan to locate me")}
           </button>
           <button
             onClick={onClose}
             className="flex-1 flex items-center justify-center gap-2 bg-white text-wf-primary rounded-xl py-2.5 text-sm font-semibold"
           >
             <MapPin size={16} />
-            Back to map
+            {tr("Back to map")}
           </button>
         </div>
       </div>

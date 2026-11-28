@@ -5,7 +5,9 @@
 // the hospitals of the country they are in (src/lib/countries.ts), so the data
 // is split the same way the app reads it.
 //
-// The UK is skipped: its hospitals come from the NHS Organisation Data Service
+// The UK is skipped unless asked for (--countries GB --skip none, for the
+// hospitals outside the NHS register: scripts/world/uk-non-nhs.mjs): its NHS
+// hospitals come from the NHS Organisation Data Service
 // (scripts/nhs/), which is authoritative and already reconciled with the
 // mapped venues.
 //

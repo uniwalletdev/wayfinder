@@ -1,4 +1,6 @@
 import { pdfPageToSvg } from "./pdf2svg.mjs";
+import { isImageFile, imageToSvg, renderPdfPage } from "./extract-image.mjs";
+import { existsSync } from "fs";
 import sharp from "sharp";
 import { writeFileSync, mkdirSync } from "fs";
 import { readSheets } from "./sheets.mjs";
@@ -18,7 +20,15 @@ if (process.argv[1].endsWith("generate-all.mjs")) {
   for (const [file, page, slug, image] of MAPS) {
     // No paper: the plan is a layer over the basemap, not a sheet laid on top
     // of it. See pdfPageToSvg's note on pageBackground.
-    const { svg, width, height } = await pdfPageToSvg(file, page);
+    // A picture map is embedded as it is; a PDF page is redrawn as vectors,
+    // unless that drawing is far too big to publish (thousands of tiny shapes),
+    // when a picture of the page is shown instead.
+    let { svg, width, height } = isImageFile(file) ? await imageToSvg(file) : await pdfPageToSvg(file, page);
+    if (!isImageFile(file) && svg.length > 4 * 1024 * 1024) {
+      const png = `${file}.p${page}.png`;
+      if (!existsSync(png)) await renderPdfPage(file, page, png);
+      ({ svg, width, height } = await imageToSvg(png));
+    }
     mkdirSync(`public/floorplans/${slug}`, { recursive: true });
     writeFileSync(`public/floorplans/${slug}/${image}.svg`, svg);
     // One thumbnail per venue, from whichever floor comes first — the preview

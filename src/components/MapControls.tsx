@@ -4,6 +4,7 @@ import { Moon, Sun, Navigation, Plus, Minus, Layers, Plug } from "lucide-react"
 import FloorSelector from "@/components/FloorSelector"
 import type { FloorNaming } from "@/lib/types"
 import type { Building } from "@/lib/buildings"
+import { useT } from "@/lib/i18n/strings"
 
 interface Props {
   mapView: "2d" | "3d"
@@ -70,6 +71,7 @@ export default function MapControls({
   destinationFloor,
   extra,
 }: Props) {
+  const { tr, lang } = useT()
   return (
     <>
       <div className="pointer-events-none absolute right-4 top-4 z-30 flex max-h-[calc(100%-32px)] flex-col items-end lg:inset-y-0 lg:right-5 lg:top-0 lg:max-h-none lg:py-5">
@@ -94,8 +96,8 @@ export default function MapControls({
               style you'll get on tap. */}
           <button
             onClick={onToggleMapStyle}
-            title={mapStyle === "light" ? "Switch to dark map" : "Switch to light map"}
-            aria-label={mapStyle === "light" ? "Switch to dark map" : "Switch to light map"}
+            title={mapStyle === "light" ? tr("Switch to dark map") : tr("Switch to light map")}
+            aria-label={mapStyle === "light" ? tr("Switch to dark map") : tr("Switch to light map")}
             className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/96 text-wf-ink shadow-[0_8px_24px_rgba(11,27,46,0.16)] transition-transform active:scale-95 lg:h-[42px] lg:w-[42px]"
           >
             {mapStyle === "light" ? <Moon size={18} /> : <Sun size={18} />}
@@ -103,8 +105,8 @@ export default function MapControls({
           {assetsPresent && onToggleAssets && (
             <button
               onClick={onToggleAssets}
-              title={showAssets ? "Hide fixtures & assets" : "Show fixtures & assets"}
-              aria-label={showAssets ? "Hide fixtures and assets" : "Show fixtures and assets"}
+              title={showAssets ? tr("Hide fixtures & assets") : tr("Show fixtures & assets")}
+              aria-label={showAssets ? tr("Hide fixtures and assets") : tr("Show fixtures and assets")}
               aria-pressed={showAssets}
               className={`flex h-[38px] w-[38px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(11,27,46,0.16)] transition-transform active:scale-95 lg:h-[42px] lg:w-[42px] ${
                 showAssets ? "bg-wf-primary text-white" : "bg-white/96 text-wf-ink"
@@ -136,14 +138,14 @@ export default function MapControls({
         <div className="pointer-events-auto mt-3 hidden flex-col overflow-hidden rounded-2xl bg-white/96 shadow-[0_8px_24px_rgba(11,27,46,0.16)] lg:flex">
           <button
             onClick={onZoomIn}
-            aria-label="Zoom in"
+            aria-label={tr("Zoom in")}
             className="flex h-10 w-[42px] items-center justify-center border-b border-wf-border text-wf-ink active:bg-wf-surface"
           >
             <Plus size={18} />
           </button>
           <button
             onClick={onZoomOut}
-            aria-label="Zoom out"
+            aria-label={tr("Zoom out")}
             className="flex h-10 w-[42px] items-center justify-center text-wf-ink active:bg-wf-surface"
           >
             <Minus size={18} />
@@ -152,8 +154,8 @@ export default function MapControls({
         {showRecenter && (
           <button
             onClick={onRecenter}
-            aria-label="Re-centre on my location"
-            title="Re-centre"
+            aria-label={tr("Re-centre on my location")}
+            title={tr("Re-centre")}
             className="pointer-events-auto mt-3 flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-full bg-wf-primary text-white shadow-[0_10px_24px_rgba(10,93,194,0.4)] transition-transform active:scale-95 lg:mt-2.5"
           >
             <Navigation size={18} />
@@ -175,7 +177,9 @@ export default function MapControls({
           <span className="text-[12px] font-medium text-wf-body lg:text-[13px]">{floorLabel}</span>
         </div>
         <span className="hidden h-3.5 w-px bg-wf-border lg:block" />
-        <span className="hidden text-[13px] font-medium text-wf-body lg:block">{mapView.toUpperCase()} view</span>
+        <span className="hidden text-[13px] font-medium text-wf-body lg:block" lang={lang} dir="auto">
+          {tr("{view} view", { view: mapView.toUpperCase() })}
+        </span>
       </div>
     </>
   )

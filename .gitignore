@@ -96,3 +96,18 @@ next-env.d.ts
 # Social drafts: rendered by scripts/social/week.mjs (images, videos, review
 # sheet) and rebuilt from the venue data on every run.
 /content/social/
+
+# Website harvest (scripts/harvest/): local outputs
+harvest_output.csv
+harvest_done.txt
+harvest_errors.txt
+__pycache__/
+plan-candidates.csv
+overnight-log.txt
+usa-log.txt
+harvest-log.txt
+uk-log.txt
+published-site-plans.txt
+published-site-plans-backup.jsonl
+maps-review.csv
+europe-done.txt

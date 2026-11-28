@@ -7,6 +7,7 @@ import { NewVenueInput } from "@/lib/venues/core"
 import { HOME_COUNTRY, countryName, matchCountries } from "@/lib/country"
 import Overlay from "@/components/Overlay"
 import { hospitalSignupUrl, showHospitalSignup, useOfficialListings } from "@/lib/official"
+import { useT } from "@/lib/i18n/strings"
 import {
   X, Plus, Check, MapPin, ChevronRight, Globe, Lock, Link2,
   ShieldCheck, Accessibility, Trash2, BadgeCheck, Navigation,
@@ -105,6 +106,7 @@ export default function VenuePicker({
   venues, directoryLoading = false, directoryFailed = false, onRetryDirectory, country, onCountryChange, activeVenueId, currentCenter, hasGps,
   onSelect, onCreate, onDelete, isOwnPlace, canReportPlace, onReportPlace, hiddenCount, onShowHidden, onClose,
 }: Props) {
+  const { tr, lang } = useT()
   const [view, setView] = useState<"list" | "create">("list")
   // A published place is deleted for everyone, so the bin asks once more.
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
@@ -335,8 +337,8 @@ export default function VenuePicker({
   }
 
   return (
-    <Overlay title="Places" onClose={onClose} dismissLabel="Close places">
-      <div className="flex-1 overflow-y-auto pb-safe-bar">
+    <Overlay title={tr("Places")} onClose={onClose} dismissLabel={tr("Close places")}>
+      <div lang={lang} className="flex-1 overflow-y-auto pb-safe-bar">
         <button
           onClick={() => setView("create")}
           className="flex w-full items-center gap-3 border-b border-wf-border-faint px-4 py-4 text-left hover:bg-[#F7FAFD] lg:px-6"
@@ -344,26 +346,27 @@ export default function VenuePicker({
           <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-wf-primary to-wf-teal">
             <Plus size={20} className="text-white" aria-hidden="true" />
           </span>
-          <span className="flex-1">
+          <span lang="en" className="flex-1">
             <span className="block text-[14.5px] font-semibold text-wf-ink">Map a new place</span>
             <span className="block text-xs text-wf-muted">Public or private — you choose who can see it</span>
           </span>
           <ChevronRight size={16} className="text-wf-faint" aria-hidden="true" />
         </button>
 
-        <SectionLabel>Public places · {countryName(country)}</SectionLabel>
+        <SectionLabel>{tr("Public places · {country}", { country: countryName(country) })}</SectionLabel>
         <div className="px-4 py-2.5 lg:px-6">
           <div className="flex items-center gap-2 rounded-xl border border-wf-border bg-wf-surface px-3 py-2.5 focus-within:border-wf-primary">
             <Search size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search hospitals & places"
-              aria-label="Search hospitals and places"
+              placeholder={tr("Search hospitals & places")}
+              aria-label={tr("Search hospitals and places")}
+              dir="auto"
               className="flex-1 bg-transparent text-sm text-wf-ink placeholder:text-wf-muted focus:outline-none"
             />
             {query && (
-              <button onClick={() => setQuery("")} aria-label="Clear search" className="text-wf-faint hover:text-wf-ink">
+              <button onClick={() => setQuery("")} aria-label={tr("Clear search")} className="text-wf-faint hover:text-wf-ink">
                 <X size={16} />
               </button>
             )}
@@ -379,8 +382,8 @@ export default function VenuePicker({
               <Globe size={18} className="text-wf-primary" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14.5px] font-semibold text-wf-ink">Hospitals in {countryName(code)}</span>
-              <span className="block text-xs text-wf-muted">Show that country&apos;s places instead</span>
+              <span className="block truncate text-[14.5px] font-semibold text-wf-ink">{tr("Hospitals in {country}", { country: countryName(code) })}</span>
+              <span className="block text-xs text-wf-muted">{tr("Show that country’s places instead")}</span>
             </span>
             <ChevronRight size={16} className="text-wf-faint" aria-hidden="true" />
           </button>
@@ -390,7 +393,7 @@ export default function VenuePicker({
           <div className="flex items-center gap-1.5 px-4 pb-1.5 pt-3 lg:px-6">
             <Footprints size={13} className="text-wf-primary" aria-hidden="true" />
             <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-wf-primary">
-              {allHospitals ? "Mapped hospitals" : "Mapped places"} · walk inside
+              {allHospitals ? tr("Mapped hospitals · walk inside") : tr("Mapped places · walk inside")}
             </p>
           </div>
         )}
@@ -399,7 +402,7 @@ export default function VenuePicker({
         {/* Then the location-only directory pins. */}
         {shownDirectory.length > 0 && (
           <p className="px-4 pb-1.5 pt-4 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted lg:px-6">
-            Hospital directory · location only
+            {tr("Hospital directory · location only")}
           </p>
         )}
         {shownDirectory.map((v) => row(v))}
@@ -407,15 +410,16 @@ export default function VenuePicker({
         {directoryLoading && (
           <p className="flex items-center gap-2 px-4 py-3 text-xs text-wf-muted lg:px-6" role="status">
             <Loader2 size={13} className="animate-spin" aria-hidden="true" />{" "}
-            {country === HOME_COUNTRY ? "Loading the NHS hospital directory…" : `Loading hospitals in ${countryName(country)}…`}
+            {country === HOME_COUNTRY ? tr("Loading the NHS hospital directory…") : tr("Loading hospitals in {country}…", { country: countryName(country) })}
           </p>
         )}
 
         {directoryFailed && (
           <div className="flex items-center gap-3 px-4 py-3 lg:px-6" role="status">
             <p className="min-w-0 flex-1 text-xs text-wf-muted">
-              Couldn&apos;t load {country === HOME_COUNTRY ? "the NHS hospital directory" : `hospitals in ${countryName(country)}`}. Check your
-              connection.
+              {country === HOME_COUNTRY
+                ? tr("Couldn’t load the NHS hospital directory. Check your connection.")
+                : tr("Couldn’t load hospitals in {country}. Check your connection.", { country: countryName(country) })}
             </p>
             {onRetryDirectory && (
               <button
@@ -423,7 +427,7 @@ export default function VenuePicker({
                 onClick={onRetryDirectory}
                 className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-xs font-semibold text-white"
               >
-                Try again
+                {tr("Try again")}
               </button>
             )}
           </div>
@@ -432,19 +436,19 @@ export default function VenuePicker({
         {!directoryLoading && !directoryFailed && mappedVenues.length === 0 && shownDirectory.length === 0 && countryMatches.length === 0 && (
           <p className="px-4 py-6 text-center text-sm text-wf-muted">
             {query.trim()
-              ? `No places match “${query}”.`
-              : `No hospitals are listed for ${countryName(country)} yet. You can map a place yourself.`}
+              ? tr("No places match “{query}”.", { query })
+              : tr("No hospitals are listed for {country} yet. You can map a place yourself.", { country: countryName(country) })}
           </p>
         )}
         {hiddenDirectoryCount > 0 && (
           <p className="px-4 py-3 text-center text-xs text-wf-muted">
-            Showing {shownDirectory.length} of {directoryVenues.length} directory hospitals. Keep typing to narrow it down.
+            {tr("Showing {shown} of {total} directory hospitals. Keep typing to narrow it down.", { shown: shownDirectory.length, total: directoryVenues.length })}
           </p>
         )}
 
         {otherVenues.length > 0 && (
           <>
-            <SectionLabel>Your places</SectionLabel>
+            <SectionLabel>{tr("Your places")}</SectionLabel>
             {otherVenues.map((v) => row(v))}
           </>
         )}
@@ -453,16 +457,16 @@ export default function VenuePicker({
           <p className="flex flex-wrap items-center justify-center gap-x-2 px-4 py-4 text-center text-xs text-wf-muted">
             <span>
               <EyeOff size={12} className="mb-0.5 mr-1 inline" aria-hidden="true" />
-              You’ve hidden {hiddenCount} place{hiddenCount === 1 ? "" : "s"} someone else published.
+              {hiddenCount === 1 ? tr("You’ve hidden 1 place someone else published.") : tr("You’ve hidden {n} places someone else published.", { n: hiddenCount })}
             </span>
             <button onClick={onShowHidden} className="font-semibold text-wf-primary">
-              Show them again
+              {tr("Show them again")}
             </button>
           </p>
         )}
 
         {showHospitalSignup() && (
-          <p className="px-4 py-4 text-center text-xs text-wf-muted">
+          <p lang="en" className="px-4 py-4 text-center text-xs text-wf-muted">
             Run a hospital?{" "}
             <a
               href={hospitalSignupUrl()}
@@ -480,7 +484,7 @@ export default function VenuePicker({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pb-2 pt-4 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted lg:px-6">{children}</p>
+    <p dir="auto" className="px-4 pb-2 pt-4 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-wf-muted lg:px-6">{children}</p>
   )
 }
 
@@ -543,9 +547,17 @@ function VenueRow({
   onCancelDelete: () => void
   onReport: () => void
 }) {
+  const { tr, lang } = useT()
   // Published by a person rather than mapped by Findway: said so, with whether
   // the team has checked it yet.
-  const shared = own ? (venue.id.startsWith("venue-") ? "" : " · Yours") : reportable ? (venue.verified ? " · Shared by a user" : " · Shared by a user, unverified") : ""
+  const shared = own
+    ? venue.id.startsWith("venue-")
+      ? ""
+      : ` · ${tr("Yours")}`
+    : reportable
+      ? ` · ${venue.verified ? tr("Shared by a user") : tr("Shared by a user, unverified")}`
+      : ""
+  const visibilityText: Record<VenueVisibility, string> = { public: tr("Public"), unlisted: tr("Unlisted"), private: tr("Private") }
   if (confirming) {
     return (
       <div className="flex w-full items-center gap-3 border-b border-wf-border-faint bg-red-50 px-4 py-3 lg:px-6" role="group" aria-label={`Delete ${venue.name}?`}>
@@ -571,26 +583,26 @@ function VenueRow({
           <span className="flex items-center gap-1 truncate text-[14.5px] font-semibold text-wf-ink">
             {venue.name}
             {officialBy ? (
-              <span className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-[#E7F2FF] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-wf-primary" title={`Official: kept up to date by ${officialBy}`}>
-                <BadgeCheck size={11} aria-hidden="true" /> Official
+              <span className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-[#E7F2FF] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-wf-primary" title={tr("Official: kept up to date by {org}", { org: officialBy })}>
+                <BadgeCheck size={11} aria-hidden="true" /> {tr("Official")}
               </span>
             ) : (
-              venue.verified && <BadgeCheck size={14} className="flex-shrink-0 text-wf-primary" aria-label="Verified" />
+              venue.verified && <BadgeCheck size={14} className="flex-shrink-0 text-wf-primary" aria-label={tr("Verified")} />
             )}
           </span>
           <span className="flex items-center gap-1.5 truncate text-xs text-wf-muted">
             {mapped && (venue.illustrative ? (
               <span className="inline-flex flex-shrink-0 items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-800">
-                Illustrative
+                {tr("Illustrative")}
               </span>
             ) : (
               <span className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-wf-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                <Footprints size={9} aria-hidden="true" /> Mapped
+                <Footprints size={9} aria-hidden="true" /> {tr("Mapped")}
               </span>
             ))}
-            <span className="truncate">
+            <span lang={lang} dir="auto" className="truncate">
               {venue.subtitle ? `${venue.subtitle} · ` : ""}
-              {venue.visibility[0].toUpperCase() + venue.visibility.slice(1)}
+              {visibilityText[venue.visibility] ?? venue.visibility[0].toUpperCase() + venue.visibility.slice(1)}
               {shared}
             </span>
           </span>
@@ -599,15 +611,15 @@ function VenueRow({
       {reportable && (
         <button
           onClick={onReport}
-          aria-label={`Report or hide ${venue.name}`}
-          title="Report or hide"
+          aria-label={tr("Report or hide {name}", { name: venue.name })}
+          title={tr("Report or hide")}
           className="flex-shrink-0 rounded-full p-1.5 text-wf-faint hover:bg-red-50 hover:text-red-600"
         >
           <Flag size={16} />
         </button>
       )}
       {active ? (
-        <Check size={18} className="flex-shrink-0 text-wf-primary" aria-label="Currently open" />
+        <Check size={18} className="flex-shrink-0 text-wf-primary" aria-label={tr("Currently open")} />
       ) : own ? (
         <button onClick={() => onDelete(venue.id)} aria-label={`Delete ${venue.name}`} className="flex-shrink-0 rounded-full p-1.5 text-wf-faint hover:bg-red-50 hover:text-red-600">
           <Trash2 size={16} />
