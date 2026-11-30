@@ -208,6 +208,15 @@ async function buildFloor(c, f, refW, outDir, fitted) {
   //    WebP.
   let file, bounds, geom = null, pic = null, scale = 1
   const up = kind === "axes" ? null : northUp(fit, f.frame, f.placement.res)
+  // A PDF used as a picture can still have its routes traced from its shapes
+  // (a fill colour, the gaps between fills) when its picture is what the
+  // vector reader gets wrong (patterns, spot inks), not its shapes.
+  const vectorNet = raster && f.source.file && [f.network?.indoor, f.network?.outdoor].some((n) => n && !n.raster)
+  if (vectorNet) {
+    const { svg, width } = await pdfPageToSvg(join(ROOT, f.source.file), f.source.page)
+    scale = refW / width
+    geom = readSvgGeometry(svg)
+  }
   if (raster) {
     pic = await referencePicture(f.source, refW)
     const [x0, y0, x1, y1] = f.frame.map(Math.round)
