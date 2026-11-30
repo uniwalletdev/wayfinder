@@ -28,12 +28,16 @@ async function overpass(query) {
   for (const url of SERVERS) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "findway-map-anchors/1.0" }, body: "data=" + encodeURIComponent(query) })
+        process.stdout.write(`\n  asking ${new URL(url).host}${attempt ? " again" : ""}... `)
+        // OpenStreetMap's servers can be slow when busy, but never this slow:
+        // a request that has not answered in two minutes is given up.
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "findway-map-anchors/1.0" }, body: "data=" + encodeURIComponent(query), signal: AbortSignal.timeout(120_000) })
         if (res.ok) return await res.json()
         last = `${url} answered ${res.status}`
         if (res.status !== 429 && res.status !== 504) break
       } catch (err) {
-        last = `${url}: ${err.message}`
+        last = `${url}: ${err.name === "TimeoutError" ? "no answer in 2 minutes" : err.message}`
+        process.stdout.write(last)
       }
       await pause(8000)
     }
@@ -97,7 +101,7 @@ out tags geom;`
     const features = (data.elements ?? []).map(feature).filter(Boolean)
     const counts = features.reduce((c, f) => ((c[f.kind] = (c[f.kind] ?? 0) + 1), c), {})
     writeFileSync(join(DIR, `${h.slug}.json`), JSON.stringify({ slug: h.slug, name: h.name, center: h.at, fetchedAt: new Date().toISOString(), attribution: "© OpenStreetMap contributors, ODbL 1.0", features }) + "\n")
-    console.log(JSON.stringify(counts))
+    console.log(`\n  saved: ${JSON.stringify(counts)}`)
   } catch (err) {
     console.log(`failed: ${err.message}`)
   }
