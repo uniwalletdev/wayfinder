@@ -1,0 +1,97 @@
+{
+  "description": "Mayo Clinic Hospital, Saint Marys Campus (Rochester), built from Mayo Clinic's Rochester campus maps (MC1663-55, page 6: main level) by scripts/maps/curated-sheet.mjs. Every position below is in pixels of that page rendered 2000 px wide.",
+  "slug": "mayo-clinic-saint-marys-campus",
+  "id": "mayo-clinic-saint-marys-campus",
+  "name": "Mayo Clinic Hospital, Saint Marys Campus",
+  "subtitle": "Mayo Clinic · 1216 2nd Street SW, Rochester, MN 55902",
+  "country": "US",
+  "city": "Rochester",
+  "postcode": "55902",
+  "emergency": true,
+  "defaultZoom": 17,
+  "source": {
+    "file": "map/uploads/84ee59ba-mc1663-55.pdf",
+    "page": 6,
+    "title": "Campus Maps, Rochester, Minnesota: Saint Marys Campus, main level",
+    "revision": "MC1663-55",
+    "note": "Supplied by the user. map/ is untracked: the PDF is Mayo Clinic's copyright.",
+    "raster": true
+  },
+  "reference": {
+    "width": 2000
+  },
+  "frame": [0, 330, 2000, 2100],
+  "masks": [{"rect": [1585, 810, 2000, 1790], "note": "the key and its list of A (Admissions) and B (Pharmacy)"}],
+  "floor": {
+    "id": "main",
+    "floor": 0,
+    "label": "Main level",
+    "image": "main-level"
+  },
+  "network": {
+    "indoor": {"fill": "#21356e", "minM": 20, "note": "the corridors, drawn navy inside the buildings"},
+    "outdoor": {"raster": {"colors": ["#ffffff"], "tol": 4, "step": 2, "close": 4, "spurPx": 40, "exclude": [{"rect": [1585, 810, 2000, 1790]}]}, "minM": 150, "note": "the streets, drawn as white strokes"},
+    "paths": [
+      {"kind": "indoor", "name": "Walkway, Nasseff Tower to the Generose Building (approximate)", "px": [[847, 1418], [840, 1560], [700, 1600], [627, 1700]]},
+      {"kind": "indoor", "name": "Walkway to the Generose Ramp (approximate)", "px": [[840, 1560], [926, 1700]]}
+    ]
+  },
+  "placement": {
+    "fit": "affine",
+    "note": "Building labels matched to OpenStreetMap's points for the same buildings (Findway's site map of the campus, osm-us-w141596823, © OpenStreetMap contributors).",
+    "gcps": [
+      {"px": [1247, 862], "world": [44.021144, -92.48033], "note": "Domitilla Building"},
+      {"px": [926, 897], "world": [44.020987, -92.481562], "note": "Joseph Building"},
+      {"px": [852, 1083], "world": [44.0206, -92.481547], "note": "Alfred Building"},
+      {"px": [580, 908], "world": [44.020871, -92.482859], "note": "Francis Building"},
+      {"px": [677, 1330], "world": [44.019966, -92.48239], "note": "Mary Brigh Building"},
+      {"px": [627, 1740], "world": [44.01877, -92.482724], "note": "Generose Building"},
+      {"px": [511, 1109], "world": [44.020533, -92.483356], "note": "Main Entrance"},
+      {"px": [536, 1309], "world": [44.019816, -92.483229], "note": "Emergency Department (its entrance)"},
+      {"px": [1449, 990], "world": [44.020838, -92.479528], "note": "Saint Mary's Chapel"},
+      {"px": [926, 1810], "world": [44.018631, -92.481505], "note": "Generose Parking Ramp"},
+      {"px": [363, 1110], "world": [44.020311, -92.483642], "note": "Mary Brigh lot"}
+    ]
+  },
+  "centerPx": [800, 1200],
+  "quick": ["Main entrance", "Emergency Department (ED)", "Admissions", "Mayo Clinic Pharmacy", "Information, Main entrance", "Food area", "Chapel"],
+  "notes": "Mayo Clinic's map of the Saint Marys Campus main level (MC1663-55). Buildings, entrances, Admissions, the pharmacy, information desks, lifts, food, the chapel, valet and parking are pinned where the map draws them, and the corridors and streets are traced from it.",
+  "places": [
+    {"name": "Main entrance", "type": "exit", "px": [511, 1109]},
+    {"name": "Emergency entrance", "type": "exit", "px": [536, 1309]},
+    {"name": "Emergency Department (ED)", "type": "department", "px": [500, 1440], "building": "Mary Brigh"},
+    {"name": "Admissions", "type": "reception", "px": [617, 1112], "description": "A on the map."},
+    {"name": "Mayo Clinic Pharmacy", "type": "pharmacy", "px": [728, 1180], "description": "B on the map."},
+    {"name": "Francis Building", "type": "department", "px": [580, 908]},
+    {"name": "Joseph Building", "type": "department", "px": [926, 897]},
+    {"name": "Domitilla Building", "type": "department", "px": [1247, 862]},
+    {"name": "Alfred Building", "type": "department", "px": [852, 1083]},
+    {"name": "Mary Brigh Building", "type": "department", "px": [677, 1330]},
+    {"name": "Nasseff Tower", "type": "department", "px": [853, 1348]},
+    {"name": "Generose Building", "type": "department", "px": [627, 1740]},
+    {"name": "Chapel", "type": "other", "px": [1449, 990], "description": "Level 1."},
+    {"name": "Edith Graham Mayo Courtyard", "type": "other", "px": [714, 1033]},
+    {"name": "Joseph Courtyard", "type": "other", "px": [923, 990]},
+    {"name": "Saint Clare Courtyard", "type": "other", "px": [927, 1505]},
+    {"name": "Peace Garden", "type": "other", "px": [391, 1683]},
+    {"name": "Information, Francis Building", "type": "reception", "px": [738, 931], "building": "Francis"},
+    {"name": "Information, Main entrance", "type": "reception", "px": [522, 1160]},
+    {"name": "Information, Nasseff Tower", "type": "reception", "px": [847, 1418], "building": "Nasseff Tower"},
+    {"name": "Food area", "type": "canteen", "px": [687, 931], "building": "Francis"},
+    {"name": "Cafe, Nasseff Tower", "type": "canteen", "px": [918, 1418], "building": "Nasseff Tower"},
+    {"name": "Gift shop", "type": "other", "px": [838, 931], "building": "Joseph"},
+    {"name": "Elevators, Francis Building", "type": "lift", "px": [738, 860], "building": "Francis"},
+    {"name": "Elevators, Domitilla Building", "type": "lift", "px": [1240, 942], "building": "Domitilla"},
+    {"name": "Elevators, Alfred Building", "type": "lift", "px": [924, 1087], "building": "Alfred"},
+    {"name": "Elevators, Mary Brigh (west)", "type": "lift", "px": [624, 1182], "building": "Mary Brigh"},
+    {"name": "Elevators, Mary Brigh", "type": "lift", "px": [795, 1182], "building": "Mary Brigh"},
+    {"name": "Elevators, Mary Brigh (east)", "type": "lift", "px": [938, 1182], "building": "Mary Brigh"},
+    {"name": "Valet service", "type": "other", "px": [465, 1160]},
+    {"name": "Drop-off, Main entrance", "type": "other", "px": [458, 1109]},
+    {"name": "Drop-off, Emergency", "type": "other", "px": [476, 1349]},
+    {"name": "Patient shuttle", "type": "other", "px": [465, 1056], "description": "To the Downtown Campus and Methodist."},
+    {"name": "Mary Brigh Ramp (parking)", "type": "other", "px": [363, 1110]},
+    {"name": "ED Lot", "type": "other", "px": [386, 1400]},
+    {"name": "Mayo Clinic Generose Ramp", "type": "other", "px": [926, 1810]}
+  ]
+}

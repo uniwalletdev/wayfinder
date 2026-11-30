@@ -1,0 +1,82 @@
+{
+  "description": "Mayo Clinic, Phoenix Campus, built from Mayo Clinic's Phoenix campus map (MC1663-61) by scripts/maps/curated-sheet.mjs. Every position below is in pixels of the page rendered 2000 px wide.",
+  "slug": "mayo-clinic-phoenix-campus",
+  "id": "mayo-clinic-phoenix-campus",
+  "name": "Mayo Clinic Hospital, Phoenix Campus",
+  "subtitle": "Mayo Clinic · 5777 East Mayo Boulevard, Phoenix, AZ 85054",
+  "country": "US",
+  "city": "Phoenix",
+  "postcode": "85054",
+  "emergency": true,
+  "defaultZoom": 16,
+  "source": {
+    "file": "map/uploads/e7b95d2f-mc1663-61.pdf",
+    "page": 1,
+    "raster": true,
+    "title": "Phoenix Campus Map",
+    "revision": "MC1663-61 rev 1222",
+    "note": "Supplied by the user (three copies). map/ is untracked: the PDF is Mayo Clinic's copyright."
+  },
+  "reference": {
+    "width": 2000
+  },
+  "frame": [538, 370, 1908, 1357],
+  "masks": [{"rect": [1775, 390, 1890, 500], "note": "compass"}],
+  "floor": {
+    "id": "campus",
+    "floor": 0,
+    "label": "Campus",
+    "image": "campus"
+  },
+  "network": {
+    "outdoor": {"raster": {"colors": ["#ffffff"], "tol": 4, "step": 2, "close": 4, "spurPx": 40}, "minM": 100, "note": "the roads and paths, white"},
+    "paths": [
+      {"kind": "indoor", "name": "Emergency entrance through the Hospital, Specialty and Clinic buildings (approximate)", "px": [[1089, 911], [1131, 862], [1151, 815], [1271, 815], [1372, 815], [1372, 769]]}
+    ]
+  },
+  "placement": {
+    "fit": "affine",
+    "note": "Buildings, bus stops and car parks matched to OpenStreetMap's points for them (Findway's site map, osm-us-w298823194, © OpenStreetMap contributors). The map is drawn turned (its compass is at an angle). Garage 1N and the bus stop at 56th St and Mayo Blvd were left out: OpenStreetMap's points for them did not agree with the map (50 to 60 m), most likely not the same places.",
+    "gcps": [
+      {"px": [1271, 815], "world": [33.658833, -111.955291], "note": "Mayo Clinic Specialty Building (2)"},
+      {"px": [1372, 815], "world": [33.658533, -111.954448], "note": "MCB-Phoenix, Clinic (3)"},
+      {"px": [1226, 1115], "world": [33.656381, -111.957468], "note": "Support Services Building"},
+      {"px": [1320, 1258], "world": [33.65467, -111.957033], "note": "Hospice of the Valley"},
+      {"px": [1592, 1246], "world": [33.6539, -111.9542], "note": "The Village at Mayo Clinic (Hope Lodge and casitas)"},
+      {"px": [1002, 905], "world": [33.659162, -111.958861], "note": "Bus stop, N 56th St and Mayo Clinic"},
+      {"px": [1091, 715], "world": [33.66038, -111.957106], "note": "Garage 1S (South Patient Visitor Lot A)"},
+      {"px": [1262, 715], "world": [33.659757, -111.955176], "note": "Garage 2S (South Patient Visitor Lot B)"}
+    ]
+  },
+  "centerPx": [1231, 862],
+  "quick": ["Emergency Department", "Hospital (1)", "Clinic (3)", "Specialty Building (2)", "Primary Care", "Main Entrance (campus, from East Mayo Blvd)", "Patient parking 1S"],
+  "notes": "Mayo Clinic's Phoenix campus map (MC1663-61 rev 1222): the hospital, specialty and clinic buildings, the Emergency Department, Primary Care, patient parking, entrances and bus stops, with the campus roads traced from it.",
+  "places": [
+    {"name": "Hospital (1)", "type": "department", "px": [1151, 815], "description": "Mayo Clinic Hospital, building 1."},
+    {"name": "Specialty Building (2)", "type": "department", "px": [1271, 815]},
+    {"name": "Clinic (3)", "type": "department", "px": [1372, 815], "description": "Mayo Clinic Building, Phoenix."},
+    {"name": "Emergency Department", "type": "department", "px": [1131, 911]},
+    {"name": "Emergency entrance", "type": "exit", "px": [1089, 911]},
+    {"name": "Primary Care", "type": "department", "px": [1062, 1100]},
+    {"name": "Support Services", "type": "other", "px": [1226, 1115]},
+    {"name": "Main Entrance (campus, from East Mayo Blvd)", "type": "exit", "px": [1046, 434]},
+    {"name": "East Entrance (campus)", "type": "exit", "px": [1605, 554]},
+    {"name": "Patient parking 1N", "type": "other", "px": [1089, 608]},
+    {"name": "Patient parking 1S", "type": "other", "px": [1091, 715]},
+    {"name": "Patient parking 2N", "type": "other", "px": [1235, 592]},
+    {"name": "Patient parking 2S", "type": "other", "px": [1262, 715]},
+    {"name": "Patient parking 3N", "type": "other", "px": [1345, 592]},
+    {"name": "Patient parking 3S", "type": "other", "px": [1443, 715]},
+    {"name": "Patient parking, Emergency", "type": "other", "px": [1069, 889]},
+    {"name": "Patient parking, Primary Care", "type": "other", "px": [1117, 1095]},
+    {"name": "Patient parking, Sherman Home", "type": "other", "px": [1282, 1235]},
+    {"name": "Patient parking, The Village", "type": "other", "px": [1592, 1218]},
+    {"name": "Residence Inn by Marriott", "type": "other", "px": [900, 618]},
+    {"name": "Integrated Education and Research", "type": "other", "px": [1677, 695]},
+    {"name": "ASU Health Future Center", "type": "other", "px": [1785, 688]},
+    {"name": "Sherman Home / Hospice of the Valley", "type": "other", "px": [1320, 1292]},
+    {"name": "The Village at Mayo Clinic", "type": "other", "px": [1592, 1295], "description": "Brusally Community Center, Help in Healing Home Casitas, Mayo Clinic Care Hotel."},
+    {"name": "Bus stop, N 56th St and E Mayo Blvd", "type": "other", "px": [677, 508], "description": "Valley Metro."},
+    {"name": "Bus stop, Emergency drive", "type": "other", "px": [1002, 905], "description": "Valley Metro."}
+  ]
+}

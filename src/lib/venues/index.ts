@@ -12,6 +12,10 @@ import { MEDICAL_CITY_DALLAS_VENUE } from "./medical-city-dallas"
 import { HOUSTON_METHODIST_HOSPITAL_VENUE } from "./houston-methodist-hospital"
 import { KINGS_COLLEGE_HOSPITAL_VENUE } from "./kings-college-hospital"
 import { LEICESTER_ROYAL_INFIRMARY_VENUE } from "./leicester-royal-infirmary"
+import { MAYO_CLINIC_DOWNTOWN_CAMPUS_VENUE } from "./mayo-clinic-downtown-campus"
+import { MAYO_CLINIC_SAINT_MARYS_CAMPUS_VENUE } from "./mayo-clinic-saint-marys-campus"
+import { MAYO_CLINIC_SCOTTSDALE_CAMPUS_VENUE } from "./mayo-clinic-scottsdale-campus"
+import { MAYO_CLINIC_PHOENIX_CAMPUS_VENUE } from "./mayo-clinic-phoenix-campus"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -90,6 +94,10 @@ export const SEED_VENUES: Venue[] = [
   HOUSTON_METHODIST_HOSPITAL_VENUE,
   KINGS_COLLEGE_HOSPITAL_VENUE,
   LEICESTER_ROYAL_INFIRMARY_VENUE,
+  MAYO_CLINIC_DOWNTOWN_CAMPUS_VENUE,
+  MAYO_CLINIC_SAINT_MARYS_CAMPUS_VENUE,
+  MAYO_CLINIC_SCOTTSDALE_CAMPUS_VENUE,
+  MAYO_CLINIC_PHOENIX_CAMPUS_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the
