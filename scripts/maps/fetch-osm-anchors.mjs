@@ -75,7 +75,7 @@ const only = process.argv.slice(2)
 mkdirSync(DIR, { recursive: true })
 for (const h of targets.hospitals.filter((t) => !only.length || only.includes(t.slug))) {
   const [lat, lng] = h.at
-  const R = targets.radiusM ?? 450
+  const R = h.radiusM ?? targets.radiusM ?? 450
   const around = `(around:${R},${lat},${lng})`
   const query = `[out:json][timeout:90];
 (nwr${around}[amenity=hospital]; nwr${around}[healthcare=hospital];)->.sites;
