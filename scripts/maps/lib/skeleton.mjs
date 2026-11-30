@@ -193,6 +193,10 @@ export function traceSkeleton(skel, w, h) {
       pts.push([x, y])
       const d = degree[idx(x, y)]
       if (d !== 2) break // endpoint or junction terminates the run
+      // Back on a cell already walked: a closed loop (a ring of streets round
+      // a block) has come round to where it started. Without this the walk
+      // goes round it for ever.
+      if (visited[idx(x, y)]) break
       visited[idx(x, y)] = 1
       let nx = -1
       let ny = -1
@@ -233,6 +237,7 @@ export function traceSkeleton(skel, w, h) {
     for (let x = 0; x < w; x++) {
       const i = idx(x, y)
       if (!skel[i] || visited[i] || degree[i] !== 2) continue
+      visited[i] = 1
       const pts = walk(x, y, ...NB.find(([dx, dy]) => on(x + dx, y + dy)))
       if (pts.length > 1) lines.push(pts)
     }
