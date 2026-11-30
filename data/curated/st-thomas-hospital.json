@@ -9,7 +9,10 @@
   "postcode": "SE1 7EH",
   "emergency": true,
   "defaultZoom": 17,
-  "sources": [{"title": "St Thomas' Hospital site plan, route to Evelina London and the CDTC", "revision": "12 September 2023"}],
+  "sources": [
+    {"title": "St Thomas' Hospital site plan, route to Evelina London and the CDTC", "revision": "12 September 2023"},
+    {"title": "North Wing location map, ground floor", "revision": "13 May 2026"}
+  ],
   "reference": {
     "width": 2000
   },
@@ -109,6 +112,10 @@
     {"name": "Lift H", "type": "lift", "px": [1054, 475], "building": "Gassiot House"},
     {"name": "Lift J", "type": "lift", "px": [1143, 475], "building": "Gassiot House"},
     {"name": "Lift K", "type": "lift", "px": [1226, 475], "building": "Gassiot House"},
-    {"name": "Archbishop's Park", "type": "other", "px": [1289, 1271]}
+    {"name": "Archbishop's Park", "type": "other", "px": [1289, 1271]},
+    {"name": "Cardiac Outpatients", "type": "department", "px": [700, 729], "building": "North Wing", "description": "North Wing, ground floor: the door is on the west side of the main corridor, past Lift A. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."},
+    {"name": "Cashiers", "type": "other", "px": [860, 728], "building": "North Wing", "description": "North Wing, ground floor, east of the main corridor by the toilets and stairs. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."},
+    {"name": "Knowledge and Information Centre (KiC)", "type": "other", "px": [850, 752], "building": "North Wing", "description": "North Wing, ground floor, on the east side of the main corridor, south of the Cashiers. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."},
+    {"name": "Patient Advice and Liaison Service (PALS)", "type": "other", "px": [895, 645], "building": "North Wing", "description": "North Wing, ground floor, by the Main Entrance's information desk, on the way to the Lambeth Wing. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."}
   ]
 }
