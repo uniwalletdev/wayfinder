@@ -1824,7 +1824,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["St Richards Hospital", 50.841036, -0.774082, "RXH58", "PO19 6BF"],
   ["St Richards Hospital Peripheral Clinic", 50.843544, -0.768008, "RHM29", "PO19 6SE"],
   ["St Thomas Hospital", 53.400271, -2.160796, "RWJ04", "SK3 8DN"],
-  ["St Thomas' Hospital", 51.49796, -0.11888, "RJ122", "SE1 7EH"],
   ["St Thomas' Hospital (Camhs Mental Health Unit)", 51.49796, -0.11888, "RV5WL", "SE1 7EH"],
   ["St Thomas' Hospital (Mental Health Unit)", 51.49796, -0.11888, "RV5YR", "SE1 7EH"],
   ["St. Albans City Hospital", 51.76008, -0.34394, "RALAL", "AL3 5PN"],

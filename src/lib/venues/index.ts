@@ -4,6 +4,11 @@ import { ST_GEORGES_VENUE } from "./st-georges"
 import { CUH_VENUE } from "./cuh"
 import { CANNERY_TRAILS_VENUE } from "./cannery-trails"
 import { JOHNS_HOPKINS_HOSPITAL_VENUE } from "./johns-hopkins-hospital"
+import { ST_THOMAS_HOSPITAL_VENUE } from "./st-thomas-hospital"
+import { CLEVELAND_CLINIC_MAIN_CAMPUS_VENUE } from "./cleveland-clinic-main-campus"
+import { CEDARS_SINAI_MEDICAL_CENTER_VENUE } from "./cedars-sinai-medical-center"
+import { BAPTIST_MEDICAL_CENTER_SAN_ANTONIO_VENUE } from "./baptist-medical-center-san-antonio"
+import { MEDICAL_CITY_DALLAS_VENUE } from "./medical-city-dallas"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -71,8 +76,14 @@ export const SEED_VENUES: Venue[] = [
   WYTHENSHAWE_VENUE,
   CANNERY_TRAILS_VENUE,
   // Built from the hospital's own map by scripts/maps/curated-sheet.mjs
-  // (data/curated/): the first mapped hospital outside the UK.
+  // (data/curated/): the first mapped hospital outside the UK, then the maps
+  // supplied in November 2026.
   JOHNS_HOPKINS_HOSPITAL_VENUE,
+  ST_THOMAS_HOSPITAL_VENUE,
+  CLEVELAND_CLINIC_MAIN_CAMPUS_VENUE,
+  CEDARS_SINAI_MEDICAL_CENTER_VENUE,
+  BAPTIST_MEDICAL_CENTER_SAN_ANTONIO_VENUE,
+  MEDICAL_CITY_DALLAS_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the

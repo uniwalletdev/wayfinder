@@ -1,0 +1,105 @@
+{
+  "description": "St Thomas' Hospital, built from Guy's and St Thomas' site plan (the route to Evelina London and the Children's Day Treatment Centre) by scripts/maps/curated-sheet.mjs. The plan's colours are spot inks the vector reader does not decode, so the page is used as a picture: every position below is in pixels of the page rendered 2000 px wide.",
+  "slug": "st-thomas-hospital",
+  "id": "st-thomas-hospital",
+  "name": "St Thomas' Hospital",
+  "subtitle": "Guy's and St Thomas' NHS Foundation Trust · Westminster Bridge Road, London SE1 7EH",
+  "country": "GB",
+  "city": "London",
+  "postcode": "SE1 7EH",
+  "emergency": true,
+  "defaultZoom": 17,
+  "sources": [{"title": "St Thomas' Hospital site plan, route to Evelina London and the CDTC", "revision": "12 September 2023"}],
+  "reference": {
+    "width": 2000
+  },
+  "floors": [
+    {
+      "id": "ground",
+      "floor": 0,
+      "label": "Ground floor",
+      "image": "site",
+      "source": {"file": "map/uploads/07cc075f-entrance-changes-evelina-london.pdf", "page": 1, "raster": true},
+      "frame": [300, 130, 1560, 1405],
+      "masks": [
+        {"rect": [300, 182, 443, 262], "note": "Westminster station box"},
+        {"rect": [1159, 147, 1306, 224], "note": "Waterloo station box"}
+      ],
+      "network": {
+        "indoor": {"raster": {"colors": ["#fffae0"], "tol": 10, "step": 2, "close": 4, "spurPx": 20}, "minM": 20, "note": "the main corridors, cream"},
+        "paths": [
+          {"kind": "outdoor", "name": "Westminster Bridge Road", "px": [[486, 294], [924, 294], [1348, 290]]},
+          {"kind": "outdoor", "name": "Lambeth Palace Road", "px": [[1348, 290], [1345, 548], [1345, 792], [1337, 1001], [1047, 1391]]},
+          {"kind": "outdoor", "name": "Pedestrian entrance to the Main Entrance", "px": [[928, 294], [928, 348], [924, 497], [924, 588]]},
+          {"kind": "outdoor", "name": "Vehicle entrance from Lambeth Palace Road", "px": [[1345, 548], [1285, 548], [1176, 543]]},
+          {"kind": "outdoor", "name": "Lambeth Palace Road to the Emergency Department", "px": [[1345, 792], [1274, 795]]},
+          {"kind": "outdoor", "name": "Pedestrian route from Lambeth Palace Road to Evelina London", "px": [[1047, 1391], [1001, 1316], [941, 1230], [905, 1115], [905, 1081]]},
+          {"kind": "indoor", "name": "Main Entrance into the main corridor", "px": [[924, 588], [924, 623]]},
+          {"kind": "indoor", "name": "Gassiot House corridor (lifts H, J, K)", "px": [[1054, 475], [1102, 474], [1143, 475], [1226, 475]]},
+          {"kind": "indoor", "name": "Main corridor to Evelina London (the marked route)", "px": [[815, 1264], [818, 1081], [905, 1081]]}
+        ]
+      },
+      "placement": {
+        "fit": "affine",
+        "note": "Provisional. OpenStreetMap could not be reached when this was built, so the control points are estimates from the streets and the river: Westminster Bridge Road at the river and at its junction with York Road and Lambeth Palace Road, Lambeth Palace Road at the south edge of the plan, and the river wall by the South Wing. Expect tens of metres of error until scripts/maps/osm-check.mjs has measured it.",
+        "gcps": [
+          {"px": [486, 294], "world": [51.50083, -0.12035], "note": "Westminster Bridge Road at the river (estimate)"},
+          {"px": [1348, 290], "world": [51.50098, -0.1169], "note": "Westminster Bridge Road x Lambeth Palace Road x York Road (estimate)"},
+          {"px": [1047, 1391], "world": [51.4964, -0.11865], "note": "Lambeth Palace Road at the south edge of the plan (estimate)"},
+          {"px": [483, 1270], "world": [51.4968, -0.1209], "note": "River wall by the South Wing (estimate)"}
+        ]
+      }
+    }
+  ],
+  "centerPx": [924, 818],
+  "quick": ["Main Entrance", "Emergency Department (A&E)", "Evelina London Children's Hospital", "Gassiot House Outpatient Centre", "Outpatient Pharmacy", "Information desk, Main Entrance", "Children's Day Treatment Centre"],
+  "notes": "Guy's and St Thomas' site plan for St Thomas' Hospital (12 September 2023), drawn to show the route to Evelina London and the Children's Day Treatment Centre. Wings, entrances, lifts A to K, toilets, information desks, the pharmacy, shops and restaurants are pinned where the plan draws them, and the main corridors are traced from it. Its placement on the map is provisional.",
+  "places": [
+    {"name": "Main Entrance", "type": "exit", "px": [924, 588], "description": "Off Westminster Bridge Road, past the car park entrance. Information desk inside."},
+    {"name": "Pedestrian Entrance, Westminster Bridge Road", "type": "exit", "px": [928, 348]},
+    {"name": "Emergency Department (A&E)", "type": "department", "px": [1274, 795], "description": "Entrance on Lambeth Palace Road, with a pedestrian crossing."},
+    {"name": "Evelina London Children's Hospital", "type": "department", "px": [1113, 1047]},
+    {"name": "Evelina London entrance", "type": "exit", "px": [905, 1081], "description": "Reached along the pedestrian route from Lambeth Palace Road, or through the main corridor from the Main Entrance."},
+    {"name": "Children's Day Treatment Centre", "type": "department", "px": [916, 1032]},
+    {"name": "North Wing", "type": "department", "px": [699, 688]},
+    {"name": "South Wing", "type": "department", "px": [695, 1008]},
+    {"name": "Lambeth Wing", "type": "department", "px": [1018, 688]},
+    {"name": "East Wing", "type": "department", "px": [1071, 901]},
+    {"name": "Emergency Floor", "type": "department", "px": [1208, 726]},
+    {"name": "Gassiot House Outpatient Centre", "type": "department", "px": [1122, 422], "building": "Gassiot House"},
+    {"name": "Pain Management Outpatients", "type": "department", "px": [987, 449], "building": "Gassiot House"},
+    {"name": "INPUT Pain Management Unit", "type": "department", "px": [993, 384], "building": "Gassiot House"},
+    {"name": "Westminster Bridge Consulting Rooms", "type": "department", "px": [1157, 367], "building": "Gassiot House"},
+    {"name": "Outpatient Pharmacy", "type": "pharmacy", "px": [1205, 611], "building": "Lambeth Wing"},
+    {"name": "Restaurant, North Wing", "type": "canteen", "px": [718, 634], "building": "North Wing", "description": "Shops and restaurants, North Wing."},
+    {"name": "Café, North Wing", "type": "canteen", "px": [775, 634], "building": "North Wing"},
+    {"name": "Shop, North Wing", "type": "other", "px": [664, 634], "building": "North Wing"},
+    {"name": "Cash machine", "type": "other", "px": [962, 634]},
+    {"name": "Information desk, Main Entrance", "type": "reception", "px": [920, 665]},
+    {"name": "Information desk, main corridor", "type": "reception", "px": [838, 788]},
+    {"name": "Toilets, North Wing", "type": "toilet", "px": [850, 686], "building": "North Wing", "description": "Accessible toilets too."},
+    {"name": "Toilets, Governors' Hall", "type": "toilet", "px": [762, 904], "building": "South Wing", "description": "Accessible toilets too."},
+    {"name": "Toilets, South Wing", "type": "toilet", "px": [852, 1182], "building": "South Wing", "description": "Accessible toilets too."},
+    {"name": "Chapel", "type": "other", "px": [861, 840], "building": "South Wing", "description": "On the 1st floor."},
+    {"name": "Governors' Hall Suite", "type": "other", "px": [755, 869], "building": "South Wing"},
+    {"name": "Central Hall", "type": "other", "px": [862, 895], "building": "South Wing"},
+    {"name": "Shepherd Hall", "type": "other", "px": [762, 1124], "building": "South Wing"},
+    {"name": "Fountain and Gardens", "type": "other", "px": [758, 451]},
+    {"name": "Millennium Gardens", "type": "other", "px": [687, 789]},
+    {"name": "St Thomas' House", "type": "other", "px": [970, 1184]},
+    {"name": "Dunhill Fitness Centre", "type": "other", "px": [1065, 1179]},
+    {"name": "Blue Badge parking, lower ground", "type": "other", "px": [661, 543], "description": "Parking on the lower ground level."},
+    {"name": "Parking, lower ground", "type": "other", "px": [1007, 545], "description": "Parking on the lower ground level."},
+    {"name": "Parking, lower ground (Lambeth Palace Road)", "type": "other", "px": [1176, 543], "description": "Entered from Lambeth Palace Road (vehicle entrance)."},
+    {"name": "Lift A", "type": "lift", "px": [795, 700], "building": "North Wing"},
+    {"name": "Lift B", "type": "lift", "px": [836, 1001], "building": "South Wing"},
+    {"name": "Lift C", "type": "lift", "px": [836, 1153], "building": "South Wing"},
+    {"name": "Lift D", "type": "lift", "px": [836, 1255], "building": "South Wing"},
+    {"name": "Lift E", "type": "lift", "px": [1014, 963], "building": "East Wing"},
+    {"name": "Lift F", "type": "lift", "px": [1073, 655], "building": "Lambeth Wing"},
+    {"name": "Lift H", "type": "lift", "px": [1054, 475], "building": "Gassiot House"},
+    {"name": "Lift J", "type": "lift", "px": [1143, 475], "building": "Gassiot House"},
+    {"name": "Lift K", "type": "lift", "px": [1226, 475], "building": "Gassiot House"},
+    {"name": "Archbishop's Park", "type": "other", "px": [1289, 1271]}
+  ]
+}
