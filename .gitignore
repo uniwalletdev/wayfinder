@@ -118,3 +118,6 @@ europe-done.txt
 
 # Wikidata answers kept for 30 days by scripts/world/add-websites.mjs.
 /data/world/wikidata/
+
+# Maps found by hand (scripts/maps/add-local-maps.mjs): the hospitals' copyright, never committed.
+/maps-to-add/

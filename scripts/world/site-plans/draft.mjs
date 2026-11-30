@@ -75,6 +75,14 @@ for (const countryCode of COUNTRIES) {
     continue
   }
   const hospitalsByCode = new Map(hospitalsDoc.hospitals.map((h) => [h.code, h]))
+  // A map added by hand (scripts/maps/add-local-maps.mjs) can be for a
+  // hospital with no website, which the crawl list leaves out.
+  const fullList = dataPath("world", "hospitals", `${countryCode}.json`)
+  if (existsSync(fullList)) {
+    for (const h of readJson(fullList, { hospitals: [] }).hospitals ?? []) {
+      if (!hospitalsByCode.has(h.id)) hospitalsByCode.set(h.id, { code: h.id, name: h.name, countryCode, origin: null, lat: h.lat, lng: h.lng })
+    }
+  }
 
   // Index for cross-hospital reassignment: every hospital in this country, by
   // its name tokens, built once per country.

@@ -3,6 +3,7 @@
 # website. Unattended and resumable: start it again and it carries on.
 #   0. installs the OCR reader for picture maps on this computer (once)
 #   1. the US hospital list (kept for a week)
+#   1a. takes the maps put in maps-to-add\<country>\ by hand
 #   1b. fills in missing hospital websites, and adds each hospital's health
 #      system website, from Wikidata
 #   2. searches every hospital website for map documents and map pictures
@@ -58,6 +59,7 @@ if ($Countries -eq "ALL") {
 } else {
   Stage "1 hospital lists"            3  @("scripts/world/fetch-hospitals.mjs", "--countries", $Countries, "--reuse-days", "7") | Out-Null
 }
+Stage "1a maps added by hand (maps-to-add)" 1 @("scripts/maps/add-local-maps.mjs") | Out-Null
 Stage "1b more hospital websites (Wikidata, health systems)" 3 @("scripts/world/add-websites.mjs", "--countries", $Countries) | Out-Null
 Stage "2 search hospital websites"    40 @("scripts/world/discover-plans.mjs", "--countries", $Countries) | Out-Null
 Stage "3 retry the sites that failed" 10 @("scripts/world/discover-plans.mjs", "--countries", $Countries, "--retry-failed") | Out-Null

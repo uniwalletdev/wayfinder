@@ -59,6 +59,7 @@ if ((Test-Path $outlines) -and ((Get-Date) - (Get-Item $outlines).LastWriteTime)
 Stage "2 search trust websites"        20 @("scripts/nhs/discover-plans.mjs") | Out-Null
 Stage "3 retry the sites that failed"  5  @("scripts/nhs/discover-plans.mjs", "--retry-failed") | Out-Null
 Stage "4a sites"                       2  @("scripts/nhs/build-sites.mjs") | Out-Null
+Stage "4a2 maps added by hand (maps-to-add)" 1 @("scripts/maps/add-local-maps.mjs") | Out-Null
 Stage "4b approve PDFs and pictures"   2  @("scripts/nhs/approve-plans.mjs", "--images", "--include-medium") | Out-Null
 Stage "5a download"                    2  @("scripts/nhs/fetch-plans.mjs") | Out-Null
 Stage "5b read and place"              2  @("scripts/nhs/draft-sheets.mjs") | Out-Null
@@ -73,6 +74,7 @@ Stage "5i hospital pages"              2  @("scripts/nhs/generate-venues.mjs") |
 # Part 2: the UK hospitals outside the NHS register, through the world pipeline.
 Stage "6a UK hospital list (OpenStreetMap)" 3  @("scripts/world/fetch-hospitals.mjs", "--countries", "GB", "--skip", "none", "--reuse-days", "7") | Out-Null
 Stage "6b keep the ones not in the app"   2  @("scripts/world/uk-non-nhs.mjs") | Out-Null
+Stage "6b1 maps added by hand (maps-to-add)" 1 @("scripts/maps/add-local-maps.mjs") | Out-Null
 Stage "6b2 more hospital websites (Wikidata, hospital groups)" 3 @("scripts/world/add-websites.mjs", "--countries", "GB") | Out-Null
 Stage "6c search their websites"          20 @("scripts/world/discover-plans.mjs", "--countries", "GB") | Out-Null
 Stage "6d retry the sites that failed"    5  @("scripts/world/discover-plans.mjs", "--countries", "GB", "--retry-failed") | Out-Null
