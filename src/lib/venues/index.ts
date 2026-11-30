@@ -18,6 +18,7 @@ import { MAYO_CLINIC_SCOTTSDALE_CAMPUS_VENUE } from "./mayo-clinic-scottsdale-ca
 import { MAYO_CLINIC_PHOENIX_CAMPUS_VENUE } from "./mayo-clinic-phoenix-campus"
 import { NEWYORK_PRESBYTERIAN_WEILL_CORNELL_VENUE } from "./newyork-presbyterian-weill-cornell"
 import { PRINCESS_ROYAL_UNIVERSITY_HOSPITAL_VENUE } from "./princess-royal-university-hospital"
+import { ORPINGTON_HOSPITAL_VENUE } from "./orpington-hospital"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -102,6 +103,7 @@ export const SEED_VENUES: Venue[] = [
   MAYO_CLINIC_PHOENIX_CAMPUS_VENUE,
   NEWYORK_PRESBYTERIAN_WEILL_CORNELL_VENUE,
   PRINCESS_ROYAL_UNIVERSITY_HOSPITAL_VENUE,
+  ORPINGTON_HOSPITAL_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the

@@ -1314,8 +1314,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["Opthalmology (Calderdale Royal Hospital)", 53.704836, -1.85751, "RWY21", "HX3 0PW"],
   ["Opthalmology (Huddersfield Royal Infirmary)", 53.655489, -1.816339, "RWY31", "HD3 3EA"],
   ["Opthalmology Department (Warwick Hospital)", 52.289965, -1.583203, "RJC19", "CV34 5BW"],
-  ["Orpington Hospital", 51.362503, 0.095177, "RJ130", "BR6 9JU"],
-  ["Orpington Hospital Elective Surgical Hub", 51.362503, 0.095177, "N8V3Y", "BR6 9JU"],
   ["Orsett Hospital", 51.509496, 0.366311, "RAJ20", "RM16 3EU"],
   ["Orthopaedic Clinic (Ellen Badger Hospital)", 52.06679, -1.622613, "RJC43", "CV36 4AX"],
   ["Orthopaedic Clinic (Warwick Hospital)", 52.289965, -1.583203, "RJC20", "CV34 5BW"],
