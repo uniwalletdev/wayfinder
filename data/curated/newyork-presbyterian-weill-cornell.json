@@ -1,0 +1,91 @@
+{
+  "description": "NewYork-Presbyterian / Weill Cornell Medical Center, built from NewYork-Presbyterian's printable campus map (2024, an image) by scripts/maps/curated-sheet.mjs. Positions are in pixels of that image (2200 px wide). Its north is Manhattan's street-grid north, about 29 degrees from true north; the fit turns it.",
+  "slug": "newyork-presbyterian-weill-cornell",
+  "id": "newyork-presbyterian-weill-cornell",
+  "name": "NewYork-Presbyterian / Weill Cornell Medical Center",
+  "subtitle": "NewYork-Presbyterian · 525 East 68th Street, New York, NY 10065",
+  "country": "US",
+  "city": "New York",
+  "postcode": "10065",
+  "emergency": true,
+  "defaultZoom": 17,
+  "source": {
+    "image": "map/uploads/nyp-weill-cornell.png",
+    "title": "NewYork-Presbyterian Hospital/Weill Cornell Medical Center campus map",
+    "revision": "2024",
+    "note": "Supplied by the user as a PDF holding one image; the image is used. map/ is untracked: it is NewYork-Presbyterian's copyright."
+  },
+  "reference": {
+    "width": 2200
+  },
+  "frame": [335, 156, 1494, 1510],
+  "masks": [],
+  "floor": {
+    "id": "street",
+    "floor": 0,
+    "label": "Street level",
+    "image": "campus"
+  },
+  "network": {
+    "outdoor": {"raster": {"colors": ["#ffffff", "#d1d3d5"], "tol": 6, "step": 2, "close": 3, "spurPx": 30}, "minM": 60, "note": "sidewalks and corridors (white) and streets (grey)"}
+  },
+  "placement": {
+    "fit": "affine",
+    "note": "Four points OpenStreetMap has for the campus (Findway's site map, osm-us-w458061825, © OpenStreetMap contributors): the Helmsley Medical Tower, the main entrance, the Emergency entrance and the corner of York Ave and E 69th St.",
+    "gcps": [
+      {"px": [802, 533], "world": [40.765684, -73.954103], "note": "Helmsley Medical Tower"},
+      {"px": [1010, 1020], "world": [40.764333, -73.95424], "note": "Main entrance, 525 E 68th St"},
+      {"px": [1193, 1100], "world": [40.76393, -73.953836], "note": "Emergency"},
+      {"px": [652, 966], "world": [40.764791, -73.955074], "note": "York Ave and E 69th St"}
+    ]
+  },
+  "centerPx": [1010, 914],
+  "quick": ["Main entrance (525 E 68th St)", "Emergency", "Information desk", "Greenberg Pavilion", "Starr Pavilion", "Weill Cornell Medical College", "Helmsley Medical Tower"],
+  "notes": "NewYork-Presbyterian's map of the Weill Cornell Medical Center (2024): pavilions, entrances by street address, the Emergency entrance, information desks, every lift bank with the floors it serves, drop-off, valet and visitor parking.",
+  "places": [
+    {"name": "Main entrance (525 E 68th St)", "type": "exit", "px": [1010, 1020]},
+    {"name": "Emergency", "type": "department", "px": [1193, 1100], "building": "Greenberg Pavilion"},
+    {"name": "Emergency entrance", "type": "exit", "px": [1168, 1100]},
+    {"name": "Entrance, 1320 York Ave (Helmsley Medical Tower)", "type": "exit", "px": [723, 553]},
+    {"name": "Entrance, 505 E 70th St", "type": "exit", "px": [838, 640]},
+    {"name": "Entrance, 535 E 70th St (Hospital for Special Surgery)", "type": "exit", "px": [1185, 613]},
+    {"name": "Entrance, 520 E 70th St (Starr Pavilion)", "type": "exit", "px": [936, 753]},
+    {"name": "Entrance, 530 E 70th St", "type": "exit", "px": [1168, 772]},
+    {"name": "Entrance, 1305 York Ave (Weill Greenberg Center)", "type": "exit", "px": [567, 760]},
+    {"name": "Entrance, 1315 York Ave (Stich Building)", "type": "exit", "px": [570, 589]},
+    {"name": "Entrance, 411 E 69th St (Kips Bay Medical Offices)", "type": "exit", "px": [526, 905]},
+    {"name": "Entrance, 445 E 69th St (Olin Hall)", "type": "exit", "px": [558, 905]},
+    {"name": "Entrance, 440 and 450 E 69th St (Medical Offices)", "type": "exit", "px": [533, 1020]},
+    {"name": "Entrance, 449 E 68th St (Phipps House)", "type": "exit", "px": [528, 1174]},
+    {"name": "Entrance, 428 E 72nd St (Oxford Medical Offices)", "type": "exit", "px": [513, 217]},
+    {"name": "Starr Pavilion", "type": "department", "px": [934, 829]},
+    {"name": "Greenberg Pavilion", "type": "department", "px": [1334, 990]},
+    {"name": "Weill Cornell Medical College", "type": "department", "px": [790, 1054]},
+    {"name": "Helmsley Medical Tower", "type": "department", "px": [809, 533]},
+    {"name": "Annex", "type": "department", "px": [982, 552]},
+    {"name": "Hospital for Special Surgery", "type": "other", "px": [1264, 570]},
+    {"name": "Weill Greenberg Center", "type": "department", "px": [521, 784]},
+    {"name": "Kips Bay Medical Offices", "type": "department", "px": [496, 880]},
+    {"name": "Olin Hall", "type": "other", "px": [555, 880]},
+    {"name": "Medical Offices (440 and 450 E 69th St)", "type": "department", "px": [504, 1051]},
+    {"name": "Phipps House Medical Offices", "type": "department", "px": [491, 1146]},
+    {"name": "Stich Building", "type": "department", "px": [508, 618]},
+    {"name": "Oxford Medical Offices", "type": "department", "px": [513, 254]},
+    {"name": "Memorial Sloan Kettering Cancer Center", "type": "other", "px": [498, 1359]},
+    {"name": "Rockefeller University", "type": "other", "px": [802, 1328]},
+    {"name": "Information desk, Starr Pavilion", "type": "reception", "px": [936, 784], "building": "Starr Pavilion"},
+    {"name": "Information desk", "type": "reception", "px": [1010, 897]},
+    {"name": "Elevators G, Greenberg Pavilion", "type": "lift", "px": [1220, 982], "building": "Greenberg Pavilion"},
+    {"name": "Elevators ST, Starr Pavilion, J and L Corridors", "type": "lift", "px": [1005, 770], "building": "Starr Pavilion"},
+    {"name": "Elevators K, K Wing and F Wing (floors 2 to 9)", "type": "lift", "px": [841, 860]},
+    {"name": "Elevators F, Baker Pavilion and F Wing (floors 9 to 24)", "type": "lift", "px": [922, 921]},
+    {"name": "Elevators H, Baker Pavilion and F Wing (floors 9 to 23)", "type": "lift", "px": [1105, 932]},
+    {"name": "Elevators P, Payson Pavilion", "type": "lift", "px": [1048, 932]},
+    {"name": "Elevators W, Whitney Pavilion", "type": "lift", "px": [877, 936]},
+    {"name": "Elevators M, M Wing", "type": "lift", "px": [1276, 794]},
+    {"name": "Elevators N, N Wing", "type": "lift", "px": [1276, 877]},
+    {"name": "Drop-off, E 70th St", "type": "other", "px": [809, 731]},
+    {"name": "Valet parking, E 68th St", "type": "other", "px": [987, 1098]},
+    {"name": "Visitor parking, Helmsley Medical Tower", "type": "other", "px": [892, 636]}
+  ]
+}
