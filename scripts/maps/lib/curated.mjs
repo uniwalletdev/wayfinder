@@ -317,6 +317,18 @@ export function rasterLayerSvg(dataUri, frame, masks, up) {
   )
 }
 
+// A picture's background made see-through: every pixel within `tol` of `rgb`
+// on each channel gets alpha 0, so a floor drawn as a diagram on a white page
+// shows the map round its corridors instead of a white box. `data` is raw
+// RGBA (4 channels); a new buffer is returned.
+export function clearColour(data, rgb, tol = 0) {
+  const out = Buffer.from(data)
+  for (let i = 0; i < out.length; i += 4) {
+    if (Math.abs(out[i] - rgb[0]) <= tol && Math.abs(out[i + 1] - rgb[1]) <= tol && Math.abs(out[i + 2] - rgb[2]) <= tol) out[i + 3] = 0
+  }
+  return out
+}
+
 // Morphological closing of a mask: grow it by `r` cells, then shrink it back.
 // Small holes (a street's name printed across it, the gaps of a crosswalk's
 // stripes) are filled; the shape of everything else is kept.

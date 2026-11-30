@@ -1413,7 +1413,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["Princess Royal Hospital", 52.712122, -2.511488, "R1D03", "TF1 6TF"],
   ["Princess Royal Hospital", 53.776403, -0.279785, "RJL51", "HU8 9HE"],
   ["Princess Royal Hospital Elective Surgical Hub", 52.712122, -2.511488, "C8J9M", "TF1 6TF"],
-  ["Princess Royal University Hospital", 51.366244, 0.059174, "RJ132", "BR6 8ND"],
   ["Priory Day Hospital", 55.0112, -1.456609, "RTFDE", "NE29 0SF"],
   ["Priory Hospital", 52.456444, -1.911418, "V3H3C", "B5 7UG"],
   ["Private Hospital (NHS Provided Beds)", 54.281725, -0.43477, "RCB62", "YO12 6QL"],

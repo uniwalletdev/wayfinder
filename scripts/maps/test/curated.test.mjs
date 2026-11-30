@@ -2,7 +2,7 @@
 // builder, on shapes whose answer is known.
 //
 // Run: node scripts/maps/test/curated.test.mjs
-import { fitAxes, fitAffine, northUp, reprojectSvg, traceMask, components, attach, lengthOf, cropAndMask, areaPx } from "../lib/curated.mjs"
+import { fitAxes, fitAffine, northUp, reprojectSvg, traceMask, clearColour, components, attach, lengthOf, cropAndMask, areaPx } from "../lib/curated.mjs"
 import { group, check, report } from "../../nhs/test/harness.mjs"
 
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol
@@ -117,6 +117,16 @@ group("tracing a corridor in a picture")
   check("one centre-line", lines.length === 1, lines.length)
   const xs = lines[0].map((p) => p[0]), ys = lines[0].map((p) => p[1])
   check("along the corridor, in reference pixels", Math.min(...xs) <= 112 && Math.max(...xs) >= 212 && ys.every((y) => near(y, 208, 2.1)), JSON.stringify(lines[0]))
+}
+
+group("a diagram's white page made see-through")
+{
+  // Three pixels: white, off-white, orange.
+  const data = Buffer.from([255, 255, 255, 255, 250, 252, 249, 255, 232, 86, 27, 255])
+  const out = clearColour(data, [255, 255, 255], 8)
+  check("white and near-white lose their alpha", out[3] === 0 && out[7] === 0, [...out])
+  check("a corridor's colour keeps it, and its colour", out[11] === 255 && out[8] === 232 && out[9] === 86)
+  check("the input is left as it was", data[3] === 255)
 }
 
 report()

@@ -49,7 +49,7 @@ import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { pdfPageToSvg } from "./pdf2svg.mjs"
 import { readSvgGeometry } from "./lib/svg-geom.mjs"
-import { fitAxes, fitAffine, northUp, reprojectSvg, rasterLayerSvg, traceFills, traceGaps, traceMask, closeMask, components, attach, lengthOf, cropAndMask, areaPx } from "./lib/curated.mjs"
+import { fitAxes, fitAffine, northUp, reprojectSvg, rasterLayerSvg, traceFills, traceGaps, traceMask, closeMask, clearColour, components, attach, lengthOf, cropAndMask, areaPx } from "./lib/curated.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const r6 = (n) => Number(n.toFixed(6))
@@ -220,7 +220,14 @@ async function buildFloor(c, f, refW, outDir, fitted) {
   if (raster) {
     pic = await referencePicture(f.source, refW)
     const [x0, y0, x1, y1] = f.frame.map(Math.round)
-    const crop = await sharp(pic.png).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()
+    let crop = await sharp(pic.png).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()
+    // source.clear: { color, tol }: the page colour made see-through (a floor
+    // drawn as a diagram on a white page).
+    if (f.source.clear) {
+      const { data, info } = await sharp(crop).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+      const clear = clearColour(data, rgbOf(f.source.clear.color ?? "#ffffff"), f.source.clear.tol ?? 8)
+      crop = await sharp(clear, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()
+    }
     const svgLayer = rasterLayerSvg(`data:image/png;base64,${crop.toString("base64")}`, [x0, y0, x1, y1], masks, up)
     file = `${f.image}.webp`
     await sharp(Buffer.from(svgLayer)).webp({ quality: 82, alphaQuality: 90 }).toFile(join(outDir, file))
