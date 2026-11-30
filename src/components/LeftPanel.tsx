@@ -4,8 +4,9 @@ import Link from "next/link"
 import { t } from "@/lib/i18n/ui"
 import { useT } from "@/lib/i18n/strings"
 import { StepText } from "./StepText"
+import { useSheetDrag } from "@/lib/use-sheet-drag"
 import { LanguageButton } from "./LanguagePicker"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import {
   Building, ChevronsUpDown, Search, BadgeCheck, X, Navigation, Share2, ChevronRight,
   Loader2, PersonStanding, Bike, Car, ClipboardList, UploadCloud, QrCode, Camera,
@@ -158,8 +159,14 @@ export default function LeftPanel({
 }: Props) {
   const { tr, lang } = useT()
   const [expanded, setExpanded] = useState(false)
-  const touchY = useRef<number | null>(null)
-  const swiped = useRef(false)
+  // The grab bar follows the finger to any height and stays there; a tap
+  // opens or closes the panel; let go near the bottom and it tucks away.
+  const { sheetRef, height: dragHeight, setHeight: setDragHeight, dragging, handleProps } = useSheetDrag({
+    minPx: 140,
+    onTap: (dragged) => setExpanded((v) => (dragged ? true : !v)),
+    onDragStart: () => setExpanded(true),
+    onCollapse: () => setExpanded(false),
+  })
 
   // Collapse the sheet whenever a destination is picked or guidance starts, so
   // the route being talked about is actually visible on the map behind it.
@@ -170,6 +177,7 @@ export default function LeftPanel({
   if (collapseKey !== prevCollapseKey) {
     setPrevCollapseKey(collapseKey)
     setExpanded(false)
+    setDragHeight(null)
   }
 
   // Listed and kept up to date by the hospital itself.
@@ -184,35 +192,17 @@ export default function LeftPanel({
   const expandable = `${expanded ? "flex" : "hidden"} lg:flex`
 
   return (
-    <div className="wf-sheet-glass pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[85dvh] flex-col overflow-hidden rounded-[28px] pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]">
-      {/* Grab handle (phones): tap or swipe to expand/collapse */}
+    <div
+      ref={sheetRef as React.RefObject<HTMLDivElement>}
+      style={dragHeight != null ? { height: dragHeight, maxHeight: "none" } : undefined}
+      className={`wf-sheet-glass ${dragging ? "" : "wf-sheet-anim"} pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[85dvh] flex-col overflow-hidden rounded-[28px] pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]`}
+    >
+      {/* Grab bar (phones): drag to any height, or tap to open or close */}
       <button
         type="button"
         aria-label={expanded ? tr("Collapse panel") : tr("Expand panel")}
-        onClick={() => {
-          if (swiped.current) {
-            swiped.current = false
-            return
-          }
-          setExpanded((v) => !v)
-        }}
-        onTouchStart={(e) => {
-          // A new touch always starts a fresh gesture. Browsers don't fire a
-          // click after a swipe, so without this reset the flag from the last
-          // swipe would swallow the next genuine tap.
-          swiped.current = false
-          touchY.current = e.touches[0].clientY
-        }}
-        onTouchEnd={(e) => {
-          if (touchY.current === null) return
-          const dy = e.changedTouches[0].clientY - touchY.current
-          touchY.current = null
-          if (Math.abs(dy) > 30) {
-            swiped.current = true
-            setExpanded(dy < 0)
-          }
-        }}
-        className="flex w-full flex-shrink-0 items-center justify-center pb-1 pt-2.5 lg:hidden"
+        {...handleProps}
+        className="flex w-full flex-shrink-0 cursor-grab items-center justify-center pb-2 pt-3 lg:hidden"
       >
         <span className="h-1 w-10 rounded-full bg-wf-border" />
       </button>

@@ -9,6 +9,8 @@ import { useT } from "@/lib/i18n/strings"
 interface Props {
   mapView: "2d" | "3d"
   onToggleMapView: (view: "2d" | "3d") => void
+  // Whether the 2D/3D switch is offered.
+  showViewSwitch?: boolean
   mapStyle: "light" | "dark"
   onToggleMapStyle: () => void
   // The facility-asset overlay toggle only appears when the current floor
@@ -48,6 +50,7 @@ interface Props {
 // zoom) and the re-centre FAB joins the rail below the floor list.
 export default function MapControls({
   mapView,
+  showViewSwitch = false,
   onToggleMapView,
   mapStyle,
   onToggleMapStyle,
@@ -77,21 +80,23 @@ export default function MapControls({
       <div className="pointer-events-none absolute right-4 top-4 z-30 flex max-h-[calc(100%-32px)] flex-col items-end lg:inset-y-0 lg:right-5 lg:top-0 lg:max-h-none lg:py-5">
         {/* Top: 2D/3D segmented pill + map-style toggle */}
         <div className="pointer-events-auto flex items-center gap-2 lg:gap-3">
-          <div className="flex items-center gap-1 rounded-full bg-white/96 p-1 shadow-[0_8px_24px_rgba(11,27,46,0.16)]">
-            {(["2d", "3d"] as const).map((v) => (
-              <button
-                key={v}
-                onClick={() => onToggleMapView(v)}
-                className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors lg:px-[18px] lg:py-2 lg:text-[13.5px] ${
-                  mapView === v
-                    ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.35)]"
-                    : "text-wf-muted"
-                }`}
-              >
-                {v.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          {/* The 2D/3D switch is hidden while the 3D view is improved
+              (SHOW_3D_SWITCH in WayfinderApp); the map is 2D. */}
+          {mapView === "3d" || showViewSwitch ? (
+            <div className="flex items-center gap-1 rounded-full bg-white/96 p-1 shadow-[0_8px_24px_rgba(11,27,46,0.16)]">
+              {(["2d", "3d"] as const).map((v) => (
+                <button
+                  key={v}
+                  onClick={() => onToggleMapView(v)}
+                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors lg:px-[18px] lg:py-2 lg:text-[13.5px] ${
+                    mapView === v ? "bg-wf-primary text-white shadow-[0_4px_12px_rgba(10,93,194,0.35)]" : "text-wf-muted"
+                  }`}
+                >
+                  {v.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          ) : null}
           {/* Toggles the basemap between light and dark. The icon shows the
               style you'll get on tap. */}
           <button
@@ -176,10 +181,14 @@ export default function MapControls({
           <Layers size={13} className="text-wf-primary" />
           <span className="text-[12px] font-medium text-wf-body lg:text-[13px]">{floorLabel}</span>
         </div>
-        <span className="hidden h-3.5 w-px bg-wf-border lg:block" />
-        <span className="hidden text-[13px] font-medium text-wf-body lg:block" lang={lang} dir="auto">
-          {tr("{view} view", { view: mapView.toUpperCase() })}
-        </span>
+        {showViewSwitch && (
+          <>
+            <span className="hidden h-3.5 w-px bg-wf-border lg:block" />
+            <span className="hidden text-[13px] font-medium text-wf-body lg:block" lang={lang} dir="auto">
+              {tr("{view} view", { view: mapView.toUpperCase() })}
+            </span>
+          </>
+        )}
       </div>
     </>
   )
