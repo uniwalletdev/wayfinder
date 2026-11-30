@@ -57,15 +57,23 @@
   },
   "placement": {
     "fit": "similarity",
-    "note": "Provisional. OpenStreetMap could not be read when this was built. Turned as the plan's north arrow says (north to the right), at the plan's scale bar (100 m = 244 px), with the NHS directory's point for the hospital (LE1 5WW, Infirmary Square) at the Main Entrance. Expect tens of metres of error until it is placed on OpenStreetMap's outline of the hospital.",
+    "note": "Placed on OpenStreetMap (fetched 30 November 2026): the pins of ten buildings matched to their outlines (Kensington, Jarvis, Victoria, Knighton Street Outpatients and Offices, Sandringham, the Genetics Centre, Immunology & Hearing Services, the multi-storey car park) and the adult A&E entrance. The plan is to scale, about 0.34 m a pixel (its scale bar reads larger), with north 84 degrees round from the top; RMS about 10 m, most of it the pins sitting on labels rather than at the buildings' middles.",
     "gcps": [
-      {"px": [530, 761], "world": [52.6268, -1.135953], "note": "NHS directory point (LE1 5WW, Infirmary Square) at the Main Entrance"},
-      {"px": [930, 761], "world": [52.628273, -1.135953], "note": "400 px to the plan's right, north at the scale bar's scale"}
+      {"px": [1334, 605], "world": [52.628193, -1.13607], "note": "Kensington Building (centroid)"},
+      {"px": [1246, 701], "world": [52.627959, -1.135491], "note": "Jarvis Building (centroid)"},
+      {"px": [1178, 1005], "world": [52.627718, -1.134137], "note": "Victoria Building (centroid)"},
+      {"px": [805, 1092], "world": [52.626519, -1.133746], "note": "Knighton Street Outpatients (centroid)"},
+      {"px": [805, 958], "world": [52.62653, -1.134388], "note": "Knighton Street Offices (centroid)"},
+      {"px": [600, 939], "world": [52.625778, -1.134813], "note": "Sandringham (centroid)"},
+      {"px": [1009, 1142], "world": [52.627074, -1.133416], "note": "Genetics Centre (centroid)"},
+      {"px": [682, 1139], "world": [52.626109, -1.133775], "note": "Hearing Services (centroid)"},
+      {"px": [934, 892], "world": [52.626922, -1.134474], "note": "Adult A&E entrance"},
+      {"px": [548, 1080], "world": [52.625703, -1.133985], "note": "Multi-storey car park"}
     ]
   },
   "centerPx": [740, 830],
   "quick": ["Main Entrance", "Emergency Department", "Children's Emergency Department", "Maternity Emergency Entrance and Drop-off point", "Pharmacy", "Reception, Windsor", "Multi-Storey Car Park"],
-  "notes": "University Hospitals of Leicester's map of Leicester Royal Infirmary (August 2026). Buildings, entrances, the Emergency Departments, reception, lifts, toilets, the pharmacy, restaurant and car parks are pinned where the plan draws them, and the roads and footpaths are traced from it. A buggy runs round the outside of the site 9am to 4pm (07432 629 730), subject to volunteers. Its placement on the map is provisional.",
+  "notes": "University Hospitals of Leicester's map of Leicester Royal Infirmary (August 2026). Buildings, entrances, the Emergency Departments, reception, lifts, toilets, the pharmacy, restaurant and car parks are pinned where the plan draws them, and the roads and footpaths are traced from it. A buggy runs round the outside of the site 9am to 4pm (07432 629 730), subject to volunteers. It is placed on the map against OpenStreetMap's outlines of the buildings.",
   "places": [
     {"name": "Main Entrance", "type": "exit", "px": [530, 761], "building": "Windsor", "description": "Infirmary Square. Reception inside."},
     {"name": "Windsor", "type": "department", "px": [438, 692]},

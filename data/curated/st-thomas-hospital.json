@@ -41,19 +41,28 @@
       },
       "placement": {
         "fit": "affine",
-        "note": "Provisional. OpenStreetMap could not be reached when this was built, so the control points are estimates from the streets and the river: Westminster Bridge Road at the river and at its junction with York Road and Lambeth Palace Road, Lambeth Palace Road at the south edge of the plan, and the river wall by the South Wing. Expect tens of metres of error until scripts/maps/osm-check.mjs has measured it.",
+        "note": "Placed on OpenStreetMap (fetched 30 November 2026): the bridge end and the roundabout on Westminster Bridge Road, the Main and A&E entrances, Lambeth Palace Road, and the corners of the North, Lambeth and South Wings and Evelina London. The plan is drawn out of proportion (the corridors widened, the wings squared up), so a single affine fit leaves about 13 m RMS, 20 m at worst by the South Wing and Evelina's west end.",
         "gcps": [
-          {"px": [486, 294], "world": [51.50083, -0.12035], "note": "Westminster Bridge Road at the river (estimate)"},
-          {"px": [1348, 290], "world": [51.50098, -0.1169], "note": "Westminster Bridge Road x Lambeth Palace Road x York Road (estimate)"},
-          {"px": [1047, 1391], "world": [51.4964, -0.11865], "note": "Lambeth Palace Road at the south edge of the plan (estimate)"},
-          {"px": [483, 1270], "world": [51.4968, -0.1209], "note": "River wall by the South Wing (estimate)"}
+          {"px": [548, 297], "world": [51.500799, -0.119998], "note": "Westminster Bridge meets Westminster Bridge Road at the bank"},
+          {"px": [1344, 290], "world": [51.50046, -0.11672], "note": "Roundabout: Westminster Bridge Road, York Road, Lambeth Palace Road"},
+          {"px": [924, 590], "world": [51.499731, -0.118812], "note": "Main Entrance"},
+          {"px": [1289, 792], "world": [51.499062, -0.117558], "note": "A&E public entrance"},
+          {"px": [591, 596], "world": [51.499832, -0.119783], "note": "North Wing, north-west corner"},
+          {"px": [870, 764], "world": [51.49919, -0.118993], "note": "North Wing, south-east corner"},
+          {"px": [1288, 595], "world": [51.499657, -0.117491], "note": "Lambeth Wing, north-east corner"},
+          {"px": [596, 1267], "world": [51.497674, -0.120292], "note": "South Wing, south-west corner"},
+          {"px": [596, 815], "world": [51.498905, -0.120139], "note": "South Wing, north-west corner"},
+          {"px": [977, 992], "world": [51.498482, -0.119055], "note": "Evelina London, north-west corner"},
+          {"px": [1244, 998], "world": [51.498417, -0.117701], "note": "Evelina London, east end"},
+          {"px": [1175, 1110], "world": [51.498118, -0.118106], "note": "Evelina London, south-east corner"},
+          {"px": [1343, 792], "world": [51.49906, -0.11699], "note": "Lambeth Palace Road by the A&E entrance"}
         ]
       }
     }
   ],
   "centerPx": [924, 818],
   "quick": ["Main Entrance", "Emergency Department (A&E)", "Evelina London Children's Hospital", "Gassiot House Outpatient Centre", "Outpatient Pharmacy", "Information desk, Main Entrance", "Children's Day Treatment Centre"],
-  "notes": "Guy's and St Thomas' site plan for St Thomas' Hospital (12 September 2023), drawn to show the route to Evelina London and the Children's Day Treatment Centre. Wings, entrances, lifts A to K, toilets, information desks, the pharmacy, shops and restaurants are pinned where the plan draws them, and the main corridors are traced from it. Its placement on the map is provisional.",
+  "notes": "Guy's and St Thomas' site plan for St Thomas' Hospital (12 September 2023), drawn to show the route to Evelina London and the Children's Day Treatment Centre. Wings, entrances, lifts A to K, toilets, information desks, the pharmacy, shops and restaurants are pinned where the plan draws them, and the main corridors are traced from it. It is placed on the map against OpenStreetMap; the plan is not drawn to scale, so positions can be 10 to 20 m out.",
   "places": [
     {"name": "Main Entrance", "type": "exit", "px": [924, 588], "description": "Off Westminster Bridge Road, past the car park entrance. Information desk inside."},
     {"name": "Pedestrian Entrance, Westminster Bridge Road", "type": "exit", "px": [928, 348]},

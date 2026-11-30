@@ -45,7 +45,7 @@
       },
       "placement": {
         "fit": "similarity",
-        "note": "Provisional, and north-up assumed (the guide has no compass; its entrances face Forest Lane to the south, as on the hospital's own campus drawing). Placed between the four garages that ring the hospital, whose OpenStreetMap points (Findway's site map of the campus, osm-us-w127629512) are taken about 30 m beyond Building D's west wall and Building C's east wall, and about 40 m south of Entrances 3 to 5 across the drive. Expect tens of metres of error until it is checked against OpenStreetMap's outline of the building.",
+        "note": "North-up (the guide has no compass; its entrances face Forest Lane to the south, as on the hospital's own campus drawing), placed between the four garages that ring the hospital: their OpenStreetMap points are taken about 30 m beyond Building D's west wall and Building C's east wall, and about 40 m south of Entrances 3 to 5 across the drive. Checked against OpenStreetMap on 30 November 2026: it has no outline of the hospital building, but the corridors, courtyard paths and entrance paths mapped there land within about 10 m of the plan's (the courtyard's paths about 5 m, the Children's Tower and Entrance 2 paths about 9 m north, Entrance 3's path about 11 m west), with no single shift that improves them all, so the placement is kept.",
         "gcps": [
           {"px": [58, 165], "world": [32.91276, -96.775432], "note": "Building D Public Parking Garage, west of Building D"},
           {"px": [1192, 566], "world": [32.911581, -96.771459], "note": "Staff Parking Garage B, east of Building C"},
@@ -121,7 +121,7 @@
   ],
   "centerPx": [620, 560],
   "quick": ["Adult Admitting, Cashier and Patient Information", "Emergency Room (ER)", "Pediatric ER", "Cafeteria", "Visitors Center", "Radiology", "Children's Hospital entrance"],
-  "notes": "Medical City Dallas floor guide (MCD03408): the 1st to 3rd floors of Buildings A to D, the Children's Tower and CareTower E, with their departments, admitting, the ER (entered off Merit Drive), pharmacies, restrooms and lifts. Corridors are drawn by hand and approximate. Its placement on the map is provisional.",
+  "notes": "Medical City Dallas floor guide (MCD03408): the 1st to 3rd floors of Buildings A to D, the Children's Tower and CareTower E, with their departments, admitting, the ER (entered off Merit Drive), pharmacies, restrooms and lifts. Corridors are drawn by hand and approximate. Its placement agrees with the corridors and paths mapped in OpenStreetMap to within about 10 m.",
   "places": [
     {"name": "Elevators, Building D", "type": "lift", "px": [216, 157], "floor": "f1"},
     {"name": "Elevator, Children's Tower", "type": "lift", "px": [355, 383], "floor": "f1"},
