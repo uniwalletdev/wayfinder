@@ -8,10 +8,19 @@ import { cookies } from "next/headers"
 import { audit, requireStaff } from "@/lib/backoffice/staff"
 import { PROVIDER_INFO, checkState, isProvider } from "@/lib/social/accounts"
 import { complete } from "@/lib/social/connections"
+import { publicOrigin } from "@/lib/social/publisher"
 
 const STATE_COOKIE = "wf_social_connect"
 
 export async function GET(request: Request, { params }: { params: Promise<{ provider: string }> }) {
+  // The platforms send people back to the address registered with them
+  // (findway.ai), but the sign-in and the connection's cookie live on the
+  // address the site answers on (www.findway.ai): go on there first.
+  const here = new URL(request.url)
+  const home = await publicOrigin()
+  if (here.origin !== home && new URL(home).hostname.replace(/^www\./, "") === here.hostname.replace(/^www\./, "")) {
+    return NextResponse.redirect(new URL(`${here.pathname}${here.search}`, home), 307)
+  }
   const { staff, response } = await requireStaff(request, "social.settings")
   if (response) return response
   const { provider } = await params
