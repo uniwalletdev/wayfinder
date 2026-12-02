@@ -100,6 +100,7 @@ What leaves the phone, from the code:
 | Text of searches that found nothing | When a search returns nothing | 90 days | Nothing |
 | Approximate position with an address search | When typing an address | Not stored; forwarded to the map provider | Nothing |
 | Camera frames or a plan image | Survey Mode and Upload plan, both started deliberately | Not stored; read by an AI model | Nothing |
+| A photo of a hospital's wall map, the places read from it and where it was placed | Snap the hospital map, started deliberately | Until staff decide; deleted 30 days after rejection, 90 days after approval (the map made from it stays), 180 days if undecided | Nothing |
 | Places a user maps and publishes | When they publish a place | Until deleted | A one-way hash of the random identifier, so staff can block an abusive publisher |
 | A report about a published place | When they report one | 180 days after it is dealt with, a year at most | Nothing, unless they add an email for a reply |
 | A support message | When they send one from the support page | 180 days after it is dealt with, a year at most | Nothing, unless they add an email for a reply |
@@ -126,7 +127,7 @@ deleted from the places list (the bin beside it).
 | Contact Info → Email Address | Yes | Optional, on a report or support message, so the team can reply. |
 | User Content → Customer Support | Yes | Support messages, with the email if given. |
 | Search History | No | Stored with no identifier. |
-| Photos or Videos | No | Survey Mode frames go to an AI provider; declared so the label is never short of the truth. |
+| Photos or Videos | No | Survey Mode frames go to an AI provider; a hospital wall-map photo sent with Snap the hospital map is kept until staff review it. No identifier is sent with it. |
 | Other User Content | No | Published places, reports and Feedback notes. |
 | Usage Data → Product Interaction | No | The usage counts and Feedback ratings: yes/no flags and totals with no identifier. Purpose: **Analytics** (not App Functionality). |
 
@@ -155,7 +156,7 @@ next allows an edit (not while a version is waiting for review).
 | App activity → In-app search history | Yes | No | Optional | App functionality, Analytics |
 | App activity → Other user-generated content | Yes | No | Optional | App functionality |
 | App activity → App interactions | Yes | No | Required (counted whenever the app is used) | Analytics |
-| Photos and videos → Photos | Yes | Yes | Optional | App functionality |
+| Photos and videos → Photos | Yes | No (a wall-map photo is kept for review; Survey Mode frames are not) | Optional | App functionality |
 | Device or other IDs | Yes | No | Optional | App functionality |
 
 ### Google Play → other App content forms

@@ -88,6 +88,9 @@ export function rateLimit(
 // cost is orders of magnitude higher, so they are much tighter.
 export const LIMITS = {
   parsePlan: { limit: 10, windowMs: 60 * 60 * 1000 }, // 10/hour
+  // A visitor's map from a photo of a hospital's wall map, for staff to
+  // approve (src/lib/photo-maps.ts): a few a day is plenty for one person.
+  photoMap: { limit: 6, windowMs: 24 * 60 * 60 * 1000 }, // 6/day
   // Survey Mode calls this repeatedly while someone walks a building, so it
   // cannot be as tight as parse-plan without breaking the core mapping flow —
   // but each call is claude-opus-4-8 over 8 frames with adaptive thinking, so it
@@ -226,6 +229,8 @@ export const BODY_LIMITS = {
   officialEdit: 512 * 1024,
   // One floor plan image, up to 5 MB, base64-encoded in a data URL.
   officialPlan: 7 * 1024 * 1024,
+  // Up to four plan images (each up to 5 MB as stored) and their places.
+  photoMap: 12 * 1024 * 1024,
   // A JSON-RPC message, or a small batch: a tool name and two short strings.
   mcp: 64 * 1024,
 } as const

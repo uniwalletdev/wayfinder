@@ -1,7 +1,8 @@
 // A hospital's edits to its Official map, which the app lays over the map it
 // ships (src/lib/official-edits.ts). Public and the same for everyone, so
-// cached briefly at the edge; empty unless the hospital is Official, so a
-// listing that lapses stops changing what patients see.
+// cached briefly at the edge. Unless the hospital is Official, only the maps
+// approved from visitors' photos (src/lib/photo-maps.ts), so a listing that
+// lapses stops changing what patients see.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -23,7 +24,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ venu
   if (!isDatabaseConfigured()) return Response.json(EMPTY_EDITS(venueId), { headers: CACHE })
   try {
     const site = await liveSiteFor(venueId)
-    const edits = site && isOfficial(site.status) ? await getEdits(venueId) : EMPTY_EDITS(venueId)
+    // An Official hospital: all its edits. Any other: only what Findway's
+    // staff approved from visitors' photos of its wall map.
+    const edits = site && isOfficial(site.status) ? await getEdits(venueId) : await getEdits(venueId, true)
     return Response.json(edits, { headers: CACHE })
   } catch (err) {
     console.warn("Could not read official map edits:", err instanceof Error ? err.message : err)
