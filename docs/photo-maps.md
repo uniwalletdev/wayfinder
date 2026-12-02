@@ -9,9 +9,12 @@ directory) and Findway reads it.
 1. In the hospital's panel: **No inside map here yet?** (or **Something missing
    from this map?** where there is a map). Not shown in the mapping tools
    (`/map`) or to a hospital's own Official editors, who have Upload plan.
-2. They choose the floor, take or pick a photo, and Claude reads it
+2. They choose the floor, take or pick a photo, and it is read
    (`/api/parse-plan`, the same reader as Upload plan): wards, clinics,
-   corridors, and a hospital directory sheet if it is one.
+   corridors, and a hospital directory sheet if it is one. Claude reads it
+   when `ANTHROPIC_API_KEY` is set on the deployment; otherwise ChatGPT, with
+   the `OPENAI_API_KEY` the funding tools use (model: `OPENAI_VISION_MODEL`,
+   else `OPENAI_MODEL`, else gpt-5.4-mini). Same instructions, same output.
 3. They line the photo up with the building (two corner handles), untick
    anything wrong, and press **Use this map**. It works on their phone at once.
 4. The same map is sent for review (`POST /api/photo-maps`): the photo

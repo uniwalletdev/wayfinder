@@ -4,8 +4,9 @@ import { ALL_WAYPOINT_TYPES } from "@/lib/waypoint-meta"
 import { rateLimit, LIMITS } from "@/lib/rate-limit"
 
 // A mapper can upload an existing floor plan (photo, scan, exported diagram)
-// instead of walking it with Survey Mode. We read the flattened image with
-// Claude's vision model to find labelled rooms and trace the corridors
+// instead of walking it with Survey Mode, and a visitor can photograph a
+// hospital's wall map (Snap the hospital map). We read the flattened image
+// with Claude's vision model, or ChatGPT's when only OPENAI_API_KEY is set, to find labelled rooms and trace the corridors
 // connecting them, in coordinates normalised to the image — the client then
 // georeferences those onto the real map once the mapper positions the plan.
 //
@@ -80,8 +81,11 @@ export async function POST(request: Request) {
   const limited = rateLimit(request, "parse-plan", LIMITS.parsePlan.limit, LIMITS.parsePlan.windowMs)
   if (limited) return limited
 
-  const apiKey = process.env.ANTHROPIC_API_KEY
-  if (!apiKey) {
+  // Claude reads the plan when ANTHROPIC_API_KEY is set; otherwise ChatGPT,
+  // with the OPENAI_API_KEY the back office's funding tools already use.
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
+  const openaiKey = process.env.OPENAI_API_KEY?.trim()
+  if (!apiKey && !openaiKey) {
     // Not an error from the user's perspective — the feature just isn't wired up.
     return Response.json(
       { rooms: [], corridors: [], sheet: null, error: "not_configured", message: "AI plan-reading is not configured on the server." },
@@ -198,60 +202,68 @@ export async function POST(request: Request) {
     required: ["rooms", "corridors", "sheet"],
   }
 
-  try {
-    const client = new Anthropic({ apiKey })
-    const response = await client.messages.create({
-      model: "claude-opus-4-8",
-      max_tokens: 12000,
-      thinking: { type: "adaptive" },
-      output_config: { format: { type: "json_schema", schema } },
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: parsed.mediaType as "image/jpeg", data: parsed.base64 } },
-            {
-              type: "text",
-              text:
-                `This is an uploaded floor plan / map sheet for ${venueName} (default floor if unstated: ${floor}). ` +
-                "All coordinates you output are normalised to the FULL image: (0,0) is the top-left corner and (1,1) the " +
-                "bottom-right (x increases rightward, y increases downward).\n\n" +
-                "1) rooms: identify every distinct, clearly labelled room or space drawn ON THE MAP ARTWORK itself — e.g. a " +
-                "named ward, department, lift, staircase, toilets, pharmacy, café/restaurant, reception, or an entrance/exit — " +
-                "and classify each into the closest type. Only include a room if you can actually read its name or an " +
-                "unambiguous label/icon on the drawing; do not guess or invent names, and do not include walls, furniture or " +
-                "generic corridors as rooms. Give each room the normalised position of its label or centre. Do NOT include " +
-                "entries that appear only in a directory/index table — those go in sheet.directory instead.\n\n" +
-                "2) corridors: trace the walkable corridor/hallway centreline(s) actually drawn on the plan as one or more " +
-                "polylines connecting the rooms — each an ordered list of normalised {x,y} points running along the middle of " +
-                "a hallway. Skip if no corridors are clearly drawn.\n\n" +
-                "3) sheet: many hospital/campus map sheets pair the map artwork with a directory table (often titled " +
-                "'Outpatients', 'Wards', 'Services' with Floor and Zone columns, where each row has a colour swatch matching a " +
-                "colour-coded zone on the map). If this image is such a sheet, set sheet.isSheet=true and fill in:\n" +
-                "- sheet.mapRegion: the bounding box of the MAP ARTWORK ONLY (normalised x0,y0,x1,y1), excluding the page " +
-                "title, directory tables and any footer — but including the map's own key/legend if it sits inside the " +
-                "artwork area.\n" +
-                "- sheet.zones: each colour zone used on the map, as a simple colour name (e.g. 'Red', 'Green', 'Purple') and " +
-                "its approximate hex colour as seen in the map's building fills (e.g. '#ec1e26').\n" +
-                "- sheet.directory: EVERY row of every directory/index table, with its exact name as printed, the closest " +
-                "waypoint type, its floor as an integer (Ground/G = 0, First/1 = 1, Basement = -1, and so on), its zone " +
-                "colour name matching sheet.zones (or '' if the row has no zone swatch), and the section heading it appears " +
-                "under (e.g. 'Outpatients', 'Wards', 'Services'). Read carefully — do not skip rows, do not invent rows.\n" +
-                "If the image is NOT such a sheet (a plain floor plan, a photo, a drawing without a directory table), set " +
-                "sheet.isSheet=false, sheet.mapRegion to the full image (0,0,1,1) and leave sheet.zones and sheet.directory " +
-                "empty.",
-            },
-          ],
-        },
-      ],
-    })
+  const prompt =
+    `This is an uploaded floor plan / map sheet for ${venueName} (default floor if unstated: ${floor}). ` +
+    "All coordinates you output are normalised to the FULL image: (0,0) is the top-left corner and (1,1) the " +
+    "bottom-right (x increases rightward, y increases downward).\n\n" +
+    "1) rooms: identify every distinct, clearly labelled room or space drawn ON THE MAP ARTWORK itself — e.g. a " +
+    "named ward, department, lift, staircase, toilets, pharmacy, café/restaurant, reception, or an entrance/exit — " +
+    "and classify each into the closest type. Only include a room if you can actually read its name or an " +
+    "unambiguous label/icon on the drawing; do not guess or invent names, and do not include walls, furniture or " +
+    "generic corridors as rooms. Give each room the normalised position of its label or centre. Do NOT include " +
+    "entries that appear only in a directory/index table — those go in sheet.directory instead.\n\n" +
+    "2) corridors: trace the walkable corridor/hallway centreline(s) actually drawn on the plan as one or more " +
+    "polylines connecting the rooms — each an ordered list of normalised {x,y} points running along the middle of " +
+    "a hallway. Skip if no corridors are clearly drawn.\n\n" +
+    "3) sheet: many hospital/campus map sheets pair the map artwork with a directory table (often titled " +
+    "'Outpatients', 'Wards', 'Services' with Floor and Zone columns, where each row has a colour swatch matching a " +
+    "colour-coded zone on the map). If this image is such a sheet, set sheet.isSheet=true and fill in:\n" +
+    "- sheet.mapRegion: the bounding box of the MAP ARTWORK ONLY (normalised x0,y0,x1,y1), excluding the page " +
+    "title, directory tables and any footer — but including the map's own key/legend if it sits inside the " +
+    "artwork area.\n" +
+    "- sheet.zones: each colour zone used on the map, as a simple colour name (e.g. 'Red', 'Green', 'Purple') and " +
+    "its approximate hex colour as seen in the map's building fills (e.g. '#ec1e26').\n" +
+    "- sheet.directory: EVERY row of every directory/index table, with its exact name as printed, the closest " +
+    "waypoint type, its floor as an integer (Ground/G = 0, First/1 = 1, Basement = -1, and so on), its zone " +
+    "colour name matching sheet.zones (or '' if the row has no zone swatch), and the section heading it appears " +
+    "under (e.g. 'Outpatients', 'Wards', 'Services'). Read carefully — do not skip rows, do not invent rows.\n" +
+    "If the image is NOT such a sheet (a plain floor plan, a photo, a drawing without a directory table), set " +
+    "sheet.isSheet=false, sheet.mapRegion to the full image (0,0,1,1) and leave sheet.zones and sheet.directory " +
+    "empty."
 
-    const textBlock = response.content.find((b) => b.type === "text")
-    if (!textBlock || textBlock.type !== "text") {
+  try {
+    let text: string | null
+    if (!apiKey) {
+      text = await readWithOpenAI(openaiKey!, body.imageData as string, prompt, schema)
+    } else {
+      const client = new Anthropic({ apiKey })
+      const response = await client.messages.create({
+        model: "claude-opus-4-8",
+        max_tokens: 12000,
+        thinking: { type: "adaptive" },
+        output_config: { format: { type: "json_schema", schema } },
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "image", source: { type: "base64", media_type: parsed.mediaType as "image/jpeg", data: parsed.base64 } },
+              {
+                type: "text",
+                text: prompt,
+              },
+            ],
+          },
+        ],
+      })
+
+      const textBlock = response.content.find((b) => b.type === "text")
+      text = textBlock && textBlock.type === "text" ? textBlock.text : null
+    }
+    if (!text) {
       return Response.json({ rooms: [], corridors: [], sheet: null }, { status: 200 })
     }
 
-    const data = JSON.parse(textBlock.text) as {
+    const data = JSON.parse(text) as {
       rooms?: DetectedRoom[]
       corridors?: DetectedCorridor[]
       sheet?: DetectedSheet
@@ -311,9 +323,49 @@ export async function POST(request: Request) {
 
     return Response.json({ rooms, corridors, sheet }, { status: 200 })
   } catch (err) {
-    if (err instanceof Anthropic.APIError) {
+    if (err instanceof Anthropic.APIError || err instanceof OpenAIError) {
       return Response.json({ rooms: [], corridors: [], sheet: null, error: "api_error", message: err.message }, { status: 200 })
     }
     return Response.json({ rooms: [], corridors: [], sheet: null, error: "unknown" }, { status: 200 })
   }
+}
+
+// ChatGPT's reading of the plan (OpenAI Responses API), returning the same
+// JSON text as Claude's: the same instructions and the same schema, strict.
+// OPENAI_VISION_MODEL picks the model, else OPENAI_MODEL, else a default.
+class OpenAIError extends Error {}
+
+async function readWithOpenAI(key: string, imageDataUrl: string, prompt: string, schema: Record<string, unknown>): Promise<string | null> {
+  const model = process.env.OPENAI_VISION_MODEL?.trim() || process.env.OPENAI_MODEL?.trim() || "gpt-5.4-mini"
+  const res = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      max_output_tokens: 16000,
+      input: [
+        {
+          role: "user",
+          content: [
+            { type: "input_image", image_url: imageDataUrl, detail: "high" },
+            { type: "input_text", text: prompt },
+          ],
+        },
+      ],
+      text: { format: { type: "json_schema", name: "floor_plan", schema, strict: true } },
+    }),
+    signal: AbortSignal.timeout(120_000),
+  })
+  const data = (await res.json().catch(() => null)) as {
+    error?: { message?: string } | null
+    output_text?: string
+    output?: { type: string; content?: { type: string; text?: string }[] }[]
+  } | null
+  if (!res.ok) throw new OpenAIError(data?.error?.message ?? `OpenAI answered ${res.status}`)
+  if (typeof data?.output_text === "string" && data.output_text) return data.output_text
+  for (const item of data?.output ?? []) {
+    if (item.type !== "message") continue
+    for (const c of item.content ?? []) if (c.type === "output_text" && c.text) return c.text
+  }
+  return null
 }
