@@ -2,7 +2,7 @@
 // builder, on shapes whose answer is known.
 //
 // Run: node scripts/maps/test/curated.test.mjs
-import { fitAxes, components, attach, lengthOf, cropAndMask, areaPx } from "../lib/curated.mjs"
+import { fitAxes, fitAffine, northUp, reprojectSvg, traceMask, clearColour, components, attach, lengthOf, cropAndMask, areaPx } from "../lib/curated.mjs"
 import { group, check, report } from "../../nhs/test/harness.mjs"
 
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol
@@ -75,6 +75,58 @@ group("staff-only and closed areas from the configuration")
     try { areaPx(bad) } catch { threw++ }
   }
   check("an area with no size, two corners or nothing is refused", threw === 3)
+}
+
+group("placing a drawing turned on its side")
+{
+  // A drawing whose x-axis points north and y-axis east (its top is west), at
+  // 0.5 m a pixel: what a landscape campus map turned onto a portrait page is.
+  const LAT0 = 41.5, LNG0 = -81.62, KX = 111320 * Math.cos((LAT0 * Math.PI) / 180)
+  const world = ([x, y]) => [LAT0 + (0.5 * x) / 111320, LNG0 + (0.5 * y) / KX]
+  const gcps = [[0, 0], [100, 0], [0, 200], [100, 200], [50, 80]].map((px, i) => ({ px, world: world(px), note: `p${i}` }))
+  const fit = fitAffine(gcps)
+  check("affine: every control point lands where it is", fit.rmsM < 0.01, fit.rmsM)
+  check("the turn is read: 90° (top is west)", Math.abs(fit.turnDeg - 90) < 0.01, fit.turnDeg)
+  check("scale across and down: 0.5 m a pixel", near(fit.metresPerPx.x, 0.5, 1e-4) && near(fit.metresPerPx.y, 0.5, 1e-4))
+  const back = fit.toPx(...world([30, 70]))
+  check("and back from the world to the drawing", near(back[0], 30, 1e-6) && near(back[1], 70, 1e-6), back)
+  const sim = fitAffine(gcps.slice(0, 2).concat(gcps[3]), { similarity: true })
+  check("similarity: the same placement from fewer points", sim.rmsM < 0.01 && Math.abs(sim.turnDeg - 90) < 0.01)
+
+  const up = northUp(fit, [0, 0, 100, 200])
+  check("turned north-up: 100 m east by 50 m north is 200 × 100 px at 0.5 m", up.width === 200 && up.height === 100, `${up.width}×${up.height}`)
+  const at = ([x, y]) => [up.matrix[0] * x + up.matrix[2] * y + up.matrix[4], up.matrix[1] * x + up.matrix[3] * y + up.matrix[5]]
+  const nw = at([100, 0]), se = at([0, 200])
+  check("the drawing's north-west corner is the image's top left, its south-east the bottom right", near(nw[0], 0, 0.01) && near(nw[1], 0, 0.01) && near(se[0], 200, 0.01) && near(se[1], 100, 0.01), `${nw} ${se}`)
+  check("the image's corners on the world", near(up.sw.lat, LAT0, 1e-7) && near(up.ne.lat, LAT0 + 50 / 111320, 1e-7) && near(up.sw.lng, LNG0, 1e-7) && near(up.ne.lng, LNG0 + 100 / KX, 1e-7))
+  const svg = reprojectSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 100"><rect/></svg>', up, 2)
+  check("an SVG is wrapped in the turn, at the new size", svg.includes('viewBox="0 0 200 100"') && svg.includes('width="200"') && /<g transform="matrix\([^)]+\)"><rect\/><\/g><\/svg>/.test(svg))
+  let threw = false
+  try { fitAffine([{ px: [0, 0], world: [51, 0] }, { px: [10, 0], world: [51, 0.001] }, { px: [20, 0], world: [51, 0.002] }]) } catch { threw = true }
+  check("three points in a line do not fix an affine placement", threw)
+}
+
+group("tracing a corridor in a picture")
+{
+  // A corridor 5 cells wide and 60 long, one cell per 2 reference pixels,
+  // in a frame that starts at (100, 200).
+  const w = 64, h = 9
+  const mask = new Uint8Array(w * h)
+  for (let y = 2; y < 7; y++) for (let x = 2; x < 62; x++) mask[y * w + x] = 1
+  const lines = traceMask(mask, w, h, [100, 200], 2, { spurPx: 6, minPx: 20 })
+  check("one centre-line", lines.length === 1, lines.length)
+  const xs = lines[0].map((p) => p[0]), ys = lines[0].map((p) => p[1])
+  check("along the corridor, in reference pixels", Math.min(...xs) <= 112 && Math.max(...xs) >= 212 && ys.every((y) => near(y, 208, 2.1)), JSON.stringify(lines[0]))
+}
+
+group("a diagram's white page made see-through")
+{
+  // Three pixels: white, off-white, orange.
+  const data = Buffer.from([255, 255, 255, 255, 250, 252, 249, 255, 232, 86, 27, 255])
+  const out = clearColour(data, [255, 255, 255], 8)
+  check("white and near-white lose their alpha", out[3] === 0 && out[7] === 0, [...out])
+  check("a corridor's colour keeps it, and its colour", out[11] === 255 && out[8] === 232 && out[9] === 86)
+  check("the input is left as it was", data[3] === 255)
 }
 
 report()

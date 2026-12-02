@@ -14,6 +14,12 @@ export interface Waypoint {
   // for most waypoints: src/lib/buildings.ts falls back to reading it off a
   // description written "<Building>, Level N", which is how GOSH records it.
   building?: string
+  // The storey as this place's own building signs it and its lift buttons
+  // show it ("1", "G", "LG"), when that differs from the venue's floor naming:
+  // a building another organisation runs on a shared site (UCLH's Royal London
+  // Hospital for Integrated Medicine at GOSH, whose "1" is GOSH's Level 3).
+  // Lift directions name it, so nobody presses the venue's number instead.
+  storey?: string
   qrCode?: string
   // Which side of the walking direction the place sits on, as read from the
   // survey footage. Drives which side of the corridor its room is drawn on in

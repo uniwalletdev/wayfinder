@@ -38,6 +38,13 @@
 //     is being built - so it predates the demolition, and where it and the map
 //     disagree the map wins. Nothing from those four buildings is imported.
 //
+//   * THE RLHIM LIFT DIRECTORY, photographed in December 2026 in the Royal
+//     London Hospital for Integrated Medicine (UCLH, 60 Great Ormond Street),
+//     gives what is on each of its storeys, GOSH's Zebra, Rabbit and Hippo
+//     Outpatients among them. A video of the same building's fire zone plans
+//     (Basement to Fifth Floor) confirms it has seven storeys; it names zones,
+//     not departments, so it adds nothing else. See BUILDINGS.rlhim.
+//
 //   * FIRE / ZONE DRAWINGS are authoritative for GEOMETRY only - footprints,
 //     cores, corridors. Their room labels are NOT reliable: the Nurses Home
 //     E-series sheets are dated 2013-2016 and their room uses have since
@@ -487,6 +494,30 @@ const BUILDINGS = {
     rect: { x0: 758, y0: 248, x1: 852, y1: 330 },
     cores: [{ kind: "lift", name: "Lifts", at: 0.5 }],
   },
+  // UCLH's Royal London Hospital for Integrated Medicine, 60 Great Ormond
+  // Street, on the corner of Queen Square: GOSH runs clinics on four of its
+  // floors. It was one pin until its lift directory was photographed (December
+  // 2026). Unlike the Sight and Sound Centre it numbers its storeys its own way:
+  // LG, G, 1 to 5, with G at street level on Great Ormond Street, level with
+  // GOSH's Level 2 Main Entrance. So its "1" is GOSH's Level 3, and its lift
+  // must not be ridden to a GOSH number: `storeys` is what its lift buttons
+  // show, carried on every waypoint inside it (Waypoint.storey) so lift
+  // directions name the right button.
+  //
+  // Where each department sits within a floor is not known - the directory
+  // gives floors only - so they are spread along a corridor like every other
+  // building here. The lift is put behind the Great Ormond Street door.
+  rlhim: {
+    name: "Royal London Hospital for Integrated Medicine", axis: "ew", levels: [1, 7],
+    rect: { x0: -196, y0: 440, x1: 20, y1: 600 },
+    storeys: { 1: "LG", 2: "G", 3: "1", 4: "2", 5: "3", 6: "4", 7: "5" },
+    cores: [
+      { kind: "stairs", name: "Stairs", at: 0.6 },
+      // at 0.722 puts the lift at x -40, in line with the entrance from Great
+      // Ormond Street, so the entrance path lands on a corridor node.
+      { kind: "lift", name: "Lifts", at: 0.722 },
+    ],
+  },
   // Home of the Paul O'Gorman Patient Hotel, on the south side of Great Ormond
   // Street at the Queen Square end. It was drawn 74 m further east, opposite the
   // Children's Cancer Centre site; the street map's patient-hotel marker is the
@@ -548,7 +579,6 @@ const CONTEXT_BUILDINGS = [
   { id: "school", name: "School", rect: { x0: 32, y0: 152, x1: 100, y1: 234 } },
   { id: "boiler-house", name: "Boiler House", rect: { x0: 246, y0: 176, x1: 300, y1: 196 } },
   { id: "zayed-centre", name: "The Zayed Centre for Research", rect: { x0: 884, y0: 96, x1: 988, y1: 184 } },
-  { id: "rlhim", name: "Royal London Hospital for Integrated Medicine", rect: { x0: -196, y0: 440, x1: 20, y1: 600 }, pin: [-40, 517] },
   { id: "barclay-house", name: "Barclay House", rect: { x0: -196, y0: 716, x1: -30, y1: 780 }, pin: [-89, 747] },
 ]
 const pinOf = (cb) => cb.pin ?? [(cb.rect.x0 + cb.rect.x1) / 2, (cb.rect.y0 + cb.rect.y1) / 2]
@@ -799,6 +829,49 @@ const PROGRAMME = {
       ["Speech & Language Therapy", "clinical", "Sight and Sound Centre, Level 3"],
     ],
   },
+  // Off the RLHIM's own lift directory. The third field is what the
+  // department is, when the name does not say; waypointsFor puts the building
+  // and both floor numbers in front of it. The directory's generic names
+  // (Café, Eye Clinic, Rehabilitation...) carry "RLHIM" as most of its others
+  // already do: on the GOSH map, a bare "Café" outranked GOSH's own Lagoon for
+  // "coffee", and a bare "Eye Clinic" GOSH's Ophthalmology Outpatients.
+  rlhim: {
+    1: [
+      ["British Autogenic Society", "office", ""],
+      ["RLHIM Conference Suite", "public", ""],
+      ["RLHIM Academic & Research Unit", "office", ""],
+      ["RLHIM Facilities Management", "office", ""],
+    ],
+    2: [
+      ["Uro-Neurology", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
+      ["RLHIM Pharmacy", "public", ""],
+      ["RLHIM Information Centre", "public", ""],
+      ["RLHIM Management", "office", ""],
+      ["RLHIM Café", "public", ""],
+    ],
+    3: [
+      ["Zebra Outpatients", "clinical", "Great Ormond Street Hospital outpatients"],
+      ["GOSH Fetal Cardiology", "clinical", "Great Ormond Street Hospital"],
+    ],
+    4: [
+      ["NHNN Day Care Unit", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
+      ["NHNN Outpatients", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
+      ["Rabbit Outpatients", "clinical", "Great Ormond Street Hospital outpatients"],
+    ],
+    5: [
+      ["RLHIM Outpatient Department", "clinical", ""],
+      ["League of Friends Refreshment Bar", "public", ""],
+      ["RLHIM Therapy & Treatment", "clinical", ""],
+      ["British Medical Acupuncture Society (BMAS)", "office", ""],
+      ["NHNN Pre-admission Assessment Clinic", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
+      ["RLHIM Eye Clinic", "clinical", "UCLH; GOSH's own eye clinic is Ophthalmology Outpatients in the Sight and Sound Centre"],
+    ],
+    6: [
+      ["Hippo Outpatients", "clinical", "Great Ormond Street Hospital outpatients"],
+      ["RLHIM Rehabilitation", "clinical", ""],
+    ],
+    7: [["GOSH Haemophilia Centre", "clinical", "Great Ormond Street Hospital"]],
+  },
   westonHouse: {
     2: [["Weston House", "office", "The Paul O'Gorman Patient Hotel and offices - south side of Great Ormond Street, at the Queen Square end"]],
     3: [["Patient Hotel", "other", "The Paul O'Gorman Patient Hotel, Weston House, Level 3 - patient and family accommodation"]],
@@ -836,6 +909,10 @@ const SITE_FEATURES = [
   // the square.
   { id: "sight-and-sound-entrance", name: "Sight and Sound Centre", type: "exit", x: -216, y: 772,
     desc: "40-41 Queen Square, on the corner of Boswell Street - entrance to the Sight and Sound Centre, on Level 2 (signed G). Audiology, Ophthalmology, ENT and Speech & Language Therapy are inside" },
+  // The door into the RLHIM from Great Ormond Street. It keeps the id the
+  // building's single pin had, so links and recent places still find it.
+  { id: "rlhim", name: "Royal London Hospital for Integrated Medicine", type: "exit", x: -40, y: 600, storey: "G",
+    desc: "60 Great Ormond Street, on the corner of Queen Square - entrance on Great Ormond Street, Level 2 (signed G, ground floor). UCLH's integrated medicine hospital; GOSH's Zebra, Rabbit and Hippo Outpatients, Fetal Cardiology and Haemophilia Centre are inside" },
   { id: "ambulances-only", name: "Ambulance Entrance", type: "exit", x: 316, y: 470,
     desc: "Ambulances only - west side of the site" },
   { id: "southwood-ramp", name: "Ramp to Southwood", type: "other", x: 420, y: 340,
@@ -1016,7 +1093,7 @@ const OUTDOOR_PATHS = [
   { id: "spur-sight-and-sound", pts: [[-209, 772], [-216, 772], [-256, 772]] },
   { id: "spur-weston-house", pts: [[-25, 614], [-25, 673]] },
   { id: "spur-barclay-house", pts: [[-209, 747], [-89, 747]] },
-  { id: "spur-rlhim", pts: [[-40, 614], [-40, 517]] },
+  { id: "spur-rlhim", pts: [[-40, 614], [-40, 600], [-40, 520]] },
   { id: "spur-school", pts: [[114, 193], [66, 193]] },
   { id: "spur-ambulances", pts: [[114, 470], [316, 470]] },
   { id: "spur-vcb-car-park", pts: [[114, 566], [340, 566]] },
@@ -1231,14 +1308,18 @@ function waypointsFor(level) {
     const L = layout(k, level)
     for (const r of L.rooms) {
       const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2
+      const b = BUILDINGS[k]
+      // A building that signs its storeys its own way (BUILDINGS.rlhim).
+      const storey = b.storeys?.[level]
+      const where = storey ? `${b.name}, Level ${level} (signed ${storey} in this building)` : null
       if (r.kind) {
-        const b = BUILDINGS[k]
         out.push({
           id: `${slug(k)}-${slug(r.name)}-l${level}`,
           name: `${r.name} — ${b.name}`,
           type: r.kind === "lift" ? "lift" : "stairs",
           x: cx, y: cy, floor: idx,
-          desc: r.note ? `${b.name}, Level ${level} (${r.note})` : `${b.name}, Level ${level}`,
+          desc: where ?? (r.note ? `${b.name}, Level ${level} (${r.note})` : `${b.name}, Level ${level}`),
+          storey,
         })
       } else {
         out.push({
@@ -1246,13 +1327,14 @@ function waypointsFor(level) {
           name: r.name,
           type: typeFor(r),
           x: cx, y: cy, floor: idx,
-          desc: r.desc,
+          desc: where ? [where, r.desc].filter(Boolean).join(" - ") : r.desc,
+          storey,
         })
       }
     }
   }
   if (level === 2) {
-    for (const f of SITE_FEATURES) out.push({ id: f.id, name: f.name, type: f.type, x: f.x, y: f.y, floor: idx, desc: f.desc })
+    for (const f of SITE_FEATURES) out.push({ id: f.id, name: f.name, type: f.type, x: f.x, y: f.y, floor: idx, desc: f.desc, storey: f.storey })
     for (const cb of CONTEXT_BUILDINGS) {
       const [x, y] = pinOf(cb)
       out.push({ id: cb.id, name: cb.name, type: "other", x, y, floor: idx, desc: CONTEXT_DESC[cb.id] })
@@ -1271,7 +1353,6 @@ const CONTEXT_DESC = {
   // to Entrance F has nothing else to search for, so the letter belongs in the
   // text the search index sees.
   "zayed-centre": "Zayed Centre for Research into Rare Disease in Children (Entrance F) - on Guilford Street, east of Guilford Place",
-  "rlhim": "60 Great Ormond Street, on the corner of Queen Square - Hippo, Rabbit & Zebra Outpatients, entrance on Great Ormond Street",
   "barclay-house": "37 Queen Square - GOSH offices and archives, on Boswell Street just south of Great Ormond Street",
 }
 
@@ -1280,7 +1361,7 @@ function typeFor(r) {
   if (r.cat === "wc") return "toilet"
   if (/pharmacy/i.test(r.name)) return "pharmacy"
   if (/reception|cashiers/i.test(r.name)) return "reception"
-  if (/lagoon|restaurant|caf/i.test(r.name)) return "canteen"
+  if (/lagoon|restaurant|caf|refreshment/i.test(r.name)) return "canteen"
   if (r.cat === "clinical") return "department"
   if (r.cat === "office") return "department"
   return "other"
@@ -1315,12 +1396,14 @@ function wpLine(w) {
   const c = ll(w.x, w.y)
   let line = `    { id: ${JSON.stringify(w.id)}, name: ${JSON.stringify(w.name)}, type: ${JSON.stringify(w.type)}, coordinates: { lat: ${num(c.lat)}, lng: ${num(c.lng)} }, floor: ${w.floor}`
   if (w.desc) line += `, description: ${JSON.stringify(w.desc)}`
+  if (w.storey) line += `, storey: ${JSON.stringify(w.storey)}`
   if (w.arrivalNotes) line += `, arrivalNotes: ${JSON.stringify(w.arrivalNotes)}`
   line += " },"
   return line
 }
 
 const ARRIVAL = {
+  "rlhim": "The door is on Great Ormond Street at the Queen Square end. Its lift buttons read LG, G and 1 to 5: G is street level, GOSH's Level 2, so GOSH's Level 3 is its 1. Zebra Outpatients are on 1, Rabbit on 2, Hippo on 4.",
   "the-lagoon": "Entrance at the south-west corner; the tills (Pay Here) are by the hot-food counter, with the Shop and Coffee Bar just inside and the Disney Playground and The Lullaby quiet room alongside.",
   "main-entrance": "The Main Entrance is on Guilford Street, at the north end of the Morgan Stanley Clinical Building. The historic Great Ormond Street entrance is closed behind the Children's Cancer Centre hoarding.",
 }

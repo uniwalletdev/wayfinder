@@ -130,4 +130,32 @@ group("every ward is entered by a lift in its own building")
   }
 }
 
+group("a building that signs its own storeys is ridden by its own numbers")
+{
+  // UCLH's Royal London Hospital for Integrated Medicine, on the GOSH site,
+  // numbers its storeys LG, G, 1-5 with G at street level: its "1" is GOSH's
+  // Level 3. A lift step that said only "Level 3" sends someone to its 3.
+  const main = byId("main-entrance")
+  const zebra = byId("zebra-outpatients")
+  const lift = routeFrom(main, zebra).steps.find((s) => s.say?.k === "lift")
+  check("the step names the button its lift shows", lift?.instruction === "Take lift to Level 3, signed 1 in this building", lift?.instruction)
+  check("and the spoken step carries it", lift?.say?.storey === "1")
+  const enter = routeFrom(main, zebra).steps.find((s) => /^Head to/.test(s.instruction))
+  check("by the building's own lift", /Royal London Hospital for Integrated Medicine/.test(enter?.instruction ?? ""), enter?.instruction)
+  // GOSH's own lifts sign GOSH's numbers, so they say nothing extra.
+  const bear = routeFrom(main, wps.find((x) => x.name === "Bear Ward")).steps.find((s) => s.say?.k === "lift")
+  check("a GOSH lift says the GOSH level only", /^Take lift to Level \d+$/.test(bear?.instruction ?? ""), bear?.instruction)
+}
+
+group("the lift chosen is one you can walk to")
+{
+  // From Hippo Outpatients (RLHIM 4th floor, GOSH Level 6) to the Main
+  // Entrance: the Morgan Stanley lift is nearer in a straight line, but on
+  // Level 6 nothing joins the two buildings.
+  const r = routeFrom(byId("hippo-outpatients"), byId("main-entrance"))
+  const enter = r.steps.find((s) => /^Head to/.test(s.instruction))
+  check("leaves by the RLHIM's lift", /Royal London Hospital for Integrated Medicine/.test(enter?.instruction ?? ""), enter?.instruction)
+  check("the whole route follows corridors and paths", !r.approximate)
+}
+
 report()

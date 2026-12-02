@@ -1,0 +1,96 @@
+{
+  "description": "Orpington Hospital, built from King's College Hospital's site map (OH-SITE-MAP-28370 V5, larger font) by scripts/maps/curated-sheet.mjs. Every position below is in pixels of the page rendered 2400 px wide. The map is drawn with south-east at the top.",
+  "slug": "orpington-hospital",
+  "id": "orpington-hospital",
+  "name": "Orpington Hospital",
+  "subtitle": "King's College Hospital NHS Foundation Trust · Sevenoaks Road, Orpington BR6 9JU",
+  "country": "GB",
+  "city": "Orpington",
+  "postcode": "BR6 9JU",
+  "emergency": false,
+  "defaultZoom": 17,
+  "sources": [{"title": "Welcome to Orpington Hospital (site map OH-SITE-MAP-28370)", "revision": "V5, larger font"}],
+  "reference": {
+    "width": 2400
+  },
+  "floors": [
+    {
+      "id": "ground",
+      "floor": 0,
+      "label": "Ground floor",
+      "image": "site",
+      "source": {"file": "map/uploads/cc8f4d42-OH-SITE-MAP-28370-V5-LARGER-FONT-v2.pdf", "page": 1, "raster": true},
+      "frame": [60, 60, 1830, 1697],
+      "masks": [{"rect": [60, 60, 615, 195], "note": "title"}, {"rect": [60, 1375, 350, 1697], "note": "no smoking sign"}],
+      "network": {
+        "paths": [
+          {"kind": "indoor", "name": "Corridor from the Main Entrance", "px": [[978, 805], [955, 750], [955, 690], [955, 657], [955, 408], [955, 377]]},
+          {"kind": "indoor", "name": "West corridor (Antenatal, Ultrasound, Radiology)", "px": [[714, 420], [714, 657], [955, 657]]},
+          {"kind": "indoor", "name": "North corridor (Eye Clinic, Blood Tests, Outpatients)", "px": [[822, 408], [955, 408], [1227, 408]]},
+          {"kind": "indoor", "name": "East corridor (Rehab Gym, Colposcopy, Pre-assessment)", "px": [[955, 690], [1159, 690], [1159, 617], [1397, 617], [1433, 617]]},
+          {"kind": "indoor", "name": "Corridor by Pre-assessment", "px": [[1397, 617], [1397, 700]]},
+          {"kind": "indoor", "name": "Corridor to Estates & Facilities and Surgical Appliances", "px": [[1433, 617], [1433, 589], [1433, 428]]},
+          {"kind": "indoor", "name": "Corridor to the Dining Room", "px": [[1433, 589], [1567, 589], [1567, 678]]},
+          {"kind": "outdoor", "name": "Drive in front of the hospital", "px": [[533, 993], [533, 860], [700, 850], [978, 850], [1250, 850], [1420, 855], [1560, 920], [1650, 1030]]},
+          {"kind": "outdoor", "name": "Cardinham Road", "px": [[533, 1697], [533, 993], [800, 993], [1083, 993], [1400, 1000], [1650, 1030]]},
+          {"kind": "outdoor", "name": "Main Entrance from the drive", "px": [[978, 805], [978, 850]]},
+          {"kind": "outdoor", "name": "Footpath across the green to Cardinham Road", "px": [[978, 850], [978, 993]]},
+          {"kind": "outdoor", "name": "Bus stop", "px": [[1267, 784], [1267, 850]]}
+        ]
+      },
+      "placement": {
+        "fit": "similarity",
+        "note": "Placed on OpenStreetMap (fetched 30 November 2026) by the four corners of its outline of the hospital building (way 38725049): 1.4 m RMS, 0.110 m a pixel, the plan's top 123 degrees round (south-east). OpenStreetMap's site boundary, the visitors' car park and the Orpington Hospital bus stop then fall on the plan's.",
+        "gcps": [
+          {"px": [1639, 728], "world": [51.362041, 0.094291], "note": "Main building, west corner (the plan's lower right)"},
+          {"px": [585, 722], "world": [51.362894, 0.095202], "note": "Main building, north corner (the plan's lower left)"},
+          {"px": [619, 316], "world": [51.362663, 0.095755], "note": "Main building, east corner (the plan's upper left)"},
+          {"px": [1639, 356], "world": [51.361828, 0.094803], "note": "Main building, south corner (the plan's upper right)"}
+        ]
+      }
+    }
+  ],
+  "centerPx": [1000, 700],
+  "quick": ["Main Entrance", "Main Reception", "Outpatients", "Blood Tests & Specimens", "Radiology (X-Ray / Ultrasound)", "Eye Clinic", "Visitors Car Park"],
+  "notes": "King's College Hospital's site map of Orpington Hospital (V5, larger font): the ground floor's departments and corridors, the car parks and the bus stop. Upstairs (not shown on the hospital's map; follow the signs or ask at Main Reception): Level 1: Chapel and Chaplaincy Office, Churchill Ward, Elizabeth Ward, Ontario Ward and the Frank Cooksey Rehabilitation Unit. Level 2: Bodington Ward, Quebec Ward, King's Orthopaedic Centre, the Mackenzie King Admission Lounge, the Pharmacy and the Physio & OT Offices. Placed on the map by OpenStreetMap's outline of the hospital building.",
+  "places": [
+    {"name": "Main Entrance", "type": "exit", "px": [978, 805], "description": "Off the drive in front of the hospital, with disabled parking bays either side. Main Reception and the Security Office are inside."},
+    {
+      "name": "Main Reception",
+      "type": "reception",
+      "px": [1000, 760],
+      "description": "Upstairs (not shown on the hospital's map; follow the signs or ask at Main Reception): Level 1: Chapel and Chaplaincy Office, Churchill Ward, Elizabeth Ward, Ontario Ward and the Frank Cooksey Rehabilitation Unit. Level 2: Bodington Ward, Quebec Ward, King's Orthopaedic Centre, the Mackenzie King Admission Lounge, the Pharmacy and the Physio & OT Offices."
+    },
+    {"name": "Security Office", "type": "other", "px": [1000, 795]},
+    {"name": "Antenatal", "type": "department", "px": [673, 400]},
+    {"name": "Eye Clinic", "type": "department", "px": [781, 404]},
+    {"name": "Blood Tests & Specimens", "type": "department", "px": [946, 350]},
+    {"name": "Outpatients", "type": "department", "px": [1155, 407]},
+    {"name": "OPD Waiting Room A", "type": "department", "px": [1072, 519], "description": "Outpatients waiting room."},
+    {"name": "League of Friends Tea Bar", "type": "canteen", "px": [872, 616]},
+    {"name": "League of Friends Shop", "type": "other", "px": [909, 536]},
+    {"name": "Ultrasound", "type": "department", "px": [632, 665]},
+    {"name": "Radiology (X-Ray / Ultrasound)", "type": "department", "px": [795, 695]},
+    {"name": "Colposcopy", "type": "department", "px": [1241, 584]},
+    {"name": "Rehabilitation Gym", "type": "department", "px": [1214, 657]},
+    {"name": "Pre-assessment", "type": "department", "px": [1389, 589]},
+    {"name": "Estates & Facilities", "type": "other", "px": [1522, 426]},
+    {"name": "Surgical Appliances", "type": "department", "px": [1517, 506]},
+    {"name": "Dining Room", "type": "canteen", "px": [1514, 694]},
+    {"name": "Toilets, by the Eye Clinic", "type": "toilet", "px": [872, 428]},
+    {"name": "Toilets, by Outpatients", "type": "toilet", "px": [1031, 428]},
+    {"name": "Toilets, by the League of Friends Shop", "type": "toilet", "px": [916, 476]},
+    {"name": "Toilets, by the Main Entrance", "type": "toilet", "px": [1047, 688]},
+    {"name": "Toilets, by Pre-assessment", "type": "toilet", "px": [1461, 614]},
+    {"name": "Admin Block", "type": "other", "px": [1150, 190]},
+    {"name": "Deliveries", "type": "other", "px": [1560, 180]},
+    {"name": "Midwives Lodge", "type": "department", "px": [586, 767]},
+    {"name": "Bright Sparks Day Nursery", "type": "other", "px": [900, 1405]},
+    {"name": "Visitors Car Park", "type": "other", "px": [1301, 1138]},
+    {"name": "Staff Car Park (north)", "type": "other", "px": [758, 241], "description": "Staff only."},
+    {"name": "Staff Car Park (south)", "type": "other", "px": [715, 1250], "description": "Staff only."},
+    {"name": "Disabled parking bays, west of the Main Entrance", "type": "other", "px": [793, 819]},
+    {"name": "Disabled parking bays, east of the Main Entrance", "type": "other", "px": [1163, 836]},
+    {"name": "Bus stop, Orpington Hospital", "type": "other", "px": [1267, 784], "description": "Buses towards Orpington. Routes 358, 654, R1, R5, R8 and R10 stop within a 10-minute walk; Orpington station is about a mile away."}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Hospitals whose maps are placed on OpenStreetMap: scripts/maps/fetch-osm-anchors.mjs fetches what OpenStreetMap has around each into data/osm-anchors/<slug>.json. Positions are approximate (some are postcode centroids); the script searches round them. A hospital's own radiusM overrides the default for a large campus.",
+  "radiusM": 450,
+  "hospitals": [
+    { "slug": "st-thomas-hospital", "name": "St Thomas' Hospital", "at": [51.4985, -0.1185] },
+    { "slug": "kings-college-hospital", "name": "King's College Hospital", "at": [51.4681, -0.0939] },
+    { "slug": "leicester-royal-infirmary", "name": "Leicester Royal Infirmary", "at": [52.6268, -1.136] },
+    { "slug": "guys-hospital", "name": "Guy's Hospital", "at": [51.5033, -0.0868] },
+    { "slug": "nottingham-city-hospital", "name": "Nottingham City Hospital", "at": [52.99, -1.162] },
+    { "slug": "orpington-hospital", "name": "Orpington Hospital", "at": [51.363, 0.099] },
+    { "slug": "princess-royal-university-hospital", "name": "Princess Royal University Hospital", "at": [51.368, 0.06] },
+    { "slug": "baptist-medical-center-san-antonio", "name": "Baptist Medical Center", "at": [29.43366, -98.49259] },
+    { "slug": "medical-city-dallas", "name": "Medical City Dallas", "at": [32.91149, -96.77346] },
+    { "slug": "mission-hospital-asheville", "name": "Mission Hospital", "at": [35.57663, -82.54935] },
+    { "slug": "northern-general-hospital", "name": "Northern General Hospital", "at": [53.4098, -1.456], "radiusM": 700 }
+  ]
+}

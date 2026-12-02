@@ -1,0 +1,70 @@
+{
+  "description": "Mayo Clinic, Scottsdale Campus, built from Mayo Clinic's Scottsdale campus map (MC1663-60) by scripts/maps/curated-sheet.mjs. Every position below is in pixels of the map rendered 2000 px wide.",
+  "slug": "mayo-clinic-scottsdale-campus",
+  "id": "mayo-clinic-scottsdale-campus",
+  "name": "Mayo Clinic, Scottsdale Campus",
+  "subtitle": "Mayo Clinic · 13400 East Shea Boulevard, Scottsdale, AZ 85259",
+  "country": "US",
+  "city": "Scottsdale",
+  "postcode": "85259",
+  "defaultZoom": 17,
+  "source": {
+    "file": "map/uploads/8b7ab865-mc1663-60.pdf",
+    "page": 1,
+    "raster": true,
+    "title": "Scottsdale Campus Map",
+    "revision": "MC1663-60 rev 1217",
+    "note": "Supplied by the user. map/ is untracked: the PDF is Mayo Clinic's copyright."
+  },
+  "reference": {
+    "width": 2000
+  },
+  "frame": [110, 350, 1890, 2320],
+  "masks": [],
+  "floor": {
+    "id": "campus",
+    "floor": 0,
+    "label": "Campus",
+    "image": "campus"
+  },
+  "network": {
+    "outdoor": {"raster": {"colors": ["#eedbe0", "#b3b8bf"], "tol": 14, "step": 2, "close": 6, "spurPx": 40}, "minM": 100, "note": "the campus roads (light pink) and public roads (grey)"}
+  },
+  "placement": {
+    "fit": "affine",
+    "note": "Buildings and car parks matched to OpenStreetMap's points for them (Findway's site map, osm-us-w298830540, © OpenStreetMap contributors).",
+    "gcps": [
+      {"px": [700, 1700], "world": [33.584058, -111.795149], "note": "Mayo Clinic Collaborative Research Building"},
+      {"px": [806, 1834], "world": [33.583588, -111.794655], "note": "Samuel C. Johnson Medical Research Center"},
+      {"px": [1208, 1210], "world": [33.586068, -111.792801], "note": "Patient Visitor Lot B"},
+      {"px": [886, 1540], "world": [33.585002, -111.794169], "note": "Patient Visitor Lot C"},
+      {"px": [1234, 850], "world": [33.58721, -111.792942], "note": "Staff Lot A (north-east)"},
+      {"px": [654, 1470], "world": [33.584976, -111.795413], "note": "Staff Lot D"},
+      {"px": [874, 1690], "world": [33.584291, -111.794474], "note": "Staff Lot E"},
+      {"px": [576, 1590], "world": [33.584317, -111.795851], "note": "Staff Lot F"}
+    ]
+  },
+  "centerPx": [960, 1300],
+  "quick": ["Main entrance (drop-off)", "Mayo Clinic Building, Scottsdale (MCB)", "Radiation Oncology entrance", "Patient Visitor Lot B", "Patient Visitor Lot C", "Underground patient parking (enter)", "Radiology Annex"],
+  "notes": "Mayo Clinic's Scottsdale campus map (MC1663-60 rev 1217): the Mayo Clinic Building, entrances, the Radiology Annex, patient and staff parking, the research buildings and the roads round them.",
+  "places": [
+    {"name": "Mayo Clinic Building, Scottsdale (MCB)", "type": "department", "px": [930, 1240]},
+    {"name": "Main entrance (drop-off)", "type": "exit", "px": [1000, 1310], "description": "Main Entry Drop-Off, at the 1 on the map."},
+    {"name": "Radiation Oncology entrance", "type": "exit", "px": [1030, 1090]},
+    {"name": "Radiology Annex", "type": "department", "px": [1080, 1070]},
+    {"name": "Rad/Onc patient parking", "type": "other", "px": [1176, 1080]},
+    {"name": "Underground patient parking (enter)", "type": "other", "px": [1216, 1380]},
+    {"name": "Underground patient parking (exit)", "type": "other", "px": [1080, 1520]},
+    {"name": "Mayo Clinic School of Medicine", "type": "other", "px": [710, 1220], "description": "In the Administrative Support Building (ASB)."},
+    {"name": "Service Building", "type": "other", "px": [780, 1030]},
+    {"name": "Mod I", "type": "other", "px": [744, 980]},
+    {"name": "Mod II", "type": "other", "px": [826, 846]},
+    {"name": "Power Plant", "type": "other", "px": [660, 1786]},
+    {"name": "Samuel C. Johnson Medical Research Center", "type": "other", "px": [806, 1834]},
+    {"name": "Mayo Clinic Collaborative Research Building", "type": "other", "px": [700, 1700]},
+    {"name": "Patient Visitor Lot B", "type": "other", "px": [1208, 1210]},
+    {"name": "Patient Visitor Lot C", "type": "other", "px": [886, 1540]},
+    {"name": "Courtyard by Marriott", "type": "other", "px": [1590, 1886]},
+    {"name": "Nature Trail", "type": "other", "px": [1480, 1460]}
+  ]
+}

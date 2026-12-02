@@ -23,7 +23,7 @@
   <path d='M-209 772 L-216 772 L-256 772' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
   <path d='M-25 614 L-25 673' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
   <path d='M-209 747 L-89 747' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
-  <path d='M-40 614 L-40 517' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
+  <path d='M-40 614 L-40 600 L-40 520' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
   <path d='M114 193 L66 193' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
   <path d='M114 470 L316 470' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
   <path d='M114 566 L340 566' fill='none' stroke='#E7E5E4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
@@ -37,9 +37,6 @@
   <rect x='884' y='96' width='104' height='88' rx='3' fill='#F1F5F9' stroke='#CBD5E1' stroke-width='1.5' stroke-dasharray='5,4'/>
   <text x='936' y='138' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#94A3B8'>The Zayed Centre</text>
   <text x='936' y='149' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#94A3B8'>for Research</text>
-  <rect x='-196' y='440' width='216' height='160' rx='3' fill='#F1F5F9' stroke='#CBD5E1' stroke-width='1.5' stroke-dasharray='5,4'/>
-  <text x='-88' y='518' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#94A3B8'>Royal London Hospital for Integrated</text>
-  <text x='-88' y='529' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#94A3B8'>Medicine</text>
   <rect x='-196' y='716' width='166' height='64' rx='3' fill='#F1F5F9' stroke='#CBD5E1' stroke-width='1.5' stroke-dasharray='5,4'/>
   <text x='-113' y='751.5' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9' fill='#94A3B8'>Barclay House</text>
   <rect x='300' y='590' width='436' height='30' rx='3' fill='#FEE2E2' stroke='#FCA5A5' stroke-width='1.5'/>
@@ -64,6 +61,8 @@
   <rect x='784' y='440' width='26' height='156' fill='#F1F5F9'/>
   <rect x='758' y='248' width='94' height='82' fill='white'/>
   <rect x='792' y='248' width='26' height='82' fill='#F1F5F9'/>
+  <rect x='-196' y='440' width='216' height='160' fill='white'/>
+  <rect x='-196' y='507' width='216' height='26' fill='#F1F5F9'/>
   <rect x='-90' y='634' width='130' height='78' fill='white'/>
   <rect x='-90' y='660' width='130' height='26' fill='#F1F5F9'/>
   <path d='M280 130 L280 196.5 L280 263' fill='none' stroke='#F1F5F9' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/>
@@ -262,6 +261,27 @@
   <text x='776.0' y='282.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>Camelia</text>
   <text x='776.0' y='292.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>Botnar</text>
   <text x='776.0' y='302.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>Labs</text>
+  <rect x='-194.0' y='442.0' width='53.9' height='65.0' rx='2' fill='#D1FAE5' stroke='#6EE7B7' stroke-width='1.2'/>
+  <text x='-167.0' y='477.5' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>Uro-Neurology</text>
+  <rect x='-159.0' y='533.0' width='60.0' height='65.0' rx='2' fill='#FEF3C7' stroke='#FCD34D' stroke-width='1.2'/>
+  <text x='-129.0' y='563.5' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>RLHIM</text>
+  <text x='-129.0' y='575.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>Pharmacy</text>
+  <rect x='-118.0' y='442.0' width='60.0' height='65.0' rx='2' fill='#FEF3C7' stroke='#FCD34D' stroke-width='1.2'/>
+  <text x='-88.0' y='466.8' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>RLHIM</text>
+  <text x='-88.0' y='478.3' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>Information</text>
+  <text x='-88.0' y='489.8' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>Centre</text>
+  <rect x='-96.4' y='493.0' width='60.0' height='54.0' rx='2' fill='#F1F5F9' stroke='#CBD5E1' stroke-width='1.2'/>
+  <text x='-66.4' y='519.8' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='12'>🪜</text>
+  <text x='-66.4' y='531.8' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>Stairs</text>
+  <rect x='-77.0' y='533.0' width='60.0' height='65.0' rx='2' fill='#EDE9FE' stroke='#C4B5FD' stroke-width='1.2'/>
+  <text x='-47.0' y='563.5' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>RLHIM</text>
+  <text x='-47.0' y='575.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>Management</text>
+  <rect x='-70.0' y='493.0' width='60.0' height='54.0' rx='2' fill='#F1F5F9' stroke='#CBD5E1' stroke-width='1.2'/>
+  <text x='-40.0' y='519.8' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='12'>🛗</text>
+  <text x='-40.0' y='531.8' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#0F172A'>Lifts</text>
+  <rect x='-35.9' y='442.0' width='53.9' height='65.0' rx='2' fill='#FEF3C7' stroke='#FCD34D' stroke-width='1.2'/>
+  <text x='-9.0' y='472.5' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>RLHIM</text>
+  <text x='-9.0' y='482.5' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>Café</text>
   <rect x='-55.0' y='636.0' width='60.0' height='24.0' rx='2' fill='#EDE9FE' stroke='#C4B5FD' stroke-width='1.2'/>
   <text x='-25.0' y='646.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>Weston</text>
   <text x='-25.0' y='656.0' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='8' font-weight='bold' fill='#0F172A'>House</text>
@@ -288,6 +308,8 @@
   <text x='746' y='436' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#475569'>Octav Botnar Wing (L)</text>
   <rect x='758' y='248' width='94' height='82' fill='none' stroke='#1E293B' stroke-width='2'/>
   <text x='762' y='244' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#475569'>Camelia Botnar Labs (P)</text>
+  <rect x='-196' y='440' width='216' height='160' fill='none' stroke='#1E293B' stroke-width='2'/>
+  <text x='-192' y='436' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#475569'>Royal London Hospital for Integrated Medicine</text>
   <rect x='-90' y='634' width='130' height='78' fill='none' stroke='#1E293B' stroke-width='2'/>
   <text x='-86' y='630' font-family='Arial,Helvetica,sans-serif' font-size='9.5' font-weight='bold' fill='#475569'>Weston House</text>
   <rect x='452' y='72' width='150' height='18' rx='9' fill='#16A34A'/>

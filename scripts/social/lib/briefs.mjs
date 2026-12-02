@@ -554,9 +554,13 @@ export function weekOfBriefs(venues, { week, siteUrl, includeUnchecked = false, 
     }
   }
   const range = (from) => Array.from({ length: pages.length }, (_, i) => from + i)
-  // Demos show a route across floors where a hospital's map has them.
-  const floored = pages.filter((p) => new Set(p.venue.waypoints.map((w) => w.floor)).size > 1)
-  const flat = pages.filter((p) => !floored.includes(p))
+  // Demos show a route across floors where a hospital's map has them. Only
+  // hospitals a demo can be made for take part: skipping one inside the
+  // rotation would take the next week's first pick, and show it two weeks
+  // running.
+  const demoable = pages.filter((p) => demoBrief(p, ctx))
+  const floored = demoable.filter((p) => new Set(p.venue.waypoints.map((w) => w.floor)).size > 1)
+  const flat = demoable.filter((p) => !floored.includes(p))
   const rotate = (list, by) => list.map((_, i) => list[(by + i) % list.length])
   const demoPages = [...rotate(floored, n * 3), ...rotate(flat, n * 3)]
   for (let i = 0, made = 0; i < demoPages.length && made < 3; i++) {
