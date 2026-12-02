@@ -28,6 +28,7 @@ import ToastHost, { toast } from "@/components/Toast"
 import type { TravelMode } from "@/lib/types"
 import type { SurveyResult } from "@/components/SurveyMode"
 import type { UploadPlanResult } from "@/components/UploadPlanMode"
+import { sendPhotoMap } from "@/lib/photo-map-client"
 import LeftPanel from "@/components/LeftPanel"
 import ExploreSheet, { type ExploreFocus } from "@/components/ExploreSheet"
 import { HelpButton, HelpSheet, helpNudgeDue, markHelpNudged } from "@/components/HelpImprove"
@@ -152,6 +153,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // Messages raised from callbacks and effects read the current language
   // through this, so changing language does not re-run them.
   const trRef = useRef(tr)
+  // Upload plan opened by a visitor (Snap the hospital map), not the mapping tools.
+  const [snapFromVisitor, setSnapFromVisitor] = useState(false)
   useEffect(() => {
     trRef.current = tr
   }, [tr])
@@ -703,29 +706,23 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   useEffect(() => {
     let live = true
     const venueId = activeVenueId
-    if (!officialOrg) {
-      if (cachedEdits(venueId)) {
-        try {
-          localStorage.removeItem(`findway.officialEdits.${venueId}`)
-        } catch {}
-      }
-      Promise.resolve().then(() => {
-        if (!live) return
-        showOfficialEdits(null)
-        if (officialLoaded) setOfficialReadyFor(venueId)
-      })
-      return () => {
-        live = false
-      }
-    }
+    // Every hospital's edits: an Official one's own, any other's only what
+    // was approved from visitors' photos of its wall map (the server decides).
     void loadEdits(venueId).then((e) => {
       if (!live) return
-      if (e) showOfficialEdits(e)
+      // Offline: what this device last saw.
+      showOfficialEdits(e ?? cachedEdits(venueId))
       setOfficialReadyFor(venueId)
     })
-    void editAccess(venueId).then((a) => {
-      if (live) setMapEditor(a ? { venueId, orgName: a.orgName } : null)
-    })
+    if (officialOrg) {
+      void editAccess(venueId).then((a) => {
+        if (live) setMapEditor(a ? { venueId, orgName: a.orgName } : null)
+      })
+    } else {
+      Promise.resolve().then(() => {
+        if (live) setMapEditor(null)
+      })
+    }
     return () => {
       live = false
     }
@@ -1390,6 +1387,17 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // the plan image itself is saved so it renders as the floor's map layer.
   const handleUploadComplete = useCallback(async (result: UploadPlanResult) => {
     setOverlay("none")
+    // A visitor's photo of the hospital's wall map: theirs to use straight
+    // away on this phone (below), and sent for Findway's staff to approve
+    // before anyone else sees it.
+    if (snapFromVisitor && !editingOfficial && (result.floorPlans.length > 0 || result.waypoints.length > 0)) {
+      const tr = trRef.current
+      void sendPhotoMap({ id: activeVenueId, name: venue.name }, result).then((r) => {
+        if (r.ok) toast.success(tr("Thank you: your map is on this phone now"), tr("We’ll check it and add it to Findway for everyone."))
+        else if (r.error === "rate_limited") toast.warning(tr("Your map is on this phone"), tr("You’ve sent several maps today, so this one wasn’t sent for everyone."))
+        else toast.warning(tr("Your map is on this phone"), tr("It couldn’t be sent for everyone right now."))
+      })
+    }
     if (result.waypoints.length > 0) {
       await persistNewWaypoints(result.waypoints)
     }
@@ -1452,7 +1460,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         "The plan image will only last until you close the app. Free up space (delete unused places) or upload a smaller file to keep it."
       )
     }
-  }, [activeVenueId, customFloorPlans, persistNewWaypoints, editingOfficial, refreshOfficialEdits])
+  }, [activeVenueId, customFloorPlans, persistNewWaypoints, editingOfficial, refreshOfficialEdits, snapFromVisitor, venue.name])
 
   const handleSelectVenue = useCallback((id: string) => {
     void switchToVenueId(id)
@@ -1937,7 +1945,19 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           }}
           showMapTools={initialMode === "map"}
           onMapArea={() => setOverlay("survey")}
-          onUploadPlan={() => setOverlay("upload-plan")}
+          onUploadPlan={() => {
+            setSnapFromVisitor(false)
+            setOverlay("upload-plan")
+          }}
+          onSnapMap={
+            initialMode !== "map" && !editingOfficial && venue.category === "hospital" && !venue.illustrative
+              ? () => {
+                  setSnapFromVisitor(true)
+                  setOverlay("upload-plan")
+                }
+              : undefined
+          }
+          snapMapUnmapped={venue.floorPlans.length === 0 && venue.waypoints.length === 0}
           gpsStatus={gpsStatus}
           positionAccuracy={navState.positionAccuracy}
           heading={heading}
@@ -2192,6 +2212,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           floorNaming={venue.floorNaming}
           onClose={() => setOverlay("none")}
           onUploadComplete={handleUploadComplete}
+          visitor={snapFromVisitor}
         />
       )}
 

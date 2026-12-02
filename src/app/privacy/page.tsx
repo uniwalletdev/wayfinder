@@ -98,6 +98,13 @@ export default function PrivacyPage() {
           to an AI model to read signs and room labels. Both are things you start deliberately; frames are not kept after they are read.
         </li>
         <li>
+          <strong>Snap the hospital map.</strong> If you photograph a hospital&apos;s wall map, the photo is sent to the server and read by an AI
+          model, and the map made from it works on your phone straight away. The photo, the places read from it and where you placed it are also
+          kept so Findway&apos;s staff can check them and, if approved, add them to that hospital&apos;s map for everyone. Nothing that identifies
+          you is sent with it. Please photograph the map, not people. A photo map is deleted 30 days after it is rejected, 90 days after it is
+          approved (the map made from it stays), and after 180 days if nobody has decided.
+        </li>
+        <li>
           <strong>Voice search.</strong> Where your browser offers it, the microphone in the search box uses your browser&apos;s own speech
           recognition. Chrome sends what you say to Google, and Safari may send it to Apple, to turn it into text; Findway only receives the text.
           The apps don&apos;t offer it.
@@ -152,7 +159,10 @@ export default function PrivacyPage() {
       <ul>
         <li>No advertising or analytics trackers.</li>
         <li>No health information: the app knows the name of a ward, not why you are going there.</li>
-        <li>No camera footage is stored on the server, and the camera is only used while a camera feature is open.</li>
+        <li>
+          No camera footage is stored on the server, and the camera is only used while a camera feature is open. The one photo kept is a hospital
+          map you choose to send with Snap the hospital map, as described above.
+        </li>
       </ul>
 
       <h2 id="delete-your-data">Deleting your data</h2>

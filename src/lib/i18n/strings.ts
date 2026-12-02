@@ -11,10 +11,11 @@ import { useLang } from "./lang-store"
 import { EXPLORE } from "./strings/explore"
 import { ROUTE } from "./strings/route"
 import { APP } from "./strings/app"
+import { PHOTO } from "./strings/photo"
 
 export type Dict = Record<string, Record<OtherLang, string>>
 
-export const SCREEN_TEXT: Dict = { ...EXPLORE, ...ROUTE, ...APP }
+export const SCREEN_TEXT: Dict = { ...EXPLORE, ...ROUTE, ...APP, ...PHOTO }
 
 export type Vars = Record<string, string | number>
 

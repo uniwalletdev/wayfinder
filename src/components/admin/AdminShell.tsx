@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, useContext, useState, type ReactNode } from "react"
 import { UserButton } from "@clerk/nextjs"
-import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins, Layers } from "lucide-react"
+import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins, Layers, Camera } from "lucide-react"
 import ToastHost from "@/components/Toast"
 import { Badge } from "./ui"
 import { ROLE_LABELS, type Permission, type Role } from "@/lib/backoffice/roles"
@@ -38,6 +38,7 @@ export const SECTIONS: { href: string; label: string; icon: typeof LayoutDashboa
   { href: "/admin/searches", label: "Searches", icon: SearchX, permission: "searches.view" },
   { href: "/admin/activity", label: "Activity", icon: Activity, permission: "activity.view" },
   { href: "/admin/learning", label: "Map learning", icon: Sparkles, permission: "learning.view" },
+  { href: "/admin/photo-maps", label: "Map photos", icon: Camera, permission: "photomaps.view" },
   { href: "/admin/social", label: "Social", icon: Megaphone, permission: "social.view" },
   { href: "/admin/growth", label: "Growth", icon: TrendingUp, permission: "growth.view" },
   { href: "/admin/apps", label: "App stores", icon: Smartphone, permission: "apps.view" },

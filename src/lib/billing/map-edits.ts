@@ -11,25 +11,28 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type PlaceRow = { id: string; base_id: string | null; hidden: boolean; name: string; type: WaypointType; lat: number; lng: number; floor: number; description: string | null; updated_at: string }
 
-export async function getEdits(venueId: string): Promise<OfficialEdits> {
+// `photosOnly`: just what was approved from visitors' photos of the hospital's
+// wall map (src/lib/photo-maps.ts), for a hospital that is not Official.
+export async function getEdits(venueId: string, photosOnly = false): Promise<OfficialEdits> {
+  const by = (col: string) => (photosOnly ? ` and ${col} like 'photo:%'` : "")
   const [places, plans, trails, areas] = await Promise.all([
     query<PlaceRow>(
       `select id::text, base_id, hidden, name, type, lat, lng, floor, description, updated_at::text
-         from public.wf_official_places where venue_id = $1 and removed_at is null order by created_at`,
+         from public.wf_official_places where venue_id = $1 and removed_at is null${by("updated_by")} order by created_at`,
       [venueId]
     ),
     // The newest live plan for each floor.
     query<{ id: string; floor: number; label: string; bounds: [[number, number], [number, number]]; created_at: string }>(
       `select distinct on (floor) id::text, floor, label, bounds, created_at::text
-         from public.wf_official_plans where venue_id = $1 and removed_at is null order by floor, created_at desc`,
+         from public.wf_official_plans where venue_id = $1 and removed_at is null${by("updated_by")} order by floor, created_at desc`,
       [venueId]
     ),
     query<{ id: string; floor: number; points: Coordinates[]; created_at: string }>(
-      "select id::text, floor, points, created_at::text from public.wf_official_trails where venue_id = $1 and removed_at is null order by created_at",
+      `select id::text, floor, points, created_at::text from public.wf_official_trails where venue_id = $1 and removed_at is null${by("created_by")} order by created_at`,
       [venueId]
     ),
     query<{ id: string; floor: number; polygon: Coordinates[]; kind: "staff" | "closed"; label: string | null; created_at: string }>(
-      "select id::text, floor, polygon, kind, label, created_at::text from public.wf_official_areas where venue_id = $1 and removed_at is null order by created_at",
+      `select id::text, floor, polygon, kind, label, created_at::text from public.wf_official_areas where venue_id = $1 and removed_at is null${photosOnly ? " and false" : ""} order by created_at`,
       [venueId]
     ),
   ])
