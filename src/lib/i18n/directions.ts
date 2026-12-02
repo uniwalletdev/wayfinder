@@ -16,7 +16,7 @@ export type AccessSay = { blocked: "closed" | "staff"; label?: string } | { staf
 export type StepSay =
   | { k: "toward"; dir: Compass; place: string; approx?: boolean; access?: AccessSay }
   | { k: "headTo"; place: string; access?: AccessSay }
-  | { k: "lift" | "stairs"; floor: number; naming?: FloorNaming }
+  | { k: "lift" | "stairs"; floor: number; naming?: FloorNaming; storey?: string }
   | { k: "exitTo"; place: string; access?: AccessSay }
   | { k: "arrive"; place: string }
 
@@ -51,6 +51,7 @@ interface Phrases {
   floorN: string
   basementN: string
   groundTag: string // after a hospital's own "Level 2"
+  signedHere: string // {floor} {storey}: the floor as this building's own lift shows it
   letsGo: string
   about: string // {n}
   takeCare: string
@@ -77,6 +78,7 @@ const EN: Phrases = {
   floorN: "Floor {n}",
   basementN: "Basement {n}",
   groundTag: "(ground floor)",
+  signedHere: "{floor}, signed {storey} in this building",
   letsGo: "Let's go. ",
   about: ", for about {n} metres",
   takeCare: "Take care.",
@@ -105,6 +107,7 @@ const PHRASES: Record<Lang, Phrases> = {
     floorN: "Piętro {n}",
     basementN: "Piwnica {n}",
     groundTag: "(parter)",
+    signedHere: "{floor} (w tym budynku oznaczone {storey})",
     letsGo: "Ruszamy. ",
     about: ", około {n} metrów",
     takeCare: "Wszystkiego dobrego.",
@@ -130,6 +133,7 @@ const PHRASES: Record<Lang, Phrases> = {
     floorN: "Etajul {n}",
     basementN: "Subsolul {n}",
     groundTag: "(parter)",
+    signedHere: "{floor} (marcat {storey} în această clădire)",
     letsGo: "Să mergem. ",
     about: ", aproximativ {n} metri",
     takeCare: "Aveți grijă de dumneavoastră.",
@@ -155,6 +159,7 @@ const PHRASES: Record<Lang, Phrases> = {
     floorN: "ਮੰਜ਼ਿਲ {n}",
     basementN: "ਬੇਸਮੈਂਟ {n}",
     groundTag: "(ਗਰਾਊਂਡ ਫ਼ਲੋਰ)",
+    signedHere: "{floor} (ਇਸ ਇਮਾਰਤ ਵਿੱਚ {storey} ਲਿਖਿਆ ਹੈ)",
     letsGo: "ਚੱਲੋ ਚੱਲੀਏ। ",
     about: ", ਲਗਭਗ {n} ਮੀਟਰ",
     takeCare: "ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖਣਾ।",
@@ -180,6 +185,7 @@ const PHRASES: Record<Lang, Phrases> = {
     floorN: "منزل {n}",
     basementN: "تہہ خانہ {n}",
     groundTag: "(گراؤنڈ فلور)",
+    signedHere: "{floor} (اس عمارت میں {storey} لکھا ہے)",
     letsGo: "چلیں۔ ",
     about: "، تقریباً {n} میٹر",
     takeCare: "اپنا خیال رکھیں۔",
@@ -205,6 +211,7 @@ const PHRASES: Record<Lang, Phrases> = {
     floorN: "ফ্লোর {n}",
     basementN: "বেসমেন্ট {n}",
     groundTag: "(গ্রাউন্ড ফ্লোর)",
+    signedHere: "{floor} (এই ভবনে {storey} লেখা)",
     letsGo: "চলুন যাই। ",
     about: ", প্রায় {n} মিটার",
     takeCare: "ভালো থাকবেন।",
@@ -230,6 +237,7 @@ const PHRASES: Record<Lang, Phrases> = {
     floorN: "الطابق {n}",
     basementN: "الطابق السفلي {n}",
     groundTag: "(الطابق الأرضي)",
+    signedHere: "{floor} (مكتوب {storey} في هذا المبنى)",
     letsGo: "هيا بنا. ",
     about: "، لمسافة {n} متراً تقريباً",
     takeCare: "اعتنِ بنفسك.",
@@ -283,8 +291,11 @@ export function stepIn(say: StepSay, lang: Lang): string {
     case "headTo":
       return fill(p.headTo, { place: placeIn(say.place, lang) }) + accessIn(say.access, lang)
     case "lift":
-    case "stairs":
-      return fill(say.k === "lift" ? p.lift : p.stairs, { floor: floorIn(say.floor, say.naming, lang) })
+    case "stairs": {
+      const floor = floorIn(say.floor, say.naming, lang)
+      const signed = say.storey ? fill(p.signedHere, { floor, storey: lang === "en" ? say.storey : isolate(say.storey) }) : floor
+      return fill(say.k === "lift" ? p.lift : p.stairs, { floor: signed })
+    }
     case "exitTo":
       return fill(p.exitTo, { place: placeIn(say.place, lang) }) + accessIn(say.access, lang)
     case "arrive":

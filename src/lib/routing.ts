@@ -695,29 +695,41 @@ export function buildRoute(
     const scored = candidatesOnFloor.map((core) => {
       const exit = coreOnFloor(core, destination.floor, allWaypoints) ?? core
       const leg = indoorLeg(exit.coordinates, destination.coordinates, destination.floor, ctx)
+      // The walk to the core matters the same way as the walk from it. Leaving
+      // Hippo Outpatients on the RLHIM's 4th floor (GOSH Level 6) for the Main
+      // Entrance, the Morgan Stanley lift across the street scored nearer than
+      // the RLHIM's own, because only the straight line to it was measured: on
+      // Level 6 there is no way between the two buildings at all. Only whether
+      // there is a way counts here; the distance is still the straight line,
+      // which is what keeps each ward entered by its own building's lift.
+      const reach = indoorLeg(from, core.coordinates, fromFloor, ctx)
       return {
         core,
         exit,
         leg,
+        reach,
         // Coming out into an area this person may not enter is as good as the
         // core not stopping there.
         serves: sameCoreOn(core, destination.floor) && (exit === core || usable(exit)),
         walkTo: distanceMeters(from, core.coordinates),
       }
     })
+    const both = (s: (typeof scored)[number]) => s.reach.mapped && s.leg.mapped
     scored.sort((a, b) =>
       a.serves !== b.serves
         ? a.serves ? -1 : 1
-        : a.leg.mapped !== b.leg.mapped
-          ? a.leg.mapped ? -1 : 1
-          : a.walkTo + a.leg.distance - (b.walkTo + b.leg.distance)
+        : both(a) !== both(b)
+          ? both(a) ? -1 : 1
+          : a.leg.mapped !== b.leg.mapped
+            ? a.leg.mapped ? -1 : 1
+            : a.walkTo + a.leg.distance - (b.walkTo + b.leg.distance)
     )
     const best = scored[0]
     const nearest = best?.core
 
     if (nearest) {
       const via: "lift" | "stairs" = nearest.type === "stairs" ? "stairs" : "lift"
-      const leg1 = indoorLeg(from, nearest.coordinates, fromFloor, ctx)
+      const leg1 = best.reach
       legs.push(leg1)
       approximate = approximate || !leg1.mapped
       totalDistance += leg1.distance
@@ -729,12 +741,16 @@ export function buildRoute(
         heading: bearing(from, nearest.coordinates),
         waypoint: nearest,
       })
+      // The floor as this lift's own buttons show it, when its building signs
+      // its storeys differently from the venue (Waypoint.storey).
+      const storey = best.exit?.floor === destination.floor ? best.exit.storey : undefined
+      const toFloor = `${floorLabel(destination.floor, floorNaming)}${storey ? `, signed ${storey} in this building` : ""}`
       steps.push({
-        instruction: via === "stairs" ? `Take the stairs to ${floorLabel(destination.floor, floorNaming)}` : `Take lift to ${floorLabel(destination.floor, floorNaming)}`,
+        instruction: via === "stairs" ? `Take the stairs to ${toFloor}` : `Take lift to ${toFloor}`,
         distance: 0,
         heading: 0,
         floorChange: { from: fromFloor, to: destination.floor, via },
-        say: { k: via, floor: destination.floor, naming: floorNaming },
+        say: { k: via, floor: destination.floor, naming: floorNaming, ...(storey ? { storey } : {}) },
       })
 
       // Where the walker steps out: the SAME physical core on the destination

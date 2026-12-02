@@ -84,7 +84,12 @@ group("finding a place")
   check("A&E is the Emergency Department", ae.status === "found" && /Emergency Department/.test(ae.places[0].name))
   check("and nothing that merely has the letters", ae.places.every((p) => !/Neuro Theatres|Marks & Spencer/.test(p.name)))
   check("a blood test is phlebotomy or blood testing", /Blood|Phlebotomy/i.test(T.findPlace(SEED_VENUES, "St Georges", "blood test", BASE).places?.[0].name ?? ""))
-  check("a café by any name", T.findPlace(SEED_VENUES, "Great Ormond Street", "coffee", BASE).places?.[0].name === "The Lagoon")
+  // "Coffee" finds the cafés, whatever their signs call them: The Lagoon's
+  // says Restaurant. Since the RLHIM's directory joined the GOSH map its "RLHIM
+  // Café" is one of them, and a café named Café leads; the Lagoon must still be
+  // there, and nothing that is not somewhere to eat.
+  const coffee = T.findPlace(SEED_VENUES, "Great Ormond Street", "coffee", BASE).places ?? []
+  check("a café by any name", coffee.some((p) => p.name === "The Lagoon") && coffee.every((p) => /caf|restaurant|lagoon|refreshment/i.test(`${p.name} ${p.type ?? ""}`)), JSON.stringify(coffee.map((p) => [p.name, p.type])))
   const typo = T.findPlace(SEED_VENUES, "Great Ormond Street", "Kangeroo Wrd", BASE)
   check("a typo is suggested, not guessed", typo.status === "no_match" && typo.suggestions.includes("Kangaroo Ward"))
   check("no match says where to see everything", call("find_place", { hospital: "Great Ormond Street", place: "Kangeroo Wrd" }).content[0].text.includes("https://findway.ai/hospitals/great-ormond-street-hospital"))
