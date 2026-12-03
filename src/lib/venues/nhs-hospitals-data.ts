@@ -2018,8 +2018,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["Uclh Outreach: the Whittington Hospital", 51.566482, -0.139066, "RRV91", "N19 5NF"],
   ["Uhcw - the Harborne Hospital", 52.459652, -1.921611, "S3L9S", "B15 2FQ"],
   ["Uhcw Worcester Spire Hospital", 52.181095, -2.216243, "E5C4R", "WR5 3YB"],
-  ["University College Hospital Elizabeth Garrett Anderson Wing", 51.524893, -0.136885, "RRV11", "NW1 2BU"],
-  ["University College Hospital Grafton Way Building", 51.523716, -0.1364, "C4M4J", "WC1E 6AS"],
   ["University College London Hospital", 51.525737, -0.137384, "K2Z3D", "NW1 2PG"],
   ["University Dental Hospital", 53.465401, -2.236703, "RW3DH", "M15 6FH"],
   ["University Dental Hospital of Manchester", 53.465401, -2.236703, "R0A06", "M15 6FH"],
