@@ -47,7 +47,19 @@ async function sharpOf() {
   }
 }
 
+// A scanned PDF is read and shown through a picture of its page,
+// "<file>.pdf.p1.png", which is a working copy kept beside the PDF: a fresh
+// download deletes it (it belongs to the old file), and the drafted sheet
+// still names it. Draw it again from the PDF when it is missing.
+const PAGE_IMAGE = /^(.*\.pdf)\.p(\d+)\.png$/i
+export async function ensurePageImage(file) {
+  if (existsSync(file)) return
+  const m = PAGE_IMAGE.exec(String(file))
+  if (m && existsSync(m[1])) await renderPdfPage(m[1], Number(m[2]), file)
+}
+
 export async function imageSize(file) {
+  await ensurePageImage(file)
   const sharp = await sharpOf()
   const meta = await sharp(readFileSync(file)).rotate().metadata()
   // rotate() applies the EXIF orientation; metadata() still reports the stored
@@ -107,6 +119,7 @@ function segmentsOf(line) {
 }
 
 export async function extractImageLabels(file) {
+  await ensurePageImage(file)
   const cache = `${file}.labels.json`
   if (existsSync(cache)) {
     try {

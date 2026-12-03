@@ -17,7 +17,11 @@ export const MAPS = readSheets().flatMap((s) => s.floors.map((f) => [f.file, f.p
 if (process.argv[1].endsWith("generate-all.mjs")) {
   const thumbOut = process.argv[2];
   if (thumbOut) mkdirSync(thumbOut, { recursive: true });
+  let failed = 0;
   for (const [file, page, slug, image] of MAPS) {
+   // One unreadable sheet is reported and skipped, not the end of every other
+   // venue's drawing.
+   try {
     // No paper: the plan is a layer over the basemap, not a sheet laid on top
     // of it. See pdfPageToSvg's note on pageBackground.
     // A picture map is embedded as it is; a PDF page is redrawn as vectors,
@@ -39,5 +43,13 @@ if (process.argv[1].endsWith("generate-all.mjs")) {
     if (thumbOut && image === "sitemap") await thumb().toFile(`${thumbOut}/${slug}.png`);
     else if (thumbOut) await thumb().toFile(`${thumbOut}/${slug}-${image}.png`);
     console.log(`${slug}/${image}: ${Math.round(width)}x${Math.round(height)}  ${(svg.length/1024).toFixed(0)}KB`);
+   } catch (err) {
+    failed++;
+    console.error(`${slug}/${image}: FAILED (${file}): ${err.message}`);
+   }
+  }
+  if (failed) {
+    console.error(`${failed} plan(s) could not be drawn; the rest are done.`);
+    process.exitCode = 1;
   }
 }
