@@ -1,10 +1,10 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-03T00:15:53.732Z",
+ "generatedAt": "2026-12-03T00:57:40.242Z",
  "summary": {
-  "ok": 10,
-  "pins-off": 53,
+  "ok": 9,
+  "pins-off": 54,
   "plan-off": 12,
   "unchecked": 27
  },
@@ -18,7 +18,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:29:50.428Z"
+   "checkedAt": "2026-12-03T00:29:47.669Z"
   },
   {
    "slug": "alex-map-a4",
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:49:19.644Z"
+   "checkedAt": "2026-12-03T00:54:43.365Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:31:55.181Z"
+   "checkedAt": "2026-12-03T00:30:52.227Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:32:36.749Z"
+   "checkedAt": "2026-12-03T00:32:34.557Z"
   },
   {
    "slug": "bwh",
@@ -398,7 +398,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:33:18.207Z"
+   "checkedAt": "2026-12-03T00:33:08.149Z"
   },
   {
    "slug": "cannery-trails",
@@ -3047,7 +3047,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:35:12.815Z"
+   "checkedAt": "2026-12-03T00:33:46.848Z"
   },
   {
    "slug": "charing-cross",
@@ -4492,7 +4492,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:19:06.888Z"
+   "checkedAt": "2026-12-03T00:39:07.268Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -7170,7 +7170,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:04:10.386Z"
+   "checkedAt": "2026-12-03T00:56:05.537Z"
   },
   {
    "slug": "cuh",
@@ -7181,7 +7181,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:22:04.925Z"
+   "checkedAt": "2026-12-03T00:39:34.921Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9135,7 +9135,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:22:43.579Z"
+   "checkedAt": "2026-12-03T00:40:20.005Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -13157,7 +13157,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:24:26.898Z"
+   "checkedAt": "2026-12-03T00:40:58.106Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13168,7 +13168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:25:04.864Z"
+   "checkedAt": "2026-12-03T00:41:34.214Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13179,7 +13179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:32:52.981Z"
+   "checkedAt": "2026-12-03T00:46:15.543Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -13440,13 +13440,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:33:30.192Z"
+   "checkedAt": "2026-12-03T00:46:49.414Z"
   },
   {
    "slug": "gosh",
    "name": "Great Ormond Street Hospital",
-   "considered": 130,
-   "features": 289,
+   "considered": 153,
+   "features": 317,
    "matches": [
     {
      "waypoint": "weston-house",
@@ -13526,6 +13526,33 @@
      "target": [
       51.522561,
       -0.119443
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "rlhim",
+     "name": "Royal London Hospital for Integrated Medicine",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.52158,
+      -0.121334
+     ],
+     "osm": {
+      "id": "w1390491266",
+      "name": "Royal London Hospital for Integrated Medicine",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 1.3,
+     "bearing": 332,
+     "nearest": [
+      51.52159,
+      -0.121343
+     ],
+     "target": [
+      51.52171,
+      -0.121574
      ],
      "flagged": false
     },
@@ -13611,33 +13638,6 @@
      "flagged": false
     },
     {
-     "waypoint": "rlhim",
-     "name": "Royal London Hospital for Integrated Medicine",
-     "type": "other",
-     "floor": 0,
-     "at": [
-      51.521753,
-      -0.12147
-     ],
-     "osm": {
-      "id": "w1390491266",
-      "name": "Royal London Hospital for Integrated Medicine",
-      "kind": "area",
-      "exact": true
-     },
-     "distanceM": 0,
-     "bearing": null,
-     "nearest": [
-      51.521753,
-      -0.12147
-     ],
-     "target": [
-      51.52171,
-      -0.121574
-     ],
-     "flagged": false
-    },
-    {
      "waypoint": "barclay-house",
      "name": "Barclay House",
      "type": "other",
@@ -13665,6 +13665,33 @@
      "flagged": false
     },
     {
+     "waypoint": "zebra-outpatients",
+     "name": "Zebra Outpatients",
+     "type": "department",
+     "floor": 1,
+     "at": [
+      51.521733,
+      -0.121892
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 41,
+     "bearing": 106,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": true
+    },
+    {
      "waypoint": "patient-hotel",
      "name": "Patient Hotel",
      "type": "other",
@@ -13690,29 +13717,56 @@
       -0.121174
      ],
      "flagged": false
+    },
+    {
+     "waypoint": "hippo-outpatients",
+     "name": "Hippo Outpatients",
+     "type": "department",
+     "floor": 4,
+     "at": [
+      51.521733,
+      -0.121892
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 41,
+     "bearing": 106,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": true
     }
    ],
    "fit": {
-    "n": 9,
+    "n": 11,
     "onAsPlaced": 9,
     "onAfterFit": 7,
-    "shiftM": 7.1,
-    "shiftBearing": 79,
-    "turnDeg": 4.6,
-    "scale": 1.144,
-    "rmsBeforeM": 19.7,
-    "rmsAfterM": 8.7,
+    "shiftM": 7,
+    "shiftBearing": 54,
+    "turnDeg": 5.6,
+    "scale": 1.132,
+    "rmsBeforeM": 21.1,
+    "rmsAfterM": 11.5,
     "agreeing": [
      "weston-house",
      "lullaby-factory",
+     "rlhim",
      "school",
      "zayed-centre",
-     "rlhim",
      "barclay-house",
      "patient-hotel"
     ]
    },
-   "verdict": "ok",
+   "verdict": "pins-off",
    "candidates": [
     {
      "id": "w548547984",
@@ -13827,6 +13881,74 @@
        [
         51.522425,
         -0.118927
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1390491266",
+     "tags": {
+      "name": "Royal London Hospital for Integrated Medicine",
+      "old_name": "Royal Homeopathic Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522075,
+        -0.12131
+       ],
+       [
+        51.522065,
+        -0.121339
+       ],
+       [
+        51.522022,
+        -0.121467
+       ],
+       [
+        51.521831,
+        -0.121676
+       ],
+       [
+        51.52174,
+        -0.121953
+       ],
+       [
+        51.521734,
+        -0.121969
+       ],
+       [
+        51.521508,
+        -0.121768
+       ],
+       [
+        51.521482,
+        -0.121744
+       ],
+       [
+        51.521464,
+        -0.121727
+       ],
+       [
+        51.521489,
+        -0.121651
+       ],
+       [
+        51.521511,
+        -0.121583
+       ],
+       [
+        51.521604,
+        -0.121301
+       ],
+       [
+        51.521709,
+        -0.120981
+       ],
+       [
+        51.522075,
+        -0.12131
        ]
       ]
      ]
@@ -14108,74 +14230,6 @@
      ]
     },
     {
-     "id": "w1390491266",
-     "tags": {
-      "name": "Royal London Hospital for Integrated Medicine",
-      "old_name": "Royal Homeopathic Hospital"
-     },
-     "kind": "area",
-     "geometry": [
-      [
-       [
-        51.522075,
-        -0.12131
-       ],
-       [
-        51.522065,
-        -0.121339
-       ],
-       [
-        51.522022,
-        -0.121467
-       ],
-       [
-        51.521831,
-        -0.121676
-       ],
-       [
-        51.52174,
-        -0.121953
-       ],
-       [
-        51.521734,
-        -0.121969
-       ],
-       [
-        51.521508,
-        -0.121768
-       ],
-       [
-        51.521482,
-        -0.121744
-       ],
-       [
-        51.521464,
-        -0.121727
-       ],
-       [
-        51.521489,
-        -0.121651
-       ],
-       [
-        51.521511,
-        -0.121583
-       ],
-       [
-        51.521604,
-        -0.121301
-       ],
-       [
-        51.521709,
-        -0.120981
-       ],
-       [
-        51.522075,
-        -0.12131
-       ]
-      ]
-     ]
-    },
-    {
      "id": "w548547983",
      "tags": {
       "name": "Barclay House"
@@ -14315,6 +14369,21 @@
      ]
     },
     {
+     "id": "n12187913901",
+     "tags": {
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521632,
+        -0.121322
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n948642310",
      "tags": {
       "name": "Paul O'Gorman Patient Hotel"
@@ -14330,7 +14399,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:25:36.993Z"
+   "checkedAt": "2026-12-03T00:43:34.452Z"
   },
   {
    "slug": "grantham-and-district-hospital-map",
@@ -14341,7 +14410,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:26:09.196Z"
+   "checkedAt": "2026-12-03T00:44:10.720Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -16793,7 +16862,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:09:47.135Z"
+   "checkedAt": "2026-12-03T00:20:05.550Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -16859,7 +16928,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:50:04.398Z"
+   "checkedAt": "2026-12-03T00:55:24.608Z"
   },
   {
    "slug": "houston-methodist-hospital",
@@ -18258,7 +18327,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:35:20.899Z"
+   "checkedAt": "2026-12-03T00:47:29.727Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -22009,7 +22078,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:37:32.960Z"
+   "checkedAt": "2026-12-03T00:49:14.157Z"
   },
   {
    "slug": "king-george-hospital",
@@ -29263,7 +29332,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:42:24.881Z"
+   "checkedAt": "2026-12-03T00:49:56.369Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -29274,7 +29343,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:43:02.498Z"
+   "checkedAt": "2026-12-03T00:50:33.561Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -36582,13 +36651,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:43:30.451Z"
+   "checkedAt": "2026-12-03T00:51:15.265Z"
   },
   {
    "slug": "newham-university-hospital",
    "name": "Newham Hospital",
-   "considered": 98,
-   "features": 49,
+   "considered": 120,
+   "features": 56,
    "matches": [
     {
      "waypoint": "emergency-department-f0",
@@ -36915,7 +36984,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:44:41.124Z"
+   "checkedAt": "2026-12-03T00:52:38.881Z"
   },
   {
    "slug": "newyork-presbyterian-weill-cornell",
@@ -38982,7 +39051,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:44:09.011Z"
+   "checkedAt": "2026-12-03T00:51:57.406Z"
   },
   {
    "slug": "nmgh",
@@ -40087,7 +40156,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:03:07.424Z"
+   "checkedAt": "2026-12-03T00:17:51.287Z"
   },
   {
    "slug": "north-devon-2d-map",
@@ -40515,7 +40584,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:45:17.945Z"
+   "checkedAt": "2026-12-03T00:53:24.365Z"
   },
   {
    "slug": "orpington-hospital",
@@ -42705,7 +42774,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:12:44.199Z"
+   "checkedAt": "2026-12-03T00:35:28.671Z"
   },
   {
    "slug": "pinderfields-hospital-map",
@@ -42802,7 +42871,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:06:39.634Z"
+   "checkedAt": "2026-12-03T00:18:47.204Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -42824,7 +42893,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:07:44.524Z"
+   "checkedAt": "2026-12-03T00:19:30.784Z"
   },
   {
    "slug": "princess-royal-university-hospital",
@@ -48253,13 +48322,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:15:07.113Z"
+   "checkedAt": "2026-12-03T00:21:48.226Z"
   },
   {
    "slug": "royal-london-hospital",
    "name": "The Royal London Hospital",
    "considered": 24,
-   "features": 394,
+   "features": 395,
    "matches": [
     {
      "waypoint": "grahame-hayton-unit-f0",
@@ -49300,7 +49369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:26:53.317Z"
+   "checkedAt": "2026-12-03T00:45:02.157Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -51684,7 +51753,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:45:56.331Z"
+   "checkedAt": "2026-12-03T00:54:07.628Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -52280,7 +52349,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:17:18.573Z"
+   "checkedAt": "2026-12-03T00:22:40.883Z"
   },
   {
    "slug": "southport-hospital-site-map-a3-sept-2024",
@@ -53094,7 +53163,7 @@
    "slug": "st-bartholomews",
    "name": "St Bartholomew's Hospital",
    "considered": 39,
-   "features": 404,
+   "features": 506,
    "matches": [
     {
      "waypoint": "robin-brook-centre-f0",
@@ -53608,8 +53677,8 @@
         -0.096811
        ],
        [
-        51.518008,
-        -0.096782
+        51.518017,
+        -0.096777
        ],
        [
         51.518041,
@@ -53662,16 +53731,49 @@
      ]
     },
     {
-     "id": "w1448154300",
+     "id": "w1546132387",
      "tags": {
-      "name": "London Museum Smithfield"
+      "alt_name": "London Museum Smithfield",
+      "name": "London Museum"
      },
      "kind": "area",
      "geometry": [
       [
        [
+        51.517824,
+        -0.104898
+       ],
+       [
+        51.517834,
+        -0.104986
+       ],
+       [
+        51.517857,
+        -0.105019
+       ],
+       [
+        51.518447,
+        -0.105171
+       ],
+       [
+        51.518474,
+        -0.105164
+       ],
+       [
+        51.518533,
+        -0.105094
+       ],
+       [
         51.518561,
         -0.105093
+       ],
+       [
+        51.518635,
+        -0.104862
+       ],
+       [
+        51.518835,
+        -0.104232
        ],
        [
         51.518872,
@@ -53703,51 +53805,23 @@
        ],
        [
         51.518304,
-        -0.103226
+        -0.103239
        ],
        [
-        51.518037,
-        -0.103433
+        51.517867,
+        -0.10465
        ],
        [
-        51.517793,
-        -0.103556
+        51.517855,
+        -0.104707
        ],
        [
-        51.517623,
-        -0.103607
-       ],
-       [
-        51.517513,
-        -0.103947
-       ],
-       [
-        51.517718,
-        -0.104588
+        51.517847,
+        -0.104741
        ],
        [
         51.517824,
         -0.104898
-       ],
-       [
-        51.517834,
-        -0.104986
-       ],
-       [
-        51.517857,
-        -0.105019
-       ],
-       [
-        51.518447,
-        -0.105171
-       ],
-       [
-        51.518474,
-        -0.105164
-       ],
-       [
-        51.518561,
-        -0.105093
        ]
       ]
      ]
@@ -54195,7 +54269,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:31:10.627Z"
+   "checkedAt": "2026-12-03T00:30:43.067Z"
   },
   {
    "slug": "st-georges",
@@ -61024,7 +61098,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:16:46.648Z"
+   "checkedAt": "2026-12-03T00:37:46.789Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -61035,7 +61109,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:17:15.632Z"
+   "checkedAt": "2026-12-03T00:38:21.138Z"
   },
   {
    "slug": "university-college-hospital",
@@ -63433,7 +63507,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:26:50.987Z"
+   "checkedAt": "2026-12-03T00:23:26.406Z"
   },
   {
    "slug": "west-middlesex-university-hospital-site-map",
@@ -66259,7 +66333,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:27:28.346Z"
+   "checkedAt": "2026-12-03T00:45:33.868Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -66925,7 +66999,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:28:36.269Z"
+   "checkedAt": "2026-12-03T00:28:35.671Z"
   },
   {
    "slug": "whiston-site-map-full-site",
@@ -66936,7 +67010,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:27:55.807Z"
+   "checkedAt": "2026-12-03T00:26:53.056Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -67277,7 +67351,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:29:09.931Z"
+   "checkedAt": "2026-12-03T00:29:04.175Z"
   }
  ]
 }
