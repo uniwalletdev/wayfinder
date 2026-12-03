@@ -130,8 +130,24 @@ export function attributeByText(hospitals, text) {
 const summary = (row) => ({ id: row.id, name: row.name, ...(row.city ? { city: row.city } : {}) })
 
 // One candidate per document found on a site.
+// An English NHS trust's website (*.nhs.uk) also runs the trust's own
+// hospitals, which the UK list leaves out (they come from the NHS register:
+// scripts/world/uk-non-nhs.mjs). The one listed hospital left on such a site
+// (a private unit, a clinic) is not "the site's only hospital", so a map that
+// does not name it is not given to it: Musgrove Park's map is not Dene Barton's.
+const ownHospitalsLeftOut = (site, country) => {
+  if (country !== "GB") return false
+  try {
+    return /\.nhs\.uk$/i.test(new URL(site.origin).hostname)
+  } catch {
+    return false
+  }
+}
+
 export function candidateFrom(doc, site, country) {
-  const owner = attribute(site.hospitals, doc.linkText, doc.url)
+  const listed = ownHospitalsLeftOut(site, country) && site.hospitals.length === 1 ? [...site.hospitals, { id: null, name: "" }] : site.hospitals
+  const named = attribute(listed, doc.linkText, doc.url)
+  const owner = named?.id ? named : null
   const candidate = {
     country,
     hospitalId: owner?.id ?? null,

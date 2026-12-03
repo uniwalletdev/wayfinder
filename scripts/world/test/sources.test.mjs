@@ -6,7 +6,7 @@ import { group, check, report } from "../../nhs/test/harness.mjs"
 import {
   hospitalsFromSparql, websitesFromSparql, matchHospital, hospitalIndex, addWebsite, websitesOfRow, usableWebsite, hospitalsQuery,
 } from "../lib/sources.mjs"
-import { sitesOf } from "../lib/plans.mjs"
+import { sitesOf, candidateFrom } from "../lib/plans.mjs"
 import { cdxQuery, latestCopies, archivedUrl, unarchived, textFromFileName, dayOf } from "../lib/wayback.mjs"
 import { classifyDocument } from "../../nhs/lib/discovery-match.mjs"
 
@@ -83,5 +83,11 @@ check("a file name as words", textFromFileName("https://h.example/docs/Campus-Ma
 check("the archive date", dayOf("20240315093000") === "2024-03-15")
 check("a saved map's name reads as a map", classifyDocument(textFromFileName("https://h.example/docs/campus-map.pdf"), "https://h.example/docs/campus-map.pdf")?.kind === "site-map")
 check("a saved menu does not", classifyDocument(textFromFileName("https://h.example/docs/cafeteria-menu.pdf"), "https://h.example/docs/cafeteria-menu.pdf") === null)
+
+group("an English NHS trust's site is not its one listed hospital's")
+const trust = { origin: "https://www.somersetft.nhs.uk", hospitals: [{ id: "osm-w9", name: "Dene Barton Community Hospital" }] }
+check("a map naming another hospital is not given to it", candidateFrom({ url: "https://www.somersetft.nhs.uk/m/Musgrove-Park-Hospital-Map.pdf", linkText: "Musgrove Park map" }, trust, "GB").hospitalId === null)
+check("a map naming it still is", candidateFrom({ url: "https://www.somersetft.nhs.uk/m/dene-barton-map.pdf", linkText: "Dene Barton site map" }, trust, "GB").hospitalId === "osm-w9")
+check("elsewhere the one hospital on a site still gets its map", candidateFrom({ url: "https://mercy.example/campus-map.pdf", linkText: "Campus map" }, { origin: "https://mercy.example", hospitals: [{ id: "m", name: "Mercy Hospital" }] }, "US").hospitalId === "m")
 
 report()
