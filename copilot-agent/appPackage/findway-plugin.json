@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Findway",
+  "description_for_human": "Where wards, clinics and departments are in UK hospitals, with walking directions.",
+  "logo_url": "https://findway.ai/icon-192.png",
+  "legal_info_url": "https://findway.ai/terms",
+  "privacy_policy_url": "https://findway.ai/privacy",
+  "functions": [
+    {
+      "name": "find_place",
+      "description": "Find where a ward, clinic, department, entrance or facility (pharmacy, café, toilets, reception) is inside a UK hospital that Findway has mapped. Returns where it is (building and floor, as the hospital's map records it) and a link that opens step-by-step walking directions from the entrance. For questions like 'where is Kangaroo Ward at Great Ormond Street?'."
+    },
+    {
+      "name": "find_hospital",
+      "description": "Look up UK hospitals by name, town or postcode. Returns each one's address, whether Findway has a map of its inside (and what it shows), its Findway page, and links to directions to the hospital in Apple Maps or Google Maps."
+    },
+    {
+      "name": "list_places",
+      "description": "List what a mapped UK hospital's map holds: its entrances, wards, departments and clinics, facilities (reception, pharmacy, food, toilets) and other places, each with where it is and a directions link. Optionally only one kind."
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": {
+        "type": "None"
+      },
+      "run_for_functions": [
+        "find_place",
+        "find_hospital",
+        "list_places"
+      ],
+      "spec": {
+        "url": "https://findway.ai/api/mcp",
+        "mcp_tool_description": {
+          "tools": [
+            {
+              "name": "find_place",
+              "title": "Find a place in a hospital",
+              "description": "Find where a ward, clinic, department, entrance or facility (pharmacy, café, toilets, reception) is inside a UK hospital that Findway has mapped. Returns where it is (building and floor, as the hospital's map records it) and a link that opens step-by-step walking directions from the entrance. For questions like 'where is Kangaroo Ward at Great Ormond Street?'.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "hospital": {
+                    "type": "string",
+                    "description": "The hospital's name, e.g. 'Great Ormond Street Hospital' or 'St George's Hospital, Tooting'. A town helps when names are shared.",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "place": {
+                    "type": "string",
+                    "description": "The ward, clinic, department or facility, e.g. 'Kangaroo Ward', 'ENT', 'X-ray', 'pharmacy', 'main entrance'.",
+                    "minLength": 2,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "hospital",
+                  "place"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "title": "Find a place in a hospital",
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "find_hospital",
+              "title": "Find a hospital",
+              "description": "Look up UK hospitals by name, town or postcode. Returns each one's address, whether Findway has a map of its inside (and what it shows), its Findway page, and links to directions to the hospital in Apple Maps or Google Maps.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "A hospital name, town or postcode.",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "How many hospitals to return, 1 to 10 (default 5).",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "title": "Find a hospital",
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "list_places",
+              "title": "List a hospital's places",
+              "description": "List what a mapped UK hospital's map holds: its entrances, wards, departments and clinics, facilities (reception, pharmacy, food, toilets) and other places, each with where it is and a directions link. Optionally only one kind.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "hospital": {
+                    "type": "string",
+                    "description": "The hospital's name, e.g. 'Great Ormond Street Hospital' or 'St George's Hospital, Tooting'. A town helps when names are shared.",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "entrances",
+                      "wards",
+                      "departments",
+                      "facilities",
+                      "other"
+                    ],
+                    "description": "Only this kind of place."
+                  }
+                },
+                "required": [
+                  "hospital"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "title": "List a hospital's places",
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
