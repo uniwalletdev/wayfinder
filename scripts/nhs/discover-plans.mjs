@@ -236,7 +236,12 @@ async function crawlTrust(trust) {
 // example it is recorded in data/known-maps.json and merged here. approve-plans
 // still applies its own rules to these, so this gets a URL reviewed rather than
 // around review.
-const knownMaps = readJson(dataPath("known-maps.json"), { maps: [] }).maps ?? []
+// Plus the maps the UK world search found on trust websites
+// (scripts/world/uk-nhs-handover.mjs), handed over the same way.
+const knownMaps = [
+  ...(readJson(dataPath("known-maps.json"), { maps: [] }).maps ?? []),
+  ...(readJson(dataPath("nhs-handover-maps.json"), { maps: [] }).maps ?? []),
+]
 let knownAdded = 0
 for (const entry of knownMaps) {
   if (!entry?.url) continue

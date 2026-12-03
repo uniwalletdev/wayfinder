@@ -56,6 +56,7 @@ if ((Test-Path $outlines) -and ((Get-Date) - (Get-Item $outlines).LastWriteTime)
 } else {
   Stage "1c building outlines (OSM)"   1  @("scripts/nhs/fetch-osm.mjs") | Out-Null
 }
+Stage "1d maps the UK search found on trust websites" 1 @("scripts/world/uk-nhs-handover.mjs") | Out-Null
 Stage "2 search trust websites"        20 @("scripts/nhs/discover-plans.mjs") | Out-Null
 Stage "3 retry the sites that failed"  5  @("scripts/nhs/discover-plans.mjs", "--retry-failed") | Out-Null
 Stage "4a sites"                       2  @("scripts/nhs/build-sites.mjs") | Out-Null
@@ -81,6 +82,7 @@ Stage "6d retry the sites that failed"    5  @("scripts/world/discover-plans.mjs
 Stage "6d2 real-browser search of the sites that refused" 3 @("scripts/world/browser-crawl.mjs", "--countries", "GB") | Out-Null
 Stage "6d3 saved copies from the Internet Archive" 3 @("scripts/world/wayback-maps.mjs", "--countries", "GB") | Out-Null
 Stage "6e read maps on shared websites"   3  @("scripts/world/attribute-shared.mjs", "--countries", "GB") | Out-Null
+Stage "6e2 hand trust-website maps to the NHS" 1 @("scripts/world/uk-nhs-handover.mjs") | Out-Null
 Stage "6f build maps"                     3  @("scripts/world/site-plans/more-maps.mjs", "--countries", "GB") | Out-Null
 
 $sheets = (& node -e "console.log(require('./data/mapped-sites.json').sheets.length)")
