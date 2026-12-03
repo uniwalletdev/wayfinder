@@ -119,3 +119,8 @@ save()
 await closeBrowser()
 log(STAGE, `done: ${opened} of ${todo.length} website(s) opened in a real browser, ${found} new map document(s); ${stillBlocked} still ask for a human, ${failed} unreachable`)
 log(STAGE, `next: node scripts/world/attribute-shared.mjs --countries ${COUNTRIES.join(",")}, then node scripts/world/site-plans/more-maps.mjs --countries ${COUNTRIES.join(",")}`)
+
+// Open connections (keep-alive sockets, the OCR reader, the browser) can keep
+// Node running after the work is done, and the overnight script waits for it to
+// exit: end here.
+process.exit(process.exitCode ?? 0)

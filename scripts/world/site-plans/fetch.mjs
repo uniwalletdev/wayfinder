@@ -135,3 +135,8 @@ for (const countryCode of COUNTRIES) {
 }
 // The browser, when one was opened, keeps the process alive until closed.
 await closeBrowser()
+
+// Open connections (keep-alive sockets, the OCR reader, the browser) can keep
+// Node running after the work is done, and the overnight script waits for it to
+// exit: end here.
+process.exit(process.exitCode ?? 0)

@@ -41,7 +41,8 @@ export async function openBrowser({ hidden = process.argv.includes("--hidden") }
 }
 
 export async function closeBrowser() {
-  await browser?.close().catch(() => {})
+  // A browser that will not close is left to the process's exit.
+  await Promise.race([browser?.close().catch(() => {}), new Promise((r) => setTimeout(r, 15_000))])
   browser = null
   context = null
   warmed.clear()

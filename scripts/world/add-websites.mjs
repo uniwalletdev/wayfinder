@@ -162,3 +162,8 @@ console.log(
   `\n[${STAGE}] ${totals.hospitals} hospitals: ${totals.before} (${pct(totals.before)}) had a website, now ${totals.after} (${pct(totals.after)}); ` +
     `added ${totals.own} hospital websites and ${totals.system} health-system websites to search`
 )
+
+// Open connections (keep-alive sockets, the OCR reader, the browser) can keep
+// Node running after the work is done, and the overnight script waits for it to
+// exit: end here.
+process.exit(process.exitCode ?? 0)

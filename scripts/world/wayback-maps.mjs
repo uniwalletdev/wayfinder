@@ -132,3 +132,8 @@ for (const site of todo) {
 save()
 log(STAGE, `done: ${found} map document(s) from the Internet Archive for ${sitesWithMaps} of ${todo.length} website(s); ${unanswered} not answered (try again with --again)`)
 log(STAGE, `next: node scripts/world/attribute-shared.mjs --countries ${COUNTRIES.join(",")}, then node scripts/world/site-plans/more-maps.mjs --countries ${COUNTRIES.join(",")}`)
+
+// Open connections (keep-alive sockets, the OCR reader, the browser) can keep
+// Node running after the work is done, and the overnight script waits for it to
+// exit: end here.
+process.exit(process.exitCode ?? 0)

@@ -148,9 +148,16 @@ async function worker(queue) {
   }
 }
 await Promise.all(queues.map(worker))
-await closeOcr()
-await closeBrowser()
 writeJson(OUT, doc)
+// Closing either can hang on some machines; the results are already saved.
+const within = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))])
+await within(closeOcr(), 15_000)
+await within(closeBrowser(), 15_000)
 log(STAGE, `done: ${named} matched to a hospital, ${none} name none or several, ${failed} could not be read`)
 if (ocrMissing) log(STAGE, `pictures were skipped: the OCR reader is not installed. Run once: ${OCR_INSTALL}`)
 log(STAGE, "next: node scripts/world/site-plans/more-maps.mjs --countries " + COUNTRIES.join(","))
+
+// Open connections (keep-alive sockets, the OCR reader, the browser) can keep
+// Node running after the work is done, and the overnight script waits for it to
+// exit: end here.
+process.exit(process.exitCode ?? 0)
