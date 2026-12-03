@@ -12,6 +12,8 @@ import { SheetData, cropToMapRegion, remapToCrop, sampleZoneFootprints, placeDir
 import { Check, ChevronUp, ChevronDown, UploadCloud, MapPinned, Trash2, Plug } from "lucide-react"
 import Overlay from "@/components/Overlay"
 import { apiUrl } from "@/lib/app-shell"
+import { useT } from "@/lib/i18n/strings"
+import { floorIn } from "@/lib/i18n/directions"
 import { basemapLayer, useBasemapSource } from "@/lib/use-basemap"
 
 export interface UploadPlanResult {
@@ -29,6 +31,9 @@ interface Props {
   floorNaming?: FloorNaming
   onClose: () => void
   onUploadComplete: (result: UploadPlanResult) => void
+  // Opened by a visitor (Snap the hospital map): a photo of a wall map, in
+  // their language, rather than the mapping tool's every file format.
+  visitor?: boolean
 }
 
 interface ReviewRoom {
@@ -51,7 +56,8 @@ interface ReviewAsset {
 
 type Step = "pick" | "analyzing" | "georeference" | "review"
 
-export default function UploadPlanMode({ currentFloor, venueCenter, venueName, floorNaming, onClose, onUploadComplete }: Props) {
+export default function UploadPlanMode({ currentFloor, venueCenter, venueName, floorNaming, onClose, onUploadComplete, visitor = false }: Props) {
+  const { tr, lang } = useT()
   const [step, setStep] = useState<Step>("pick")
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -62,6 +68,11 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
   // abandons its results, and aborts the in-flight AI request. Without this the
   // analyzing spinner has no way out if the file parse or AI read hangs.
   const runRef = useRef(0)
+  // tr for messages set while a file is read (outside render).
+  const trRef = useRef(tr)
+  useEffect(() => {
+    trRef.current = tr
+  }, [tr])
   const parseAbortRef = useRef<AbortController | null>(null)
   function cancelAnalyzing() {
     runRef.current++
@@ -156,14 +167,14 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
         corridors = Array.isArray(data.corridors) ? data.corridors : []
         sheet = data.sheet && data.sheet.isSheet && Array.isArray(data.sheet.directory) ? (data.sheet as SheetData) : null
         if (data.error === "not_configured") {
-          setNotice("AI plan-reading isn't enabled on the server — the image will still be placed on the map; add its points yourself afterwards.")
+          setNotice(trRef.current("AI plan-reading isn't enabled on the server — the image will still be placed on the map; add its points yourself afterwards."))
         } else if (data.error) {
-          setNotice("Couldn't automatically read the plan — the image will still be placed on the map; add its points yourself afterwards.")
+          setNotice(trRef.current("Couldn't automatically read the plan — the image will still be placed on the map; add its points yourself afterwards."))
         } else if (rooms.length === 0 && !sheet) {
-          setNotice("No clearly labelled rooms were found — the image will still be placed on the map; add its points yourself afterwards.")
+          setNotice(trRef.current("No clearly labelled rooms were found — the image will still be placed on the map; add its points yourself afterwards."))
         }
       } catch {
-        setNotice("Couldn't reach the AI reader — the image will still be placed on the map; add its points yourself afterwards.")
+        setNotice(trRef.current("Couldn't reach the AI reader — the image will still be placed on the map; add its points yourself afterwards."))
       }
       if (run !== runRef.current) return
 
@@ -209,7 +220,7 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
       setStep("georeference")
     } catch (e) {
       if (run !== runRef.current) return
-      setError(e instanceof Error ? e.message : "Couldn't read that file.")
+      setError(e instanceof Error ? e.message : trRef.current("Couldn't read that file."))
       setStep("pick")
     }
   }
@@ -349,11 +360,15 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
 
   if (step === "analyzing") {
     return (
-      <Overlay title="Reading your plan" z={300} onClose={cancelAnalyzing} dismissLabel="Cancel">
+      <Overlay title={visitor ? tr("Reading the map") : "Reading your plan"} z={300} onClose={cancelAnalyzing} dismissLabel={tr("Cancel")}>
         <div className="flex flex-1 flex-col items-center justify-center p-6 text-center" role="status" aria-live="polite">
           <div className="mb-5 h-10 w-10 animate-spin rounded-full border-4 border-wf-border border-t-wf-primary" aria-hidden="true" />
-          <h3 className="mb-1 font-display text-lg font-semibold text-wf-ink">Reading your plan…</h3>
-          <p className="text-sm text-wf-muted">Scanning the file for rooms, labels and corridors.</p>
+          <h3 className="mb-1 font-display text-lg font-semibold text-wf-ink" lang={lang} dir="auto">
+            {visitor ? tr("Reading the map…") : "Reading your plan…"}
+          </h3>
+          <p className="text-sm text-wf-muted" lang={lang} dir="auto">
+            {visitor ? tr("Finding wards, clinics and corridors.") : "Scanning the file for rooms, labels and corridors."}
+          </p>
           <button
             onClick={cancelAnalyzing}
             className="mt-6 rounded-xl border border-wf-border px-5 py-2.5 text-sm font-semibold text-wf-ink"
@@ -367,11 +382,13 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
 
   if (step === "georeference" && rasterImage && corners) {
     return (
-      <Overlay title="Position the plan" z={300} dismiss="back" onClose={() => setStep("pick")}>
+      <Overlay title={visitor ? tr("Line the map up") : "Position the plan"} z={300} dismiss="back" onClose={() => setStep("pick")}>
         <div className="flex items-start gap-2 bg-[#E7F2FF] px-4 py-2.5 lg:px-6">
           <MapPinned size={15} className="mt-0.5 flex-shrink-0 text-wf-primary" aria-hidden="true" />
-          <p className="text-xs text-wf-primary">
-            Drag the two corner handles so the plan lines up with the real building, then confirm.
+          <p className="text-xs text-wf-primary" lang={lang} dir="auto">
+            {visitor
+              ? tr("Drag the two corner handles so the map lines up with the real building, then confirm.")
+              : "Drag the two corner handles so the plan lines up with the real building, then confirm."}
           </p>
         </div>
         <div className="relative flex-1">
@@ -383,11 +400,16 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
 
   if (step === "review") {
     return (
-      <Overlay title="Review detected places" z={300} onClose={onClose} dismissLabel="Cancel">
+      <Overlay title={visitor ? tr("Check what was found") : "Review detected places"} z={300} onClose={onClose} dismissLabel={tr("Cancel")}>
         <div className="flex-1 overflow-y-auto px-4 py-4 pb-safe-bar lg:px-6">
           {notice && (
             <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">{notice}</p>
           )}
+          {visitor ? (
+            <p className="mb-3 text-xs text-wf-muted" lang={lang} dir="auto">
+              {tr("Places found: {n}. Untick anything wrong before saving.", { n: reviewRooms.length })}
+            </p>
+          ) : (
           <p className="mb-3 text-xs text-wf-muted">
             {reviewRooms.length} place{reviewRooms.length === 1 ? "" : "s"} detected{" "}
             {rawSheet
@@ -401,10 +423,11 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
               : ""}
             . Untick anything wrong, or fix a name or type before saving.
           </p>
+          )}
 
           {reviewRooms.length === 0 ? (
-            <p className="py-8 text-center text-sm text-wf-muted">
-              No places detected — you can still save the plan and add points to it yourself afterwards.
+            <p className="py-8 text-center text-sm text-wf-muted" lang={lang} dir="auto">
+              {visitor ? tr("No places were found, but you can still use the map.") : "No places detected — you can still save the plan and add points to it yourself afterwards."}
             </p>
           ) : (
             <div className="flex flex-col gap-2">
@@ -519,7 +542,7 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-wf-primary py-3.5 text-base font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
           >
             <Check size={18} aria-hidden="true" />
-            Save to map
+            {visitor ? tr("Use this map") : "Save to map"}
           </button>
         </div>
       </Overlay>
@@ -528,8 +551,15 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
 
   // step === "pick"
   return (
-    <Overlay title="Upload a floor plan" z={300} onClose={onClose}>
+    <Overlay title={visitor ? tr("Snap the hospital map") : "Upload a floor plan"} z={300} onClose={onClose}>
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-safe-bar lg:px-6">
+        {visitor ? (
+          <div lang={lang} dir="auto" className="mb-4 space-y-2 text-sm text-wf-body">
+            <p>{tr("Take a photo of a map on the wall, such as a “You are here” board or a floor directory. Findway reads the wards, clinics and corridors so you can find your way.")}</p>
+            <p className="text-wf-muted">{tr("Your map works on this phone straight away. We’ll also check it and add it to Findway for everyone. Please don’t include people in the photo.")}</p>
+          </div>
+        ) : (
+          <>
         <p className="text-sm text-wf-body mb-4">
           Already have a plan? Upload a photo, scan, exported PDF, SVG diagram, GeoJSON export, or a DXF CAD drawing and
           it&apos;s read automatically — rooms and corridors are detected and turned into a navigable layout, the same way
@@ -541,24 +571,28 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
           recognised as a whole — every listed ward and department is placed on its zone at the right floor, even ones
           only listed in the table, and the map serves every floor at once.
         </p>
+          </>
+        )}
 
         <div className="flex items-center justify-between rounded-xl border border-wf-border px-4 py-3 mb-4">
           <div>
-            <p className="text-xs font-semibold text-wf-muted">Floor being uploaded</p>
-            <p className="text-sm font-bold text-wf-ink">{floorLabel(planFloor, floorNaming)}</p>
+            <p className="text-xs font-semibold text-wf-muted" lang={lang} dir="auto">
+              {visitor ? tr("Which floor is this map for?") : "Floor being uploaded"}
+            </p>
+            <p className="text-sm font-bold text-wf-ink">{floorIn(planFloor, floorNaming, lang)}</p>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={() => setPlanFloor((f) => Math.max(f - 1, -5))}
               className="w-9 h-9 rounded-lg bg-wf-surface flex items-center justify-center active:bg-wf-border"
-              aria-label="Floor down"
+              aria-label={tr("Floor down")}
             >
               <ChevronDown size={18} />
             </button>
             <button
               onClick={() => setPlanFloor((f) => Math.min(f + 1, 30))}
               className="w-9 h-9 rounded-lg bg-wf-surface flex items-center justify-center active:bg-wf-border"
-              aria-label="Floor up"
+              aria-label={tr("Floor up")}
             >
               <ChevronUp size={18} />
             </button>
@@ -582,11 +616,19 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
           }`}
         >
           <UploadCloud size={32} className="text-wf-primary" />
-          <p className="text-sm font-semibold text-wf-ink">Tap to choose a file, or drag one here</p>
-          <p className="text-xs text-wf-faint">Image (JPG/PNG/WEBP/SVG) · PDF · GeoJSON · DXF</p>
+          {visitor ? (
+            <p className="text-sm font-semibold text-wf-ink" lang={lang} dir="auto">
+              {tr("Tap to take a photo or choose one")}
+            </p>
+          ) : (
+            <>
+              <p className="text-sm font-semibold text-wf-ink">Tap to choose a file, or drag one here</p>
+              <p className="text-xs text-wf-faint">Image (JPG/PNG/WEBP/SVG) · PDF · GeoJSON · DXF</p>
+            </>
+          )}
           <input
             type="file"
-            accept="image/*,.pdf,application/pdf,.svg,image/svg+xml,.geojson,.json,application/geo+json,application/json,.dxf,image/vnd.dxf,application/dxf"
+            accept={visitor ? "image/*" : "image/*,.pdf,application/pdf,.svg,image/svg+xml,.geojson,.json,application/geo+json,application/json,.dxf,image/vnd.dxf,application/dxf"}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -598,10 +640,12 @@ export default function UploadPlanMode({ currentFloor, venueCenter, venueName, f
 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-        <p className="mt-4 text-xs text-wf-muted">
-          DXF CAD drawings are read directly. Binary/BIM formats (DWG, RVT, IFC…) aren&apos;t yet — export those to DXF,
-          an image, PDF, or GeoJSON first.
-        </p>
+        {!visitor && (
+          <p className="mt-4 text-xs text-wf-muted">
+            DXF CAD drawings are read directly. Binary/BIM formats (DWG, RVT, IFC…) aren&apos;t yet — export those to DXF,
+            an image, PDF, or GeoJSON first.
+          </p>
+        )}
       </div>
     </Overlay>
   )

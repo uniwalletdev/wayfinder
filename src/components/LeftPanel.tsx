@@ -73,6 +73,11 @@ interface Props {
   showMapTools: boolean
   onMapArea: () => void
   onUploadPlan: () => void
+  // A visitor photographs the hospital's wall map for Findway to read
+  // (src/lib/photo-maps.ts); absent where the mapping tools are shown.
+  onSnapMap?: () => void
+  // The hospital has no inside map at all, so the offer is made plainly.
+  snapMapUnmapped?: boolean
   gpsStatus: "requesting" | "active" | "denied"
   // Reported accuracy of the live position in metres; 0 means the demo fix.
   positionAccuracy: number
@@ -142,6 +147,8 @@ export default function LeftPanel({
   showMapTools,
   onMapArea,
   onUploadPlan,
+  onSnapMap,
+  snapMapUnmapped = false,
   gpsStatus,
   positionAccuracy,
   heading,
@@ -331,6 +338,24 @@ export default function LeftPanel({
                   <Camera size={14} /> {tr("Live camera")}
                 </button>
               </div>
+            )}
+
+            {!destination && onSnapMap && (
+              <button
+                onClick={onSnapMap}
+                className={`${snapMapUnmapped ? "flex" : expandable} w-full items-center gap-3 rounded-[14px] bg-[#EEF5FD] px-3.5 py-2.5 text-left`}
+              >
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-wf-primary text-white">
+                  <Camera size={17} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1" lang={lang} dir="auto">
+                  <span className="block text-[13.5px] font-semibold text-wf-ink">
+                    {snapMapUnmapped ? tr("No inside map here yet?") : tr("Something missing from this map?")}
+                  </span>
+                  <span className="block text-[12px] leading-snug text-wf-muted">{tr("Photograph the hospital's wall map and Findway will read it for you.")}</span>
+                </span>
+                <ChevronRight size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
+              </button>
             )}
           </>
         )}

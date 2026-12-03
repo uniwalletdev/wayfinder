@@ -36,6 +36,15 @@ export function sweepExpiredData(): void {
           where resolved_at < now() - ($1 || ' days')::interval or created_at < now() - ($2 || ' days')::interval`,
         [String(FEEDBACK_RESOLVED_RETENTION_DAYS), String(FEEDBACK_MAX_RETENTION_DAYS)]
       )
+      // Photo maps (Snap the hospital map): an approved one lives on as the
+      // hospital's map, so its submission goes after 90 days; a rejected one
+      // after 30; one nobody decided on after 180.
+      await query(
+        `delete from public.wf_photo_maps
+          where (status = 'approved' and decided_at < now() - interval '90 days')
+             or (status = 'rejected' and decided_at < now() - interval '30 days')
+             or (status = 'pending' and created_at < now() - interval '180 days')`
+      )
     } catch (err) {
       // A failed sweep is retried next hour; it must never affect the request
       // that triggered it.

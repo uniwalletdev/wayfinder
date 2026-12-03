@@ -47,6 +47,10 @@ export const PERMISSIONS = {
   // What the map learned from use: everyone reads the queue, editors decide.
   "learning.view": "viewer",
   "learning.edit": "editor",
+  // Maps visitors made from a photo of a hospital's wall map: everyone reads
+  // the queue, editors approve them onto the map.
+  "photomaps.view": "viewer",
+  "photomaps.edit": "editor",
   "system.view": "viewer",
   // The apps on the App Store and Google Play: versions, review, ratings.
   "apps.view": "viewer",
