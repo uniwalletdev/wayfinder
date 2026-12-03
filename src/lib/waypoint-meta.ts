@@ -46,9 +46,14 @@ export const WAYPOINT_TYPE_LABELS: Record<string, string> = {
 // Level 2 at both the Main Entrance and the ambulance entrance. The generic
 // scheme never had this problem, because "Ground Floor" says so in the name —
 // the offset scheme silently dropped the one word that was doing the work.
+// What a venue's own scheme calls a storey: its sign name ("LG") or its number.
+export function storeyName(floor: number, naming: FloorNaming): string {
+  return naming.signs?.[String(floor)] ?? String(floor + naming.groundLevel)
+}
+
 export function floorLabel(floor: number, naming?: FloorNaming): string {
   if (naming) {
-    const label = `${naming.word ?? "Level"} ${floor + naming.groundLevel}`
+    const label = `${naming.word ?? "Level"} ${storeyName(floor, naming)}`
     return floor === 0 ? `${label} (ground floor)` : label
   }
   if (floor === 0) return "Ground Floor"
@@ -61,12 +66,13 @@ export function floorLabel(floor: number, naming?: FloorNaming): string {
 // only claim it makes is the one the naming scheme already encodes.
 export function floorGroundHint(floor: number, naming?: FloorNaming): string | null {
   if (!naming || floor !== 0) return null
-  return `${naming.word ?? "Level"} ${naming.groundLevel} — the ground floor`
+  return `${naming.word ?? "Level"} ${storeyName(0, naming)} — the ground floor`
 }
 
 // Compact label for the floor rail. Mirrors floorLabel: with a venue scheme it
 // uses the word's initial + level number (GOSH → "L2"…"L5"); otherwise G / N / BN.
 export function floorShortLabel(floor: number, naming?: FloorNaming): string {
+  if (naming?.signs) return storeyName(floor, naming)
   if (naming) return `${(naming.word ?? "Level").charAt(0).toUpperCase()}${floor + naming.groundLevel}`
   if (floor === 0) return "G"
   if (floor < 0) return `B${Math.abs(floor)}`

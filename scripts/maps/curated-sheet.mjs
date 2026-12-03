@@ -343,7 +343,7 @@ async function build(configPath) {
   if (c.city) L.push(`  city: "${esc(c.city)}",`)
   if (c.postcode) L.push(`  postcode: "${esc(c.postcode)}",`)
   if (c.emergency) L.push("  emergency: true,")
-  if (c.floorNaming) L.push(`  floorNaming: { ${c.floorNaming.word ? `word: "${esc(c.floorNaming.word)}", ` : ""}groundLevel: ${c.floorNaming.groundLevel} },`)
+  if (c.floorNaming) L.push(`  floorNaming: { ${c.floorNaming.word ? `word: "${esc(c.floorNaming.word)}", ` : ""}groundLevel: ${c.floorNaming.groundLevel}${c.floorNaming.signs ? `, signs: ${JSON.stringify(c.floorNaming.signs)}` : ""} },`)
   if (c.accessibility) L.push(`  accessibility: ${JSON.stringify(c.accessibility).replace(/"(\w+)":/g, "$1: ")},`)
   L.push(`  quickAccess: [${c.quick.map((q) => `"${esc(q)}"`).join(", ")}],`)
   L.push("  floorPlans: [")

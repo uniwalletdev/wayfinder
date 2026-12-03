@@ -260,7 +260,7 @@ export function placeIn(name: string, lang: Lang): string {
 export function floorIn(floor: number, naming: FloorNaming | undefined, lang: Lang): string {
   const p = PHRASES[lang]
   if (naming) {
-    const label = `${naming.word ?? "Level"} ${floor + naming.groundLevel}`
+    const label = `${naming.word ?? "Level"} ${naming.signs?.[String(floor)] ?? floor + naming.groundLevel}`
     const shown = lang === "en" ? label : isolate(label)
     return floor === 0 ? `${shown} ${p.groundTag}` : shown
   }
