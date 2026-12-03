@@ -1,10 +1,10 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-02T08:46:54.595Z",
+ "generatedAt": "2026-12-03T00:15:53.732Z",
  "summary": {
-  "ok": 8,
-  "pins-off": 52,
+  "ok": 10,
+  "pins-off": 53,
   "plan-off": 12,
   "unchecked": 27
  },
@@ -3475,7 +3475,7 @@
        ],
        [
         51.489381,
-        -0.215882
+        -0.215878
        ],
        [
         51.488906,
@@ -3896,7 +3896,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T20:58:24.907Z"
+   "checkedAt": "2026-12-03T00:14:01.397Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -18435,6 +18435,2667 @@
    "checkedAt": "2026-12-02T08:42:12.111Z"
   },
   {
+   "slug": "johns-hopkins-hospital",
+   "name": "The Johns Hopkins Hospital",
+   "considered": 117,
+   "features": 496,
+   "matches": [
+    {
+     "waypoint": "outpatient-center-entrance-mcelderry-garage",
+     "name": "Outpatient Center Entrance (McElderry Garage)",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      39.296992,
+      -76.595961
+     ],
+     "osm": {
+      "id": "w336309045",
+      "name": "McElderry Garage",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 24.8,
+     "bearing": 267,
+     "nearest": [
+      39.296982,
+      -76.596249
+     ],
+     "target": [
+      39.296982,
+      -76.596249
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "rubenstein-child-health-building-entrance",
+     "name": "Rubenstein Child Health Building Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      39.294635,
+      -76.589871
+     ],
+     "osm": {
+      "id": "w386844374",
+      "name": "Rubenstein Child Health Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 74.4,
+     "bearing": 269,
+     "nearest": [
+      39.294621,
+      -76.590734
+     ],
+     "target": [
+      39.294621,
+      -76.590734
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "bloomberg-childrens-center",
+     "name": "Bloomberg Children's Center",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      39.295993,
+      -76.590129
+     ],
+     "osm": {
+      "id": "n8813258110",
+      "name": "The Charlotte R. Bloomberg Children's Center Building",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 118.1,
+     "bearing": 245,
+     "nearest": [
+      39.295545,
+      -76.591372
+     ],
+     "target": [
+      39.295545,
+      -76.591372
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "wilmer-eye-institute",
+     "name": "Wilmer Eye Institute",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      39.296617,
+      -76.59296
+     ],
+     "osm": {
+      "id": "n8801085602",
+      "name": "Wilmer Eye Institute",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 37.1,
+     "bearing": 281,
+     "nearest": [
+      39.296678,
+      -76.593383
+     ],
+     "target": [
+      39.296678,
+      -76.593383
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "marburg-brady-urological-institute",
+     "name": "Marburg – Brady Urological Institute",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      39.297846,
+      -76.593
+     ],
+     "osm": {
+      "id": "n8813258107",
+      "name": "Marburg – Brady Urological Institute",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 56.2,
+     "bearing": 277,
+     "nearest": [
+      39.297905,
+      -76.593648
+     ],
+     "target": [
+      39.297905,
+      -76.593648
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "rubenstein-child-health-building",
+     "name": "Rubenstein Child Health Building",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      39.294961,
+      -76.590105
+     ],
+     "osm": {
+      "id": "w386844374",
+      "name": "Rubenstein Child Health Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 59.3,
+     "bearing": 267,
+     "nearest": [
+      39.294936,
+      -76.590792
+     ],
+     "target": [
+      39.294936,
+      -76.590792
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "blalock",
+     "name": "Blalock",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.298302,
+      -76.591552
+     ],
+     "osm": {
+      "id": "n3689560507",
+      "name": "Blalock",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 73.7,
+     "bearing": 261,
+     "nearest": [
+      39.298201,
+      -76.592398
+     ],
+     "target": [
+      39.298201,
+      -76.592398
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "carnegie",
+     "name": "Carnegie",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.298139,
+      -76.590837
+     ],
+     "osm": {
+      "id": "n3689560506",
+      "name": "Carnegie",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 61.4,
+     "bearing": 287,
+     "nearest": [
+      39.298303,
+      -76.591517
+     ],
+     "target": [
+      39.298303,
+      -76.591517
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "hackerman-patz-patient-family-pavilion",
+     "name": "Hackerman-Patz Patient Family Pavilion",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.29499,
+      -76.593282
+     ],
+     "osm": {
+      "id": "w736695552",
+      "name": "Hackerman-Patz Patient Family Pavilion",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 13.2,
+     "bearing": 267,
+     "nearest": [
+      39.294983,
+      -76.593435
+     ],
+     "target": [
+      39.29497,
+      -76.593647
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "orleans-street-garage",
+     "name": "Orleans Street Garage",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.294812,
+      -76.591754
+     ],
+     "osm": {
+      "id": "w736701630",
+      "name": "Orleans Street Garage",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      39.294812,
+      -76.591754
+     ],
+     "target": [
+      39.294812,
+      -76.591754
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mcelderry-garage",
+     "name": "McElderry Garage",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.296977,
+      -76.597119
+     ],
+     "osm": {
+      "id": "w336309045",
+      "name": "McElderry Garage",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 19.7,
+     "bearing": 87,
+     "nearest": [
+      39.296985,
+      -76.59689
+     ],
+     "target": [
+      39.296985,
+      -76.59689
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "caroline-garage",
+     "name": "Caroline Garage",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.297875,
+      -76.597384
+     ],
+     "osm": {
+      "id": "w336312351",
+      "name": "Caroline Street Garage",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 10.8,
+     "bearing": 177,
+     "nearest": [
+      39.297778,
+      -76.597377
+     ],
+     "target": [
+      39.297778,
+      -76.597377
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "rutland-garage",
+     "name": "Rutland Garage",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299219,
+      -76.590869
+     ],
+     "osm": {
+      "id": "w736691200",
+      "name": "Rutland Garage",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 69.2,
+     "bearing": 268,
+     "nearest": [
+      39.299195,
+      -76.591671
+     ],
+     "target": [
+      39.299195,
+      -76.591671
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "washington-garage",
+     "name": "Washington Garage",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299132,
+      -76.587498
+     ],
+     "osm": {
+      "id": "w336278612",
+      "name": "Washington Garage",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 47.4,
+     "bearing": 285,
+     "nearest": [
+      39.299243,
+      -76.588029
+     ],
+     "target": [
+      39.299243,
+      -76.588029
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "kennedy-krieger-garage",
+     "name": "Kennedy Krieger Garage",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299752,
+      -76.592204
+     ],
+     "osm": {
+      "id": "w336297629",
+      "name": "Kennedy Krieger Garage",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 655.2,
+     "bearing": 185,
+     "nearest": [
+      39.293887,
+      -76.592834
+     ],
+     "target": [
+      39.293887,
+      -76.592834
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "meyerhoff-courtyard",
+     "name": "Meyerhoff Courtyard",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.297222,
+      -76.592301
+     ],
+     "osm": {
+      "id": "w465317378",
+      "name": "Meyerhoff Courtyard",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 29.5,
+     "bearing": 268,
+     "nearest": [
+      39.29721,
+      -76.592643
+     ],
+     "target": [
+      39.297158,
+      -76.592836
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "cobblestone-cafe",
+     "name": "Cobblestone Café",
+     "type": "canteen",
+     "floor": 0,
+     "at": [
+      39.297625,
+      -76.592244
+     ],
+     "osm": {
+      "id": "n8813258108",
+      "name": "Cobblestone Cafe",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 70.7,
+     "bearing": 266,
+     "nearest": [
+      39.297579,
+      -76.593062
+     ],
+     "target": [
+      39.297579,
+      -76.593062
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "armstrong-medical-education-building",
+     "name": "Armstrong Medical Education Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.297865,
+      -76.595985
+     ],
+     "osm": {
+      "id": "w336308536",
+      "name": "Armstrong Medical Education Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      39.297865,
+      -76.595985
+     ],
+     "target": [
+      39.297593,
+      -76.595755
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "bloomberg-school-of-public-health",
+     "name": "Bloomberg School of Public Health",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.297918,
+      -76.588793
+     ],
+     "osm": {
+      "id": "w1488583678",
+      "name": "Bloomberg School of Public Health (New Building)",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 95.8,
+     "bearing": 230,
+     "nearest": [
+      39.297363,
+      -76.589642
+     ],
+     "target": [
+      39.297363,
+      -76.589642
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "bond-street-annex",
+     "name": "Bond Street Annex",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.295912,
+      -76.597425
+     ],
+     "osm": {
+      "id": "n8801085599",
+      "name": "Bond Street Annex",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 58.3,
+     "bearing": 113,
+     "nearest": [
+      39.29571,
+      -76.5968
+     ],
+     "target": [
+      39.29571,
+      -76.5968
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "bunting-blaustein-research-building",
+     "name": "Bunting Blaustein Research Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.295864,
+      -76.595687
+     ],
+     "osm": {
+      "id": "n8801085601",
+      "name": "Bunting Blaustein Research Building",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 22.3,
+     "bearing": 113,
+     "nearest": [
+      39.295787,
+      -76.595448
+     ],
+     "target": [
+      39.295787,
+      -76.595448
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "hunterian",
+     "name": "Hunterian",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.29931,
+      -76.589163
+     ],
+     "osm": {
+      "id": "n3689560501",
+      "name": "Hunterian",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 127.5,
+     "bearing": 273,
+     "nearest": [
+      39.299365,
+      -76.590641
+     ],
+     "target": [
+      39.299365,
+      -76.590641
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "kennedy-krieger-institute",
+     "name": "Kennedy Krieger Institute",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.298777,
+      -76.593226
+     ],
+     "osm": {
+      "id": "w158099751",
+      "name": "Kennedy Krieger Institute Inpatient Center",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 7.6,
+     "bearing": 267,
+     "nearest": [
+      39.298774,
+      -76.593314
+     ],
+     "target": [
+      39.298728,
+      -76.593704
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "kennedy-krieger-outpatient-center",
+     "name": "Kennedy Krieger Outpatient Center",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299766,
+      -76.593306
+     ],
+     "osm": {
+      "id": "w336300745",
+      "name": "Kennedy Krieger Institute Outpatient Center",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 10.6,
+     "bearing": 267,
+     "nearest": [
+      39.299762,
+      -76.593429
+     ],
+     "target": [
+      39.299735,
+      -76.593736
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "koch-cancer-research-building",
+     "name": "Koch Cancer Research Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.295878,
+      -76.596878
+     ],
+     "osm": {
+      "id": "n8801085600",
+      "name": "Koch Cancer Research Building",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 41.7,
+     "bearing": 104,
+     "nearest": [
+      39.295787,
+      -76.596409
+     ],
+     "target": [
+      39.295787,
+      -76.596409
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "miller-research-building",
+     "name": "Miller Research Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299281,
+      -76.592695
+     ],
+     "osm": {
+      "id": "w158194849",
+      "name": "Miller Research Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 20.6,
+     "bearing": 267,
+     "nearest": [
+      39.299271,
+      -76.592934
+     ],
+     "target": [
+      39.299271,
+      -76.592934
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "preclinical-teaching-building",
+     "name": "Preclinical Teaching Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299041,
+      -76.589171
+     ],
+     "osm": {
+      "id": "n3689560500",
+      "name": "Preclinical Teaching Building",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 128.3,
+     "bearing": 276,
+     "nearest": [
+      39.29917,
+      -76.590651
+     ],
+     "target": [
+      39.29917,
+      -76.590651
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "ross-research-building",
+     "name": "Ross Research Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.298984,
+      -76.591488
+     ],
+     "osm": {
+      "id": "w338038148",
+      "name": "Ross Research Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 53.5,
+     "bearing": 266,
+     "nearest": [
+      39.298952,
+      -76.592108
+     ],
+     "target": [
+      39.298952,
+      -76.592108
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "school-of-nursing",
+     "name": "School of Nursing",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.296872,
+      -76.589115
+     ],
+     "osm": {
+      "id": "w336286114",
+      "name": "School of Nursing Student House",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 92,
+     "bearing": 259,
+     "nearest": [
+      39.296718,
+      -76.590164
+     ],
+     "target": [
+      39.296624,
+      -76.590248
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "school-of-nursing-house",
+     "name": "School of Nursing House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.297198,
+      -76.588946
+     ],
+     "osm": {
+      "id": "w336286797",
+      "name": "School of Nursing House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 107.4,
+     "bearing": 267,
+     "nearest": [
+      39.297154,
+      -76.590191
+     ],
+     "target": [
+      39.297211,
+      -76.590286
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "school-of-nursing-student-house",
+     "name": "School of Nursing Student House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.296555,
+      -76.58893
+     ],
+     "osm": {
+      "id": "w336286114",
+      "name": "School of Nursing Student House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 105.3,
+     "bearing": 267,
+     "nearest": [
+      39.296508,
+      -76.590151
+     ],
+     "target": [
+      39.296624,
+      -76.590248
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "traylor-building",
+     "name": "Traylor Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299315,
+      -76.591906
+     ],
+     "osm": {
+      "id": "n3689560498",
+      "name": "Traylor",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 64.4,
+     "bearing": 266,
+     "nearest": [
+      39.299274,
+      -76.592652
+     ],
+     "target": [
+      39.299274,
+      -76.592652
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "turner-auditorium",
+     "name": "Turner Auditorium",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.298792,
+      -76.59226
+     ],
+     "osm": {
+      "id": "w336296100",
+      "name": "Turner Auditorium",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 40.2,
+     "bearing": 268,
+     "nearest": [
+      39.298781,
+      -76.592726
+     ],
+     "target": [
+      39.298729,
+      -76.592965
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "welch-medical-library",
+     "name": "Welch Medical Library",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.298715,
+      -76.588769
+     ],
+     "osm": {
+      "id": "n367797707",
+      "name": "William H Welch Medical Library",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 127.1,
+     "bearing": 270,
+     "nearest": [
+      39.298718,
+      -76.590244
+     ],
+     "target": [
+      39.298718,
+      -76.590244
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "wood-basic-science-building",
+     "name": "Wood Basic Science Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      39.299329,
+      -76.588415
+     ],
+     "osm": {
+      "id": "n3689560502",
+      "name": "Wood Basic Science Building",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 133.5,
+     "bearing": 274,
+     "nearest": [
+      39.299421,
+      -76.58996
+     ],
+     "target": [
+      39.299421,
+      -76.58996
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": {
+    "n": 35,
+    "onAsPlaced": 10,
+    "onAfterFit": 13,
+    "shiftM": 46.1,
+    "shiftBearing": 271,
+    "turnDeg": -2,
+    "scale": 0.956,
+    "rmsBeforeM": 50.4,
+    "rmsAfterM": 12.7,
+    "agreeing": [
+     "outpatient-center-entrance-mcelderry-garage",
+     "wilmer-eye-institute",
+     "marburg-brady-urological-institute",
+     "carnegie",
+     "hackerman-patz-patient-family-pavilion",
+     "rutland-garage",
+     "washington-garage",
+     "meyerhoff-courtyard",
+     "kennedy-krieger-institute",
+     "kennedy-krieger-outpatient-center",
+     "ross-research-building",
+     "traylor-building",
+     "turner-auditorium"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w336309045",
+     "tags": {
+      "name": "McElderry Garage"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.296771,
+        -76.596236
+       ],
+       [
+        39.29675,
+        -76.596235
+       ],
+       [
+        39.296748,
+        -76.596212
+       ],
+       [
+        39.296703,
+        -76.59621
+       ],
+       [
+        39.296702,
+        -76.596233
+       ],
+       [
+        39.296607,
+        -76.596227
+       ],
+       [
+        39.296251,
+        -76.596206
+       ],
+       [
+        39.296235,
+        -76.596654
+       ],
+       [
+        39.296233,
+        -76.596705
+       ],
+       [
+        39.296228,
+        -76.596845
+       ],
+       [
+        39.297046,
+        -76.596894
+       ],
+       [
+        39.297057,
+        -76.596583
+       ],
+       [
+        39.297069,
+        -76.596254
+       ],
+       [
+        39.296992,
+        -76.596249
+       ],
+       [
+        39.296839,
+        -76.59624
+       ],
+       [
+        39.296771,
+        -76.596236
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w386844374",
+     "tags": {
+      "name": "Rubenstein Child Health Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.294198,
+        -76.59105
+       ],
+       [
+        39.294539,
+        -76.591071
+       ],
+       [
+        39.294674,
+        -76.59108
+       ],
+       [
+        39.294676,
+        -76.591024
+       ],
+       [
+        39.294812,
+        -76.591033
+       ],
+       [
+        39.294814,
+        -76.590982
+       ],
+       [
+        39.294864,
+        -76.590985
+       ],
+       [
+        39.294862,
+        -76.591041
+       ],
+       [
+        39.294954,
+        -76.591047
+       ],
+       [
+        39.294956,
+        -76.591002
+       ],
+       [
+        39.294997,
+        -76.591004
+       ],
+       [
+        39.294995,
+        -76.591058
+       ],
+       [
+        39.295091,
+        -76.591064
+       ],
+       [
+        39.295093,
+        -76.59102
+       ],
+       [
+        39.295129,
+        -76.591022
+       ],
+       [
+        39.295137,
+        -76.590824
+       ],
+       [
+        39.295077,
+        -76.590821
+       ],
+       [
+        39.295078,
+        -76.590801
+       ],
+       [
+        39.294787,
+        -76.590783
+       ],
+       [
+        39.294786,
+        -76.590808
+       ],
+       [
+        39.294726,
+        -76.590805
+       ],
+       [
+        39.294729,
+        -76.590741
+       ],
+       [
+        39.294621,
+        -76.590734
+       ],
+       [
+        39.294618,
+        -76.59079
+       ],
+       [
+        39.294558,
+        -76.590786
+       ],
+       [
+        39.294559,
+        -76.590766
+       ],
+       [
+        39.294276,
+        -76.590748
+       ],
+       [
+        39.294274,
+        -76.590823
+       ],
+       [
+        39.294207,
+        -76.590819
+       ],
+       [
+        39.294198,
+        -76.59105
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8813258110",
+     "tags": {
+      "name": "The Charlotte R. Bloomberg Children's Center Building"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.295545,
+        -76.591372
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8801085602",
+     "tags": {
+      "name": "Wilmer Eye Institute"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.296678,
+        -76.593383
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8813258107",
+     "tags": {
+      "name": "Marburg – Brady Urological Institute"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.297905,
+        -76.593648
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3689560507",
+     "tags": {
+      "name": "Blalock"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.298201,
+        -76.592398
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3689560506",
+     "tags": {
+      "name": "Carnegie"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.298303,
+        -76.591517
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w736695552",
+     "tags": {
+      "name": "Hackerman-Patz Patient Family Pavilion"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.295043,
+        -76.59344
+       ],
+       [
+        39.295034,
+        -76.593683
+       ],
+       [
+        39.295044,
+        -76.593685
+       ],
+       [
+        39.295037,
+        -76.593832
+       ],
+       [
+        39.294822,
+        -76.593818
+       ],
+       [
+        39.294838,
+        -76.593424
+       ],
+       [
+        39.295043,
+        -76.59344
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w736701630",
+     "tags": {
+      "name": "Orleans Street Garage"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.294587,
+        -76.593405
+       ],
+       [
+        39.294613,
+        -76.592566
+       ],
+       [
+        39.294688,
+        -76.59108
+       ],
+       [
+        39.295131,
+        -76.591094
+       ],
+       [
+        39.295131,
+        -76.591099
+       ],
+       [
+        39.295181,
+        -76.5911
+       ],
+       [
+        39.295164,
+        -76.591512
+       ],
+       [
+        39.295152,
+        -76.591803
+       ],
+       [
+        39.295112,
+        -76.591798
+       ],
+       [
+        39.295104,
+        -76.592049
+       ],
+       [
+        39.2951,
+        -76.59218
+       ],
+       [
+        39.295086,
+        -76.592417
+       ],
+       [
+        39.295128,
+        -76.592421
+       ],
+       [
+        39.295123,
+        -76.592542
+       ],
+       [
+        39.295104,
+        -76.59254
+       ],
+       [
+        39.295102,
+        -76.592567
+       ],
+       [
+        39.295121,
+        -76.592568
+       ],
+       [
+        39.295119,
+        -76.592602
+       ],
+       [
+        39.295118,
+        -76.592637
+       ],
+       [
+        39.295116,
+        -76.592671
+       ],
+       [
+        39.295116,
+        -76.592684
+       ],
+       [
+        39.295078,
+        -76.592681
+       ],
+       [
+        39.295077,
+        -76.592709
+       ],
+       [
+        39.295075,
+        -76.592739
+       ],
+       [
+        39.295116,
+        -76.592742
+       ],
+       [
+        39.295089,
+        -76.593443
+       ],
+       [
+        39.295043,
+        -76.59344
+       ],
+       [
+        39.294838,
+        -76.593424
+       ],
+       [
+        39.294633,
+        -76.593412
+       ],
+       [
+        39.294587,
+        -76.593405
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336312351",
+     "tags": {
+      "name": "Caroline Street Garage"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.297337,
+        -76.59637
+       ],
+       [
+        39.297336,
+        -76.596399
+       ],
+       [
+        39.297333,
+        -76.596463
+       ],
+       [
+        39.297299,
+        -76.597355
+       ],
+       [
+        39.297351,
+        -76.597358
+       ],
+       [
+        39.297356,
+        -76.597413
+       ],
+       [
+        39.297724,
+        -76.597433
+       ],
+       [
+        39.297726,
+        -76.59738
+       ],
+       [
+        39.297778,
+        -76.597384
+       ],
+       [
+        39.297817,
+        -76.596463
+       ],
+       [
+        39.297821,
+        -76.596381
+       ],
+       [
+        39.297823,
+        -76.596326
+       ],
+       [
+        39.297454,
+        -76.596302
+       ],
+       [
+        39.297455,
+        -76.596272
+       ],
+       [
+        39.297341,
+        -76.596265
+       ],
+       [
+        39.297337,
+        -76.59637
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w736691200",
+     "tags": {
+      "name": "Rutland Garage"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.298575,
+        -76.59164
+       ],
+       [
+        39.299435,
+        -76.591683
+       ],
+       [
+        39.299424,
+        -76.591964
+       ],
+       [
+        39.299415,
+        -76.592141
+       ],
+       [
+        39.299152,
+        -76.59212
+       ],
+       [
+        39.298558,
+        -76.592073
+       ],
+       [
+        39.298575,
+        -76.59164
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336278612",
+     "tags": {
+      "name": "Washington Garage"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.299533,
+        -76.58887
+       ],
+       [
+        39.299537,
+        -76.58876
+       ],
+       [
+        39.299539,
+        -76.58871
+       ],
+       [
+        39.299564,
+        -76.588049
+       ],
+       [
+        39.299243,
+        -76.588029
+       ],
+       [
+        39.299232,
+        -76.588329
+       ],
+       [
+        39.299172,
+        -76.588325
+       ],
+       [
+        39.299166,
+        -76.58837
+       ],
+       [
+        39.299213,
+        -76.588373
+       ],
+       [
+        39.299211,
+        -76.588437
+       ],
+       [
+        39.299234,
+        -76.588439
+       ],
+       [
+        39.299224,
+        -76.588689
+       ],
+       [
+        39.299222,
+        -76.588737
+       ],
+       [
+        39.299218,
+        -76.588852
+       ],
+       [
+        39.298691,
+        -76.58882
+       ],
+       [
+        39.298669,
+        -76.589425
+       ],
+       [
+        39.298959,
+        -76.589443
+       ],
+       [
+        39.299038,
+        -76.589447
+       ],
+       [
+        39.299528,
+        -76.589478
+       ],
+       [
+        39.299551,
+        -76.588871
+       ],
+       [
+        39.299533,
+        -76.58887
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336297629",
+     "tags": {
+      "name": "Kennedy Krieger Garage"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.293125,
+        -76.59322
+       ],
+       [
+        39.293124,
+        -76.593237
+       ],
+       [
+        39.29312,
+        -76.593345
+       ],
+       [
+        39.293437,
+        -76.593378
+       ],
+       [
+        39.293441,
+        -76.593275
+       ],
+       [
+        39.293442,
+        -76.593232
+       ],
+       [
+        39.293519,
+        -76.593234
+       ],
+       [
+        39.293872,
+        -76.593249
+       ],
+       [
+        39.293887,
+        -76.592834
+       ],
+       [
+        39.293141,
+        -76.592789
+       ],
+       [
+        39.293136,
+        -76.592913
+       ],
+       [
+        39.29313,
+        -76.593086
+       ],
+       [
+        39.293128,
+        -76.593133
+       ],
+       [
+        39.293125,
+        -76.59322
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w465317378",
+     "tags": {
+      "name": "Meyerhoff Courtyard"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.297054,
+        -76.593018
+       ],
+       [
+        39.297058,
+        -76.592951
+       ],
+       [
+        39.297064,
+        -76.592615
+       ],
+       [
+        39.297088,
+        -76.592615
+       ],
+       [
+        39.297087,
+        -76.592636
+       ],
+       [
+        39.297323,
+        -76.592649
+       ],
+       [
+        39.29731,
+        -76.592977
+       ],
+       [
+        39.297262,
+        -76.593032
+       ],
+       [
+        39.297176,
+        -76.593027
+       ],
+       [
+        39.297054,
+        -76.593018
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8813258108",
+     "tags": {
+      "name": "Cobblestone Cafe"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.297579,
+        -76.593062
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336308536",
+     "tags": {
+      "name": "Armstrong Medical Education Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.29784,
+        -76.595455
+       ],
+       [
+        39.29734,
+        -76.595433
+       ],
+       [
+        39.297338,
+        -76.595605
+       ],
+       [
+        39.297395,
+        -76.595609
+       ],
+       [
+        39.297394,
+        -76.59564
+       ],
+       [
+        39.297501,
+        -76.595666
+       ],
+       [
+        39.297534,
+        -76.595689
+       ],
+       [
+        39.297545,
+        -76.595787
+       ],
+       [
+        39.297544,
+        -76.595886
+       ],
+       [
+        39.297541,
+        -76.595989
+       ],
+       [
+        39.297577,
+        -76.59599
+       ],
+       [
+        39.297578,
+        -76.595981
+       ],
+       [
+        39.297594,
+        -76.595983
+       ],
+       [
+        39.297593,
+        -76.596026
+       ],
+       [
+        39.297953,
+        -76.596035
+       ],
+       [
+        39.29797,
+        -76.595533
+       ],
+       [
+        39.29784,
+        -76.595528
+       ],
+       [
+        39.29784,
+        -76.595455
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1488583678",
+     "tags": {
+      "name": "Bloomberg School of Public Health (New Building)"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.297363,
+        -76.589642
+       ],
+       [
+        39.296523,
+        -76.58958
+       ],
+       [
+        39.296501,
+        -76.590077
+       ],
+       [
+        39.29734,
+        -76.590139
+       ],
+       [
+        39.297363,
+        -76.589642
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8801085599",
+     "tags": {
+      "name": "Bond Street Annex"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.29571,
+        -76.5968
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8801085601",
+     "tags": {
+      "name": "Bunting Blaustein Research Building"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.295787,
+        -76.595448
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3689560501",
+     "tags": {
+      "name": "Hunterian"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.299365,
+        -76.590641
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w158099751",
+     "tags": {
+      "name": "Kennedy Krieger Institute Inpatient Center"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.298485,
+        -76.594035
+       ],
+       [
+        39.298489,
+        -76.59393
+       ],
+       [
+        39.298513,
+        -76.593297
+       ],
+       [
+        39.298916,
+        -76.593323
+       ],
+       [
+        39.298916,
+        -76.593331
+       ],
+       [
+        39.298892,
+        -76.593953
+       ],
+       [
+        39.298888,
+        -76.594061
+       ],
+       [
+        39.298485,
+        -76.594035
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336300745",
+     "tags": {
+      "name": "Kennedy Krieger Institute Outpatient Center"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.299883,
+        -76.593545
+       ],
+       [
+        39.299861,
+        -76.593545
+       ],
+       [
+        39.299865,
+        -76.593467
+       ],
+       [
+        39.299835,
+        -76.593462
+       ],
+       [
+        39.299805,
+        -76.593459
+       ],
+       [
+        39.299807,
+        -76.593432
+       ],
+       [
+        39.29972,
+        -76.593427
+       ],
+       [
+        39.29972,
+        -76.593454
+       ],
+       [
+        39.299663,
+        -76.593456
+       ],
+       [
+        39.299664,
+        -76.593463
+       ],
+       [
+        39.299599,
+        -76.593455
+       ],
+       [
+        39.2996,
+        -76.593443
+       ],
+       [
+        39.299577,
+        -76.593442
+       ],
+       [
+        39.299563,
+        -76.593864
+       ],
+       [
+        39.299544,
+        -76.593868
+       ],
+       [
+        39.299541,
+        -76.593967
+       ],
+       [
+        39.299563,
+        -76.593969
+       ],
+       [
+        39.299561,
+        -76.593996
+       ],
+       [
+        39.299548,
+        -76.593992
+       ],
+       [
+        39.299545,
+        -76.594074
+       ],
+       [
+        39.299561,
+        -76.594075
+       ],
+       [
+        39.299691,
+        -76.594084
+       ],
+       [
+        39.299829,
+        -76.594126
+       ],
+       [
+        39.299838,
+        -76.59408
+       ],
+       [
+        39.299845,
+        -76.594014
+       ],
+       [
+        39.299848,
+        -76.593963
+       ],
+       [
+        39.29985,
+        -76.593914
+       ],
+       [
+        39.299848,
+        -76.593838
+       ],
+       [
+        39.299847,
+        -76.593797
+       ],
+       [
+        39.299845,
+        -76.593768
+       ],
+       [
+        39.299828,
+        -76.593766
+       ],
+       [
+        39.299833,
+        -76.593698
+       ],
+       [
+        39.299858,
+        -76.593704
+       ],
+       [
+        39.299863,
+        -76.59357
+       ],
+       [
+        39.299882,
+        -76.593572
+       ],
+       [
+        39.299883,
+        -76.593545
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336305328",
+     "tags": {
+      "name": "Kennedy Krieger Institute Clinical Research"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.299337,
+        -76.594846
+       ],
+       [
+        39.29935,
+        -76.594561
+       ],
+       [
+        39.299142,
+        -76.594546
+       ],
+       [
+        39.298921,
+        -76.594531
+       ],
+       [
+        39.298917,
+        -76.594629
+       ],
+       [
+        39.298955,
+        -76.594632
+       ],
+       [
+        39.298947,
+        -76.594818
+       ],
+       [
+        39.299337,
+        -76.594846
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n8801085600",
+     "tags": {
+      "name": "Koch Cancer Research Building"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.295787,
+        -76.596409
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w158194849",
+     "tags": {
+      "name": "Miller Research Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.299337,
+        -76.594084
+       ],
+       [
+        39.299384,
+        -76.592942
+       ],
+       [
+        39.299111,
+        -76.592923
+       ],
+       [
+        39.299109,
+        -76.592966
+       ],
+       [
+        39.29908,
+        -76.592964
+       ],
+       [
+        39.299069,
+        -76.593237
+       ],
+       [
+        39.299106,
+        -76.593239
+       ],
+       [
+        39.299096,
+        -76.593496
+       ],
+       [
+        39.299117,
+        -76.593497
+       ],
+       [
+        39.299107,
+        -76.593758
+       ],
+       [
+        39.299143,
+        -76.59376
+       ],
+       [
+        39.299132,
+        -76.594014
+       ],
+       [
+        39.299243,
+        -76.594022
+       ],
+       [
+        39.299241,
+        -76.594077
+       ],
+       [
+        39.299337,
+        -76.594084
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3689560500",
+     "tags": {
+      "name": "Preclinical Teaching Building"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.29917,
+        -76.590651
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w338038148",
+     "tags": {
+      "name": "Ross Research Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.298552,
+        -76.592222
+       ],
+       [
+        39.298548,
+        -76.592359
+       ],
+       [
+        39.298546,
+        -76.59238
+       ],
+       [
+        39.298736,
+        -76.592382
+       ],
+       [
+        39.29898,
+        -76.592404
+       ],
+       [
+        39.298973,
+        -76.592575
+       ],
+       [
+        39.298972,
+        -76.59258
+       ],
+       [
+        39.298972,
+        -76.592588
+       ],
+       [
+        39.298957,
+        -76.592587
+       ],
+       [
+        39.298954,
+        -76.59268
+       ],
+       [
+        39.298982,
+        -76.592686
+       ],
+       [
+        39.298981,
+        -76.592715
+       ],
+       [
+        39.298979,
+        -76.592765
+       ],
+       [
+        39.298947,
+        -76.592968
+       ],
+       [
+        39.299063,
+        -76.592976
+       ],
+       [
+        39.299084,
+        -76.592823
+       ],
+       [
+        39.299099,
+        -76.592716
+       ],
+       [
+        39.299126,
+        -76.592683
+       ],
+       [
+        39.299133,
+        -76.592546
+       ],
+       [
+        39.299165,
+        -76.59255
+       ],
+       [
+        39.299152,
+        -76.592877
+       ],
+       [
+        39.299372,
+        -76.592888
+       ],
+       [
+        39.299391,
+        -76.592433
+       ],
+       [
+        39.299418,
+        -76.592432
+       ],
+       [
+        39.299425,
+        -76.592262
+       ],
+       [
+        39.299431,
+        -76.592142
+       ],
+       [
+        39.299415,
+        -76.592141
+       ],
+       [
+        39.299152,
+        -76.59212
+       ],
+       [
+        39.299015,
+        -76.592113
+       ],
+       [
+        39.298558,
+        -76.592073
+       ],
+       [
+        39.298552,
+        -76.592222
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336286114",
+     "tags": {
+      "name": "School of Nursing Student House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.296681,
+        -76.590162
+       ],
+       [
+        39.296495,
+        -76.59015
+       ],
+       [
+        39.296488,
+        -76.590328
+       ],
+       [
+        39.296601,
+        -76.590336
+       ],
+       [
+        39.296604,
+        -76.590267
+       ],
+       [
+        39.296657,
+        -76.59027
+       ],
+       [
+        39.296657,
+        -76.590276
+       ],
+       [
+        39.296714,
+        -76.59028
+       ],
+       [
+        39.296718,
+        -76.590164
+       ],
+       [
+        39.296681,
+        -76.590162
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336286797",
+     "tags": {
+      "name": "School of Nursing House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.297244,
+        -76.590197
+       ],
+       [
+        39.297114,
+        -76.590189
+       ],
+       [
+        39.29711,
+        -76.590306
+       ],
+       [
+        39.297168,
+        -76.59031
+       ],
+       [
+        39.297168,
+        -76.590305
+       ],
+       [
+        39.297218,
+        -76.590308
+       ],
+       [
+        39.297216,
+        -76.590376
+       ],
+       [
+        39.29733,
+        -76.590382
+       ],
+       [
+        39.297337,
+        -76.590202
+       ],
+       [
+        39.297244,
+        -76.590197
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336287509",
+     "tags": {
+      "name": "School of Nursing"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.297142,
+        -76.590611
+       ],
+       [
+        39.297318,
+        -76.590621
+       ],
+       [
+        39.297324,
+        -76.590455
+       ],
+       [
+        39.296977,
+        -76.590435
+       ],
+       [
+        39.296978,
+        -76.590399
+       ],
+       [
+        39.296793,
+        -76.590388
+       ],
+       [
+        39.296792,
+        -76.590422
+       ],
+       [
+        39.2966,
+        -76.590411
+       ],
+       [
+        39.296595,
+        -76.590574
+       ],
+       [
+        39.296664,
+        -76.590578
+       ],
+       [
+        39.296664,
+        -76.590583
+       ],
+       [
+        39.297142,
+        -76.590611
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3689560498",
+     "tags": {
+      "name": "Traylor"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.299274,
+        -76.592652
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w336296100",
+     "tags": {
+      "name": "Turner Auditorium"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        39.298737,
+        -76.592724
+       ],
+       [
+        39.298683,
+        -76.592721
+       ],
+       [
+        39.29858,
+        -76.592715
+       ],
+       [
+        39.298561,
+        -76.593276
+       ],
+       [
+        39.298739,
+        -76.593286
+       ],
+       [
+        39.298889,
+        -76.593303
+       ],
+       [
+        39.298913,
+        -76.592731
+       ],
+       [
+        39.298737,
+        -76.592724
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n367797707",
+     "tags": {
+      "name": "William H Welch Medical Library"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.298718,
+        -76.590244
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n3689560502",
+     "tags": {
+      "name": "Wood Basic Science Building"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        39.299421,
+        -76.58996
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-03T00:10:13.360Z"
+  },
+  {
    "slug": "jr-hospital-sitemap",
    "name": "John Radcliffe Hospital",
    "considered": 54,
@@ -25800,7 +28461,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T11:25:29.816Z"
+   "checkedAt": "2026-12-03T00:13:16.870Z"
   },
   {
    "slug": "lister-map-2026",
@@ -32587,6 +35248,61 @@
    "checkedAt": "2026-12-02T08:27:50.081Z"
   },
   {
+   "slug": "medical-city-dallas",
+   "name": "Medical City Dallas",
+   "considered": 67,
+   "features": 24,
+   "matches": [
+    {
+     "waypoint": "surgery",
+     "name": "Surgery",
+     "type": "department",
+     "floor": 2,
+     "at": [
+      32.911937,
+      -96.77402
+     ],
+     "osm": {
+      "id": "n6065810987",
+      "name": "Eye Plastic Surgery Associates",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 12.3,
+     "bearing": 70,
+     "nearest": [
+      32.911974,
+      -96.773896
+     ],
+     "target": [
+      32.911974,
+      -96.773896
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": null,
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "n6065810987",
+     "tags": {
+      "name": "Eye Plastic Surgery Associates"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        32.911974,
+        -96.773896
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-03T00:10:41.442Z"
+  },
+  {
    "slug": "mile-end-hospital",
    "name": "Mile End Hospital",
    "considered": 48,
@@ -36337,7 +39053,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:02:27.110Z"
+   "checkedAt": "2026-12-03T00:14:32.642Z"
   },
   {
    "slug": "noc-site-map",
@@ -58320,6 +61036,1544 @@
    "verdict": "unchecked",
    "candidates": [],
    "checkedAt": "2026-11-23T16:17:15.632Z"
+  },
+  {
+   "slug": "university-college-hospital",
+   "name": "University College Hospital",
+   "considered": 32,
+   "features": 527,
+   "matches": [
+    {
+     "waypoint": "main-entrance-euston-road",
+     "name": "Main Entrance, Euston Road",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.525147,
+      -0.136685
+     ],
+     "osm": {
+      "id": "w279154263",
+      "name": "Euston Road",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 12.6,
+     "bearing": 329,
+     "nearest": [
+      51.525244,
+      -0.136778
+     ],
+     "target": [
+      51.525244,
+      -0.136778
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "beaumont-place-entrance",
+     "name": "Beaumont Place entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.524868,
+      -0.136394
+     ],
+     "osm": {
+      "id": "w741025765",
+      "name": "Beaumont Place",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 4.6,
+     "bearing": 207,
+     "nearest": [
+      51.524831,
+      -0.136424
+     ],
+     "target": [
+      51.524831,
+      -0.136424
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": null,
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "n469786519",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.52575,
+        -0.138437
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n851841220",
+     "tags": {
+      "name": "Euston Road",
+      "official_name": "Euston Road, Euston"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.526272,
+        -0.134236
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n4543005962",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.525742,
+        -0.138542
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6414086721",
+     "tags": {
+      "name": "Warren Street",
+      "old_name": "Euston Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.524718,
+        -0.13853
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w35085540",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525926,
+        -0.13502
+       ],
+       [
+        51.526216,
+        -0.134147
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w49934847",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526296,
+        -0.133571
+       ],
+       [
+        51.526245,
+        -0.133737
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w52918817",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524469,
+        -0.140623
+       ],
+       [
+        51.524587,
+        -0.140376
+       ],
+       [
+        51.52466,
+        -0.140146
+       ],
+       [
+        51.52477,
+        -0.139804
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w201303145",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525224,
+        -0.138148
+       ],
+       [
+        51.525237,
+        -0.138097
+       ],
+       [
+        51.525287,
+        -0.137887
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w227879539",
+     "tags": {
+      "name": "Warren Street",
+      "old_name": "Euston Road"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524663,
+        -0.138375
+       ],
+       [
+        51.524679,
+        -0.138289
+       ],
+       [
+        51.524694,
+        -0.138205
+       ],
+       [
+        51.524684,
+        -0.138116
+       ],
+       [
+        51.524636,
+        -0.138084
+       ],
+       [
+        51.524572,
+        -0.138045
+       ],
+       [
+        51.52451,
+        -0.138087
+       ],
+       [
+        51.524491,
+        -0.138174
+       ],
+       [
+        51.524486,
+        -0.138199
+       ],
+       [
+        51.524494,
+        -0.138204
+       ],
+       [
+        51.524477,
+        -0.138277
+       ],
+       [
+        51.524663,
+        -0.138375
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w235992910",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525993,
+        -0.134419
+       ],
+       [
+        51.525788,
+        -0.135093
+       ],
+       [
+        51.525755,
+        -0.135189
+       ],
+       [
+        51.525738,
+        -0.135238
+       ],
+       [
+        51.525699,
+        -0.13535
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w235992911",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526441,
+        -0.133502
+       ],
+       [
+        51.526478,
+        -0.133382
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w235993022",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526216,
+        -0.134147
+       ],
+       [
+        51.526271,
+        -0.133996
+       ],
+       [
+        51.52629,
+        -0.133947
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154261",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524987,
+        -0.137689
+       ],
+       [
+        51.524983,
+        -0.137804
+       ],
+       [
+        51.524978,
+        -0.13787
+       ],
+       [
+        51.524973,
+        -0.137922
+       ],
+       [
+        51.524962,
+        -0.137977
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154263",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525005,
+        -0.137539
+       ],
+       [
+        51.525019,
+        -0.13743
+       ],
+       [
+        51.525034,
+        -0.13735
+       ],
+       [
+        51.525052,
+        -0.137279
+       ],
+       [
+        51.525086,
+        -0.137182
+       ],
+       [
+        51.525161,
+        -0.136987
+       ],
+       [
+        51.52524,
+        -0.136789
+       ],
+       [
+        51.525262,
+        -0.13673
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154266",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525287,
+        -0.137887
+       ],
+       [
+        51.525302,
+        -0.137833
+       ],
+       [
+        51.525375,
+        -0.137561
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154267",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525458,
+        -0.137253
+       ],
+       [
+        51.525601,
+        -0.136672
+       ],
+       [
+        51.525627,
+        -0.136548
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154269",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524902,
+        -0.139338
+       ],
+       [
+        51.525103,
+        -0.138622
+       ],
+       [
+        51.525121,
+        -0.138556
+       ],
+       [
+        51.525128,
+        -0.13853
+       ],
+       [
+        51.525145,
+        -0.138471
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154270",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525627,
+        -0.136548
+       ],
+       [
+        51.5257,
+        -0.136158
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154271",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52457,
+        -0.139381
+       ],
+       [
+        51.524415,
+        -0.140099
+       ],
+       [
+        51.524282,
+        -0.140691
+       ],
+       [
+        51.524272,
+        -0.14075
+       ],
+       [
+        51.524292,
+        -0.14083
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154272",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525056,
+        -0.138044
+       ],
+       [
+        51.525053,
+        -0.137967
+       ],
+       [
+        51.525029,
+        -0.137743
+       ],
+       [
+        51.525026,
+        -0.137698
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154306",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525005,
+        -0.137539
+       ],
+       [
+        51.524982,
+        -0.137582
+       ],
+       [
+        51.524984,
+        -0.137626
+       ],
+       [
+        51.524984,
+        -0.137638
+       ],
+       [
+        51.524987,
+        -0.137689
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w316158482",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525262,
+        -0.13673
+       ],
+       [
+        51.525373,
+        -0.136419
+       ],
+       [
+        51.525408,
+        -0.136289
+       ],
+       [
+        51.525439,
+        -0.136166
+       ],
+       [
+        51.525442,
+        -0.136152
+       ],
+       [
+        51.525456,
+        -0.136082
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527107413",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525145,
+        -0.138471
+       ],
+       [
+        51.525185,
+        -0.138324
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527125965",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524875,
+        -0.13828
+       ],
+       [
+        51.524853,
+        -0.138339
+       ],
+       [
+        51.524831,
+        -0.138397
+       ],
+       [
+        51.524809,
+        -0.138468
+       ],
+       [
+        51.524782,
+        -0.13857
+       ],
+       [
+        51.524601,
+        -0.139261
+       ],
+       [
+        51.52457,
+        -0.139381
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527125966",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524919,
+        -0.138138
+       ],
+       [
+        51.524875,
+        -0.13828
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527422204",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524794,
+        -0.138077
+       ],
+       [
+        51.524779,
+        -0.138135
+       ],
+       [
+        51.524806,
+        -0.138204
+       ],
+       [
+        51.524823,
+        -0.138248
+       ],
+       [
+        51.524853,
+        -0.138264
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527422206",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524968,
+        -0.137684
+       ],
+       [
+        51.52494,
+        -0.137674
+       ],
+       [
+        51.524862,
+        -0.137792
+       ],
+       [
+        51.52485,
+        -0.137849
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w587007396",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52477,
+        -0.139804
+       ],
+       [
+        51.524902,
+        -0.139338
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w647892783",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526921,
+        -0.132443
+       ],
+       [
+        51.526901,
+        -0.132461
+       ],
+       [
+        51.526859,
+        -0.132527
+       ],
+       [
+        51.526831,
+        -0.132578
+       ],
+       [
+        51.526542,
+        -0.133376
+       ],
+       [
+        51.526509,
+        -0.133473
+       ],
+       [
+        51.526502,
+        -0.133526
+       ],
+       [
+        51.526506,
+        -0.133582
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w671964047",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526506,
+        -0.133582
+       ],
+       [
+        51.526509,
+        -0.133636
+       ],
+       [
+        51.526511,
+        -0.133669
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w776099592",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524302,
+        -0.141252
+       ],
+       [
+        51.524423,
+        -0.140798
+       ],
+       [
+        51.524469,
+        -0.140623
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w823008429",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.5257,
+        -0.136158
+       ],
+       [
+        51.525738,
+        -0.135872
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825175712",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526189,
+        -0.133887
+       ],
+       [
+        51.525993,
+        -0.134419
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825178802",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526663,
+        -0.132514
+       ],
+       [
+        51.526499,
+        -0.132976
+       ],
+       [
+        51.526442,
+        -0.133138
+       ],
+       [
+        51.526431,
+        -0.133169
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825178804",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526431,
+        -0.133169
+       ],
+       [
+        51.526355,
+        -0.133389
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825288047",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52629,
+        -0.133947
+       ],
+       [
+        51.52632,
+        -0.133865
+       ],
+       [
+        51.526336,
+        -0.133819
+       ],
+       [
+        51.526391,
+        -0.133671
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825288051",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526509,
+        -0.133283
+       ],
+       [
+        51.526708,
+        -0.132665
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825288061",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525738,
+        -0.135872
+       ],
+       [
+        51.525759,
+        -0.135716
+       ],
+       [
+        51.525792,
+        -0.135422
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w837448595",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526355,
+        -0.133389
+       ],
+       [
+        51.526341,
+        -0.133434
+       ],
+       [
+        51.526296,
+        -0.133571
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w881317812",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526245,
+        -0.133737
+       ],
+       [
+        51.526189,
+        -0.133887
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w970312990",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526793,
+        -0.131843
+       ],
+       [
+        51.526762,
+        -0.131939
+       ],
+       [
+        51.526716,
+        -0.13209
+       ],
+       [
+        51.526711,
+        -0.132105
+       ],
+       [
+        51.526703,
+        -0.132127
+       ],
+       [
+        51.526677,
+        -0.132196
+       ],
+       [
+        51.526263,
+        -0.133368
+       ],
+       [
+        51.526257,
+        -0.133385
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707541",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525079,
+        -0.137601
+       ],
+       [
+        51.525116,
+        -0.137465
+       ],
+       [
+        51.525142,
+        -0.137381
+       ],
+       [
+        51.525325,
+        -0.136888
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707542",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525459,
+        -0.136061
+       ],
+       [
+        51.525468,
+        -0.135966
+       ],
+       [
+        51.525467,
+        -0.135943
+       ],
+       [
+        51.525465,
+        -0.135897
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707543",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525497,
+        -0.136138
+       ],
+       [
+        51.525456,
+        -0.136082
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707545",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525456,
+        -0.136082
+       ],
+       [
+        51.525459,
+        -0.136061
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707546",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525062,
+        -0.137714
+       ],
+       [
+        51.525079,
+        -0.137601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707547",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525026,
+        -0.137698
+       ],
+       [
+        51.525079,
+        -0.137601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707548",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525026,
+        -0.137698
+       ],
+       [
+        51.525024,
+        -0.137638
+       ],
+       [
+        51.525022,
+        -0.137591
+       ],
+       [
+        51.525005,
+        -0.137539
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059982082",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525325,
+        -0.136888
+       ],
+       [
+        51.525387,
+        -0.136674
+       ],
+       [
+        51.525427,
+        -0.136491
+       ],
+       [
+        51.525497,
+        -0.136138
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1062480575",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525465,
+        -0.135897
+       ],
+       [
+        51.525455,
+        -0.135854
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1065177555",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525375,
+        -0.137561
+       ],
+       [
+        51.525458,
+        -0.137253
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1112581129",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525792,
+        -0.135422
+       ],
+       [
+        51.525926,
+        -0.13502
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1112581130",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526391,
+        -0.133671
+       ],
+       [
+        51.526441,
+        -0.133502
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1112581131",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526478,
+        -0.133382
+       ],
+       [
+        51.526493,
+        -0.133334
+       ],
+       [
+        51.526509,
+        -0.133283
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1264391397",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525185,
+        -0.138324
+       ],
+       [
+        51.525224,
+        -0.138148
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1264391398",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524962,
+        -0.137977
+       ],
+       [
+        51.524919,
+        -0.138138
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1264391399",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525012,
+        -0.138206
+       ],
+       [
+        51.525056,
+        -0.138044
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w8369303",
+     "tags": {
+      "name": "Beaumont Place"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524371,
+        -0.137686
+       ],
+       [
+        51.524386,
+        -0.13763
+       ],
+       [
+        51.524394,
+        -0.13761
+       ],
+       [
+        51.524814,
+        -0.136644
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w741025765",
+     "tags": {
+      "name": "Beaumont Place"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524833,
+        -0.136596
+       ],
+       [
+        51.524855,
+        -0.136512
+       ],
+       [
+        51.524845,
+        -0.136468
+       ],
+       [
+        51.524827,
+        -0.136412
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w741025767",
+     "tags": {
+      "name": "Beaumont Place"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524814,
+        -0.136644
+       ],
+       [
+        51.524833,
+        -0.136596
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-03T00:12:27.254Z"
   },
   {
    "slug": "university-hospital-lewisham",
