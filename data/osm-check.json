@@ -1,10 +1,10 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-04T10:59:37.573Z",
+ "generatedAt": "2026-12-04T11:33:55.619Z",
  "summary": {
   "ok": 9,
-  "pins-off": 54,
+  "pins-off": 55,
   "plan-off": 12,
   "unchecked": 27
  },
@@ -18,7 +18,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:29:47.669Z"
+   "checkedAt": "2026-12-04T11:16:57.335Z"
   },
   {
    "slug": "alex-map-a4",
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:54:43.365Z"
+   "checkedAt": "2026-12-04T11:30:03.819Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -308,7 +308,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-02T08:41:32.427Z"
+   "checkedAt": "2026-12-04T11:06:56.349Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:32:34.557Z"
+   "checkedAt": "2026-12-04T11:18:13.521Z"
   },
   {
    "slug": "bwh",
@@ -3047,7 +3047,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:33:46.848Z"
+   "checkedAt": "2026-12-04T11:18:34.469Z"
   },
   {
    "slug": "charing-cross",
@@ -4492,7 +4492,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:39:07.268Z"
+   "checkedAt": "2026-12-04T11:20:19.313Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -7170,7 +7170,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:56:05.537Z"
+   "checkedAt": "2026-12-04T11:31:24.182Z"
   },
   {
    "slug": "cuh",
@@ -7181,7 +7181,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:39:34.921Z"
+   "checkedAt": "2026-12-04T11:20:56.030Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9135,7 +9135,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:40:20.005Z"
+   "checkedAt": "2026-12-04T11:21:40.809Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -9146,7 +9146,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:07:21.696Z"
+   "checkedAt": "2026-12-04T11:00:46.151Z"
   },
   {
    "slug": "download-cfm-3",
@@ -13146,7 +13146,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:15:32.597Z"
+   "checkedAt": "2026-12-04T11:02:35.310Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13157,7 +13157,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:40:58.106Z"
+   "checkedAt": "2026-12-04T11:22:24.870Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13168,7 +13168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:41:34.214Z"
+   "checkedAt": "2026-12-04T11:22:56.280Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13179,7 +13179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:46:15.543Z"
+   "checkedAt": "2026-12-04T11:25:51.757Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -13440,7 +13440,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:46:49.414Z"
+   "checkedAt": "2026-12-04T11:26:29.334Z"
   },
   {
    "slug": "gosh",
@@ -14399,7 +14399,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:43:34.452Z"
+   "checkedAt": "2026-12-04T11:23:36.276Z"
   },
   {
    "slug": "grantham-and-district-hospital-map",
@@ -14410,7 +14410,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:44:10.720Z"
+   "checkedAt": "2026-12-04T11:23:55.633Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -14894,7 +14894,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:16:15.672Z"
+   "checkedAt": "2026-12-04T11:03:47.415Z"
   },
   {
    "slug": "hammersmith",
@@ -16862,7 +16862,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:20:05.550Z"
+   "checkedAt": "2026-12-04T11:13:22.696Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -16928,7 +16928,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:55:24.608Z"
+   "checkedAt": "2026-12-04T11:30:50.965Z"
   },
   {
    "slug": "houston-methodist-hospital",
@@ -17886,7 +17886,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:13:25.982Z"
+   "checkedAt": "2026-12-04T11:01:35.178Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -18327,7 +18327,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:47:29.727Z"
+   "checkedAt": "2026-12-04T11:27:05.911Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -18501,7 +18501,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:42:12.111Z"
+   "checkedAt": "2026-12-04T11:07:36.053Z"
   },
   {
    "slug": "johns-hopkins-hospital",
@@ -21162,7 +21162,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:10:13.360Z"
+   "checkedAt": "2026-12-04T11:08:35.984Z"
   },
   {
    "slug": "jr-hospital-sitemap",
@@ -22089,7 +22089,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-02T08:42:54.512Z"
+   "checkedAt": "2026-12-04T11:07:53.345Z"
   },
   {
    "slug": "kings-college-hospital",
@@ -28026,7 +28026,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T10:40:50.053Z"
+   "checkedAt": "2026-12-04T11:33:24.331Z"
   },
   {
    "slug": "lincoln-county-hospital",
@@ -28530,7 +28530,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:13:16.870Z"
+   "checkedAt": "2026-12-04T11:10:11.122Z"
   },
   {
    "slug": "lister-map-2026",
@@ -29332,7 +29332,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:49:56.369Z"
+   "checkedAt": "2026-12-04T11:27:27.500Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -29343,7 +29343,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:50:33.561Z"
+   "checkedAt": "2026-12-04T11:28:01.108Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -35314,7 +35314,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:27:50.081Z"
+   "checkedAt": "2026-12-04T11:04:19.666Z"
   },
   {
    "slug": "medical-city-dallas",
@@ -35369,7 +35369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:10:41.442Z"
+   "checkedAt": "2026-12-04T11:09:12.318Z"
   },
   {
    "slug": "mile-end-hospital",
@@ -36984,7 +36984,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:52:38.881Z"
+   "checkedAt": "2026-12-04T11:28:38.316Z"
   },
   {
    "slug": "newyork-presbyterian-weill-cornell",
@@ -39051,7 +39051,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:51:57.406Z"
+   "checkedAt": "2026-12-04T11:28:22.751Z"
   },
   {
    "slug": "nmgh",
@@ -39122,7 +39122,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:14:32.642Z"
+   "checkedAt": "2026-12-04T11:11:03.549Z"
   },
   {
    "slug": "noc-site-map",
@@ -40156,7 +40156,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:17:51.287Z"
+   "checkedAt": "2026-12-04T11:11:41.991Z"
   },
   {
    "slug": "north-devon-2d-map",
@@ -40322,7 +40322,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:32:45.752Z"
+   "checkedAt": "2026-12-04T11:04:33.874Z"
   },
   {
    "slug": "northwick-park-hospital-site-map",
@@ -40584,7 +40584,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:53:24.365Z"
+   "checkedAt": "2026-12-04T11:29:07.265Z"
   },
   {
    "slug": "orpington-hospital",
@@ -40595,7 +40595,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-02T08:33:26.863Z"
+   "checkedAt": "2026-12-04T11:04:53.215Z"
   },
   {
    "slug": "oxford-road",
@@ -42871,7 +42871,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:18:47.204Z"
+   "checkedAt": "2026-12-04T11:12:17.446Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -42893,7 +42893,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:19:30.784Z"
+   "checkedAt": "2026-12-04T11:12:42.412Z"
   },
   {
    "slug": "princess-royal-university-hospital",
@@ -48322,7 +48322,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:21:48.226Z"
+   "checkedAt": "2026-12-04T11:13:57.537Z"
   },
   {
    "slug": "royal-london-hospital",
@@ -49369,7 +49369,131 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:45:02.157Z"
+   "checkedAt": "2026-12-04T11:24:40.152Z"
+  },
+  {
+   "slug": "royal-london-hospital-for-integrated-medicine",
+   "name": "Royal London Hospital for Integrated Medicine",
+   "considered": 22,
+   "features": 174,
+   "matches": [
+    {
+     "waypoint": "management",
+     "name": "Management",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.521962,
+      -0.121401
+     ],
+     "osm": {
+      "id": "n3031611238",
+      "name": "STONEiMAGE Management",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 284.9,
+     "bearing": 127,
+     "nearest": [
+      51.520421,
+      -0.118118
+     ],
+     "target": [
+      51.520421,
+      -0.118118
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "zebra-outpatients",
+     "name": "Zebra Outpatients",
+     "type": "department",
+     "floor": 1,
+     "at": [
+      51.52176,
+      -0.121614
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 24.7,
+     "bearing": 125,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "hippo-outpatients",
+     "name": "Hippo Outpatients",
+     "type": "department",
+     "floor": 4,
+     "at": [
+      51.52176,
+      -0.121614
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 24.7,
+     "bearing": 125,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n3031611238",
+     "tags": {
+      "name": "STONEiMAGE Management"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520421,
+        -0.118118
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12187913901",
+     "tags": {
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521632,
+        -0.121322
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-04T11:00:23.908Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -51753,7 +51877,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:54:07.628Z"
+   "checkedAt": "2026-12-04T11:29:48.019Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -53157,7 +53281,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:35:55.715Z"
+   "checkedAt": "2026-12-04T11:05:33.944Z"
   },
   {
    "slug": "st-bartholomews",
@@ -58902,7 +59026,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:37:39.252Z"
+   "checkedAt": "2026-12-04T11:06:16.093Z"
   },
   {
    "slug": "stoke-mandeville-hospital-map-of-site-december-2023-2",
@@ -61098,7 +61222,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:37:46.789Z"
+   "checkedAt": "2026-12-04T11:19:23.857Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -61109,13 +61233,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:38:21.138Z"
+   "checkedAt": "2026-12-04T11:19:40.038Z"
   },
   {
    "slug": "university-college-hospital",
    "name": "University College Hospital",
-   "considered": 32,
-   "features": 527,
+   "considered": 38,
+   "features": 798,
    "matches": [
     {
      "waypoint": "main-entrance-euston-road",
@@ -61170,9 +61294,190 @@
       -0.136424
      ],
      "flagged": false
+    },
+    {
+     "waypoint": "elizabeth-garrett-anderson-wing",
+     "name": "Elizabeth Garrett Anderson Wing",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.5244,
+      -0.13568
+     ],
+     "osm": {
+      "id": "w37982218",
+      "name": "Elizabeth Garrett Anderson Wing",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.5244,
+      -0.13568
+     ],
+     "target": [
+      51.524733,
+      -0.135497
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "grafton-way-building",
+     "name": "Grafton Way Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.52362,
+      -0.137031
+     ],
+     "osm": {
+      "id": "w741020512",
+      "name": "Grafton Way Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": 61,
+     "nearest": [
+      51.52362,
+      -0.137031
+     ],
+     "target": [
+      51.52362,
+      -0.137031
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "macmillan-cancer-centre",
+     "name": "Macmillan Cancer Centre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523251,
+      -0.135091
+     ],
+     "osm": {
+      "id": "w1114959175",
+      "name": "Macmillan Cancer Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.523251,
+      -0.135091
+     ],
+     "target": [
+      51.523174,
+      -0.135411
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mortimer-market-centre",
+     "name": "Mortimer Market Centre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.52295,
+      -0.13575
+     ],
+     "osm": {
+      "id": "w1114959177",
+      "name": "Mortimer Market Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.52295,
+      -0.13575
+     ],
+     "target": [
+      51.522817,
+      -0.135581
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "cotton-rooms",
+     "name": "Cotton Rooms",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523057,
+      -0.136321
+     ],
+     "osm": {
+      "id": "n1230753787",
+      "name": "Cotton Rooms",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": 17,
+     "nearest": [
+      51.523057,
+      -0.136321
+     ],
+     "target": [
+      51.523057,
+      -0.136321
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "royal-national-ent-and-eastman-dental-hospitals",
+     "name": "Royal National ENT and Eastman Dental Hospitals",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.522779,
+      -0.134598
+     ],
+     "osm": {
+      "id": "w1113340300",
+      "name": "Royal National ENT and Eastman Dental Hospitals",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.522779,
+      -0.134598
+     ],
+     "target": [
+      51.522578,
+      -0.134604
+     ],
+     "flagged": false
     }
    ],
-   "fit": null,
+   "fit": {
+    "n": 8,
+    "onAsPlaced": 8,
+    "onAfterFit": 7,
+    "shiftM": 6.2,
+    "shiftBearing": 206,
+    "turnDeg": 1.3,
+    "scale": 1.047,
+    "rmsBeforeM": 15.1,
+    "rmsAfterM": 12.5,
+    "agreeing": [
+     "main-entrance-euston-road",
+     "beaumont-place-entrance",
+     "grafton-way-building",
+     "macmillan-cancer-centre",
+     "mortimer-market-centre",
+     "cotton-rooms",
+     "royal-national-ent-and-eastman-dental-hospitals"
+    ]
+   },
    "verdict": "ok",
    "candidates": [
     {
@@ -62645,9 +62950,1001 @@
        ]
       ]
      ]
+    },
+    {
+     "id": "w37982218",
+     "tags": {
+      "name": "Elizabeth Garrett Anderson Wing"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524716,
+        -0.136088
+       ],
+       [
+        51.524764,
+        -0.13597
+       ],
+       [
+        51.524948,
+        -0.13551
+       ],
+       [
+        51.524966,
+        -0.135465
+       ],
+       [
+        51.524969,
+        -0.135457
+       ],
+       [
+        51.524957,
+        -0.135445
+       ],
+       [
+        51.524635,
+        -0.135114
+       ],
+       [
+        51.524631,
+        -0.135111
+       ],
+       [
+        51.524616,
+        -0.135113
+       ],
+       [
+        51.524482,
+        -0.135455
+       ],
+       [
+        51.524375,
+        -0.13574
+       ],
+       [
+        51.524716,
+        -0.136088
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w31030",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524605,
+        -0.134928
+       ],
+       [
+        51.524561,
+        -0.13504
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4256184",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522226,
+        -0.14064
+       ],
+       [
+        51.52239,
+        -0.140255
+       ],
+       [
+        51.522394,
+        -0.140246
+       ],
+       [
+        51.522402,
+        -0.140197
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w52918816",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523701,
+        -0.137233
+       ],
+       [
+        51.523648,
+        -0.137377
+       ],
+       [
+        51.523647,
+        -0.137382
+       ],
+       [
+        51.52328,
+        -0.138188
+       ],
+       [
+        51.523241,
+        -0.138272
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w741020512",
+     "tags": {
+      "name": "Grafton Way Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.523677,
+        -0.137083
+       ],
+       [
+        51.52362,
+        -0.137031
+       ],
+       [
+        51.523558,
+        -0.136969
+       ],
+       [
+        51.523552,
+        -0.136955
+       ],
+       [
+        51.523551,
+        -0.136946
+       ],
+       [
+        51.523666,
+        -0.136657
+       ],
+       [
+        51.523652,
+        -0.136643
+       ],
+       [
+        51.523651,
+        -0.136642
+       ],
+       [
+        51.523563,
+        -0.136555
+       ],
+       [
+        51.523564,
+        -0.136549
+       ],
+       [
+        51.523427,
+        -0.13641
+       ],
+       [
+        51.523411,
+        -0.136318
+       ],
+       [
+        51.523598,
+        -0.135827
+       ],
+       [
+        51.523514,
+        -0.135746
+       ],
+       [
+        51.523617,
+        -0.135492
+       ],
+       [
+        51.523623,
+        -0.135497
+       ],
+       [
+        51.523628,
+        -0.135488
+       ],
+       [
+        51.52367,
+        -0.135531
+       ],
+       [
+        51.523698,
+        -0.135562
+       ],
+       [
+        51.523704,
+        -0.135549
+       ],
+       [
+        51.523968,
+        -0.135848
+       ],
+       [
+        51.523984,
+        -0.135847
+       ],
+       [
+        51.524081,
+        -0.135948
+       ],
+       [
+        51.52409,
+        -0.136001
+       ],
+       [
+        51.524097,
+        -0.136049
+       ],
+       [
+        51.524025,
+        -0.136232
+       ],
+       [
+        51.524016,
+        -0.136225
+       ],
+       [
+        51.524003,
+        -0.13626
+       ],
+       [
+        51.523931,
+        -0.136445
+       ],
+       [
+        51.52384,
+        -0.136679
+       ],
+       [
+        51.523693,
+        -0.137065
+       ],
+       [
+        51.523677,
+        -0.137083
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w860776043",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524202,
+        -0.13596
+       ],
+       [
+        51.524072,
+        -0.136332
+       ],
+       [
+        51.523892,
+        -0.136725
+       ],
+       [
+        51.5238,
+        -0.136969
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w860776044",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.5238,
+        -0.136969
+       ],
+       [
+        51.523771,
+        -0.137047
+       ],
+       [
+        51.523743,
+        -0.137121
+       ],
+       [
+        51.523701,
+        -0.137233
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w874162024",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523241,
+        -0.138272
+       ],
+       [
+        51.523219,
+        -0.13832
+       ],
+       [
+        51.523086,
+        -0.138595
+       ],
+       [
+        51.522931,
+        -0.138934
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w874162031",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522931,
+        -0.138934
+       ],
+       [
+        51.522844,
+        -0.139126
+       ],
+       [
+        51.522831,
+        -0.139148
+       ],
+       [
+        51.522818,
+        -0.139163
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w876833209",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524334,
+        -0.135601
+       ],
+       [
+        51.524289,
+        -0.135723
+       ],
+       [
+        51.524252,
+        -0.135824
+       ],
+       [
+        51.524202,
+        -0.13596
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w876833210",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524561,
+        -0.13504
+       ],
+       [
+        51.524526,
+        -0.135132
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1006630385",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524375,
+        -0.135502
+       ],
+       [
+        51.524334,
+        -0.135601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1006630386",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524526,
+        -0.135132
+       ],
+       [
+        51.524375,
+        -0.135502
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1119231343",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522188,
+        -0.140728
+       ],
+       [
+        51.522197,
+        -0.140707
+       ],
+       [
+        51.522226,
+        -0.14064
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335738367",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523612,
+        -0.137297
+       ],
+       [
+        51.523611,
+        -0.137321
+       ],
+       [
+        51.523601,
+        -0.137345
+       ],
+       [
+        51.523249,
+        -0.138157
+       ],
+       [
+        51.523231,
+        -0.1382
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1342223994",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523784,
+        -0.137213
+       ],
+       [
+        51.523791,
+        -0.13719
+       ],
+       [
+        51.523798,
+        -0.137174
+       ],
+       [
+        51.524293,
+        -0.135871
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1342223999",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524348,
+        -0.135721
+       ],
+       [
+        51.524379,
+        -0.135644
+       ],
+       [
+        51.5246,
+        -0.135081
+       ],
+       [
+        51.524621,
+        -0.135062
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1532991349",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523701,
+        -0.137394
+       ],
+       [
+        51.523691,
+        -0.137417
+       ],
+       [
+        51.523321,
+        -0.138233
+       ],
+       [
+        51.523308,
+        -0.138263
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1571923861",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524141,
+        -0.135981
+       ],
+       [
+        51.524032,
+        -0.136291
+       ],
+       [
+        51.523868,
+        -0.136704
+       ],
+       [
+        51.52372,
+        -0.1371
+       ],
+       [
+        51.523692,
+        -0.137102
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1571923864",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524538,
+        -0.134974
+       ],
+       [
+        51.524531,
+        -0.135011
+       ],
+       [
+        51.524305,
+        -0.135573
+       ],
+       [
+        51.52418,
+        -0.135885
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1114959175",
+     "tags": {
+      "name": "Macmillan Cancer Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.523149,
+        -0.135537
+       ],
+       [
+        51.523142,
+        -0.135537
+       ],
+       [
+        51.522775,
+        -0.135142
+       ],
+       [
+        51.522935,
+        -0.134753
+       ],
+       [
+        51.52346,
+        -0.135306
+       ],
+       [
+        51.523319,
+        -0.13565
+       ],
+       [
+        51.523316,
+        -0.135647
+       ],
+       [
+        51.523304,
+        -0.135634
+       ],
+       [
+        51.523164,
+        -0.135495
+       ],
+       [
+        51.523149,
+        -0.135537
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w90247861",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522552,
+        -0.135525
+       ],
+       [
+        51.522568,
+        -0.135543
+       ],
+       [
+        51.522574,
+        -0.135551
+       ],
+       [
+        51.522581,
+        -0.13556
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w402061426",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522692,
+        -0.135681
+       ],
+       [
+        51.522696,
+        -0.135686
+       ],
+       [
+        51.522835,
+        -0.135841
+       ],
+       [
+        51.522935,
+        -0.135947
+       ],
+       [
+        51.523093,
+        -0.135552
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w402061428",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522581,
+        -0.13556
+       ],
+       [
+        51.522692,
+        -0.135681
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1114959177",
+     "tags": {
+      "name": "Mortimer Market Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522552,
+        -0.13561
+       ],
+       [
+        51.522725,
+        -0.135226
+       ],
+       [
+        51.522728,
+        -0.135229
+       ],
+       [
+        51.522829,
+        -0.135336
+       ],
+       [
+        51.523003,
+        -0.135526
+       ],
+       [
+        51.52301,
+        -0.135545
+       ],
+       [
+        51.523015,
+        -0.135565
+       ],
+       [
+        51.523018,
+        -0.135585
+       ],
+       [
+        51.523019,
+        -0.135594
+       ],
+       [
+        51.523018,
+        -0.135625
+       ],
+       [
+        51.523013,
+        -0.13564
+       ],
+       [
+        51.52292,
+        -0.135861
+       ],
+       [
+        51.522714,
+        -0.135639
+       ],
+       [
+        51.522671,
+        -0.135742
+       ],
+       [
+        51.522668,
+        -0.135739
+       ],
+       [
+        51.522656,
+        -0.135726
+       ],
+       [
+        51.5226,
+        -0.135665
+       ],
+       [
+        51.522555,
+        -0.135613
+       ],
+       [
+        51.522552,
+        -0.13561
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1443505747",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523093,
+        -0.135552
+       ],
+       [
+        51.522847,
+        -0.135287
+       ],
+       [
+        51.522747,
+        -0.135186
+       ],
+       [
+        51.522741,
+        -0.13518
+       ],
+       [
+        51.522716,
+        -0.135154
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1230753787",
+     "tags": {
+      "name": "Cotton Rooms"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.523057,
+        -0.136321
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1113340300",
+     "tags": {
+      "name": "Royal National ENT and Eastman Dental Hospitals"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522759,
+        -0.134941
+       ],
+       [
+        51.522773,
+        -0.13491
+       ],
+       [
+        51.522799,
+        -0.134855
+       ],
+       [
+        51.522869,
+        -0.134693
+       ],
+       [
+        51.522865,
+        -0.134667
+       ],
+       [
+        51.522589,
+        -0.134372
+       ],
+       [
+        51.522352,
+        -0.134121
+       ],
+       [
+        51.522345,
+        -0.134138
+       ],
+       [
+        51.52223,
+        -0.134405
+       ],
+       [
+        51.522362,
+        -0.134531
+       ],
+       [
+        51.522491,
+        -0.134655
+       ],
+       [
+        51.522507,
+        -0.134671
+       ],
+       [
+        51.522571,
+        -0.134729
+       ],
+       [
+        51.52258,
+        -0.134767
+       ],
+       [
+        51.522759,
+        -0.134941
+       ]
+      ]
+     ]
     }
    ],
-   "checkedAt": "2026-12-03T00:12:27.254Z"
+   "checkedAt": "2026-12-04T11:09:48.390Z"
   },
   {
    "slug": "university-hospital-lewisham",
@@ -63696,7 +64993,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T10:38:36.282Z"
+   "checkedAt": "2026-12-04T11:32:10.636Z"
   },
   {
    "slug": "western-eye",
@@ -66333,7 +67630,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:45:33.868Z"
+   "checkedAt": "2026-12-04T11:25:23.049Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -66999,7 +68296,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:28:35.671Z"
+   "checkedAt": "2026-12-04T11:15:59.061Z"
   },
   {
    "slug": "whiston-site-map-full-site",
@@ -67010,7 +68307,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-03T00:26:53.056Z"
+   "checkedAt": "2026-12-04T11:15:18.086Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -67351,7 +68648,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-03T00:29:04.175Z"
+   "checkedAt": "2026-12-04T11:16:15.552Z"
   }
  ]
 }
