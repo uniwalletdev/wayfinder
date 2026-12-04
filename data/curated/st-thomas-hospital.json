@@ -10,112 +10,7838 @@
   "emergency": true,
   "defaultZoom": 17,
   "sources": [
-    {"title": "St Thomas' Hospital site plan, route to Evelina London and the CDTC", "revision": "12 September 2023"},
-    {"title": "North Wing location map, ground floor", "revision": "13 May 2026"}
+    {
+      "title": "St Thomas' Hospital site plan, route to Evelina London and the CDTC",
+      "revision": "12 September 2023"
+    },
+    {
+      "title": "North Wing location map, ground floor",
+      "revision": "13 May 2026"
+    },
+    {
+      "title": "Ground-floor directory boards and lower ground map at St Thomas' Hospital (photographs)",
+      "revision": "December 2026"
+    }
   ],
   "reference": {
-    "width": 2000
+    "width": 2000,
+    "height": 1414
   },
   "floors": [
     {
       "id": "ground",
       "floor": 0,
-      "label": "Ground floor",
+      "label": "Floor G",
       "image": "site",
-      "source": {"file": "map/uploads/07cc075f-entrance-changes-evelina-london.pdf", "page": 1, "raster": true},
-      "frame": [300, 130, 1560, 1405],
+      "source": {
+        "file": "map/uploads/07cc075f-entrance-changes-evelina-london.pdf",
+        "page": 1,
+        "raster": true
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
       "masks": [
-        {"rect": [300, 182, 443, 262], "note": "Westminster station box"},
-        {"rect": [1159, 147, 1306, 224], "note": "Waterloo station box"}
+        {
+          "rect": [
+            300,
+            182,
+            443,
+            262
+          ],
+          "note": "Westminster station box"
+        },
+        {
+          "rect": [
+            1159,
+            147,
+            1306,
+            224
+          ],
+          "note": "Waterloo station box"
+        }
       ],
       "network": {
-        "indoor": {"raster": {"colors": ["#fffae0"], "tol": 10, "step": 2, "close": 4, "spurPx": 20}, "minM": 20, "note": "the main corridors, cream"},
+        "indoor": {
+          "raster": {
+            "colors": [
+              "#fffae0"
+            ],
+            "tol": 10,
+            "step": 2,
+            "close": 4,
+            "spurPx": 20
+          },
+          "minM": 20,
+          "note": "the main corridors, cream"
+        },
         "paths": [
-          {"kind": "outdoor", "name": "Westminster Bridge Road", "px": [[486, 294], [924, 294], [1348, 290]]},
-          {"kind": "outdoor", "name": "Lambeth Palace Road", "px": [[1348, 290], [1345, 548], [1345, 792], [1337, 1001], [1047, 1391]]},
-          {"kind": "outdoor", "name": "Pedestrian entrance to the Main Entrance", "px": [[928, 294], [928, 348], [924, 497], [924, 588]]},
-          {"kind": "outdoor", "name": "Vehicle entrance from Lambeth Palace Road", "px": [[1345, 548], [1285, 548], [1176, 543]]},
-          {"kind": "outdoor", "name": "Lambeth Palace Road to the Emergency Department", "px": [[1345, 792], [1274, 795]]},
-          {"kind": "outdoor", "name": "Pedestrian route from Lambeth Palace Road to Evelina London", "px": [[1047, 1391], [1001, 1316], [941, 1230], [905, 1115], [905, 1081]]},
-          {"kind": "indoor", "name": "Main Entrance into the main corridor", "px": [[924, 588], [924, 623]]},
-          {"kind": "indoor", "name": "Gassiot House corridor (lifts H, J, K)", "px": [[1054, 475], [1102, 474], [1143, 475], [1226, 475]]},
-          {"kind": "indoor", "name": "Main corridor to Evelina London (the marked route)", "px": [[815, 1264], [818, 1081], [905, 1081]]}
+          {
+            "kind": "outdoor",
+            "name": "Westminster Bridge Road",
+            "px": [
+              [
+                486,
+                294
+              ],
+              [
+                924,
+                294
+              ],
+              [
+                1348,
+                290
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Lambeth Palace Road",
+            "px": [
+              [
+                1348,
+                290
+              ],
+              [
+                1345,
+                548
+              ],
+              [
+                1345,
+                792
+              ],
+              [
+                1337,
+                1001
+              ],
+              [
+                1047,
+                1391
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Pedestrian entrance to the Main Entrance",
+            "px": [
+              [
+                928,
+                294
+              ],
+              [
+                928,
+                348
+              ],
+              [
+                924,
+                497
+              ],
+              [
+                924,
+                588
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Vehicle entrance from Lambeth Palace Road",
+            "px": [
+              [
+                1345,
+                548
+              ],
+              [
+                1285,
+                548
+              ],
+              [
+                1176,
+                543
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Lambeth Palace Road to the Emergency Department",
+            "px": [
+              [
+                1345,
+                792
+              ],
+              [
+                1274,
+                795
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Pedestrian route from Lambeth Palace Road to Evelina London",
+            "px": [
+              [
+                1047,
+                1391
+              ],
+              [
+                1001,
+                1316
+              ],
+              [
+                941,
+                1230
+              ],
+              [
+                905,
+                1115
+              ],
+              [
+                905,
+                1081
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main Entrance into the main corridor",
+            "px": [
+              [
+                924,
+                588
+              ],
+              [
+                924,
+                623
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House corridor (lifts H, J, K)",
+            "px": [
+              [
+                1054,
+                475
+              ],
+              [
+                1102,
+                474
+              ],
+              [
+                1143,
+                475
+              ],
+              [
+                1226,
+                475
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor to Evelina London (the marked route)",
+            "px": [
+              [
+                815,
+                1264
+              ],
+              [
+                818,
+                1081
+              ],
+              [
+                905,
+                1081
+              ]
+            ]
+          }
         ]
       },
       "placement": {
         "fit": "affine",
         "note": "Placed on OpenStreetMap (fetched 30 November 2026): the bridge end and the roundabout on Westminster Bridge Road, the Main and A&E entrances, Lambeth Palace Road, and the corners of the North, Lambeth and South Wings and Evelina London. The plan is drawn out of proportion (the corridors widened, the wings squared up), so a single affine fit leaves about 13 m RMS, 20 m at worst by the South Wing and Evelina's west end.",
         "gcps": [
-          {"px": [548, 297], "world": [51.500799, -0.119998], "note": "Westminster Bridge meets Westminster Bridge Road at the bank"},
-          {"px": [1344, 290], "world": [51.50046, -0.11672], "note": "Roundabout: Westminster Bridge Road, York Road, Lambeth Palace Road"},
-          {"px": [924, 590], "world": [51.499731, -0.118812], "note": "Main Entrance"},
-          {"px": [1289, 792], "world": [51.499062, -0.117558], "note": "A&E public entrance"},
-          {"px": [591, 596], "world": [51.499832, -0.119783], "note": "North Wing, north-west corner"},
-          {"px": [870, 764], "world": [51.49919, -0.118993], "note": "North Wing, south-east corner"},
-          {"px": [1288, 595], "world": [51.499657, -0.117491], "note": "Lambeth Wing, north-east corner"},
-          {"px": [596, 1267], "world": [51.497674, -0.120292], "note": "South Wing, south-west corner"},
-          {"px": [596, 815], "world": [51.498905, -0.120139], "note": "South Wing, north-west corner"},
-          {"px": [977, 992], "world": [51.498482, -0.119055], "note": "Evelina London, north-west corner"},
-          {"px": [1244, 998], "world": [51.498417, -0.117701], "note": "Evelina London, east end"},
-          {"px": [1175, 1110], "world": [51.498118, -0.118106], "note": "Evelina London, south-east corner"},
-          {"px": [1343, 792], "world": [51.49906, -0.11699], "note": "Lambeth Palace Road by the A&E entrance"}
+          {
+            "px": [
+              548,
+              297
+            ],
+            "world": [
+              51.500799,
+              -0.119998
+            ],
+            "note": "Westminster Bridge meets Westminster Bridge Road at the bank"
+          },
+          {
+            "px": [
+              1344,
+              290
+            ],
+            "world": [
+              51.50046,
+              -0.11672
+            ],
+            "note": "Roundabout: Westminster Bridge Road, York Road, Lambeth Palace Road"
+          },
+          {
+            "px": [
+              924,
+              590
+            ],
+            "world": [
+              51.499731,
+              -0.118812
+            ],
+            "note": "Main Entrance"
+          },
+          {
+            "px": [
+              1289,
+              792
+            ],
+            "world": [
+              51.499062,
+              -0.117558
+            ],
+            "note": "A&E public entrance"
+          },
+          {
+            "px": [
+              591,
+              596
+            ],
+            "world": [
+              51.499832,
+              -0.119783
+            ],
+            "note": "North Wing, north-west corner"
+          },
+          {
+            "px": [
+              870,
+              764
+            ],
+            "world": [
+              51.49919,
+              -0.118993
+            ],
+            "note": "North Wing, south-east corner"
+          },
+          {
+            "px": [
+              1288,
+              595
+            ],
+            "world": [
+              51.499657,
+              -0.117491
+            ],
+            "note": "Lambeth Wing, north-east corner"
+          },
+          {
+            "px": [
+              596,
+              1267
+            ],
+            "world": [
+              51.497674,
+              -0.120292
+            ],
+            "note": "South Wing, south-west corner"
+          },
+          {
+            "px": [
+              596,
+              815
+            ],
+            "world": [
+              51.498905,
+              -0.120139
+            ],
+            "note": "South Wing, north-west corner"
+          },
+          {
+            "px": [
+              977,
+              992
+            ],
+            "world": [
+              51.498482,
+              -0.119055
+            ],
+            "note": "Evelina London, north-west corner"
+          },
+          {
+            "px": [
+              1244,
+              998
+            ],
+            "world": [
+              51.498417,
+              -0.117701
+            ],
+            "note": "Evelina London, east end"
+          },
+          {
+            "px": [
+              1175,
+              1110
+            ],
+            "world": [
+              51.498118,
+              -0.118106
+            ],
+            "note": "Evelina London, south-east corner"
+          },
+          {
+            "px": [
+              1343,
+              792
+            ],
+            "world": [
+              51.49906,
+              -0.11699
+            ],
+            "note": "Lambeth Palace Road by the A&E entrance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lg",
+      "floor": -1,
+      "label": "Floor LG",
+      "image": "floor-lg",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-lg.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-lg.svg",
+        "title": "Floor LG",
+        "subtitle": "Lifts: Gassiot House (J); North Wing (A); Lambeth Wing (F); South Wing (C, D)",
+        "outlines": [
+          {
+            "name": "Car park and drop-off",
+            "points": [
+              [
+                630,
+                531
+              ],
+              [
+                1310,
+                531
+              ],
+              [
+                1310,
+                559
+              ],
+              [
+                630,
+                559
+              ]
+            ],
+            "fill": "#d9dce0",
+            "stroke": "#8b929b",
+            "labelAt": [
+              640,
+              524
+            ]
+          },
+          {
+            "name": "Gassiot House",
+            "points": [
+              [
+                946,
+                348
+              ],
+              [
+                1282,
+                348
+              ],
+              [
+                1282,
+                490
+              ],
+              [
+                946,
+                490
+              ]
+            ],
+            "fill": "#f6d0e5",
+            "stroke": "#962a66"
+          },
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "Lambeth Wing",
+            "points": [
+              [
+                948,
+                597
+              ],
+              [
+                1287,
+                597
+              ],
+              [
+                1287,
+                782
+              ],
+              [
+                948,
+                782
+              ]
+            ],
+            "fill": "#bfdff3",
+            "stroke": "#1a5e97",
+            "labelAt": [
+              1152,
+              621
+            ]
+          },
+          {
+            "name": "South Wing",
+            "points": [
+              [
+                596,
+                815
+              ],
+              [
+                932,
+                815
+              ],
+              [
+                932,
+                980
+              ],
+              [
+                852,
+                980
+              ],
+              [
+                852,
+                1270
+              ],
+              [
+                596,
+                1270
+              ]
+            ],
+            "fill": "#dcd0ee",
+            "stroke": "#4a2a7a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift J: corridor 1",
+            "px": [
+              [
+                1143,
+                475
+              ],
+              [
+                1143,
+                458
+              ],
+              [
+                1075,
+                458
+              ],
+              [
+                1060,
+                458
+              ],
+              [
+                958,
+                458
+              ],
+              [
+                958,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift J: corridor 2",
+            "px": [
+              [
+                1075,
+                458
+              ],
+              [
+                1075,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 1",
+            "px": [
+              [
+                1072,
+                612
+              ],
+              [
+                1072,
+                625
+              ],
+              [
+                1073,
+                655
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 2",
+            "px": [
+              [
+                1073,
+                655
+              ],
+              [
+                1073,
+                690
+              ],
+              [
+                1010,
+                690
+              ],
+              [
+                958,
+                690
+              ],
+              [
+                958,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 3",
+            "px": [
+              [
+                1073,
+                690
+              ],
+              [
+                1121,
+                690
+              ],
+              [
+                1121,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 1",
+            "px": [
+              [
+                836,
+                1153
+              ],
+              [
+                812,
+                1153
+              ],
+              [
+                812,
+                1104
+              ],
+              [
+                812,
+                1085
+              ],
+              [
+                622,
+                1085
+              ],
+              [
+                622,
+                1185
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift D: corridor 1",
+            "px": [
+              [
+                836,
+                1255
+              ],
+              [
+                812,
+                1255
+              ],
+              [
+                812,
+                1205
+              ],
+              [
+                622,
+                1205
+              ],
+              [
+                622,
+                1262
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lower ground road: car park, drop-off and staff shuttle",
+            "px": [
+              [
+                1300,
+                545
+              ],
+              [
+                1060,
+                545
+              ],
+              [
+                1010,
+                545
+              ],
+              [
+                905,
+                545
+              ],
+              [
+                760,
+                545
+              ],
+              [
+                640,
+                545
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Stairs up to the ground floor",
+            "px": [
+              [
+                905,
+                545
+              ],
+              [
+                905,
+                520
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing lower ground entrance",
+            "px": [
+              [
+                760,
+                545
+              ],
+              [
+                760,
+                597
+              ],
+              [
+                760,
+                634
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing lower ground entrance",
+            "px": [
+              [
+                1010,
+                545
+              ],
+              [
+                1010,
+                597
+              ],
+              [
+                1010,
+                690
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House lower ground entrance",
+            "px": [
+              [
+                1060,
+                545
+              ],
+              [
+                1060,
+                490
+              ],
+              [
+                1060,
+                458
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1073,
+              655
+            ],
+            "same": [
+              1073,
+              655
+            ],
+            "note": "Lift F: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1153
+            ],
+            "same": [
+              836,
+              1153
+            ],
+            "note": "Lift C: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1255
+            ],
+            "same": [
+              836,
+              1255
+            ],
+            "note": "Lift D: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1143,
+              475
+            ],
+            "same": [
+              1143,
+              475
+            ],
+            "note": "Lift J: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f1",
+      "floor": 1,
+      "label": "Floor 1",
+      "image": "floor-1",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-1.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-1.svg",
+        "title": "Floor 1",
+        "subtitle": "Lifts: Gassiot House (H, K); North Wing (A); Lambeth Wing (F); East Wing (E); South Wing (B, C, D)",
+        "outlines": [
+          {
+            "name": "Gassiot House",
+            "points": [
+              [
+                946,
+                348
+              ],
+              [
+                1282,
+                348
+              ],
+              [
+                1282,
+                490
+              ],
+              [
+                946,
+                490
+              ]
+            ],
+            "fill": "#f6d0e5",
+            "stroke": "#962a66"
+          },
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "Lambeth Wing",
+            "points": [
+              [
+                948,
+                597
+              ],
+              [
+                1287,
+                597
+              ],
+              [
+                1287,
+                782
+              ],
+              [
+                948,
+                782
+              ]
+            ],
+            "fill": "#bfdff3",
+            "stroke": "#1a5e97",
+            "labelAt": [
+              1152,
+              621
+            ]
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          },
+          {
+            "name": "South Wing",
+            "points": [
+              [
+                596,
+                815
+              ],
+              [
+                932,
+                815
+              ],
+              [
+                932,
+                980
+              ],
+              [
+                852,
+                980
+              ],
+              [
+                852,
+                1270
+              ],
+              [
+                596,
+                1270
+              ]
+            ],
+            "fill": "#dcd0ee",
+            "stroke": "#4a2a7a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 1",
+            "px": [
+              [
+                1054,
+                475
+              ],
+              [
+                1054,
+                458
+              ],
+              [
+                958,
+                458
+              ],
+              [
+                958,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 2",
+            "px": [
+              [
+                1054,
+                458
+              ],
+              [
+                1075,
+                458
+              ],
+              [
+                1075,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift K: corridor 1",
+            "px": [
+              [
+                1226,
+                475
+              ],
+              [
+                1226,
+                458
+              ],
+              [
+                1180,
+                458
+              ],
+              [
+                1180,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 1",
+            "px": [
+              [
+                1072,
+                612
+              ],
+              [
+                1072,
+                625
+              ],
+              [
+                1073,
+                655
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 2",
+            "px": [
+              [
+                1073,
+                655
+              ],
+              [
+                1073,
+                690
+              ],
+              [
+                1010,
+                690
+              ],
+              [
+                958,
+                690
+              ],
+              [
+                958,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 3",
+            "px": [
+              [
+                1073,
+                690
+              ],
+              [
+                1121,
+                690
+              ],
+              [
+                1121,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift B: corridor 1",
+            "px": [
+              [
+                836,
+                1001
+              ],
+              [
+                812,
+                1001
+              ],
+              [
+                812,
+                862
+              ],
+              [
+                622,
+                862
+              ],
+              [
+                622,
+                1060
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 1",
+            "px": [
+              [
+                836,
+                1153
+              ],
+              [
+                812,
+                1153
+              ],
+              [
+                812,
+                1104
+              ],
+              [
+                812,
+                1085
+              ],
+              [
+                622,
+                1085
+              ],
+              [
+                622,
+                1185
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 2",
+            "px": [
+              [
+                836,
+                1104
+              ],
+              [
+                812,
+                1104
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift D: corridor 1",
+            "px": [
+              [
+                836,
+                1255
+              ],
+              [
+                812,
+                1255
+              ],
+              [
+                812,
+                1205
+              ],
+              [
+                622,
+                1205
+              ],
+              [
+                622,
+                1262
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1073,
+              655
+            ],
+            "same": [
+              1073,
+              655
+            ],
+            "note": "Lift F: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1001
+            ],
+            "same": [
+              836,
+              1001
+            ],
+            "note": "Lift B: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1153
+            ],
+            "same": [
+              836,
+              1153
+            ],
+            "note": "Lift C: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1255
+            ],
+            "same": [
+              836,
+              1255
+            ],
+            "note": "Lift D: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1054,
+              475
+            ],
+            "same": [
+              1054,
+              475
+            ],
+            "note": "Lift H: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1226,
+              475
+            ],
+            "same": [
+              1226,
+              475
+            ],
+            "note": "Lift K: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f2",
+      "floor": 2,
+      "label": "Floor 2",
+      "image": "floor-2",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-2.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-2.svg",
+        "title": "Floor 2",
+        "subtitle": "Lifts: Gassiot House (H, K); North Wing (A); Lambeth Wing (F); East Wing (E); South Wing (B, C, D)",
+        "outlines": [
+          {
+            "name": "Gassiot House",
+            "points": [
+              [
+                946,
+                348
+              ],
+              [
+                1282,
+                348
+              ],
+              [
+                1282,
+                490
+              ],
+              [
+                946,
+                490
+              ]
+            ],
+            "fill": "#f6d0e5",
+            "stroke": "#962a66"
+          },
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "Lambeth Wing",
+            "points": [
+              [
+                948,
+                597
+              ],
+              [
+                1287,
+                597
+              ],
+              [
+                1287,
+                782
+              ],
+              [
+                948,
+                782
+              ]
+            ],
+            "fill": "#bfdff3",
+            "stroke": "#1a5e97",
+            "labelAt": [
+              1152,
+              621
+            ]
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          },
+          {
+            "name": "South Wing",
+            "points": [
+              [
+                596,
+                815
+              ],
+              [
+                932,
+                815
+              ],
+              [
+                932,
+                980
+              ],
+              [
+                852,
+                980
+              ],
+              [
+                852,
+                1270
+              ],
+              [
+                596,
+                1270
+              ]
+            ],
+            "fill": "#dcd0ee",
+            "stroke": "#4a2a7a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 1",
+            "px": [
+              [
+                1054,
+                475
+              ],
+              [
+                1054,
+                458
+              ],
+              [
+                958,
+                458
+              ],
+              [
+                958,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 2",
+            "px": [
+              [
+                1054,
+                458
+              ],
+              [
+                1075,
+                458
+              ],
+              [
+                1075,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift K: corridor 1",
+            "px": [
+              [
+                1226,
+                475
+              ],
+              [
+                1226,
+                458
+              ],
+              [
+                1180,
+                458
+              ],
+              [
+                1180,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 1",
+            "px": [
+              [
+                1072,
+                612
+              ],
+              [
+                1072,
+                625
+              ],
+              [
+                1073,
+                655
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 2",
+            "px": [
+              [
+                1073,
+                655
+              ],
+              [
+                1073,
+                690
+              ],
+              [
+                1010,
+                690
+              ],
+              [
+                958,
+                690
+              ],
+              [
+                958,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 3",
+            "px": [
+              [
+                1073,
+                690
+              ],
+              [
+                1121,
+                690
+              ],
+              [
+                1121,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift B: corridor 1",
+            "px": [
+              [
+                836,
+                1001
+              ],
+              [
+                812,
+                1001
+              ],
+              [
+                812,
+                862
+              ],
+              [
+                622,
+                862
+              ],
+              [
+                622,
+                1060
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 1",
+            "px": [
+              [
+                836,
+                1153
+              ],
+              [
+                812,
+                1153
+              ],
+              [
+                812,
+                1104
+              ],
+              [
+                812,
+                1085
+              ],
+              [
+                622,
+                1085
+              ],
+              [
+                622,
+                1185
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 2",
+            "px": [
+              [
+                836,
+                1104
+              ],
+              [
+                812,
+                1104
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift D: corridor 1",
+            "px": [
+              [
+                836,
+                1255
+              ],
+              [
+                812,
+                1255
+              ],
+              [
+                812,
+                1205
+              ],
+              [
+                622,
+                1205
+              ],
+              [
+                622,
+                1262
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1073,
+              655
+            ],
+            "same": [
+              1073,
+              655
+            ],
+            "note": "Lift F: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1001
+            ],
+            "same": [
+              836,
+              1001
+            ],
+            "note": "Lift B: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1153
+            ],
+            "same": [
+              836,
+              1153
+            ],
+            "note": "Lift C: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1255
+            ],
+            "same": [
+              836,
+              1255
+            ],
+            "note": "Lift D: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1054,
+              475
+            ],
+            "same": [
+              1054,
+              475
+            ],
+            "note": "Lift H: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1226,
+              475
+            ],
+            "same": [
+              1226,
+              475
+            ],
+            "note": "Lift K: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f3",
+      "floor": 3,
+      "label": "Floor 3",
+      "image": "floor-3",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-3.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-3.svg",
+        "title": "Floor 3",
+        "subtitle": "Lifts: Gassiot House (H, K); North Wing (A); Lambeth Wing (F); East Wing (E); South Wing (B, C, D)",
+        "outlines": [
+          {
+            "name": "Gassiot House",
+            "points": [
+              [
+                946,
+                348
+              ],
+              [
+                1282,
+                348
+              ],
+              [
+                1282,
+                490
+              ],
+              [
+                946,
+                490
+              ]
+            ],
+            "fill": "#f6d0e5",
+            "stroke": "#962a66"
+          },
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "Lambeth Wing",
+            "points": [
+              [
+                948,
+                597
+              ],
+              [
+                1287,
+                597
+              ],
+              [
+                1287,
+                782
+              ],
+              [
+                948,
+                782
+              ]
+            ],
+            "fill": "#bfdff3",
+            "stroke": "#1a5e97",
+            "labelAt": [
+              1152,
+              621
+            ]
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          },
+          {
+            "name": "South Wing",
+            "points": [
+              [
+                596,
+                815
+              ],
+              [
+                932,
+                815
+              ],
+              [
+                932,
+                980
+              ],
+              [
+                852,
+                980
+              ],
+              [
+                852,
+                1270
+              ],
+              [
+                596,
+                1270
+              ]
+            ],
+            "fill": "#dcd0ee",
+            "stroke": "#4a2a7a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 1",
+            "px": [
+              [
+                1054,
+                475
+              ],
+              [
+                1054,
+                458
+              ],
+              [
+                958,
+                458
+              ],
+              [
+                958,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 2",
+            "px": [
+              [
+                1054,
+                458
+              ],
+              [
+                1075,
+                458
+              ],
+              [
+                1075,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift K: corridor 1",
+            "px": [
+              [
+                1226,
+                475
+              ],
+              [
+                1226,
+                458
+              ],
+              [
+                1180,
+                458
+              ],
+              [
+                1180,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 1",
+            "px": [
+              [
+                1072,
+                612
+              ],
+              [
+                1072,
+                625
+              ],
+              [
+                1073,
+                655
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 2",
+            "px": [
+              [
+                1073,
+                655
+              ],
+              [
+                1073,
+                690
+              ],
+              [
+                1010,
+                690
+              ],
+              [
+                958,
+                690
+              ],
+              [
+                958,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 3",
+            "px": [
+              [
+                1073,
+                690
+              ],
+              [
+                1121,
+                690
+              ],
+              [
+                1121,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift B: corridor 1",
+            "px": [
+              [
+                836,
+                1001
+              ],
+              [
+                812,
+                1001
+              ],
+              [
+                812,
+                862
+              ],
+              [
+                622,
+                862
+              ],
+              [
+                622,
+                1060
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 1",
+            "px": [
+              [
+                836,
+                1153
+              ],
+              [
+                812,
+                1153
+              ],
+              [
+                812,
+                1104
+              ],
+              [
+                812,
+                1085
+              ],
+              [
+                622,
+                1085
+              ],
+              [
+                622,
+                1185
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift C: corridor 2",
+            "px": [
+              [
+                836,
+                1104
+              ],
+              [
+                812,
+                1104
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift D: corridor 1",
+            "px": [
+              [
+                836,
+                1255
+              ],
+              [
+                812,
+                1255
+              ],
+              [
+                812,
+                1205
+              ],
+              [
+                622,
+                1205
+              ],
+              [
+                622,
+                1262
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1073,
+              655
+            ],
+            "same": [
+              1073,
+              655
+            ],
+            "note": "Lift F: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1001
+            ],
+            "same": [
+              836,
+              1001
+            ],
+            "note": "Lift B: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1153
+            ],
+            "same": [
+              836,
+              1153
+            ],
+            "note": "Lift C: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1255
+            ],
+            "same": [
+              836,
+              1255
+            ],
+            "note": "Lift D: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1054,
+              475
+            ],
+            "same": [
+              1054,
+              475
+            ],
+            "note": "Lift H: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1226,
+              475
+            ],
+            "same": [
+              1226,
+              475
+            ],
+            "note": "Lift K: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4",
+      "floor": 4,
+      "label": "Floor 4",
+      "image": "floor-4",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-4.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-4.svg",
+        "title": "Floor 4",
+        "subtitle": "Lifts: Gassiot House (H); North Wing (A); Lambeth Wing (F); East Wing (E); South Wing (D)",
+        "outlines": [
+          {
+            "name": "Gassiot House",
+            "points": [
+              [
+                946,
+                348
+              ],
+              [
+                1282,
+                348
+              ],
+              [
+                1282,
+                490
+              ],
+              [
+                946,
+                490
+              ]
+            ],
+            "fill": "#f6d0e5",
+            "stroke": "#962a66"
+          },
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "Lambeth Wing",
+            "points": [
+              [
+                948,
+                597
+              ],
+              [
+                1287,
+                597
+              ],
+              [
+                1287,
+                782
+              ],
+              [
+                948,
+                782
+              ]
+            ],
+            "fill": "#bfdff3",
+            "stroke": "#1a5e97",
+            "labelAt": [
+              1152,
+              621
+            ]
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          },
+          {
+            "name": "South Wing",
+            "points": [
+              [
+                596,
+                815
+              ],
+              [
+                932,
+                815
+              ],
+              [
+                932,
+                980
+              ],
+              [
+                852,
+                980
+              ],
+              [
+                852,
+                1270
+              ],
+              [
+                596,
+                1270
+              ]
+            ],
+            "fill": "#dcd0ee",
+            "stroke": "#4a2a7a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 1",
+            "px": [
+              [
+                1054,
+                475
+              ],
+              [
+                1054,
+                458
+              ],
+              [
+                958,
+                458
+              ],
+              [
+                958,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Gassiot House, lift H: corridor 2",
+            "px": [
+              [
+                1054,
+                458
+              ],
+              [
+                1075,
+                458
+              ],
+              [
+                1075,
+                382
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 1",
+            "px": [
+              [
+                1072,
+                612
+              ],
+              [
+                1072,
+                625
+              ],
+              [
+                1073,
+                655
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 2",
+            "px": [
+              [
+                1073,
+                655
+              ],
+              [
+                1073,
+                690
+              ],
+              [
+                1010,
+                690
+              ],
+              [
+                958,
+                690
+              ],
+              [
+                958,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "Lambeth Wing, lift F: corridor 3",
+            "px": [
+              [
+                1073,
+                690
+              ],
+              [
+                1121,
+                690
+              ],
+              [
+                1121,
+                776
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "South Wing, lift D: corridor 1",
+            "px": [
+              [
+                836,
+                1255
+              ],
+              [
+                812,
+                1255
+              ],
+              [
+                812,
+                1205
+              ],
+              [
+                622,
+                1205
+              ],
+              [
+                622,
+                1262
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1073,
+              655
+            ],
+            "same": [
+              1073,
+              655
+            ],
+            "note": "Lift F: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              836,
+              1255
+            ],
+            "same": [
+              836,
+              1255
+            ],
+            "note": "Lift D: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1054,
+              475
+            ],
+            "same": [
+              1054,
+              475
+            ],
+            "note": "Lift H: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f5",
+      "floor": 5,
+      "label": "Floor 5",
+      "image": "floor-5",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-5.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-5.svg",
+        "title": "Floor 5",
+        "subtitle": "Lifts: North Wing (A); East Wing (E)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f6",
+      "floor": 6,
+      "label": "Floor 6",
+      "image": "floor-6",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-6.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-6.svg",
+        "title": "Floor 6",
+        "subtitle": "Lifts: North Wing (A); East Wing (E)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f7",
+      "floor": 7,
+      "label": "Floor 7",
+      "image": "floor-7",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-7.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-7.svg",
+        "title": "Floor 7",
+        "subtitle": "Lifts: North Wing (A); East Wing (E)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f8",
+      "floor": 8,
+      "label": "Floor 8",
+      "image": "floor-8",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-8.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-8.svg",
+        "title": "Floor 8",
+        "subtitle": "Lifts: North Wing (A); East Wing (E)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f9",
+      "floor": 9,
+      "label": "Floor 9",
+      "image": "floor-9",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-9.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-9.svg",
+        "title": "Floor 9",
+        "subtitle": "Lifts: North Wing (A); East Wing (E)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f10",
+      "floor": 10,
+      "label": "Floor 10",
+      "image": "floor-10",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-10.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-10.svg",
+        "title": "Floor 10",
+        "subtitle": "Lifts: North Wing (A); East Wing (E)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          },
+          {
+            "name": "East Wing",
+            "points": [
+              [
+                948,
+                792
+              ],
+              [
+                1287,
+                792
+              ],
+              [
+                1287,
+                980
+              ],
+              [
+                948,
+                980
+              ]
+            ],
+            "fill": "#fcdcae",
+            "stroke": "#a35d08"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 1",
+            "px": [
+              [
+                1013,
+                916
+              ],
+              [
+                1013,
+                940
+              ],
+              [
+                1014,
+                963
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "East Wing, lift E: corridor 2",
+            "px": [
+              [
+                1013,
+                940
+              ],
+              [
+                1062,
+                940
+              ],
+              [
+                1062,
+                846
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          },
+          {
+            "px": [
+              1014,
+              963
+            ],
+            "same": [
+              1014,
+              963
+            ],
+            "note": "Lift E: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f11",
+      "floor": 11,
+      "label": "Floor 11",
+      "image": "floor-11",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-11.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-11.svg",
+        "title": "Floor 11",
+        "subtitle": "Lifts: North Wing (A)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f12",
+      "floor": 12,
+      "label": "Floor 12",
+      "image": "floor-12",
+      "source": {
+        "image": "data/curated/st-thomas-hospital/floor-12.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        },
+        "supersample": 2
+      },
+      "frame": [
+        300,
+        130,
+        1560,
+        1405
+      ],
+      "schematic": {
+        "out": "data/curated/st-thomas-hospital/floor-12.svg",
+        "title": "Floor 12",
+        "subtitle": "Lifts: North Wing (A)",
+        "outlines": [
+          {
+            "name": "North Wing",
+            "points": [
+              [
+                593,
+                597
+              ],
+              [
+                870,
+                597
+              ],
+              [
+                870,
+                762
+              ],
+              [
+                593,
+                762
+              ]
+            ],
+            "fill": "#d4ebb5",
+            "stroke": "#3d7a1a"
+          }
+        ],
+        "scale": 0.5,
+        "list": {
+          "size": 11,
+          "step": 12,
+          "max": 24
+        },
+        "titleAt": [
+          330,
+          215
+        ],
+        "noteAt": [
+          330,
+          1335
+        ],
+        "noteWrap": 100,
+        "note": "Drawn from the hospital's directory boards: which wing each department is in and the lift that serves it, not where on the floor it is. Follow the signs from the lift."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 1",
+            "px": [
+              [
+                838,
+                716
+              ],
+              [
+                838,
+                732
+              ],
+              [
+                795,
+                732
+              ],
+              [
+                795,
+                700
+              ]
+            ],
+            "join": false
+          },
+          {
+            "kind": "indoor",
+            "name": "North Wing, lift A: corridor 2",
+            "px": [
+              [
+                795,
+                700
+              ],
+              [
+                795,
+                634
+              ],
+              [
+                760,
+                634
+              ],
+              [
+                608,
+                634
+              ],
+              [
+                608,
+                756
+              ]
+            ],
+            "join": false
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "ground",
+        "pairs": [
+          {
+            "px": [
+              795,
+              700
+            ],
+            "same": [
+              795,
+              700
+            ],
+            "note": "Lift A: drawn in the ground floor's place"
+          }
         ]
       }
     }
   ],
-  "centerPx": [924, 818],
-  "quick": ["Main Entrance", "Emergency Department (A&E)", "Evelina London Children's Hospital", "Gassiot House Outpatient Centre", "Outpatient Pharmacy", "Information desk, Main Entrance", "Children's Day Treatment Centre"],
-  "notes": "Guy's and St Thomas' site plan for St Thomas' Hospital (12 September 2023), drawn to show the route to Evelina London and the Children's Day Treatment Centre. Wings, entrances, lifts A to K, toilets, information desks, the pharmacy, shops and restaurants are pinned where the plan draws them, and the main corridors are traced from it. It is placed on the map against OpenStreetMap; the plan is not drawn to scale, so positions can be 10 to 20 m out.",
+  "centerPx": [
+    924,
+    818
+  ],
+  "quick": [
+    "Main Entrance",
+    "Emergency Department (A&E)",
+    "Evelina London Children's Hospital",
+    "Gassiot House Outpatient Centre",
+    "Outpatient Pharmacy",
+    "Information desk, Main Entrance",
+    "Children's Day Treatment Centre"
+  ],
+  "notes": "Guy's and St Thomas' site plan for St Thomas' Hospital (12 September 2023), drawn to show the route to Evelina London and the Children's Day Treatment Centre. Wings, entrances, lifts A to K, toilets, information desks, the pharmacy, shops and restaurants are pinned where the plan draws them, and the main corridors are traced from it. It is placed on the map against OpenStreetMap; the plan is not drawn to scale, so positions can be 10 to 20 m out. Floors LG and 1 to 12 are drawn from the directory boards by the main entrance (photographed December 2026): each department in its wing, with the lift the board gives for it. The lower ground floor follows the lower ground map on the information pillars (the car park road, lifts A, F and J, the Radiotherapy Suite).",
   "places": [
-    {"name": "Main Entrance", "type": "exit", "px": [924, 588], "description": "Off Westminster Bridge Road, past the car park entrance. Information desk inside."},
-    {"name": "Pedestrian Entrance, Westminster Bridge Road", "type": "exit", "px": [928, 348]},
-    {"name": "Emergency Department (A&E)", "type": "department", "px": [1274, 795], "description": "Entrance on Lambeth Palace Road, with a pedestrian crossing."},
-    {"name": "Evelina London Children's Hospital", "type": "department", "px": [1113, 1047]},
-    {"name": "Evelina London entrance", "type": "exit", "px": [905, 1081], "description": "Reached along the pedestrian route from Lambeth Palace Road, or through the main corridor from the Main Entrance."},
-    {"name": "Children's Day Treatment Centre", "type": "department", "px": [916, 1032]},
-    {"name": "North Wing", "type": "department", "px": [699, 688]},
-    {"name": "South Wing", "type": "department", "px": [695, 1008]},
-    {"name": "Lambeth Wing", "type": "department", "px": [1018, 688]},
-    {"name": "East Wing", "type": "department", "px": [1071, 901]},
-    {"name": "Emergency Floor", "type": "department", "px": [1208, 726]},
-    {"name": "Gassiot House Outpatient Centre", "type": "department", "px": [1122, 422], "building": "Gassiot House"},
-    {"name": "Pain Management Outpatients", "type": "department", "px": [987, 449], "building": "Gassiot House"},
-    {"name": "INPUT Pain Management Unit", "type": "department", "px": [993, 384], "building": "Gassiot House"},
-    {"name": "Westminster Bridge Consulting Rooms", "type": "department", "px": [1157, 367], "building": "Gassiot House"},
-    {"name": "Outpatient Pharmacy", "type": "pharmacy", "px": [1205, 611], "building": "Lambeth Wing"},
-    {"name": "Restaurant, North Wing", "type": "canteen", "px": [718, 634], "building": "North Wing", "description": "Shops and restaurants, North Wing."},
-    {"name": "Café, North Wing", "type": "canteen", "px": [775, 634], "building": "North Wing"},
-    {"name": "Shop, North Wing", "type": "other", "px": [664, 634], "building": "North Wing"},
-    {"name": "Cash machine", "type": "other", "px": [962, 634]},
-    {"name": "Information desk, Main Entrance", "type": "reception", "px": [920, 665]},
-    {"name": "Information desk, main corridor", "type": "reception", "px": [838, 788]},
-    {"name": "Toilets, North Wing", "type": "toilet", "px": [850, 686], "building": "North Wing", "description": "Accessible toilets too."},
-    {"name": "Toilets, Governors' Hall", "type": "toilet", "px": [762, 904], "building": "South Wing", "description": "Accessible toilets too."},
-    {"name": "Toilets, South Wing", "type": "toilet", "px": [852, 1182], "building": "South Wing", "description": "Accessible toilets too."},
-    {"name": "Chapel", "type": "other", "px": [861, 840], "building": "South Wing", "description": "On the 1st floor."},
-    {"name": "Governors' Hall Suite", "type": "other", "px": [755, 869], "building": "South Wing"},
-    {"name": "Central Hall", "type": "other", "px": [862, 895], "building": "South Wing"},
-    {"name": "Shepherd Hall", "type": "other", "px": [762, 1124], "building": "South Wing"},
-    {"name": "Fountain and Gardens", "type": "other", "px": [758, 451]},
-    {"name": "Millennium Gardens", "type": "other", "px": [687, 789]},
-    {"name": "St Thomas' House", "type": "other", "px": [970, 1184]},
-    {"name": "Dunhill Fitness Centre", "type": "other", "px": [1065, 1179]},
-    {"name": "Blue Badge parking, lower ground", "type": "other", "px": [661, 543], "description": "Parking on the lower ground level."},
-    {"name": "Parking, lower ground", "type": "other", "px": [1007, 545], "description": "Parking on the lower ground level."},
-    {"name": "Parking, lower ground (Lambeth Palace Road)", "type": "other", "px": [1176, 543], "description": "Entered from Lambeth Palace Road (vehicle entrance)."},
-    {"name": "Lift A", "type": "lift", "px": [795, 700], "building": "North Wing"},
-    {"name": "Lift B", "type": "lift", "px": [836, 1001], "building": "South Wing"},
-    {"name": "Lift C", "type": "lift", "px": [836, 1153], "building": "South Wing"},
-    {"name": "Lift D", "type": "lift", "px": [836, 1255], "building": "South Wing"},
-    {"name": "Lift E", "type": "lift", "px": [1014, 963], "building": "East Wing"},
-    {"name": "Lift F", "type": "lift", "px": [1073, 655], "building": "Lambeth Wing"},
-    {"name": "Lift H", "type": "lift", "px": [1054, 475], "building": "Gassiot House"},
-    {"name": "Lift J", "type": "lift", "px": [1143, 475], "building": "Gassiot House"},
-    {"name": "Lift K", "type": "lift", "px": [1226, 475], "building": "Gassiot House"},
-    {"name": "Archbishop's Park", "type": "other", "px": [1289, 1271]},
-    {"name": "Cardiac Outpatients", "type": "department", "px": [700, 729], "building": "North Wing", "description": "North Wing, ground floor: the door is on the west side of the main corridor, past Lift A. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."},
-    {"name": "Cashiers", "type": "other", "px": [860, 728], "building": "North Wing", "description": "North Wing, ground floor, east of the main corridor by the toilets and stairs. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."},
-    {"name": "Knowledge and Information Centre (KiC)", "type": "other", "px": [850, 752], "building": "North Wing", "description": "North Wing, ground floor, on the east side of the main corridor, south of the Cashiers. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."},
-    {"name": "Patient Advice and Liaison Service (PALS)", "type": "other", "px": [895, 645], "building": "North Wing", "description": "North Wing, ground floor, by the Main Entrance's information desk, on the way to the Lambeth Wing. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."}
-  ]
+    {
+      "name": "Main Entrance",
+      "type": "exit",
+      "px": [
+        924,
+        588
+      ],
+      "description": "Off Westminster Bridge Road, past the car park entrance. Information desk inside."
+    },
+    {
+      "name": "Pedestrian Entrance, Westminster Bridge Road",
+      "type": "exit",
+      "px": [
+        928,
+        348
+      ]
+    },
+    {
+      "name": "Emergency Department (A&E)",
+      "type": "department",
+      "px": [
+        1274,
+        795
+      ],
+      "description": "Entrance on Lambeth Palace Road, with a pedestrian crossing."
+    },
+    {
+      "name": "Evelina London Children's Hospital",
+      "type": "department",
+      "px": [
+        1113,
+        1047
+      ]
+    },
+    {
+      "name": "Evelina London entrance",
+      "type": "exit",
+      "px": [
+        905,
+        1081
+      ],
+      "description": "Reached along the pedestrian route from Lambeth Palace Road, or through the main corridor from the Main Entrance."
+    },
+    {
+      "name": "Children's Day Treatment Centre",
+      "type": "department",
+      "px": [
+        916,
+        1032
+      ],
+      "description": "Galaxy is in here."
+    },
+    {
+      "name": "North Wing",
+      "type": "department",
+      "px": [
+        699,
+        688
+      ]
+    },
+    {
+      "name": "South Wing",
+      "type": "department",
+      "px": [
+        695,
+        1008
+      ]
+    },
+    {
+      "name": "Lambeth Wing",
+      "type": "department",
+      "px": [
+        1018,
+        688
+      ]
+    },
+    {
+      "name": "East Wing",
+      "type": "department",
+      "px": [
+        1071,
+        901
+      ]
+    },
+    {
+      "name": "Emergency Floor",
+      "type": "department",
+      "px": [
+        1208,
+        726
+      ]
+    },
+    {
+      "name": "Gassiot House Outpatient Centre",
+      "type": "department",
+      "px": [
+        1122,
+        422
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Pain Management Outpatients",
+      "type": "department",
+      "px": [
+        987,
+        449
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "INPUT Pain Management Unit",
+      "type": "department",
+      "px": [
+        993,
+        384
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Westminster Bridge Consulting Rooms",
+      "type": "department",
+      "px": [
+        1157,
+        367
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Outpatient Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        1205,
+        611
+      ],
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Restaurant, North Wing",
+      "type": "canteen",
+      "px": [
+        718,
+        634
+      ],
+      "building": "North Wing",
+      "description": "Shops and restaurants, North Wing."
+    },
+    {
+      "name": "Café, North Wing",
+      "type": "canteen",
+      "px": [
+        775,
+        634
+      ],
+      "building": "North Wing"
+    },
+    {
+      "name": "Shop, North Wing",
+      "type": "other",
+      "px": [
+        664,
+        634
+      ],
+      "building": "North Wing"
+    },
+    {
+      "name": "Cash machine",
+      "type": "other",
+      "px": [
+        962,
+        634
+      ]
+    },
+    {
+      "name": "Information desk, Main Entrance",
+      "type": "reception",
+      "px": [
+        920,
+        665
+      ]
+    },
+    {
+      "name": "Information desk, main corridor",
+      "type": "reception",
+      "px": [
+        838,
+        788
+      ]
+    },
+    {
+      "name": "Toilets, North Wing",
+      "type": "toilet",
+      "px": [
+        850,
+        686
+      ],
+      "building": "North Wing",
+      "description": "Accessible toilets too."
+    },
+    {
+      "name": "Toilets, Governors' Hall",
+      "type": "toilet",
+      "px": [
+        762,
+        904
+      ],
+      "building": "South Wing",
+      "description": "Accessible toilets too."
+    },
+    {
+      "name": "Toilets, South Wing",
+      "type": "toilet",
+      "px": [
+        852,
+        1182
+      ],
+      "building": "South Wing",
+      "description": "Accessible toilets too."
+    },
+    {
+      "name": "Chapel",
+      "type": "other",
+      "px": [
+        861,
+        840
+      ],
+      "building": "South Wing",
+      "description": "Floor 1, South Wing (the site plan's Chapel, 1st floor): take lift B.",
+      "floor": "f1"
+    },
+    {
+      "name": "Governors' Hall Suite",
+      "type": "other",
+      "px": [
+        755,
+        869
+      ],
+      "building": "South Wing"
+    },
+    {
+      "name": "Central Hall",
+      "type": "other",
+      "px": [
+        862,
+        895
+      ],
+      "building": "South Wing"
+    },
+    {
+      "name": "Shepherd Hall",
+      "type": "other",
+      "px": [
+        762,
+        1124
+      ],
+      "building": "South Wing"
+    },
+    {
+      "name": "Fountain and Gardens",
+      "type": "other",
+      "px": [
+        758,
+        451
+      ]
+    },
+    {
+      "name": "Millennium Gardens",
+      "type": "other",
+      "px": [
+        687,
+        789
+      ]
+    },
+    {
+      "name": "St Thomas' House",
+      "type": "other",
+      "px": [
+        970,
+        1184
+      ]
+    },
+    {
+      "name": "Dunhill Fitness Centre",
+      "type": "other",
+      "px": [
+        1065,
+        1179
+      ]
+    },
+    {
+      "name": "Blue Badge parking, lower ground",
+      "type": "other",
+      "px": [
+        661,
+        543
+      ],
+      "description": "Parking on the lower ground level."
+    },
+    {
+      "name": "Parking, lower ground",
+      "type": "other",
+      "px": [
+        1007,
+        545
+      ],
+      "description": "Parking on the lower ground level."
+    },
+    {
+      "name": "Parking, lower ground (Lambeth Palace Road)",
+      "type": "other",
+      "px": [
+        1176,
+        543
+      ],
+      "description": "Entered from Lambeth Palace Road (vehicle entrance)."
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "building": "North Wing"
+    },
+    {
+      "name": "Lift B",
+      "type": "lift",
+      "px": [
+        836,
+        1001
+      ],
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift C",
+      "type": "lift",
+      "px": [
+        836,
+        1153
+      ],
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift D",
+      "type": "lift",
+      "px": [
+        836,
+        1255
+      ],
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "building": "East Wing"
+    },
+    {
+      "name": "Lift F",
+      "type": "lift",
+      "px": [
+        1073,
+        655
+      ],
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Lift H",
+      "type": "lift",
+      "px": [
+        1054,
+        475
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Lift J",
+      "type": "lift",
+      "px": [
+        1143,
+        475
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Lift K",
+      "type": "lift",
+      "px": [
+        1226,
+        475
+      ],
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Archbishop's Park",
+      "type": "other",
+      "px": [
+        1289,
+        1271
+      ]
+    },
+    {
+      "name": "Cardiac Outpatients",
+      "type": "department",
+      "px": [
+        700,
+        729
+      ],
+      "building": "North Wing",
+      "description": "North Wing, ground floor: the door is on the west side of the main corridor, past Lift A. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."
+    },
+    {
+      "name": "Cashiers",
+      "type": "other",
+      "px": [
+        860,
+        728
+      ],
+      "building": "North Wing",
+      "description": "North Wing, ground floor, east of the main corridor by the toilets and stairs. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."
+    },
+    {
+      "name": "Knowledge and Information Centre (KiC)",
+      "type": "other",
+      "px": [
+        850,
+        752
+      ],
+      "building": "North Wing",
+      "description": "North Wing, ground floor, on the east side of the main corridor, south of the Cashiers. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."
+    },
+    {
+      "name": "Patient Advice and Liaison Service (PALS)",
+      "type": "other",
+      "px": [
+        895,
+        645
+      ],
+      "building": "North Wing",
+      "description": "North Wing, ground floor, by the Main Entrance's information desk, on the way to the Lambeth Wing. From Guy's and St Thomas' North Wing location map (ground floor, 13 May 2026)."
+    },
+    {
+      "name": "Blood Test Centre",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing. For adults and children.",
+      "building": "South Wing",
+      "px": [
+        645,
+        945
+      ]
+    },
+    {
+      "name": "Cardiac Investigation Unit",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, East Wing, by lift E.",
+      "building": "East Wing",
+      "px": [
+        978,
+        884
+      ]
+    },
+    {
+      "name": "Eye Department",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "px": [
+        760,
+        945
+      ]
+    },
+    {
+      "name": "Fetal Cardiology",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "px": [
+        735,
+        1190
+      ]
+    },
+    {
+      "name": "Fracture Clinic",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "px": [
+        645,
+        1050
+      ]
+    },
+    {
+      "name": "Hand Trauma Unit",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, Lambeth Wing.",
+      "building": "Lambeth Wing",
+      "px": [
+        1095,
+        702
+      ]
+    },
+    {
+      "name": "Lambeth Theatres",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, Lambeth Wing.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        702
+      ]
+    },
+    {
+      "name": "Lane Fox Unit",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing. Lane Fox: listed on the board under both Outpatients and Wards.",
+      "building": "South Wing",
+      "px": [
+        645,
+        1160
+      ]
+    },
+    {
+      "name": "Medical SDEC",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, Emergency Floor, by the Emergency Department (A&E). Medical same day emergency care.",
+      "building": "Emergency Floor",
+      "px": [
+        1160,
+        680
+      ]
+    },
+    {
+      "name": "MSAU",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, Emergency Floor, by the Emergency Department (A&E).",
+      "building": "Emergency Floor",
+      "px": [
+        1250,
+        680
+      ]
+    },
+    {
+      "name": "Rapid Access Eye Clinic",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "px": [
+        760,
+        1045
+      ]
+    },
+    {
+      "name": "Surgical SDEC",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, Emergency Floor, by the Emergency Department (A&E). Surgical same day emergency care, including NHS 111.",
+      "building": "Emergency Floor",
+      "px": [
+        1250,
+        730
+      ]
+    },
+    {
+      "name": "Urgent Treatment Centre",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, Emergency Floor, by the Emergency Department (A&E). Register in the Emergency Department (A&E).",
+      "building": "Emergency Floor",
+      "px": [
+        1240,
+        835
+      ]
+    },
+    {
+      "name": "Children's Day Surgery Unit",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, on the way to Evelina London.",
+      "building": "Evelina London",
+      "px": [
+        888,
+        1012
+      ]
+    },
+    {
+      "name": "Dental Centre",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing. Including children's dentistry and orthodontics.",
+      "building": "South Wing",
+      "px": [
+        645,
+        1240
+      ]
+    },
+    {
+      "name": "Galaxy",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, on the way to Evelina London. In the Children's Day Treatment Centre.",
+      "building": "Evelina London",
+      "px": [
+        945,
+        1045
+      ]
+    },
+    {
+      "name": "Children's Pre-assessment",
+      "type": "department",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "px": [
+        740,
+        1240
+      ]
+    },
+    {
+      "name": "Admissions Ward",
+      "type": "ward",
+      "floor": "ground",
+      "description": "Ground floor, Emergency Floor, by the Emergency Department (A&E).",
+      "building": "Emergency Floor",
+      "px": [
+        1250,
+        900
+      ]
+    },
+    {
+      "name": "Clinical Decision Unit",
+      "type": "ward",
+      "floor": "ground",
+      "description": "Ground floor, Emergency Floor, by the Emergency Department (A&E).",
+      "building": "Emergency Floor",
+      "px": [
+        1250,
+        950
+      ]
+    },
+    {
+      "name": "Accommodation Office",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, Gassiot House, by lift K.",
+      "building": "Gassiot House",
+      "px": [
+        1262,
+        440
+      ]
+    },
+    {
+      "name": "Friends of St Thomas' Shop",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, Lambeth Wing.",
+      "building": "Lambeth Wing",
+      "px": [
+        1005,
+        612
+      ]
+    },
+    {
+      "name": "Occupational Health",
+      "type": "other",
+      "floor": "ground",
+      "description": "In the Education Centre on York Road, floor 3: not in the main hospital buildings.",
+      "building": "Education Centre",
+      "px": [
+        1462,
+        178
+      ]
+    },
+    {
+      "name": "Overseas Visitors Unit",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, South Wing. In the Governors' Hall Suite.",
+      "building": "South Wing",
+      "px": [
+        660,
+        858
+      ]
+    },
+    {
+      "name": "Post Room",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "access": "staff",
+      "px": [
+        790,
+        1080
+      ]
+    },
+    {
+      "name": "Prayer Room",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, South Wing.",
+      "building": "South Wing",
+      "px": [
+        905,
+        955
+      ]
+    },
+    {
+      "name": "Social Services",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, South Wing. In the Governors' Hall Suite.",
+      "building": "South Wing",
+      "px": [
+        662,
+        890
+      ]
+    },
+    {
+      "name": "Nevin Lecture Theatre",
+      "type": "other",
+      "floor": "ground",
+      "description": "Ground floor, East Wing, by lift E.",
+      "building": "East Wing",
+      "px": [
+        1098,
+        955
+      ]
+    },
+    {
+      "name": "Gassiot House entrance",
+      "type": "exit",
+      "px": [
+        1108,
+        494
+      ],
+      "building": "Gassiot House",
+      "description": "From the lower ground car park road and the Main Entrance side."
+    },
+    {
+      "name": "Accommodation entrance, Gassiot House",
+      "type": "exit",
+      "px": [
+        1263,
+        494
+      ],
+      "building": "Gassiot House",
+      "short": "Accommodation entrance",
+      "description": "For the Accommodation Office and Gassiot Lodge (lift K)."
+    },
+    {
+      "name": "Stairs to the lower ground car park",
+      "type": "stairs",
+      "px": [
+        905,
+        520
+      ],
+      "short": "Stairs to LG car park"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "ground",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Stairs, Lambeth Wing",
+      "type": "stairs",
+      "px": [
+        1072,
+        612
+      ],
+      "floor": "ground",
+      "building": "Lambeth Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "ground",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Stairs, South Wing",
+      "type": "stairs",
+      "px": [
+        836,
+        1104
+      ],
+      "floor": "ground",
+      "building": "South Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Lift J",
+      "type": "lift",
+      "px": [
+        1143,
+        475
+      ],
+      "floor": "lg",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Nightingale Fellowship",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Gassiot House: take lift J. Office.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        388
+      ]
+    },
+    {
+      "name": "Veterans' Association",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Gassiot House: take lift J. Office.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        400
+      ]
+    },
+    {
+      "name": "Florence Nightingale Museum",
+      "type": "other",
+      "floor": "lg",
+      "building": "Gassiot House",
+      "description": "In Gassiot House, reached from the lower ground car park road (2 Lambeth Palace Road). Open Tuesday to Sunday; a separate museum, with an entry fee.",
+      "px": [
+        968,
+        412
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "lg",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "lg",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Advanced MRI Centre",
+      "type": "department",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), North Wing: take lift A. King's College London.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Mary Seacole MRI Centre",
+      "type": "department",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), North Wing: take lift A. King's College London.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "Mortuary",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Lift F",
+      "type": "lift",
+      "px": [
+        1073,
+        655
+      ],
+      "floor": "lg",
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Stairs, Lambeth Wing",
+      "type": "stairs",
+      "px": [
+        1072,
+        612
+      ],
+      "floor": "lg",
+      "building": "Lambeth Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Radiotherapy Suite",
+      "type": "department",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Lambeth Wing: take lift F. Including Tomotherapy.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        702
+      ]
+    },
+    {
+      "name": "HYDRA MRI",
+      "type": "department",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Lambeth Wing: take lift F. King's College London.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        714
+      ]
+    },
+    {
+      "name": "Discharge Unit",
+      "type": "department",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        726
+      ]
+    },
+    {
+      "name": "Patient Transport",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        738
+      ]
+    },
+    {
+      "name": "Sterile Services",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "access": "staff",
+      "px": [
+        968,
+        750
+      ]
+    },
+    {
+      "name": "Lift C",
+      "type": "lift",
+      "px": [
+        836,
+        1153
+      ],
+      "floor": "lg",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift D",
+      "type": "lift",
+      "px": [
+        836,
+        1255
+      ],
+      "floor": "lg",
+      "building": "South Wing"
+    },
+    {
+      "name": "Surgical and Interventional Engineering",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), South Wing: take lift C. King's College London.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1095
+      ]
+    },
+    {
+      "name": "Cardiovascular Seminar Room",
+      "type": "other",
+      "floor": "lg",
+      "description": "Lower ground floor (LG), South Wing: take lift D.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1214
+      ]
+    },
+    {
+      "name": "Stairs to the lower ground car park",
+      "type": "stairs",
+      "px": [
+        905,
+        520
+      ],
+      "floor": "lg",
+      "short": "Stairs to ground level"
+    },
+    {
+      "name": "North Wing lower ground entrance",
+      "type": "exit",
+      "px": [
+        760,
+        597
+      ],
+      "floor": "lg",
+      "building": "North Wing",
+      "short": "Entrance",
+      "description": "From the lower ground car park road. Lift A goes up to the Main Entrance (ground floor) and the wards."
+    },
+    {
+      "name": "Lambeth Wing lower ground entrance",
+      "type": "exit",
+      "px": [
+        1010,
+        597
+      ],
+      "floor": "lg",
+      "building": "Lambeth Wing",
+      "short": "Entrance",
+      "description": "From the lower ground car park road, by Patient Transport: for the Radiotherapy Suite."
+    },
+    {
+      "name": "Gassiot House lower ground entrance",
+      "type": "exit",
+      "px": [
+        1060,
+        490
+      ],
+      "floor": "lg",
+      "building": "Gassiot House",
+      "short": "Entrance",
+      "description": "From the lower ground car park road."
+    },
+    {
+      "name": "Lift H",
+      "type": "lift",
+      "px": [
+        1054,
+        475
+      ],
+      "floor": "f1",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Lift K",
+      "type": "lift",
+      "px": [
+        1226,
+        475
+      ],
+      "floor": "f1",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "SLaM Liaison Psychiatry and Neuropsychiatry",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Gassiot House: take lift H.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        388
+      ]
+    },
+    {
+      "name": "Gassiot Lodge",
+      "type": "other",
+      "floor": "f1",
+      "description": "Floor 1, Gassiot House: take lift K. Floors 1, 2 and 3 of Gassiot House: use the Accommodation entrance.",
+      "building": "Gassiot House",
+      "px": [
+        1190,
+        388
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f1",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f1",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Endoscopy",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Haemophilia and Thrombosis Centre",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "Ultrasonic Angiology",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        677
+      ]
+    },
+    {
+      "name": "Lift F",
+      "type": "lift",
+      "px": [
+        1073,
+        655
+      ],
+      "floor": "f1",
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Stairs, Lambeth Wing",
+      "type": "stairs",
+      "px": [
+        1072,
+        612
+      ],
+      "floor": "f1",
+      "building": "Lambeth Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Chest Clinic",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        702
+      ]
+    },
+    {
+      "name": "CT Scan",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        714
+      ]
+    },
+    {
+      "name": "Interventional Radiology",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        726
+      ]
+    },
+    {
+      "name": "Nuclear Medicine",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        738
+      ]
+    },
+    {
+      "name": "PET Centre",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        750
+      ]
+    },
+    {
+      "name": "Ultrasound",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        762
+      ]
+    },
+    {
+      "name": "X-ray",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        774
+      ]
+    },
+    {
+      "name": "Radiology MRI",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        702
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f1",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f1",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Intensive Care Unit 1 (ICU 1)",
+      "type": "ward",
+      "floor": "f1",
+      "description": "Floor 1, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift B",
+      "type": "lift",
+      "px": [
+        836,
+        1001
+      ],
+      "floor": "f1",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift C",
+      "type": "lift",
+      "px": [
+        836,
+        1153
+      ],
+      "floor": "f1",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift D",
+      "type": "lift",
+      "px": [
+        836,
+        1255
+      ],
+      "floor": "f1",
+      "building": "South Wing"
+    },
+    {
+      "name": "Stairs, South Wing",
+      "type": "stairs",
+      "px": [
+        836,
+        1104
+      ],
+      "floor": "f1",
+      "building": "South Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Rare Diseases Centre",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        872
+      ]
+    },
+    {
+      "name": "Children's Neurosciences",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        884
+      ]
+    },
+    {
+      "name": "Information Governance",
+      "type": "other",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift B.",
+      "building": "South Wing",
+      "access": "staff",
+      "px": [
+        632,
+        896
+      ]
+    },
+    {
+      "name": "Spiritual Care",
+      "type": "other",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        908
+      ]
+    },
+    {
+      "name": "Medical Photography",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift C.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1095
+      ]
+    },
+    {
+      "name": "Cleft Services",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift C.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1107
+      ]
+    },
+    {
+      "name": "Children's Respiratory Assessment",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift D. In the Children's Sleep Hub.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1214
+      ]
+    },
+    {
+      "name": "Children's Sleep Hub",
+      "type": "department",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift D.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1238
+      ]
+    },
+    {
+      "name": "Puffin Ward",
+      "type": "ward",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift D.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1250
+      ]
+    },
+    {
+      "name": "Snow Fox Ward",
+      "type": "ward",
+      "floor": "f1",
+      "description": "Floor 1, South Wing: take lift D.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1262
+      ]
+    },
+    {
+      "name": "Lift H",
+      "type": "lift",
+      "px": [
+        1054,
+        475
+      ],
+      "floor": "f2",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Lift K",
+      "type": "lift",
+      "px": [
+        1226,
+        475
+      ],
+      "floor": "f2",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Dreadnought Medical Service",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Gassiot House: take lift H.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        388
+      ]
+    },
+    {
+      "name": "Palliative Care",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Gassiot House: take lift H.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        412
+      ]
+    },
+    {
+      "name": "Counsellors, Children's Services",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Gassiot House: take lift H.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        424
+      ]
+    },
+    {
+      "name": "Psychological Medicine",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Gassiot House: take lift H. Children's services.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        448
+      ]
+    },
+    {
+      "name": "Friends of St Thomas'",
+      "type": "other",
+      "floor": "f2",
+      "description": "Floor 2, Gassiot House: take lift H. Office.",
+      "building": "Gassiot House",
+      "px": [
+        1085,
+        388
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f2",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f2",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "FNA and Semen Analysis Clinics",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Overnight Intensive Recovery",
+      "type": "ward",
+      "floor": "f2",
+      "description": "Floor 2, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Lift F",
+      "type": "lift",
+      "px": [
+        1073,
+        655
+      ],
+      "floor": "f2",
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Stairs, Lambeth Wing",
+      "type": "stairs",
+      "px": [
+        1072,
+        612
+      ],
+      "floor": "f2",
+      "building": "Lambeth Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Ear, Nose and Throat (ENT)",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        702
+      ]
+    },
+    {
+      "name": "Hearing Implant Centre",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        726
+      ]
+    },
+    {
+      "name": "Specialist Outpatients",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        738
+      ]
+    },
+    {
+      "name": "Speech and Language Therapy",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        750
+      ]
+    },
+    {
+      "name": "Surgical Admissions Lounge",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        702
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f2",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f2",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Intensive Care Unit 2 (ICU 2)",
+      "type": "ward",
+      "floor": "f2",
+      "description": "Floor 2, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift B",
+      "type": "lift",
+      "px": [
+        836,
+        1001
+      ],
+      "floor": "f2",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift C",
+      "type": "lift",
+      "px": [
+        836,
+        1153
+      ],
+      "floor": "f2",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift D",
+      "type": "lift",
+      "px": [
+        836,
+        1255
+      ],
+      "floor": "f2",
+      "building": "South Wing"
+    },
+    {
+      "name": "Stairs, South Wing",
+      "type": "stairs",
+      "px": [
+        836,
+        1104
+      ],
+      "floor": "f2",
+      "building": "South Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Otter Ward",
+      "type": "ward",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        872
+      ]
+    },
+    {
+      "name": "Seal Ward",
+      "type": "ward",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        884
+      ]
+    },
+    {
+      "name": "Bereavement Centre",
+      "type": "other",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        896
+      ]
+    },
+    {
+      "name": "Children's and Young People's Audiology Centre",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift C.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1095
+      ]
+    },
+    {
+      "name": "Allergy Day Unit",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift D. In Snow Leopard Ward.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1214
+      ]
+    },
+    {
+      "name": "Children's Sleep Centre",
+      "type": "department",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift D. In Snow Leopard Ward.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1226
+      ]
+    },
+    {
+      "name": "Crocodile Classroom",
+      "type": "other",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift D.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1238
+      ]
+    },
+    {
+      "name": "Snow Leopard Ward",
+      "type": "ward",
+      "floor": "f2",
+      "description": "Floor 2, South Wing: take lift D.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1250
+      ]
+    },
+    {
+      "name": "Lift H",
+      "type": "lift",
+      "px": [
+        1054,
+        475
+      ],
+      "floor": "f3",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Lift K",
+      "type": "lift",
+      "px": [
+        1226,
+        475
+      ],
+      "floor": "f3",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Simon Patient Lodge",
+      "type": "other",
+      "floor": "f3",
+      "description": "Floor 3, Gassiot House: take lift H.",
+      "building": "Gassiot House",
+      "px": [
+        968,
+        388
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f3",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f3",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Lift F",
+      "type": "lift",
+      "px": [
+        1073,
+        655
+      ],
+      "floor": "f3",
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Stairs, Lambeth Wing",
+      "type": "stairs",
+      "px": [
+        1072,
+        612
+      ],
+      "floor": "f3",
+      "building": "Lambeth Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Diabetes and Endocrine",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        702
+      ]
+    },
+    {
+      "name": "Diabetic Eye Screening",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        714
+      ]
+    },
+    {
+      "name": "Foot Health",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        726
+      ]
+    },
+    {
+      "name": "Hand Therapy",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F. In Occupational Therapy.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        738
+      ]
+    },
+    {
+      "name": "Musculoskeletal Assessment (MCATTS)",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        750
+      ]
+    },
+    {
+      "name": "Nerve and Brain Tests (EEG/EMG)",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        702
+      ]
+    },
+    {
+      "name": "Occupational Therapy",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        726
+      ]
+    },
+    {
+      "name": "Patient Appliances",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        738
+      ]
+    },
+    {
+      "name": "Physiotherapy",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        750
+      ]
+    },
+    {
+      "name": "Biomedical Engineering",
+      "type": "other",
+      "floor": "f3",
+      "description": "Floor 3, Lambeth Wing: take lift F. King's College London.",
+      "building": "Lambeth Wing",
+      "px": [
+        1131,
+        762
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f3",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f3",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Evan Jones",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Coronary Care Unit (CCU)",
+      "type": "ward",
+      "floor": "f3",
+      "description": "Floor 3, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        864
+      ]
+    },
+    {
+      "name": "Lift B",
+      "type": "lift",
+      "px": [
+        836,
+        1001
+      ],
+      "floor": "f3",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift C",
+      "type": "lift",
+      "px": [
+        836,
+        1153
+      ],
+      "floor": "f3",
+      "building": "South Wing"
+    },
+    {
+      "name": "Lift D",
+      "type": "lift",
+      "px": [
+        836,
+        1255
+      ],
+      "floor": "f3",
+      "building": "South Wing"
+    },
+    {
+      "name": "Stairs, South Wing",
+      "type": "stairs",
+      "px": [
+        836,
+        1104
+      ],
+      "floor": "f3",
+      "building": "South Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Children's Eye Clinic",
+      "type": "department",
+      "floor": "f3",
+      "description": "Floor 3, South Wing: take lift B.",
+      "building": "South Wing",
+      "px": [
+        632,
+        872
+      ]
+    },
+    {
+      "name": "Penguin Ward",
+      "type": "ward",
+      "floor": "f3",
+      "description": "Floor 3, South Wing: take lift C.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1095
+      ]
+    },
+    {
+      "name": "Twin Research",
+      "type": "other",
+      "floor": "f3",
+      "description": "Floor 3, South Wing: take lift D. King's College London. Floors 3 and 4.",
+      "building": "South Wing",
+      "px": [
+        632,
+        1214
+      ]
+    },
+    {
+      "name": "Lift H",
+      "type": "lift",
+      "px": [
+        1054,
+        475
+      ],
+      "floor": "f4",
+      "building": "Gassiot House"
+    },
+    {
+      "name": "Trust Executive and Management Offices",
+      "type": "other",
+      "floor": "f4",
+      "description": "Floor 4, Gassiot House: take lift H.",
+      "building": "Gassiot House",
+      "access": "staff",
+      "px": [
+        968,
+        388
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f4",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f4",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Clinical Research Facility",
+      "type": "department",
+      "floor": "f4",
+      "description": "Floor 4, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "XMRI",
+      "type": "department",
+      "floor": "f4",
+      "description": "Floor 4, North Wing: take lift A. King's College London.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Lift F",
+      "type": "lift",
+      "px": [
+        1073,
+        655
+      ],
+      "floor": "f4",
+      "building": "Lambeth Wing"
+    },
+    {
+      "name": "Stairs, Lambeth Wing",
+      "type": "stairs",
+      "px": [
+        1072,
+        612
+      ],
+      "floor": "f4",
+      "building": "Lambeth Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Rayne MRI",
+      "type": "department",
+      "floor": "f4",
+      "description": "Floor 4, Lambeth Wing: take lift F. King's College London.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        702
+      ]
+    },
+    {
+      "name": "Rayne Institute",
+      "type": "other",
+      "floor": "f4",
+      "description": "Floor 4, Lambeth Wing: take lift F. King's College London.",
+      "building": "Lambeth Wing",
+      "px": [
+        968,
+        714
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f4",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f4",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Cardiac Catheter Day Unit",
+      "type": "department",
+      "floor": "f4",
+      "description": "Floor 4, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift D",
+      "type": "lift",
+      "px": [
+        836,
+        1255
+      ],
+      "floor": "f4",
+      "building": "South Wing"
+    },
+    {
+      "name": "Stairs, South Wing",
+      "type": "stairs",
+      "px": [
+        836,
+        1104
+      ],
+      "floor": "f4",
+      "building": "South Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f5",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f5",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Infection Clinical Room",
+      "type": "department",
+      "floor": "f5",
+      "description": "Floor 5, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Blood Bank (Synnovis)",
+      "type": "other",
+      "floor": "f5",
+      "description": "Floor 5, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "Central Specimen Reception (Synnovis)",
+      "type": "other",
+      "floor": "f5",
+      "description": "Floor 5, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Pathology Reception (Synnovis)",
+      "type": "other",
+      "floor": "f5",
+      "description": "Floor 5, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        689
+      ]
+    },
+    {
+      "name": "Infection Seminar Room",
+      "type": "other",
+      "floor": "f5",
+      "description": "Floor 5, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        713
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f5",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f5",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Becket Ward",
+      "type": "ward",
+      "floor": "f5",
+      "description": "Floor 5, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f6",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f6",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Evelina Newborn Imaging Centre",
+      "type": "department",
+      "floor": "f6",
+      "description": "Floor 6, North Wing: take lift A. Run with King's College London.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Neonatal Ward (NICU and SCBU)",
+      "type": "ward",
+      "floor": "f6",
+      "description": "Floor 6, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Postnatal Ward",
+      "type": "ward",
+      "floor": "f6",
+      "description": "Floor 6, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        689
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f6",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f6",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Intensive Care Unit 6 (ICU 6)",
+      "type": "ward",
+      "floor": "f6",
+      "description": "Floor 6, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f7",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f7",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Maternity Assessment Unit",
+      "type": "department",
+      "floor": "f7",
+      "description": "Floor 7, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Waterloo Clinic",
+      "type": "department",
+      "floor": "f7",
+      "description": "Floor 7, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Antenatal Ward",
+      "type": "ward",
+      "floor": "f7",
+      "description": "Floor 7, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        677
+      ]
+    },
+    {
+      "name": "Butterfly Suite",
+      "type": "ward",
+      "floor": "f7",
+      "description": "Floor 7, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        689
+      ]
+    },
+    {
+      "name": "Home from Home Birth Centre",
+      "type": "ward",
+      "floor": "f7",
+      "description": "Floor 7, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        701
+      ]
+    },
+    {
+      "name": "Hospital Birth Centre",
+      "type": "ward",
+      "floor": "f7",
+      "description": "Floor 7, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        725
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f7",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f7",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Stephen Ward",
+      "type": "ward",
+      "floor": "f7",
+      "description": "Floor 7, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f8",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f8",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Antenatal Clinic",
+      "type": "department",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Antenatal Education",
+      "type": "department",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "Early Pregnancy and Acute Gynaecology Unit",
+      "type": "department",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Eye Day Care Unit",
+      "type": "department",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        689
+      ]
+    },
+    {
+      "name": "Fetal Medicine Unit",
+      "type": "department",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        701
+      ]
+    },
+    {
+      "name": "Ultrasound (Women's)",
+      "type": "department",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        713
+      ]
+    },
+    {
+      "name": "Alan Apley Ward",
+      "type": "ward",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        725
+      ]
+    },
+    {
+      "name": "Gynaecology Ward",
+      "type": "ward",
+      "floor": "f8",
+      "description": "Floor 8, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        737
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f8",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f8",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Doulton Ward",
+      "type": "ward",
+      "floor": "f8",
+      "description": "Floor 8, East Wing: take lift E. Leads to the High Dependency Unit.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f9",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f9",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "North Wing Treatment Unit",
+      "type": "department",
+      "floor": "f9",
+      "description": "Floor 9, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Alexandra Ward",
+      "type": "ward",
+      "floor": "f9",
+      "description": "Floor 9, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Anne Ward",
+      "type": "ward",
+      "floor": "f9",
+      "description": "Floor 9, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        677
+      ]
+    },
+    {
+      "name": "Henry Ward",
+      "type": "ward",
+      "floor": "f9",
+      "description": "Floor 9, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        689
+      ]
+    },
+    {
+      "name": "Mark Ward",
+      "type": "ward",
+      "floor": "f9",
+      "description": "Floor 9, North Wing: take lift A. Stroke and Neuro-rehabilitation Unit.",
+      "building": "North Wing",
+      "px": [
+        618,
+        701
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f9",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f9",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Sarah Swift Ward",
+      "type": "ward",
+      "floor": "f9",
+      "description": "Floor 9, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f10",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f10",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Edward Ward",
+      "type": "ward",
+      "floor": "f10",
+      "description": "Floor 10, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Albert Ward",
+      "type": "ward",
+      "floor": "f10",
+      "description": "Floor 10, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "William Gull Ward",
+      "type": "ward",
+      "floor": "f10",
+      "description": "Floor 10, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Women's Health (Academic Unit)",
+      "type": "other",
+      "floor": "f10",
+      "description": "Floor 10, North Wing: take lift A. King's College London.",
+      "building": "North Wing",
+      "px": [
+        618,
+        677
+      ]
+    },
+    {
+      "name": "Lift E",
+      "type": "lift",
+      "px": [
+        1014,
+        963
+      ],
+      "floor": "f10",
+      "building": "East Wing"
+    },
+    {
+      "name": "Stairs, East Wing",
+      "type": "stairs",
+      "px": [
+        1013,
+        916
+      ],
+      "floor": "f10",
+      "building": "East Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "East Wing 10",
+      "type": "ward",
+      "floor": "f10",
+      "description": "Floor 10, East Wing: take lift E.",
+      "building": "East Wing",
+      "px": [
+        1072,
+        852
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f11",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f11",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "George Perkins Ward",
+      "type": "ward",
+      "floor": "f11",
+      "description": "Floor 11, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "GI Unit",
+      "type": "department",
+      "floor": "f11",
+      "description": "Floor 11, North Wing: take lift A. Northumberland and Page Wards.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "Nightingale Ward",
+      "type": "ward",
+      "floor": "f11",
+      "description": "Floor 11, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Northumberland Ward",
+      "type": "ward",
+      "floor": "f11",
+      "description": "Floor 11, North Wing: take lift A. Part of the GI Unit.",
+      "building": "North Wing",
+      "px": [
+        618,
+        677
+      ]
+    },
+    {
+      "name": "Page Ward",
+      "type": "ward",
+      "floor": "f11",
+      "description": "Floor 11, North Wing: take lift A. Part of the GI Unit.",
+      "building": "North Wing",
+      "px": [
+        618,
+        689
+      ]
+    },
+    {
+      "name": "Lift A",
+      "type": "lift",
+      "px": [
+        795,
+        700
+      ],
+      "floor": "f12",
+      "building": "North Wing"
+    },
+    {
+      "name": "Stairs, North Wing",
+      "type": "stairs",
+      "px": [
+        838,
+        716
+      ],
+      "floor": "f12",
+      "building": "North Wing",
+      "short": "Stairs"
+    },
+    {
+      "name": "Dialysis Unit",
+      "type": "department",
+      "floor": "f12",
+      "description": "Floor 12, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        641
+      ]
+    },
+    {
+      "name": "Mitchener ACCS",
+      "type": "department",
+      "floor": "f12",
+      "description": "Floor 12, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        653
+      ]
+    },
+    {
+      "name": "Hillyers Ward",
+      "type": "ward",
+      "floor": "f12",
+      "description": "Floor 12, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        665
+      ]
+    },
+    {
+      "name": "Howard Ward (Westminster Unit)",
+      "type": "ward",
+      "floor": "f12",
+      "description": "Floor 12, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        677
+      ]
+    },
+    {
+      "name": "Somerset Ward",
+      "type": "ward",
+      "floor": "f12",
+      "description": "Floor 12, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        701
+      ]
+    },
+    {
+      "name": "Westminster Maternity Suite",
+      "type": "ward",
+      "floor": "f12",
+      "description": "Floor 12, North Wing: take lift A.",
+      "building": "North Wing",
+      "px": [
+        618,
+        713
+      ]
+    }
+  ],
+  "floorNaming": {
+    "word": "Floor",
+    "groundLevel": 0,
+    "signs": {
+      "-1": "LG",
+      "0": "G"
+    }
+  }
 }
