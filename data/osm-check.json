@@ -1,7 +1,7 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-03T00:57:40.242Z",
+ "generatedAt": "2026-12-04T10:59:37.573Z",
  "summary": {
   "ok": 9,
   "pins-off": 54,
@@ -242,7 +242,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:08:17.785Z"
+   "checkedAt": "2026-12-04T10:44:58.559Z"
   },
   {
    "slug": "basildon-hospital",
@@ -409,7 +409,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:06:29.510Z"
+   "checkedAt": "2026-12-04T10:39:11.378Z"
   },
   {
    "slug": "cedars-sinai-medical-center",
@@ -602,7 +602,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:10:00.163Z"
+   "checkedAt": "2026-12-04T10:45:41.692Z"
   },
   {
    "slug": "cgh-colour-map-1126-v1-model-1",
@@ -1610,7 +1610,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:11:43.752Z"
+   "checkedAt": "2026-12-04T10:46:23.825Z"
   },
   {
    "slug": "ch-hospital-sitemap",
@@ -6673,7 +6673,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:12:12.258Z"
+   "checkedAt": "2026-12-04T10:47:02.184Z"
   },
   {
    "slug": "community-diagnostic-centre-site-map",
@@ -9285,7 +9285,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:13:54.052Z"
+   "checkedAt": "2026-12-04T10:47:42.974Z"
   },
   {
    "slug": "download-cfm-5",
@@ -11632,7 +11632,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:14:21.690Z"
+   "checkedAt": "2026-12-04T10:48:15.494Z"
   },
   {
    "slug": "download-cfm-9",
@@ -13031,7 +13031,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:14:58.213Z"
+   "checkedAt": "2026-12-04T10:49:00.895Z"
   },
   {
    "slug": "download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window",
@@ -16917,7 +16917,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:16:54.082Z"
+   "checkedAt": "2026-12-04T10:50:19.741Z"
   },
   {
    "slug": "hospital-map-external-2025",
@@ -17875,7 +17875,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:18:35.993Z"
+   "checkedAt": "2026-12-04T10:50:47.903Z"
   },
   {
    "slug": "hull-royal-infirmary-site-map",
@@ -26762,7 +26762,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:21:26.219Z"
+   "checkedAt": "2026-12-04T10:51:18.321Z"
   },
   {
    "slug": "leicester-royal-infirmary",
@@ -28015,7 +28015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:22:06.624Z"
+   "checkedAt": "2026-12-04T10:51:40.305Z"
   },
   {
    "slug": "level-3-floorplan-cuh-map",
@@ -28026,7 +28026,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:14:50.645Z"
+   "checkedAt": "2026-12-04T10:40:50.053Z"
   },
   {
    "slug": "lincoln-county-hospital",
@@ -29321,7 +29321,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:22:41.993Z"
+   "checkedAt": "2026-12-04T10:51:55.567Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -30895,7 +30895,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:24:28.424Z"
+   "checkedAt": "2026-12-04T10:52:09.969Z"
   },
   {
    "slug": "map-hgs-heartlands",
@@ -31720,7 +31720,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:25:08.470Z"
+   "checkedAt": "2026-12-04T10:52:48.005Z"
   },
   {
    "slug": "mayo-clinic-downtown-campus",
@@ -33214,7 +33214,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:25:39.977Z"
+   "checkedAt": "2026-12-04T10:53:19.843Z"
   },
   {
    "slug": "mayo-clinic-phoenix-campus",
@@ -33625,7 +33625,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:26:13.470Z"
+   "checkedAt": "2026-12-04T10:53:36.847Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -34746,7 +34746,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:27:02.829Z"
+   "checkedAt": "2026-12-04T10:54:09.953Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -38015,7 +38015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:31:04.854Z"
+   "checkedAt": "2026-12-04T10:54:57.231Z"
   },
   {
    "slug": "ngh-hospital-map",
@@ -40377,7 +40377,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:28:42.751Z"
+   "checkedAt": "2026-12-04T10:42:14.703Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -42307,7 +42307,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:20:32.260Z"
+   "checkedAt": "2026-12-04T10:41:03.658Z"
   },
   {
    "slug": "pilgrim-ground-floor",
@@ -42882,7 +42882,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:22:58.046Z"
+   "checkedAt": "2026-12-04T10:41:16.600Z"
   },
   {
    "slug": "princess-of-wales-community-hospital-site-map",
@@ -43131,7 +43131,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:34:08.070Z"
+   "checkedAt": "2026-12-04T10:55:29.729Z"
   },
   {
    "slug": "qcch",
@@ -44273,7 +44273,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:25:14.354Z"
+   "checkedAt": "2026-12-04T10:41:31.043Z"
   },
   {
    "slug": "qeh-site-map-with-wardssep2026pdf",
@@ -44975,7 +44975,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:34:46.356Z"
+   "checkedAt": "2026-12-04T10:56:19.784Z"
   },
   {
    "slug": "qehb",
@@ -48300,7 +48300,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:29:27.399Z"
+   "checkedAt": "2026-12-04T10:42:51.825Z"
   },
   {
    "slug": "queen-marys-roehampton",
@@ -48311,7 +48311,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:32:14.526Z"
+   "checkedAt": "2026-12-04T10:43:26.498Z"
   },
   {
    "slug": "queens-hospital-romford",
@@ -49774,7 +49774,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:35:18.185Z"
+   "checkedAt": "2026-12-04T10:56:33.622Z"
   },
   {
    "slug": "sgh-site-map",
@@ -52278,7 +52278,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:40:41.515Z"
+   "checkedAt": "2026-12-04T10:59:10.983Z"
   },
   {
    "slug": "site-6458-west-park-rehabilitation-hospital",
@@ -52620,7 +52620,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:36:19.047Z"
+   "checkedAt": "2026-12-04T10:43:30.418Z"
   },
   {
    "slug": "springfield-site-map",
@@ -55877,7 +55877,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:36:54.860Z"
+   "checkedAt": "2026-12-04T10:43:47.066Z"
   },
   {
    "slug": "st-marys-paddington",
@@ -59363,7 +59363,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:38:12.585Z"
+   "checkedAt": "2026-12-04T10:57:43.223Z"
   },
   {
    "slug": "the-shrewsbury-and-telford-hospital-nhs-trust-map",
@@ -60353,7 +60353,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:39:00.119Z"
+   "checkedAt": "2026-12-04T10:58:22.616Z"
   },
   {
    "slug": "torbay-hospital-map",
@@ -60372,7 +60372,7 @@
      ],
      "osm": {
       "id": "w44912538",
-      "name": "Torbay Care Trust: The Annexe / John Parkes Unit",
+      "name": "John Parkes Unit",
       "kind": "area",
       "exact": false
      },
@@ -60449,7 +60449,7 @@
     {
      "id": "w44912538",
      "tags": {
-      "name": "Torbay Care Trust: The Annexe / John Parkes Unit"
+      "name": "John Parkes Unit"
      },
      "kind": "area",
      "geometry": [
@@ -60540,7 +60540,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:39:36.650Z"
+   "checkedAt": "2026-12-04T10:58:38.316Z"
   },
   {
    "slug": "trafford",
@@ -60551,7 +60551,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:39:24.185Z"
+   "checkedAt": "2026-12-04T10:44:22.239Z"
   },
   {
    "slug": "trust-map-june-2026",
@@ -63696,7 +63696,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:27:26.249Z"
+   "checkedAt": "2026-12-04T10:38:36.282Z"
   },
   {
    "slug": "western-eye",
@@ -67252,7 +67252,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T08:40:04.757Z"
+   "checkedAt": "2026-12-04T10:58:51.138Z"
   },
   {
    "slug": "wythenshawe",
