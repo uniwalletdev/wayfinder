@@ -243,11 +243,15 @@ export default function ExploreSheet({
     onFocus({ label: g.name, center: { lat: g.lat, lng: g.lng } }, g.country)
   }
 
-  function chooseHospital(v: VenueSummary) {
+  // A hospital mapped as part of another map (the Royal London Hospital for
+  // Integrated Medicine, inside Great Ormond Street's) opens that map at its
+  // building; any other hospital opens its card.
+  function chooseHospital(v: VenueSummary, place?: string) {
     setQuery("")
     setChip(null)
     inputRef.current?.blur()
-    onSelect(v)
+    if (place) onOpenRecent({ venueId: v.id, venueName: v.name, waypointId: place, name: v.name, at: Date.now() })
+    else onSelect(v)
   }
 
   // The grab bar follows the finger to any height and stays there; a tap
@@ -655,7 +659,7 @@ function SearchResults({
   distanceOf: (d: number) => string
   miles: boolean
   refPoint: Coordinates | null
-  onHospital: (v: VenueSummary) => void
+  onHospital: (v: VenueSummary, place?: string) => void
   onGeo: (g: GeoHit) => void
   sectionTitle: string
   query: string

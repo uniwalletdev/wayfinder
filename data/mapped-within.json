@@ -1,0 +1,51 @@
+{
+  "description": "Hospitals in the NHS register whose inside is mapped as part of another Findway map: a building on a shared site, or a hospital that moved into one. Hand-checked. scripts/nhs/build-sites.mjs marks their register sites as covered, so the directory carries no empty pin for them (the register's own position can be years out of date: the Royal National ENT and Eastman Dental Hospitals left Gray's Inn Road for Huntley Street); scripts/nhs/build-hospital-groups.mjs lists them in their trust's group opening that map at that place, so a trust page and the apps take people to the building, not to a 'map coming soon' entry. scripts/nhs/test/mapped-within.test.mjs checks every entry names a real place.",
+  "howToAdd": "ods: every register code the hospital is filed under (it is often more than one). venue: the Findway map's id. place: the waypoint id in that map to open at, usually its entrance. name: what to call it in its trust's list. group: false for a building of the hospital the map already is (no row of its own).",
+  "sites": [
+    {
+      "ods": ["RRVLH", "RRV60", "A2V5J"],
+      "name": "Royal London Hospital for Integrated Medicine",
+      "venue": "gosh",
+      "place": "rlhim",
+      "trust": "RRV",
+      "group": true,
+      "note": "UCLH's building at 60 Great Ormond Street, mapped floor by floor in the Great Ormond Street Hospital map (its lift directory, December 2026). The register still files it as 'Homeopathic Hospital'."
+    },
+    {
+      "ods": ["RRVRN"],
+      "name": "Royal National ENT Hospital",
+      "venue": "university-college-hospital",
+      "place": "royal-national-ent-and-eastman-dental-hospitals",
+      "trust": "RRV",
+      "group": true,
+      "note": "At 47-49 Huntley Street with the Eastman Dental Hospital since they left Gray's Inn Road; the register still has the old address. On the University College Hospital map, from UCLH's leaflet."
+    },
+    {
+      "ods": ["RRVE1"],
+      "name": "Eastman Dental Hospital",
+      "venue": "university-college-hospital",
+      "place": "royal-national-ent-and-eastman-dental-hospitals",
+      "trust": "RRV",
+      "group": true,
+      "note": "As the Royal National ENT Hospital: 47-49 Huntley Street, not the register's Gray's Inn Road."
+    },
+    {
+      "ods": ["RRV11"],
+      "name": "Elizabeth Garrett Anderson Wing",
+      "venue": "university-college-hospital",
+      "place": "elizabeth-garrett-anderson-wing",
+      "trust": "RRV",
+      "group": false,
+      "note": "A wing of University College Hospital."
+    },
+    {
+      "ods": ["C4M4J"],
+      "name": "Grafton Way Building",
+      "venue": "university-college-hospital",
+      "place": "grafton-way-building",
+      "trust": "RRV",
+      "group": false,
+      "note": "A building of University College Hospital."
+    }
+  ]
+}

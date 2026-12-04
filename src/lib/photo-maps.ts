@@ -36,12 +36,12 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
     decided_at: string | null
     decided_by: string | null
     note: string | null
-    plans: { floor: number; label: string }[]
+    plans: { floor: number; label: string; placed: boolean }[]
     places: { name: string; type: string; floor: number }[]
     trails: number
   }>(
     `select id::text, venue_id, venue_name, source, status, created_at::text, decided_at::text, decided_by, note,
-            (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label')), '[]') from jsonb_array_elements(plans) p) as plans,
+            (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label', 'placed', jsonb_typeof(p->'bounds') = 'array')), '[]') from jsonb_array_elements(plans) p) as plans,
             (select coalesce(jsonb_agg(jsonb_build_object('name', x->'name', 'type', x->'type', 'floor', x->'floor')), '[]') from jsonb_array_elements(places) x) as places,
             jsonb_array_length(trails) as trails
        from public.wf_photo_maps
@@ -59,7 +59,7 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
     decidedAt: r.decided_at,
     decidedBy: r.decided_by,
     note: r.note,
-    plans: r.plans.map((p, index) => ({ index, floor: p.floor, label: p.label })),
+    plans: r.plans.map((p, index) => ({ index, floor: p.floor, label: p.label, placed: p.placed !== false })),
     places: r.places,
     trails: r.trails,
   }))
@@ -102,8 +102,11 @@ export async function decidePhotoMap(
       if ("full" in r) return { error: "venue_full" }
       counts.places = r.ids.length
     }
+    // A photo sent as it is has no place on the map: accepting it adds
+    // nothing; the map is built from it.
     for (const plan of m.plans) {
-      await addPlan(m.venue_id, plan, tag)
+      if (!plan.bounds) continue
+      await addPlan(m.venue_id, { ...plan, bounds: plan.bounds }, tag)
       counts.plans++
     }
     if (m.trails.length) counts.trails = await addTrails(m.venue_id, m.trails, tag)

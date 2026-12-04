@@ -340,19 +340,30 @@ export default function LeftPanel({
               </div>
             )}
 
+            {/* A hospital with no inside map says what it can do (take you to
+                the site; then its signs) before it asks for anything. Sending a
+                photo of its wall map is one tap and a second thought, not the
+                first thing a patient on their way to an appointment sees. */}
+            {!destination && snapMapUnmapped && (
+              <p className="rounded-[14px] bg-wf-ink/[0.04] px-3.5 py-2.5 text-[13px] leading-snug text-wf-muted" lang={lang} dir="auto">
+                {tr("Findway doesn't map the inside of this hospital yet. It can take you to the site; follow the signs inside.")}
+              </p>
+            )}
             {!destination && onSnapMap && (
               <button
                 onClick={onSnapMap}
-                className={`${snapMapUnmapped ? "flex" : expandable} w-full items-center gap-3 rounded-[14px] bg-[#EEF5FD] px-3.5 py-2.5 text-left`}
+                className={`${snapMapUnmapped ? "flex" : expandable} w-full items-center gap-3 rounded-[14px] px-3.5 py-2 text-left`}
               >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-wf-primary text-white">
-                  <Camera size={17} aria-hidden="true" />
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF5FD] text-wf-primary">
+                  <Camera size={16} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1" lang={lang} dir="auto">
-                  <span className="block text-[13.5px] font-semibold text-wf-ink">
-                    {snapMapUnmapped ? tr("No inside map here yet?") : tr("Something missing from this map?")}
+                  <span className="block text-[13px] font-semibold text-wf-primary">
+                    {snapMapUnmapped ? tr("Seen a map on the wall? Send us a photo") : tr("Something missing from this map?")}
                   </span>
-                  <span className="block text-[12px] leading-snug text-wf-muted">{tr("Photograph the hospital's wall map and Findway will read it for you.")}</span>
+                  <span className="block text-[12px] leading-snug text-wf-muted">
+                    {snapMapUnmapped ? tr("We’ll use it to map this hospital.") : tr("Send us a photo of the hospital’s map and we’ll add it.")}
+                  </span>
                 </span>
                 <ChevronRight size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
               </button>

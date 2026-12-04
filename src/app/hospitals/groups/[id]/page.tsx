@@ -9,6 +9,7 @@ import { SEED_VENUES } from "@/lib/venues"
 import { HOSPITAL_GROUPS } from "@/lib/venues/hospital-groups-data"
 import { hospitalPages, hospitalPath, navigatePath, HOSPITALS_PATH } from "@/lib/hospital-pages"
 import { breadcrumbNode, graph } from "@/lib/structured-data"
+import { mapsDirectionsUrl } from "@/lib/maps-handoff"
 import { siteUrl } from "@/lib/site-url"
 import type { Venue } from "@/lib/types"
 
@@ -44,11 +45,15 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const { id } = await params
   const g = HOSPITAL_GROUPS.find((x) => x.id === id)
   if (!g) notFound()
+  // A hospital mapped as part of another map (data/mapped-within.json) opens
+  // that map at its building: the Royal London Hospital for Integrated
+  // Medicine is inside Great Ormond Street's.
   const rows = g.members.map((m) => {
-    const venue = VENUES.get(m.key) ?? null
+    const venue = VENUES.get(m.venue ?? m.key) ?? null
+    const place = m.place ? venue?.waypoints.find((w) => w.id === m.place) : undefined
     const page = venue ? PAGES.find((p) => p.venue.id === venue.id) ?? null : null
     const mapped = !!venue && (venue.floorPlans.length > 0 || venue.waypoints.length > 0)
-    return { ...m, venue, page, mapped }
+    return { ...m, venue, place, page, mapped }
   })
   const mappedCount = rows.filter((r) => r.mapped).length
   const base = siteUrl()
@@ -63,7 +68,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           ? "Findway maps the inside of every one, with step-by-step directions from the entrance."
           : mappedCount
             ? `Findway maps the inside of ${mappedCount} of them so far, with step-by-step directions from the entrance.`
-            : "Findway shows where each one is; inside maps are on the way.")
+            : "Findway gives directions to each one.")
       }
       back={{ href: HOSPITALS_PATH, label: "All hospital maps" }}
     >
@@ -79,23 +84,38 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       <div className="not-prose mb-6 flex items-center gap-3">
         <GroupBadge group={g} size={52} />
         <span className="text-[15px] text-wf-muted">
-          {g.members.length} hospitals · {mappedCount ? `${mappedCount} with inside maps` : "inside maps coming"}
+          {g.members.length} hospitals · {mappedCount ? `${mappedCount} with inside maps · ` : ""}directions to every one
         </span>
       </div>
       <h2>Hospitals</h2>
       <ul>
         {rows.map((r) => (
           <li key={r.key}>
-            {r.page ? <Link href={hospitalPath(r.page.slug)}>{r.name}</Link> : r.name}
-            {r.mapped ? " — inside map" : " — map coming soon"}
-            {r.venue && (
-              <>
-                {" · "}
-                <a href={navigatePath(r.venue)} className="inline-flex items-center gap-1">
-                  <Navigation size={13} aria-hidden="true" />
-                  Open in Findway
-                </a>
-              </>
+            {r.venue && r.place ? (
+              <a href={navigatePath(r.venue, r.place)}>{r.name}</a>
+            ) : r.page ? (
+              <Link href={hospitalPath(r.page.slug)}>{r.name}</Link>
+            ) : (
+              r.name
+            )}
+            {r.mapped
+              ? r.place && r.venue
+                ? ` — inside map, as part of ${r.venue.name}`
+                : " — inside map"
+              : " — directions to the hospital"}
+            {" · "}
+            {r.venue ? (
+              <a href={navigatePath(r.venue, r.place)} className="inline-flex items-center gap-1">
+                <Navigation size={13} aria-hidden="true" />
+                Open in Findway
+              </a>
+            ) : (
+              // Every hospital can be reached: one the map has no entry for
+              // still gets directions to where the register puts it.
+              <a href={mapsDirectionsUrl("google", { lat: r.lat, lng: r.lng }, "driving")} className="inline-flex items-center gap-1" rel="noopener">
+                <Navigation size={13} aria-hidden="true" />
+                Directions
+              </a>
             )}
           </li>
         ))}

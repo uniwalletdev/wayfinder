@@ -60,3 +60,39 @@ export async function sendPhotoMap(
   if (res.status === 503) return { ok: false, error: "unavailable" }
   return { ok: false, error: "failed" }
 }
+
+// "Send us a photo of the hospital's map": the photos as they are, at most
+// four, for Findway's staff to build the map from. Nothing is read or lined
+// up on the phone, and nothing changes on it: a visitor helps with one tap.
+export async function sendMapPhotos(venue: { id: string; name: string }, files: File[]): Promise<PhotoMapResult> {
+  const read = (f: File) =>
+    new Promise<string>((resolve, reject) => {
+      const r = new FileReader()
+      r.onload = () => resolve(String(r.result))
+      r.onerror = () => reject(r.error)
+      r.readAsDataURL(f)
+    })
+  let photos: string[]
+  try {
+    photos = await Promise.all(files.filter((f) => f.type.startsWith("image/")).slice(0, 4).map(async (f) => shrink(await read(f))))
+  } catch {
+    return { ok: false, error: "failed" }
+  }
+  if (!photos.length) return { ok: false, error: "failed" }
+  const p = Capacitor.getPlatform()
+  let res: Response
+  try {
+    res = await fetch(apiUrl("/api/photo-maps"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ venueId: venue.id, venueName: venue.name, source: p === "ios" || p === "android" ? p : "web", photos }),
+    })
+  } catch {
+    return { ok: false, error: "offline" }
+  }
+  if (res.ok) return { ok: true }
+  if (res.status === 429) return { ok: false, error: "rate_limited" }
+  if (res.status === 413) return { ok: false, error: "too_large" }
+  if (res.status === 503) return { ok: false, error: "unavailable" }
+  return { ok: false, error: "failed" }
+}
