@@ -210,7 +210,13 @@ function prefillFor(c, m) {
   if (PREFILL_NEW && !c.skip) return "Y"
   // With --prefill-new: also any map in the app (of any kind) that has fewer
   // places than the hospital's own map, empty ones included.
-  if (PREFILL_NEW && c.existing && /already has a map/.test(c.skip ?? "") && c.places > (c.existing.places ?? 0)) return "R"
+  // An indoor map already in the app is kept unless the new one is clearly
+  // richer (a quarter more places): one or two more labels on a picture is not
+  // worth losing a floor-by-floor map for.
+  if (PREFILL_NEW && c.existing && /already has a map/.test(c.skip ?? "")) {
+    const have = c.existing.places ?? 0
+    if (c.existing.kind === "indoor" ? c.places >= Math.max(have + 1, have * 1.25) : c.places > have) return "R"
+  }
   const sure = m === true || (PREFILL_OWN && m === "own")
   if (!sure) return ""
   if (!c.skip) return "Y"
