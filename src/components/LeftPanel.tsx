@@ -202,7 +202,7 @@ export default function LeftPanel({
     <div
       ref={sheetRef as React.RefObject<HTMLDivElement>}
       style={dragHeight != null ? { height: dragHeight, maxHeight: "none" } : undefined}
-      className={`wf-sheet-glass ${dragging ? "" : "wf-sheet-anim"} pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[85dvh] flex-col overflow-hidden rounded-[28px] pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]`}
+      className={`wf-sheet-glass ${dragging ? "" : "wf-sheet-anim"} pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex ${destination || isNavigating ? "max-h-[85dvh]" : "max-h-[70dvh]"} flex-col overflow-hidden rounded-[28px] pb-safe-snug shadow-[0_-12px_40px_rgba(11,27,46,0.18)] lg:static lg:h-full lg:max-h-none lg:w-[392px] lg:flex-shrink-0 lg:rounded-none lg:pb-0 lg:shadow-[8px_0_32px_rgba(11,27,46,0.10)]`}
     >
       {/* Grab bar (phones): drag to any height, or tap to open or close */}
       <button
@@ -239,11 +239,12 @@ export default function LeftPanel({
       )}
 
       <div className="flex flex-col gap-3 px-6 pt-3 lg:pt-4">
-        {/* Venue switcher */}
+        {/* Venue switcher. On a phone, once a place is picked the route is
+            what matters: the hospital is known, and the map gets the room. */}
         <button
           onClick={onOpenVenues}
           aria-label={tr("{venue}. Change hospital", { venue: venue.name })}
-          className="wf-glass-row flex items-center gap-2.5 rounded-[16px] px-3.5 py-3 text-left"
+          className={`wf-glass-row ${destination ? "hidden lg:flex" : "flex"} items-center gap-2.5 rounded-[16px] px-3.5 py-3 text-left`}
         >
           <span className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center overflow-hidden rounded-[11px] bg-[#E7F2FF]">
             {officialLogo ? (
@@ -283,34 +284,36 @@ export default function LeftPanel({
           </div>
         )}
 
-        {inviteHospital && (
-          <a
-            href={hospitalSignupUrl(venue.id)}
-            {...(hospitalSignupUrl(venue.id).startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-            className={`${expandable} -mt-1.5 items-center gap-1 px-1 text-xs text-wf-muted hover:text-wf-primary`}
-          >
-            Work here? <span className="font-semibold text-wf-primary">Make this map Official</span>
-            <ChevronRight size={12} className="text-wf-primary" aria-hidden="true" />
-          </a>
-        )}
-
         {!isNavigating && (
           <>
-            {/* Search field */}
-            <button
-              onClick={onOpenSearch}
-              className="flex items-center gap-3 rounded-[14px] border-[1.5px] border-wf-primary px-4 py-[13px] text-left shadow-[0_4px_14px_rgba(10,93,194,0.12)]"
-            >
-              <Search size={17} className="flex-shrink-0 text-wf-primary" />
-              <span className="flex-1 truncate text-sm text-wf-faint">
-                {destination ? destination.name : tr("Search a room, place or address…")}
-              </span>
-              <span className="hidden flex-shrink-0 rounded-md border border-wf-border px-1.5 py-0.5 text-[11px] text-wf-faint lg:block">/</span>
-            </button>
+            {/* Search field, with the poster scanner at its end: a QR code
+                at an entrance or lift lobby says where you are standing. Live
+                camera is offered with a route, where it has something to show. */}
+            <div className={`${destination ? "hidden lg:flex" : "flex"} items-center rounded-[14px] border-[1.5px] border-wf-primary shadow-[0_4px_14px_rgba(10,93,194,0.12)]`}>
+              <button
+                onClick={onOpenSearch}
+                className="flex min-w-0 flex-1 items-center gap-3 py-[13px] pl-4 pr-2 text-left"
+              >
+                <Search size={17} className="flex-shrink-0 text-wf-primary" />
+                <span className="flex-1 truncate text-sm text-wf-faint">
+                  {destination ? destination.name : tr("Search a room, place or address…")}
+                </span>
+                <span className="hidden flex-shrink-0 rounded-md border border-wf-border px-1.5 py-0.5 text-[11px] text-wf-faint lg:block">/</span>
+              </button>
+              <span className="h-6 w-px flex-shrink-0 bg-wf-border" aria-hidden="true" />
+              <button
+                onClick={onScanQR}
+                aria-label={tr("Scan QR code")}
+                title={tr("Scan QR code")}
+                className="mx-1.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] text-wf-primary transition-colors hover:bg-[#EEF5FD]"
+              >
+                <QrCode size={18} aria-hidden="true" />
+              </button>
+            </div>
 
             {/* Quick chips: one scrollable row in the peek sheet, wrapping on lg */}
             {quickAccess.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
+              <div className={`${destination ? "hidden lg:flex" : "flex"} gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible`}>
                 {quickAccess.map((w) => (
                   <button
                     key={w.id}
@@ -323,23 +326,6 @@ export default function LeftPanel({
               </div>
             )}
 
-            {!destination && (
-              <div className={`${expandable} gap-2`}>
-                <button
-                  onClick={onScanQR}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border py-2 text-xs font-semibold text-wf-body"
-                >
-                  <QrCode size={14} /> {tr("Scan QR code")}
-                </button>
-                <button
-                  onClick={onOpenCamera}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border py-2 text-xs font-semibold text-wf-body"
-                >
-                  <Camera size={14} /> {tr("Live camera")}
-                </button>
-              </div>
-            )}
-
             {/* A hospital with no inside map says what it can do (take you to
                 the site; then its signs) before it asks for anything. Sending a
                 photo of its wall map is one tap and a second thought, not the
@@ -349,21 +335,17 @@ export default function LeftPanel({
                 {tr("Findway doesn't map the inside of this hospital yet. It can take you to the site; follow the signs inside.")}
               </p>
             )}
-            {!destination && onSnapMap && (
+            {!destination && onSnapMap && snapMapUnmapped && (
               <button
                 onClick={onSnapMap}
-                className={`${snapMapUnmapped ? "flex" : expandable} w-full items-center gap-3 rounded-[14px] px-3.5 py-2 text-left`}
+                className="flex w-full items-center gap-3 rounded-[14px] px-3.5 py-2 text-left"
               >
                 <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF5FD] text-wf-primary">
                   <Camera size={16} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1" lang={lang} dir="auto">
-                  <span className="block text-[13px] font-semibold text-wf-primary">
-                    {snapMapUnmapped ? tr("Seen a map on the wall? Send us a photo") : tr("Something missing from this map?")}
-                  </span>
-                  <span className="block text-[12px] leading-snug text-wf-muted">
-                    {snapMapUnmapped ? tr("We’ll use it to map this hospital.") : tr("Send us a photo of the hospital’s map and we’ll add it.")}
-                  </span>
+                  <span className="block text-[13px] font-semibold text-wf-primary">{tr("Seen a map on the wall? Send us a photo")}</span>
+                  <span className="block text-[12px] leading-snug text-wf-muted">{tr("We’ll use it to map this hospital.")}</span>
                 </span>
                 <ChevronRight size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
               </button>
@@ -372,7 +354,7 @@ export default function LeftPanel({
         )}
       </div>
 
-      <div className={`mt-4 flex-1 overflow-y-auto px-6 pb-4 ${destination || expanded ? "" : "hidden lg:block"}`}>
+      <div className={`${destination ? "mt-1 lg:mt-4" : "mt-4"} flex-1 overflow-y-auto px-6 pb-4 ${destination || expanded ? "" : "hidden lg:block"}`}>
         {isNavigating && destination && route ? (
           <NavigatingSummary
             destination={destination}
@@ -438,7 +420,35 @@ export default function LeftPanel({
           />
           </>
         ) : (
-          <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
+          <>
+            <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
+            {/* The asks come after what a visitor came for: one quiet line
+                each, under the list. */}
+            {(!isNavigating && onSnapMap && !snapMapUnmapped) || inviteHospital ? (
+              <div className="mt-3 flex flex-col gap-0.5 border-t border-wf-border-faint pt-2">
+                {!isNavigating && onSnapMap && !snapMapUnmapped && (
+                  <button onClick={onSnapMap} className="flex items-center gap-2 py-1.5 text-left text-xs text-wf-muted hover:text-wf-primary" lang={lang} dir="auto">
+                    <Camera size={13} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      {tr("Something missing from this map?")} <span className="font-semibold text-wf-primary">{tr("Send us a photo")}</span>
+                    </span>
+                  </button>
+                )}
+                {inviteHospital && (
+                  <a
+                    href={hospitalSignupUrl(venue.id)}
+                    {...(hospitalSignupUrl(venue.id).startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="flex items-center gap-2 py-1.5 text-xs text-wf-muted hover:text-wf-primary"
+                  >
+                    <BadgeCheck size={13} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      Work here? <span className="font-semibold text-wf-primary">Make this map Official</span>
+                    </span>
+                  </a>
+                )}
+              </div>
+            ) : null}
+          </>
         )}
       </div>
 
@@ -1168,7 +1178,7 @@ function NavigatingSummary({
             </p>
           </div>
         </div>
-        <LanguageButton className="ml-auto flex-shrink-0" />
+        <LanguageButton compact className="ml-auto flex-shrink-0" />
         <button onClick={onStop} aria-label={tr("Stop navigating")} className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
           <X size={15} />
         </button>

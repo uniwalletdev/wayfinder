@@ -1602,7 +1602,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   useEffect(() => {
     const link = pendingLinkRef.current
     if (!link) return
-    if (link.venueId && link.venueId !== activeVenueId) {
+    // The venue on its way to the screen, not only the one this render shows:
+    // an effect left over from the render before a switch can run after the
+    // switch has put the new venue in place (its module just landed) and
+    // before that venue renders. Read from the render, the link's hospital
+    // looked missing: "That place isn't available here" over its own map.
+    const current = baseVenueRef.current.id
+    if (link.venueId && link.venueId !== current) {
       // Its module is on the way: this effect re-runs when it lands.
       if (venueLoadingRef.current === link.venueId) return
       const target = userVenues.find((v) => v.id === link.venueId)
@@ -1621,6 +1627,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       pendingLinkRef.current = null
       return
     }
+    // Its points are not on screen yet: this runs again when they are.
+    if (current !== activeVenueId) return
     if (link.anchor && !navState.currentPosition) return
     // An Official hospital's edits may rename, move or add the place.
     if (officialReadyFor !== activeVenueId) return

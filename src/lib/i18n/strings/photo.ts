@@ -212,6 +212,14 @@ export const PHOTO: Dict = {
     bn: "আমাদের হাসপাতালের মানচিত্রের ছবি পাঠান, আমরা সেটি যোগ করব।",
     ar: "أرسل لنا صورة لخريطة المستشفى وسنضيفها.",
   },
+  "Send us a photo": {
+    pl: "Wyślij nam zdjęcie",
+    ro: "Trimiteți-ne o fotografie",
+    pa: "ਸਾਨੂੰ ਫ਼ੋਟੋ ਭੇਜੋ",
+    ur: "ہمیں تصویر بھیجیں",
+    bn: "আমাদের ছবি পাঠান",
+    ar: "أرسل لنا صورة",
+  },
   "Sending your photo…": {
     pl: "Wysyłanie zdjęcia…",
     ro: "Se trimite fotografia…",

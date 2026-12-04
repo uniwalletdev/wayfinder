@@ -12,7 +12,9 @@ import { hasVoiceFor } from "@/lib/voice"
 // The language Findway gives directions in: a small button showing the
 // current one, opening a list of every language by its own name.
 
-export function LanguageButton({ className = "" }: { className?: string }) {
+// `compact`: the globe alone on a phone, where the destination's name needs
+// the room (the guidance card); the language's name from lg up.
+export function LanguageButton({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const lang = useLang()
   const [open, setOpen] = useState(false)
   return (
@@ -21,10 +23,10 @@ export function LanguageButton({ className = "" }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${t("language", lang)}: ${langInfo(lang).native}`}
-        className={`flex items-center gap-1.5 rounded-full bg-wf-ink/[0.06] px-2.5 py-1 text-[12.5px] font-semibold text-wf-ink ${className}`}
+        className={`flex items-center gap-1.5 rounded-full bg-wf-ink/[0.06] ${compact ? "h-8 w-8 justify-center lg:h-auto lg:w-auto lg:px-2.5 lg:py-1" : "px-2.5 py-1"} text-[12.5px] font-semibold text-wf-ink ${className}`}
       >
         <Globe size={14} aria-hidden="true" />
-        <span lang={lang}>{langInfo(lang).native}</span>
+        <span lang={lang} className={compact ? "hidden lg:inline" : ""}>{langInfo(lang).native}</span>
       </button>
       {open && <LanguageSheet onClose={() => setOpen(false)} />}
     </>
