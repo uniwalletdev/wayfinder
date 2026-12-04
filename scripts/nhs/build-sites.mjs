@@ -127,6 +127,9 @@ for (const site of sites) {
     // Non-null means a fully-mapped venue already covers this site, so the
     // directory generator must not emit a duplicate pin for it.
     mappedVenueSlug: cover?.slug ?? null,
+    // The place in that map, for a building of a mapped hospital
+    // (data/mapped-within.json): where its old directory id now opens.
+    mappedPlace: cover?.place ?? null,
   })
 }
 

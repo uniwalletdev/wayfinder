@@ -611,6 +611,28 @@ const STREETS = [
 // optional description]. Order matters: rooms are laid out along the building's
 // long axis in this order.
 
+// The Royal London Hospital for Integrated Medicine is a hospital of its own,
+// with its own map (data/curated/royal-london-hospital-for-integrated-medicine.json,
+// off its lift directory). It is drawn here too, as a building, for families
+// walking over to their Zebra, Rabbit and Hippo clinics, and its departments
+// are read from that map so the two cannot disagree. Each department's `gosh`
+// field says what this map makes of it: its name here (generic names such as
+// Café and Eye Clinic carry "RLHIM": a bare "Café" outranked GOSH's own Lagoon
+// for "coffee", and a bare "Eye Clinic" GOSH's Ophthalmology Outpatients), its
+// kind, and a note of who runs it. Its floor F is GOSH's Level F + 2: its G is
+// at street level, level with GOSH's Level 2 Main Entrance.
+function rlhimProgramme() {
+  const c = JSON.parse(fs.readFileSync(path.join(REPO, "data", "curated", "royal-london-hospital-for-integrated-medicine.json"), "utf8"))
+  const floorOf = new Map(c.floors.map((f) => [f.id, f.floor]))
+  const out = {}
+  for (const p of c.places) {
+    if (!p.gosh) continue
+    const level = floorOf.get(p.floor) + 2
+    ;(out[level] ??= []).push([p.gosh.name ?? p.name, p.gosh.cat, p.gosh.about ?? ""])
+  }
+  return out
+}
+
 const PROGRAMME = {
   morganStanley: {
     1: [
@@ -829,49 +851,10 @@ const PROGRAMME = {
       ["Speech & Language Therapy", "clinical", "Sight and Sound Centre, Level 3"],
     ],
   },
-  // Off the RLHIM's own lift directory. The third field is what the
-  // department is, when the name does not say; waypointsFor puts the building
-  // and both floor numbers in front of it. The directory's generic names
-  // (Café, Eye Clinic, Rehabilitation...) carry "RLHIM" as most of its others
-  // already do: on the GOSH map, a bare "Café" outranked GOSH's own Lagoon for
-  // "coffee", and a bare "Eye Clinic" GOSH's Ophthalmology Outpatients.
-  rlhim: {
-    1: [
-      ["British Autogenic Society", "office", ""],
-      ["RLHIM Conference Suite", "public", ""],
-      ["RLHIM Academic & Research Unit", "office", ""],
-      ["RLHIM Facilities Management", "office", ""],
-    ],
-    2: [
-      ["Uro-Neurology", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
-      ["RLHIM Pharmacy", "public", ""],
-      ["RLHIM Information Centre", "public", ""],
-      ["RLHIM Management", "office", ""],
-      ["RLHIM Café", "public", ""],
-    ],
-    3: [
-      ["Zebra Outpatients", "clinical", "Great Ormond Street Hospital outpatients"],
-      ["GOSH Fetal Cardiology", "clinical", "Great Ormond Street Hospital"],
-    ],
-    4: [
-      ["NHNN Day Care Unit", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
-      ["NHNN Outpatients", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
-      ["Rabbit Outpatients", "clinical", "Great Ormond Street Hospital outpatients"],
-    ],
-    5: [
-      ["RLHIM Outpatient Department", "clinical", ""],
-      ["League of Friends Refreshment Bar", "public", ""],
-      ["RLHIM Therapy & Treatment", "clinical", ""],
-      ["British Medical Acupuncture Society (BMAS)", "office", ""],
-      ["NHNN Pre-admission Assessment Clinic", "clinical", "National Hospital for Neurology and Neurosurgery (UCLH)"],
-      ["RLHIM Eye Clinic", "clinical", "UCLH; GOSH's own eye clinic is Ophthalmology Outpatients in the Sight and Sound Centre"],
-    ],
-    6: [
-      ["Hippo Outpatients", "clinical", "Great Ormond Street Hospital outpatients"],
-      ["RLHIM Rehabilitation", "clinical", ""],
-    ],
-    7: [["GOSH Haemophilia Centre", "clinical", "Great Ormond Street Hospital"]],
-  },
+  // The RLHIM's departments come from its own map,
+  // data/curated/royal-london-hospital-for-integrated-medicine.json, which is
+  // built off the building's lift directory: see rlhimProgramme() below.
+  rlhim: rlhimProgramme(),
   westonHouse: {
     2: [["Weston House", "office", "The Paul O'Gorman Patient Hotel and offices - south side of Great Ormond Street, at the Queen Square end"]],
     3: [["Patient Hotel", "other", "The Paul O'Gorman Patient Hotel, Weston House, Level 3 - patient and family accommodation"]],

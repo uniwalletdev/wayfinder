@@ -42,11 +42,16 @@ export function loadLocatedSites() {
   const cache = loadGeocodeCache()
   const trusts = new Map(loadOdsRecords("etr").map((t) => [t.odsCode, t]))
 
+  // Hospitals the register has in the wrong place (data/site-corrections.json):
+  // their checked address and position instead of the register's.
+  const fixes = readJson(dataPath("site-corrections.json"), { sites: {} }).sites ?? {}
+
   const sites = []
   const dropped = { noGeocode: 0, outsideUk: 0, notPublic: 0 }
   for (const site of loadOdsRecords("ets")) {
     if (!looksPublicFacing(site.name)) { dropped.notPublic++; continue }
-    const hit = cache[site.postcode]
+    const fix = fixes[site.odsCode]
+    const hit = fix ? { lat: fix.lat, lng: fix.lng, source: "corrected" } : cache[site.postcode]
     if (!hit) { dropped.noGeocode++; continue }
     if (!inUk(hit.lat, hit.lng)) { dropped.outsideUk++; continue }
 
@@ -56,8 +61,8 @@ export function loadLocatedSites() {
       name: site.name,
       trustCode: site.parentCode,
       trustName: trust?.name ?? null,
-      address: site.address,
-      postcode: site.postcode,
+      address: fix?.address ?? site.address,
+      postcode: fix?.postcode ?? site.postcode,
       lat: hit.lat,
       lng: hit.lng,
       geocodeSource: hit.source,

@@ -1,0 +1,23 @@
+{
+  "description": "NHS directory ids (nhs-<slug>) that no longer name a row of the directory because one of Findway's maps now covers that hospital, and the map (and, for a building of it, the place in it) that took each over. A saved hospital, a recent or a shared link carrying one of these opens that map, not 'That place isn't available here'. src/lib/venues/nhs-hospitals.ts never gives these ids to another row, so the directory's other ids stay as they were when a row is taken out (two hospitals share a name: taking out the first must not hand its id to the second). scripts/nhs/generate-venues.mjs adds an entry for every row a refresh takes out: the map that took it over, or closed: true for a hospital no longer in the register (its id is kept from other rows and opens nothing). A row taken out by hand needs one added by hand. scripts/lib-test/directory-ids.test.mjs checks every map and place named here exists. ods: the register code the row was filed under.",
+  "ids": {
+    "nhs-clinical-sciences-building-leicester-royal-infirmary": { "venue": "leicester-royal-infirmary", "ods": "RT5BL" },
+    "nhs-golden-jubilee-wing-suite-3-kings-college-hospital": { "venue": "kings-college-hospital", "ods": "RJ251" },
+    "nhs-homeopathic-hospital-2": { "venue": "royal-london-hospital-for-integrated-medicine", "ods": "RRVLH" },
+    "nhs-kings-college-hospital": { "venue": "kings-college-hospital", "ods": "RJ250" },
+    "nhs-kings-college-hospital-2": { "venue": "kings-college-hospital", "ods": "A2T1L" },
+    "nhs-kings-college-hospital-denmark-hill": { "venue": "kings-college-hospital", "ods": "RJ128" },
+    "nhs-leicester-royal-infirmary": { "venue": "leicester-royal-infirmary", "ods": "RFR0H" },
+    "nhs-orpington-hospital": { "venue": "orpington-hospital", "ods": "RJ130" },
+    "nhs-orpington-hospital-elective-surgical-hub": { "venue": "orpington-hospital", "ods": "N8V3Y" },
+    "nhs-princess-royal-university-hospital": { "venue": "princess-royal-university-hospital", "ods": "RJ132" },
+    "nhs-royal-london-hospital-for-integrated-medicine": { "venue": "royal-london-hospital-for-integrated-medicine", "ods": "A2V5J" },
+    "nhs-st-thomas-hospital-2": { "venue": "st-thomas-hospital", "ods": "RJ122" },
+    "nhs-the-royal-london-hospital-for-integrated-medicine": { "venue": "royal-london-hospital-for-integrated-medicine", "ods": "RRV60" },
+    "nhs-university-college-hospital": { "venue": "university-college-hospital", "ods": "RRV03" },
+    "nhs-university-college-hospital-elizabeth-garrett-anderson-wing": { "venue": "university-college-hospital", "place": "elizabeth-garrett-anderson-wing", "ods": "RRV11" },
+    "nhs-university-college-hospital-grafton-way-building": { "venue": "university-college-hospital", "place": "grafton-way-building", "ods": "C4M4J" },
+    "nhs-university-college-london-hospital": { "venue": "university-college-hospital", "ods": "K2Z3D" },
+    "nhs-university-college-london-hospital-2": { "venue": "university-college-hospital", "ods": "RAL79" }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Where the NHS register has a hospital in the wrong place: an address it has not caught up with, usually after a move. Hand-checked. scripts/nhs/lib/sites.mjs uses these in place of the register's postcode, address and geocoded position, so the directory pin, its directions and the hospital's trust group are where the hospital is. Keyed by register (ODS) code.",
+  "sites": {
+    "RRVRN": {
+      "name": "Royal National Throat, Nose & Ear Hospital",
+      "address": "47-49 Huntley Street, London",
+      "postcode": "WC1E 6DG",
+      "lat": 51.522779,
+      "lng": -0.134598,
+      "note": "The Royal National ENT Hospital left Gray's Inn Road for the Royal National ENT and Eastman Dental Hospitals building, 47-49 Huntley Street, in 2019; the register still has Gray's Inn Road. The position is the building's entrance as OpenStreetMap maps it, the same as the University College Hospital map's pin (UCLH leaflet, December 2026)."
+    },
+    "RRVE1": {
+      "name": "The Eastman Dental Hospital",
+      "address": "47-49 Huntley Street, London",
+      "postcode": "WC1E 6DG",
+      "lat": 51.522779,
+      "lng": -0.134598,
+      "note": "As the Royal National ENT Hospital: the Eastman Dental Hospital shares 47-49 Huntley Street; the register still has Gray's Inn Road."
+    }
+  }
+}

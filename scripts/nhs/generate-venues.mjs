@@ -12,7 +12,8 @@
 // Run: node scripts/nhs/generate-venues.mjs
 import { dataPath, repoPath, readJson, log } from "./lib/paths.mjs"
 import { looksLikeHospital } from "./lib/ods.mjs"
-import { writeFileSync } from "fs"
+import { readFileSync, writeFileSync, existsSync } from "fs"
+import { readDirectoryRows, readMoved, writeMoved, movedByRefresh } from "./lib/directory-ids.mjs"
 
 const STAGE = "generate-venues"
 const OUT = repoPath("src", "lib", "venues", "nhs-hospitals-data.ts")
@@ -89,6 +90,26 @@ lines.push("// When the source data was generated, surfaced in the UI so a stale
 lines.push("// visible rather than silently trusted.")
 lines.push(`export const NHS_DATA_GENERATED_AT = "${esc(data.generatedAt)}"`)
 lines.push("")
+
+// The ids this refresh takes out of the directory. A hospital a map now covers
+// keeps its old id, pointing at that map (src/lib/venues/directory-moved.json),
+// so a saved hospital or a shared link opens the map rather than "That place
+// isn't available here". A closed hospital's id is kept too, opening nothing,
+// so it is not handed to another hospital of the same name. The app never
+// gives a kept id to another row.
+const moved = readMoved()
+const before = existsSync(OUT) ? readDirectoryRows(readFileSync(OUT, "utf8")) : []
+const bySite = new Map(data.sites.map((s) => [s.odsCode, s]))
+const { gone, shifted } = movedByRefresh(before, included.map((s) => ({ name: s.name, ods: s.odsCode })), new Set(Object.keys(moved.ids)), (ods) => {
+  const s = bySite.get(ods)
+  return s?.mappedVenueSlug ? { venue: s.mappedVenueSlug, ...(s.mappedPlace ? { place: s.mappedPlace } : {}) } : null
+})
+for (const g of gone) moved.ids[g.id] = g.to ? { ...g.to, ods: g.ods } : { closed: true, ods: g.ods }
+if (gone.length) writeMoved(moved)
+for (const g of gone) log(STAGE, `  ${g.id} (${g.ods}) ${g.to ? `now opens ${g.to.venue}${g.to.place ? ` at ${g.to.place}` : ""}` : "kept for a hospital no longer in the register"}`)
+// Ids that changed although their hospital is still listed: saved hospitals
+// and shared links to them now open another hospital of the same name.
+for (const r of shifted) log(STAGE, `  WARNING ${r.ods} was ${r.from}, is now ${r.to}: a new hospital of the same name sorts ahead of it`)
 
 writeFileSync(OUT, lines.join("\n"))
 log(STAGE, `wrote ${included.length} hospitals to src/lib/venues/nhs-hospitals-data.ts (${excluded} excluded as fully mapped, ${notHospitals} non-hospital trust sites not shipped)`)

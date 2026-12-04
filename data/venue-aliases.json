@@ -52,6 +52,9 @@
     ],
     "queen-marys-roehampton": [
       { "name": "Queen Mary's Hospital", "trustCode": "RJ7" }
+    ],
+    "royal-london-hospital-for-integrated-medicine": [
+      { "name": "Homeopathic Hospital", "trustCode": "RRV" }
     ]
   }
 }

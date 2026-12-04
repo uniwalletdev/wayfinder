@@ -20,6 +20,7 @@ import { NEWYORK_PRESBYTERIAN_WEILL_CORNELL_VENUE } from "./newyork-presbyterian
 import { PRINCESS_ROYAL_UNIVERSITY_HOSPITAL_VENUE } from "./princess-royal-university-hospital"
 import { ORPINGTON_HOSPITAL_VENUE } from "./orpington-hospital"
 import { UNIVERSITY_COLLEGE_HOSPITAL_VENUE } from "./university-college-hospital"
+import { ROYAL_LONDON_HOSPITAL_FOR_INTEGRATED_MEDICINE_VENUE } from "./royal-london-hospital-for-integrated-medicine"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -106,6 +107,7 @@ export const SEED_VENUES: Venue[] = [
   PRINCESS_ROYAL_UNIVERSITY_HOSPITAL_VENUE,
   ORPINGTON_HOSPITAL_VENUE,
   UNIVERSITY_COLLEGE_HOSPITAL_VENUE,
+  ROYAL_LONDON_HOSPITAL_FOR_INTEGRATED_MEDICINE_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the

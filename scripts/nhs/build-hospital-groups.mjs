@@ -143,8 +143,14 @@ const service = (l) => l.kind === "site" && (SERVICE.test(l.name) || VISITING.te
 // are one place when they share a postcode, or sit within 150 m with one name
 // starting with the other's, or a mapped venue sits within 250 m of a site.
 const places = []
+// Listings checked to be different hospitals, however close: two hospitals in
+// one building, or across a square from each other.
+const apartPairs = (curated.apart ?? []).map((pair) => new Set(pair))
+const idOf = (l) => l.ods ?? l.id
+const apart = (a, b) => apartPairs.some((pair) => pair.has(idOf(a)) && pair.has(idOf(b)))
 function placeOf(l) {
   for (const p of places) {
+    if (p.listings.some((o) => apart(l, o))) continue
     for (const o of p.listings) {
       const d = metres(l, o)
       const sameCode = l.postcode && o.postcode && l.postcode === o.postcode && d < 600

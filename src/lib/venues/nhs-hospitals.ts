@@ -1,5 +1,6 @@
 import { Venue } from "../types"
 import { NHS_HOSPITAL_SITES, NHS_DATA_GENERATED_AT } from "./nhs-hospitals-data"
+import { MOVED_DIRECTORY_IDS } from "./directory-moved"
 
 // The NHS hospital directory: every open NHS hospital from the Organisation Data
 // Service, added as a located, public "hospital" venue. These carry a real map
@@ -35,13 +36,21 @@ function slugify(name: string): string {
 // localStorage and what saved links resolve, so re-keying the directory would
 // orphan every device's saved venue. The ODS code rides along as its own field,
 // which is what a data refresh reconciles on.
+//
+// An id one of Findway's maps has taken over (directory-moved.ts) is never
+// given to another row: it still opens that map. So when "Homeopathic
+// Hospital" at Great Ormond Street left the directory, the one in Tunbridge
+// Wells kept "homeopathic-hospital-3" rather than taking "-2", and with it
+// every saved link to the London one. scripts/nhs/lib/directory-ids.mjs
+// numbers them the same way for the pipeline.
 export const NHS_HOSPITAL_VENUES: Venue[] = (() => {
   const used = new Map<string, number>()
   return NHS_HOSPITAL_SITES.map(([name, lat, lng, odsCode, postcode]) => {
     const base = slugify(name) || "nhs-hospital"
-    const seen = used.get(base) ?? 0
+    let seen = used.get(base) ?? 0
+    let slug = seen === 0 ? base : `${base}-${seen + 1}`
+    while (MOVED_DIRECTORY_IDS.has(`nhs-${slug}`)) slug = `${base}-${++seen + 1}`
     used.set(base, seen + 1)
-    const slug = seen === 0 ? base : `${base}-${seen + 1}`
     return {
       id: `nhs-${slug}`,
       slug,

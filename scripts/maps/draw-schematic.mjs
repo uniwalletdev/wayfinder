@@ -5,7 +5,7 @@
 //
 // A curated config's floor with a `schematic` block gets an SVG drawn in the
 // config's reference pixels: the building outlines it names, its indoor routes
-// as corridors, its lifts and stairs as icons and every other place on it as a
+// as corridors, its lifts and stairs as icons, its doors as door signs and every other place on it as a
 // labelled block, where the config puts them. Pins, routes and picture come
 // from the same numbers, so they cannot drift apart. The picture says what it
 // is: what is on the floor, not where on it.
@@ -53,6 +53,12 @@ function stairsIcon([x, y]) {
     `<path d="M${x - 15} ${y + 13} H${x - 7} V${y + 5} H${x + 1} V${y - 3} H${x + 9} V${y - 11} H${x + 15}" stroke="#fff" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`
 }
 
+// A way in: a green door with an arrow pointing in, as hospital signs draw it.
+function doorIcon([x, y]) {
+  return `<rect x="${x - 21}" y="${y - 21}" width="42" height="42" rx="5" fill="#00703c"/>` +
+    `<path d="M${x - 2} ${y - 12} H${x + 11} V${y + 12} H${x - 2} M${x - 13} ${y} H${x + 4} M${x - 2} ${y - 6} L${x + 4} ${y} L${x - 2} ${y + 6}" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+}
+
 function label(x, y, text, { size = 22, weight = "normal", anchor = "start", color = "#1e293b", halo = "#ffffff" } = {}) {
   return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" fill="${color}" stroke="${halo}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${esc(text)}</text>`
 }
@@ -90,6 +96,8 @@ export function drawSchematic(c, f) {
       s += liftIcon(p.px) + label(p.px[0] + 30, p.px[1] + 8, p.short ?? p.name, { size: 18 })
     } else if (p.type === "stairs") {
       s += stairsIcon(p.px) + label(p.px[0] + 30, p.px[1] + 8, p.short ?? p.name, { size: 18 })
+    } else if (p.type === "exit") {
+      s += doorIcon(p.px) + label(p.px[0] + 30, p.px[1] + 8, p.short ?? p.name, { size: 20, weight: "bold" })
     } else {
       s += block(p)
     }

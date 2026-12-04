@@ -31,6 +31,7 @@ const NOT_A_VENUE = new Set([
   "generated-sheets.ts",
   // The NHS trusts with two or more hospitals (scripts/nhs/build-hospital-groups.mjs).
   "hospital-groups-data.ts",
+  "directory-moved.ts",
 ])
 
 // Venue modules are either hand-written or generated, but all of them declare

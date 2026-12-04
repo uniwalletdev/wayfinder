@@ -1,5 +1,5 @@
 {
-  "description": "Hand-checked corrections to the hospital groups that scripts/nhs/build-hospital-groups.mjs builds from the NHS register. groups: by trust code, the display name, short name, badge letters, search aliases, and (only) name patterns a hospital must match to stay in the group, for trusts whose register entries include other organisations' hospitals. names: a hospital's display name, by mapped venue id or ODS code. hide: ODS codes that are not a hospital of their own. merge: lists of codes that are one hospital. owner: the trust that runs a hospital, by code, where the register files it under another. mappedTrusts: the trust of a mapped venue whose subtitle names it differently.",
+  "description": "Hand-checked corrections to the hospital groups that scripts/nhs/build-hospital-groups.mjs builds from the NHS register. groups: by trust code, the display name, short name, badge letters, search aliases, and (only) name patterns a hospital must match to stay in the group, for trusts whose register entries include other organisations' hospitals. names: a hospital's display name, by mapped venue id or ODS code. hide: ODS codes that are not a hospital of their own. merge: lists of codes that are one hospital. apart: pairs of codes or mapped venue ids that are different hospitals however close they stand (two hospitals in one building, or across a square), which are otherwise merged. owner: the trust that runs a hospital, by code, where the register files it under another. mappedTrusts: the trust of a mapped venue whose subtitle names it differently.",
   "groups": {
     "RRV": {
       "short": "UCLH",
@@ -136,6 +136,10 @@
   },
   "hide": [],
   "merge": [],
+  "apart": [
+    ["royal-london-hospital-for-integrated-medicine", "RRVNQ"],
+    ["RRVRN", "RRVE1"]
+  ],
   "owner": {
     "RJ132": "RJZ",
     "RJ130": "RJZ",

@@ -530,7 +530,18 @@ try {
   // clinics, health centres, dental surgeries — so shipping the register whole
   // would be megabytes of pins for a hospital wayfinder. Hospitals only.
   const venuesBackup = readFileSync("src/lib/venues/nhs-hospitals-data.ts", "utf8")
+  const movedBackup = readFileSync("src/lib/venues/directory-moved.json", "utf8")
   try {
+    // The directory before this refresh: Wythenshawe still had a pin, which
+    // its map now takes over.
+    writeFileSync("src/lib/venues/nhs-hospitals-data.ts", [
+      "export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [",
+      '  ["Airedale General Hospital", 53.9, -1.96, "A1", "BD20 6TD"],',
+      '  ["Wythenshawe Hospital", 53.38, -2.29, "A5", "M23 9LT"],',
+      "]",
+      "",
+    ].join("\n"))
+    writeFileSync("src/lib/venues/directory-moved.json", JSON.stringify({ description: "test", ids: {} }))
     writeFileSync("data/nhs-sites.json", JSON.stringify({
       generatedAt: "2026-01-01T00:00:00.000Z",
       sites: [
@@ -552,8 +563,14 @@ try {
     check("still excludes an already-mapped hospital", !directory.includes("Wythenshawe Hospital"), "duplicated a mapped venue")
     check("counts the two exclusions separately", /2 non-hospital trust sites/.test(venuesOut), venuesOut)
     check("the file it wrote still compiles as a list", /export const NHS_HOSPITAL_SITES: NhsHospitalSite\[\] = \[/.test(directory))
+    // A saved hospital or shared link with Wythenshawe's old directory id now
+    // opens its map (src/lib/venues/directory-moved.json).
+    const moved = JSON.parse(readFileSync("src/lib/venues/directory-moved.json", "utf8")).ids
+    check("records where a hospital its map took over went", moved["nhs-wythenshawe-hospital"]?.venue === "wythenshawe" && moved["nhs-wythenshawe-hospital"]?.ods === "A5", JSON.stringify(moved))
+    check("and nothing for a hospital still listed", Object.keys(moved).length === 1, Object.keys(moved).join(", "))
   } finally {
     writeFileSync("src/lib/venues/nhs-hospitals-data.ts", venuesBackup)
+    writeFileSync("src/lib/venues/directory-moved.json", movedBackup)
   }
 
   group("generate-registry")

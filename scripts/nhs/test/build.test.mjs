@@ -22,6 +22,8 @@ process.chdir(REPO_ROOT)
 const backup = join(mkdtempSync(join(tmpdir(), "wayfinder-nhs-test-")), "data")
 cpSync("data", backup, { recursive: true })
 const originalVenueData = readFileSync("src/lib/venues/nhs-hospitals-data.ts", "utf8")
+// generate-venues also records the ids a refresh takes out of the directory.
+const originalMoved = readFileSync("src/lib/venues/directory-moved.json", "utf8")
 
 const FIELDS = 27
 function row({ code, name, postcode, parent = "RJ1", addr = "1 Test Road", close = "", status = "A" }) {
@@ -125,6 +127,7 @@ try {
   cpSync(backup, "data", { recursive: true })
   rmSync(join(backup, ".."), { recursive: true, force: true })
   writeFileSync("src/lib/venues/nhs-hospitals-data.ts", originalVenueData)
+  writeFileSync("src/lib/venues/directory-moved.json", originalMoved)
 }
 
 group("floors of one building")

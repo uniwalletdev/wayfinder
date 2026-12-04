@@ -14,6 +14,7 @@ import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/cou
 import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
+import { movedDirectoryVenue } from "@/lib/venues/directory-moved"
 import { isSiteOnly, siteDestination } from "@/lib/site-destination"
 import {
   loadUserVenues, saveUserVenues, loadActiveVenueId, saveActiveVenueId, loadVenueChoice, saveVenueChoice,
@@ -758,8 +759,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // (start-up) leaves the overlay and navigation state alone. Resolves to the
   // venue, or null when nothing by that id exists here yet.
   const switchToVenueId = useCallback(
-    async (id: string, opts?: { silent?: boolean; floor?: number }): Promise<Venue | null> => {
+    async (requested: string, opts?: { silent?: boolean; floor?: number }): Promise<Venue | null> => {
       const seq = ++switchSeqRef.current
+      // A directory hospital one of Findway's maps has since taken over (a
+      // saved hospital, a recent): that map, at the building when it is one.
+      const moved = movedDirectoryVenue(requested)
+      const id = moved?.venue ?? requested
+      if (moved?.place && !pendingLinkRef.current) pendingLinkRef.current = { venueId: id, destinationId: moved.place }
       let target: Venue | null = userVenuesRef.current.find((v) => v.id === id) ?? null
       if (!target) {
         venueLoadingRef.current = id
@@ -812,6 +818,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     try {
       link = linkFromSearchParams(new URLSearchParams(window.location.search))
     } catch {}
+    // A link to a directory hospital a map has since taken over opens the map.
+    const linkMoved = movedDirectoryVenue(link?.venueId)
+    if (link && linkMoved) link = { ...link, venueId: linkMoved.venue, destinationId: link.destinationId ?? linkMoved.place }
     if (link && (link.destinationId || link.venueId)) {
       pendingLinkRef.current = link
       setExploring(false)
@@ -822,7 +831,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // right on first paint; any other venue is fetched, and the default stays
     // up until it lands.
     // Read before applyVenue below records the default as the open venue.
-    const saved = loadActiveVenueId()
+    const lastOpen = loadActiveVenueId()
+    const saved = movedDirectoryVenue(lastOpen)?.venue ?? lastOpen
     applyVenue(DEFAULT_VENUE, { floor })
     // Inside the apps, ask the website now which built-in maps it has improved.
     prefetchLiveMaps()
@@ -1258,7 +1268,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // said so, not silently ignored, and a malformed number never reaches the
   // position pipeline (the parser drops it).
   const handleQRDetected = useCallback((data: string) => {
-    const link = parseWayfinderLink(data)
+    let link = parseWayfinderLink(data)
+    const moved = movedDirectoryVenue(link?.venueId)
+    if (link && moved) link = { ...link, venueId: moved.venue, destinationId: link.destinationId ?? moved.place }
     const tr = trRef.current
     if (!link) {
       toast.warning(tr("That isn’t a Findway code"), tr("Look for a Findway poster at an entrance or lift lobby."))
@@ -1476,7 +1488,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // A ward found at another hospital (see /api/search): open that hospital and
   // route to the ward once its points are in — the same path a shared link
   // takes.
-  const handleSelectRemote = useCallback((venueId: string, waypointId: string) => {
+  const handleSelectRemote = useCallback((requested: string, waypointId: string) => {
+    const venueId = movedDirectoryVenue(requested)?.venue ?? requested
     pendingLinkRef.current = { venueId, destinationId: waypointId }
     setOverlay("none")
     void switchToVenueId(venueId)
