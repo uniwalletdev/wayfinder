@@ -23,6 +23,10 @@
 //   node scripts/world/publish-site-plans.mjs --undo              # remove what this script added
 //   node scripts/world/publish-site-plans.mjs --undo --only <ids>  # just those
 //
+// Every map for a hospital with nothing in the app yet, unchecked:
+//   node scripts/world/publish-site-plans.mjs --review-csv maps-review.csv --prefill-new
+//   node scripts/world/publish-site-plans.mjs --from-csv maps-review.csv --apply
+//
 // Reviewing by eye (recommended: the pipeline sometimes gives one hospital's
 // map to a sister hospital on the same website):
 //   node scripts/world/publish-site-plans.mjs --review-csv maps-review.csv
@@ -57,7 +61,13 @@ const REVIEW_OUT = opt("--review-csv", null)
 const FROM_CSV = opt("--from-csv", null)
 // With --review-csv: pre-mark Y on the rows that need no judgement call: the
 // PDF's name matches the hospital and the app has no map for it yet.
-const PREFILL = flag("--prefill")
+const PREFILL = flag("--prefill") || flag("--prefill-new")
+// Also pre-mark the maps whose file name is plain but which come from the
+// hospital's own website, the only hospital on it.
+const PREFILL_OWN = flag("--prefill-own-site")
+// Pre-mark Y on every map whose hospital has nothing in the app yet, whatever
+// the name check says (the owner's choice: --undo takes any back out).
+const PREFILL_NEW = flag("--prefill-new")
 // Ids marked R in a review sheet: replace the app's map for these only.
 let REPLACE_IDS = new Set()
 const MIN_PLACES = Number(opt("--min-places", 5))
@@ -184,8 +194,25 @@ function nameMatches(name, urls, venueId) {
   const pathFlat = plain(path).replace(/[^a-z0-9]+/g, "")
   const words = plain(name).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !GENERIC.has(w))
   const specific = words.filter((w) => !hostFlat.includes(w))
-  if (specific.length) return specific.some((w) => pathFlat.includes(w))
-  return hospitalsOn(siteOf(url)) === 1 ? true : null
+  if (specific.some((w) => pathFlat.includes(w))) return true
+  // A plain file name ("campus-map.pdf") on the hospital's own website, with
+  // no other listed hospital on that website: very likely its map.
+  if (own && siteOf(url) === own && hospitalsOn(own) === 1) return "own"
+  if (specific.length) return false
+  return null
+}
+
+// What --prefill writes in the decision column: Y to add a map the app does
+// not have; R to replace a building-outline map ("campus", drawn from
+// OpenStreetMap) with the hospital's own map when that has more places.
+function prefillFor(c, m) {
+  if (!PREFILL || !c.checked) return ""
+  if (PREFILL_NEW && !c.skip) return "Y"
+  const sure = m === true || (PREFILL_OWN && m === "own")
+  if (!sure) return ""
+  if (!c.skip) return "Y"
+  if (c.existing?.kind === "campus" && c.places > (c.existing.places ?? 0) && /already has a map/.test(c.skip)) return "R"
+  return ""
 }
 
 function writeReview(path, list) {
@@ -193,27 +220,40 @@ function writeReview(path, list) {
   const sorted = [...list].sort((a, b) => order(a) - order(b) || b.places - a.places)
   const head = ["decision", "name check", "hospital", "country", "places", "floors", "in the app now", "status", "PDF it was built from", "id"]
   const lines = [head.map(csvCell).join(",")]
+  const tally = { Y: 0, R: 0 }
+  const checks = {}
+  const statuses = {}
   for (const c of sorted) {
     const m = nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id)
+    const d = prefillFor(c, m)
+    if (d) tally[d]++
+    const check = m === true ? "looks right" : m === "own" ? "likely right: its own website, the only hospital on it" : m === false ? "CHECK: PDF names something else" : "check"
+    checks[check] = (checks[check] ?? 0) + 1
+    const status = c.skip ?? "ready to add"
+    statuses[status] = (statuses[status] ?? 0) + 1
     lines.push([
-      PREFILL && m === true && !c.skip && c.checked ? "Y" : "",
-      m === true ? "looks right" : m === false ? "CHECK: PDF names something else" : "check",
+      d,
+      check,
       c.venue.name,
       c.row?.country ?? "",
       c.places,
       c.plans.length,
       !c.checked ? "not checked (no DATABASE_URL)" : c.existing ? `${c.existing.kind} map, ${c.existing.places} places` : "no map",
-      c.skip ?? "ready to add",
+      status,
       c.src[0]?.url ?? "",
       c.venue.id,
     ].map(csvCell).join(","))
   }
   writeFileSync(path, "\uFEFF" + lines.join("\r\n") + "\r\n")
-  const flagged = sorted.filter((c) => nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id) === false).length
-  console.log(`\nWrote ${path}: ${sorted.length} maps, ${flagged} flagged "CHECK" because the PDF's name does not match the hospital.`)
+  console.log(`\nWrote ${path}: ${sorted.length} maps.`)
+  console.log(`\nWhere each one stands:`)
+  for (const [k, n] of Object.entries(statuses).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(5)}  ${k}`)
+  console.log(`\nName check:`)
+  for (const [k, n] of Object.entries(checks).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(5)}  ${k}`)
   if (PREFILL) {
-    const n = sorted.filter((c) => !c.skip && c.checked && nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id) === true).length
-    console.log(`Pre-marked Y on ${n}: the PDF's name matches the hospital and the app has no map for it yet.${sorted.some((c) => !c.checked) ? " (None checked against the app: no DATABASE_URL, so none pre-marked.)" : ""}`)
+    console.log(`\nPre-marked ${tally.Y} Y (new maps) and ${tally.R} R (the hospital's own map in place of a building outline with fewer places).` +
+      (sorted.some((c) => !c.checked) ? " (None checked against the app: no DATABASE_URL, so none pre-marked.)" : "") +
+      (PREFILL_OWN ? "" : `\nAdd --prefill-own-site to also pre-mark the "likely right" ones.`))
   }
   console.log(`Open it in Excel, open each PDF link, and put Y (add) or R (replace the app's map) in the "decision" column.`)
   console.log(`Then preview:  node scripts/world/publish-site-plans.mjs --from-csv ${path}`)
