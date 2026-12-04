@@ -25,7 +25,12 @@ Set-Location (Join-Path $PSScriptRoot "..\..")
 $given = @($args | ForEach-Object { "$_".Split(",") } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim().ToUpper() })
 $Countries = if ($given.Count) { $given -join "," } else { "US" }
 $log = if ($Countries -eq "US") { "usa-log.txt" } else { "harvest-log.txt" }
-function Log($m) { $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"; Write-Host $line; Add-Content $log $line }
+# The log can be busy for a moment (open in another window, or still closing
+# after a stage): try again briefly, and never stop the run over it.
+function Log($m) {
+  $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"; Write-Host $line
+  for ($t = 0; $t -lt 5; $t++) { try { Add-Content $log $line -ErrorAction Stop; return } catch { Start-Sleep -Milliseconds 500 } }
+}
 
 Add-Type -Namespace Win -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
 [Win.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null   # stay awake until this script ends

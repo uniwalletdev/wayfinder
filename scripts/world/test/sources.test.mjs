@@ -4,7 +4,7 @@
 // Run: node scripts/world/test/sources.test.mjs
 import { group, check, report } from "../../nhs/test/harness.mjs"
 import {
-  hospitalsFromSparql, websitesFromSparql, matchHospital, hospitalIndex, addWebsite, websitesOfRow, usableWebsite, hospitalsQuery,
+  hospitalsFromSparql, websitesFromSparql, matchHospital, hospitalIndex, addWebsite, websitesOfRow, usableWebsite, hospitalsQuery, typesFromSparql,
 } from "../lib/sources.mjs"
 import { sitesOf, candidateFrom } from "../lib/plans.mjs"
 import { cdxQuery, latestCopies, archivedUrl, unarchived, textFromFileName, dayOf } from "../lib/wayback.mjs"
@@ -26,7 +26,12 @@ check("every website kept once", wd[0].websites.length === 2 && wd[0].operatorWe
 check("position read as lat/lng", Math.abs(wd[0].lat - 44.9527) < 1e-6 && Math.abs(wd[0].lng + 93.2626) < 1e-6)
 check("an id used as a label is no name", wd[1].name === null)
 check("operator websites by id", JSON.stringify(websitesFromSparql({ results: { bindings: [{ item: { value: "x/Q9" }, website: { value: "https://sys.example" } }] } })) === JSON.stringify({ Q9: ["https://sys.example"] }))
-check("the query names the country", hospitalsQuery("US").includes('wdt:P297 "US"') && hospitalsQuery("US", { direct: true }).includes("wdt:P31 wd:Q16917 ;"))
+check("the query names the country", hospitalsQuery("US").includes('wdt:P297 "US"') && hospitalsQuery("US").includes("wd:Q16917"))
+check("the query asks for one thing it needs", hospitalsQuery("US").includes("?item wdt:P856 ?website .") && hospitalsQuery("US", { need: "operator" }).includes("?item wdt:P137|wdt:P749 ?operator ."))
+check("no subclass walk in the country query", !hospitalsQuery("US", { types: ["Q16917", "Q1059324"] }).includes("P279"))
+const both = hospitalsFromSparql({ results: { bindings: [{ item: { value: "x/Q1" }, operator: { value: "x/Q50" } }] } }, wd)
+check("a second answer adds to the first", both.length === 2 && both[0].operators.includes("Q50") && both[0].websites.length === 2)
+check("kinds of hospital read", JSON.stringify(typesFromSparql({ results: { bindings: [{ type: { value: "x/Q16917" } }, { type: { value: "x/Q16917" } }] } })) === '["Q16917"]')
 
 group("matching a Wikidata hospital to the OpenStreetMap one")
 const rows = [

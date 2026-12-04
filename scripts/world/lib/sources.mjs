@@ -20,22 +20,31 @@ export function metres(a, b) {
   return Math.hypot(x, y) * 6371000
 }
 
-// The SPARQL for one country's hospitals: every item that is a hospital (or a
-// kind of hospital) in the country with that ISO code, with its position, its
-// websites and the websites of whoever runs it. `direct` drops the "kind of
-// hospital" walk, which on the biggest countries can run past Wikidata's
-// 60-second limit.
-export function hospitalsQuery(cc, { direct = false } = {}) {
-  const isHospital = direct ? "wdt:P31 wd:Q16917" : "wdt:P31/wdt:P279* wd:Q16917"
-  return `SELECT ?item ?itemLabel ?coord ?website ?operator ?operatorWebsite WHERE {
+// Every kind of hospital Wikidata has (hospital and its subclasses: teaching
+// hospital, children's hospital, …), asked once, so the per-country queries
+// below need no subclass walk: that walk, joined with the operators, is what
+// ran past Wikidata's 60-second limit for the United States.
+export const hospitalTypesQuery = () => `SELECT DISTINCT ?type WHERE { ?type wdt:P279* wd:Q16917 }`
+
+// The SPARQL for one country's hospitals of the given kinds that record what
+// the search needs: an official website (need "website") or whoever runs them
+// (need "operator": the operator P137 or parent organisation P749, whose
+// websites are looked up separately). Only those are of use here, and asking
+// for one at a time keeps each answer small.
+export function hospitalsQuery(cc, { types = ["Q16917"], need = "website" } = {}) {
+  const required = need === "operator" ? "?item wdt:P137|wdt:P749 ?operator ." : "?item wdt:P856 ?website ."
+  return `SELECT ?item ?itemLabel ?coord ?website ?operator WHERE {
+  VALUES ?type { ${types.map((t) => `wd:${t}`).join(" ")} }
   ?country wdt:P297 "${cc}" .
-  ?item ${isHospital} ; wdt:P17 ?country .
+  ?item wdt:P31 ?type ; wdt:P17 ?country .
+  ${required}
   OPTIONAL { ?item wdt:P625 ?coord }
-  OPTIONAL { ?item wdt:P856 ?website }
-  OPTIONAL { ?item wdt:P137|wdt:P749 ?operator . ?operator wdt:P856 ?operatorWebsite }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,[AUTO_LANGUAGE]" }
 }`
 }
+
+// ["Q16917", …] from hospitalTypesQuery's answer.
+export const typesFromSparql = (json) => [...new Set((json?.results?.bindings ?? []).map((b) => qidOf(b.type?.value)).filter(Boolean))]
 
 // The websites of the organisations OpenStreetMap names as a hospital's
 // operator or brand (operator:wikidata, brand:wikidata).
@@ -51,20 +60,24 @@ function pointOf(wkt) {
   return m ? { lng: Number(m[1]), lat: Number(m[2]) } : null
 }
 
-// Wikidata's rows (one per item × website × operator website) as one entry per
-// hospital: { qid, name, lat, lng, websites[], operatorWebsites[] }.
-export function hospitalsFromSparql(json) {
-  const byQid = new Map()
+// Wikidata's rows (one per item × website × operator) as one entry per
+// hospital: { qid, name, lat, lng, websites[], operators[], operatorWebsites[] }.
+// Pass `into` to add to entries from an earlier answer.
+export function hospitalsFromSparql(json, into = []) {
+  const byQid = new Map(into.map((e) => [e.qid, e]))
   for (const b of json?.results?.bindings ?? []) {
     const qid = qidOf(b.item?.value)
     if (!qid) continue
-    const e = byQid.get(qid) ?? { qid, name: null, lat: null, lng: null, websites: [], operatorWebsites: [] }
+    const e = byQid.get(qid) ?? { qid, name: null, lat: null, lng: null, websites: [], operators: [], operatorWebsites: [] }
+    e.operators ??= []
     const label = b.itemLabel?.value
     if (label && label !== qid) e.name ??= label
     const p = pointOf(b.coord?.value)
     if (p && e.lat === null) Object.assign(e, p)
     const w = b.website?.value
     if (w && !e.websites.includes(w)) e.websites.push(w)
+    const op = qidOf(b.operator?.value)
+    if (op && !e.operators.includes(op)) e.operators.push(op)
     const ow = b.operatorWebsite?.value
     if (ow && !e.operatorWebsites.includes(ow)) e.operatorWebsites.push(ow)
     byQid.set(qid, e)

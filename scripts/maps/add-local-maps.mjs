@@ -42,13 +42,6 @@ move to the "added" folder. Any it could not match stay here, and NOT-ADDED.txt
 says why.
 `
 
-if (!existsSync(ROOT)) {
-  mkdirSync(ROOT, { recursive: true })
-  writeFileSync(join(ROOT, "README.txt"), README)
-  console.log(`[${STAGE}] made the folder maps-to-add: put map files in maps-to-add\\<country code>\\, named after the hospital`)
-  process.exit(0)
-}
-if (!existsSync(join(ROOT, "README.txt"))) writeFileSync(join(ROOT, "README.txt"), README)
 
 const plain = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim()
 const slugOf = (s) => plain(s).replace(/\s+/g, "-").slice(0, 60)
@@ -93,6 +86,28 @@ function looksRight(file, format) {
   return (head[0] === 0x89 && ascii.slice(1, 4) === "PNG") || (head[0] === 0xff && head[1] === 0xd8) || ascii.startsWith("GIF8") || (ascii.startsWith("RIFF") && ascii.slice(8, 12) === "WEBP")
 }
 
+// The trust that runs the hospital on a campus. The NHS register also lists a
+// site under another trust that only has a unit there, under the hospital's own
+// name (North Bristol's renal unit at "Musgrove Park Hospital", Guy's and St
+// Thomas' at "Princess Royal University Hospital"); a map of the whole hospital
+// belongs to the trust with the most sites on that campus.
+const CAMPUS_M = 400
+const metresApart = (a, b) => Math.hypot((b.lng - a.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180), (b.lat - a.lat) * 110540)
+export function campusTrust(row, rows) {
+  if (!Number.isFinite(row?.lat)) return row
+  const count = new Map()
+  for (const r of rows) {
+    if (!r.trustCode || !Number.isFinite(r.lat) || metresApart(row, r) > CAMPUS_M) continue
+    const c = count.get(r.trustCode) ?? { n: 0, trustName: r.trustName }
+    c.n++
+    count.set(r.trustCode, c)
+  }
+  const own = count.get(row.trustCode)?.n ?? 0
+  let best = null
+  for (const [trustCode, c] of count) if (c.n > own && (!best || c.n > best.n)) best = { trustCode, trustName: c.trustName, n: c.n }
+  return best ? { ...row, trustCode: best.trustCode, trustName: best.trustName } : row
+}
+
 // NHS sites, as hospital rows: { name, city, trustCode, trustName }.
 function nhsRows() {
   const doc = readJson(dataPath("nhs-sites.json"))
@@ -101,6 +116,13 @@ function nhsRows() {
 
 const isMain = process.argv[1] && basename(process.argv[1]) === "add-local-maps.mjs"
 if (isMain) {
+  if (!existsSync(ROOT)) {
+    mkdirSync(ROOT, { recursive: true })
+    writeFileSync(join(ROOT, "README.txt"), README)
+    console.log(`[${STAGE}] made the folder maps-to-add: put map files in maps-to-add\\<country code>\\, named after the hospital`)
+    process.exit(0)
+  }
+  if (!existsSync(join(ROOT, "README.txt"))) writeFileSync(join(ROOT, "README.txt"), README)
   const notAdded = []
   let added = 0
   const nhsSources = readJson(dataPath("plan-sources.json"), { sources: [] })
@@ -108,6 +130,30 @@ if (isMain) {
   const nhsHashes = new Set(nhsSources.sources.map((s) => s.sha256).filter(Boolean))
   let nhsChanged = false
   const NHS = nhsRows()
+
+  // Maps added earlier under a trust that only has a unit on the hospital's
+  // campus: move them to the hospital's own trust, and drop their drafted
+  // sheet so the next drawing step places them again.
+  const redraft = new Set()
+  for (const s of nhsSources.sources) {
+    if (s.approvedBy !== "by-hand:maps-to-add") continue
+    const row = NHS.find((r) => r.trustCode === s.trustCode && plain(r.name) === plain(s.linkText))
+    const right = row && campusTrust(row, NHS)
+    if (!right || right.trustCode === s.trustCode) continue
+    console.log(`[${STAGE}] ${s.slug}: ${s.linkText} moved from ${s.trustName} to ${right.trustName}, the trust that runs it`)
+    s.trustCode = right.trustCode
+    s.trustName = right.trustName
+    redraft.add(s.slug)
+    nhsChanged = true
+  }
+  if (redraft.size) {
+    const sheetsPath = dataPath("mapped-sites.json")
+    const sheetsDoc = readJson(sheetsPath)
+    if (sheetsDoc?.sheets) {
+      sheetsDoc.sheets = sheetsDoc.sheets.filter((x) => !redraft.has(x.slug))
+      writeJson(sheetsPath, sheetsDoc)
+    }
+  }
 
   for (const dir of readdirSync(ROOT).filter((d) => /^[A-Za-z]{2}$/.test(d) && statSync(join(ROOT, d)).isDirectory())) {
     const cc = dir.toUpperCase()
@@ -141,6 +187,7 @@ if (isMain) {
       // others (the world pipeline, like any other country).
       if (cc === "GB" && NHS.length) {
         const hit = hospitalForFile(name, NHS)
+        if (hit.row) hit.row = campusTrust(hit.row, NHS)
         if (hit.row) {
           if (nhsHashes.has(sha256)) { console.log(`[${STAGE}] ${f}: already added`); done(); added--; continue }
           let slug = `${slugOf(hit.row.name)}-by-hand`

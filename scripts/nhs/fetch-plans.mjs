@@ -86,4 +86,6 @@ for (const s of unsourced) {
   log(STAGE, `no URL recorded for ${s.file} — add one so this sheet becomes reproducible`)
 }
 log(STAGE, `done: ${pending.length - failures} fetched, ${failures} failed, ${changed} upstream change(s)`)
-if (failures) process.exit(1)
+// A few sites refusing is normal and the rest are still used: fail the stage
+// only when nothing came, so the overnight run does not wait and try again.
+if (failures && failures === pending.length) process.exit(1)

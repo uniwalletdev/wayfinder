@@ -21,7 +21,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "fs"
 import { fetchRetry } from "../nhs/lib/net.mjs"
 import {
-  hospitalsQuery, websitesQuery, hospitalsFromSparql, websitesFromSparql, matchHospital, hospitalIndex,
+  hospitalsQuery, hospitalTypesQuery, typesFromSparql, websitesQuery, hospitalsFromSparql, websitesFromSparql, matchHospital, hospitalIndex,
   addWebsite, usableWebsite, websitesOfRow, MAX_HOSPITALS_PER_OPERATOR_SITE,
 } from "./lib/sources.mjs"
 
@@ -59,22 +59,46 @@ async function sparql(query) {
   return json
 }
 
+// Every kind of hospital, asked once per run.
+let hospitalTypes = null
+async function typesOfHospital() {
+  if (hospitalTypes) return hospitalTypes
+  try {
+    hospitalTypes = typesFromSparql(await sparql(hospitalTypesQuery()))
+  } catch (err) {
+    console.warn(`[${STAGE}] the kinds of hospital did not come (${String(err.message).slice(0, 100)}); asking for plain hospitals only`)
+  }
+  if (!hospitalTypes?.length) hospitalTypes = ["Q16917"]
+  return hospitalTypes
+}
+
+// One query, split in two and asked again when Wikidata runs out of time.
+async function askInParts(cc, types, need, into) {
+  try {
+    return hospitalsFromSparql(await sparql(hospitalsQuery(cc, { types, need })), into)
+  } catch (err) {
+    if (types.length > 1) {
+      const half = Math.ceil(types.length / 2)
+      return askInParts(cc, types.slice(half), need, await askInParts(cc, types.slice(0, half), need, into))
+    }
+    console.warn(`[${STAGE}] ${cc}: hospitals of kind ${types[0]} with a ${need} did not come (${String(err.message).slice(0, 100)})`)
+    return into
+  }
+}
+
 // One country's Wikidata hospitals, from disk when fetched within KEEP_DAYS.
 async function wikidataHospitals(cc) {
   const file = `${CACHE}/${cc}.json`
   if (existsSync(file)) {
     const doc = JSON.parse(readFileSync(file, "utf8"))
-    if (Date.now() - Date.parse(doc.fetchedAt) < KEEP_DAYS * 86_400_000) return doc
+    if (Date.now() - Date.parse(doc.fetchedAt) < KEEP_DAYS * 86_400_000 && doc.hospitals?.length) return doc
   }
-  let hospitals
-  try {
-    hospitals = hospitalsFromSparql(await sparql(hospitalsQuery(cc)))
-  } catch (err) {
-    // The "kind of hospital" walk can run past Wikidata's time limit on the
-    // largest countries: ask for plain hospitals instead.
-    console.warn(`[${STAGE}] ${cc}: full query failed (${String(err.message).slice(0, 100)}); asking for plain hospitals`)
-    hospitals = hospitalsFromSparql(await sparql(hospitalsQuery(cc, { direct: true })))
+  const types = await typesOfHospital()
+  let hospitals = []
+  for (let i = 0; i < types.length; i += 60) {
+    for (const need of ["website", "operator"]) hospitals = await askInParts(cc, types.slice(i, i + 60), need, hospitals)
   }
+  if (!hospitals.length) throw new Error("no answer for any kind of hospital")
   const doc = { country: cc, fetchedAt: new Date().toISOString(), hospitals, operators: {} }
   writeFileSync(file, JSON.stringify(doc) + "\n")
   return doc
@@ -123,8 +147,11 @@ for (const cc of COUNTRIES) {
     matched++
     if (!row.wikidata) row.wikidata = entry.qid
     own.set(row, [...(own.get(row) ?? []), ...entry.websites])
-    system.set(row, [...(system.get(row) ?? []), ...entry.operatorWebsites])
+    system.set(row, [...(system.get(row) ?? []), ...(entry.operatorWebsites ?? [])])
+    if (entry.operators?.length) row.operatorWikidata = [...new Set([...(row.operatorWikidata ?? []), ...entry.operators])]
   }
+  // The websites of whoever runs each hospital: Wikidata's operators and the
+  // ones OpenStreetMap names.
   const opQids = [...new Set(rows.flatMap((r) => r.operatorWikidata ?? []))]
   if (opQids.length) {
     const ops = await operatorWebsites(cc, wd, opQids)
