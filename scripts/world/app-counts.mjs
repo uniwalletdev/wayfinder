@@ -1,11 +1,15 @@
 // How many hospitals have a map in the live app, by country and by kind.
-// Read-only: it changes nothing.
+// Read-only unless --fix is given.
 //   indoor  a map of the inside (wards, departments, floors)
 //   campus  a map of the site: the buildings, entrances and car parks
 // The NHS hospitals mapped from the trusts' own maps are in the app's code
 // (src/lib/venues), not in this database: counted from catalog-data.ts.
 //
-// Run: node scripts/world/app-counts.mjs   (reads DATABASE_URL from .env)
+// It also finds hospitals that have a map but that the app shows as "location
+// only" (their "mapped" flag is off), and maps with no places at all.
+// --fix turns those hospitals' flag on, so the app opens their map.
+//
+// Run: node scripts/world/app-counts.mjs [--fix]   (reads DATABASE_URL from .env)
 import { existsSync, readFileSync } from "fs"
 import pg from "pg"
 
@@ -48,6 +52,42 @@ try {
     console.log(`${r.country.padEnd(7)}${pad(n, 11)}${pad(r.indoor, 9)}${pad(r.campus, 9)}${pad(r.indoor + r.campus, 11)}${pad(r.floors, 17)}`)
   }
   console.log(`${"total".padEnd(7)}${pad(t.listed, 11)}${pad(t.indoor, 9)}${pad(t.campus, 9)}${pad(t.indoor + t.campus, 11)}${pad(t.floors, 17)}`)
+
+  // A venue's hospital row is osm-<id> in its country; the venue is osm-<cc>-<id>.
+  const hidden = (await client.query(`
+    select h.country, h.id, h.name from public.world_hospitals h
+      join public.world_venues v on v.id = 'osm-' || lower(h.country) || '-' || substring(h.id from 5)
+     where not h.mapped`)).rows
+  const empty = (await client.query(`
+    select count(*)::int as n from public.world_venues
+     where jsonb_array_length(coalesce(venue->'waypoints', '[]'::jsonb)) = 0`)).rows[0].n
+  const orphans = (await client.query(`
+    select count(*)::int as n from public.world_venues v
+     where not exists (select 1 from public.world_hospitals h
+                        where v.id = 'osm-' || lower(h.country) || '-' || substring(h.id from 5))`)).rows[0].n
+  console.log(`\nHospitals with a map that the app shows as "location only": ${hidden.length}`)
+  for (const h of hidden.slice(0, 15)) console.log(`  ${h.country}  ${h.name}`)
+  if (hidden.length > 15) console.log(`  … and ${hidden.length - 15} more`)
+  console.log(`Maps with no places at all: ${empty}`)
+  console.log(`Maps whose hospital is not in the app's list (not shown): ${orphans}`)
+  if (hidden.length && process.argv.includes("--fix")) {
+    await client.query("begin")
+    try {
+    await client.query(`
+      update public.world_hospitals h set mapped = true
+        from public.world_venues v
+       where v.id = 'osm-' || lower(h.country) || '-' || substring(h.id from 5) and not h.mapped`)
+    await client.query(`
+      update public.world_countries c set mapped = (select count(*)::int from public.world_hospitals h where h.country = c.country and h.mapped), updated_at = now()`)
+    await client.query("commit")
+    } catch (err) {
+      await client.query("rollback")
+      throw err
+    }
+    console.log(`Fixed: those ${hidden.length} hospital(s) now open their map in the app.`)
+  } else if (hidden.length) {
+    console.log(`To show their maps:  node scripts/world/app-counts.mjs --fix`)
+  }
 } finally {
   await client.end()
 }

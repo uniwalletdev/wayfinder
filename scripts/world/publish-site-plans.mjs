@@ -208,6 +208,9 @@ function nameMatches(name, urls, venueId) {
 function prefillFor(c, m) {
   if (!PREFILL || !c.checked) return ""
   if (PREFILL_NEW && !c.skip) return "Y"
+  // With --prefill-new: also any map in the app (of any kind) that has fewer
+  // places than the hospital's own map, empty ones included.
+  if (PREFILL_NEW && c.existing && /already has a map/.test(c.skip ?? "") && c.places > (c.existing.places ?? 0)) return "R"
   const sure = m === true || (PREFILL_OWN && m === "own")
   if (!sure) return ""
   if (!c.skip) return "Y"
@@ -223,7 +226,14 @@ function writeReview(path, list) {
   const tally = { Y: 0, R: 0 }
   const checks = {}
   const statuses = {}
+  const inApp = { better: 0, same: 0, empty: 0, kinds: {} }
   for (const c of sorted) {
+    if (c.existing) {
+      inApp.kinds[c.existing.kind] = (inApp.kinds[c.existing.kind] ?? 0) + 1
+      if (!c.existing.places) inApp.empty++
+      if ((c.existing.places ?? 0) >= c.places) inApp.same++
+      else inApp.better++
+    }
     const m = nameMatches(c.venue.name, c.src.map((s) => s.url), c.venue.id)
     const d = prefillFor(c, m)
     if (d) tally[d]++
@@ -248,10 +258,16 @@ function writeReview(path, list) {
   console.log(`\nWrote ${path}: ${sorted.length} maps.`)
   console.log(`\nWhere each one stands:`)
   for (const [k, n] of Object.entries(statuses).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(5)}  ${k}`)
+  const inAppN = Object.values(inApp.kinds).reduce((a, b) => a + b, 0)
+  if (inAppN) {
+    console.log(`\nOf the ${inAppN} hospitals with a map in the app already (${Object.entries(inApp.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}):`)
+    console.log(`  ${String(inApp.same).padStart(5)}  the app's map has as many places or more: kept`)
+    console.log(`  ${String(inApp.better).padStart(5)}  the hospital's own map has more places${inApp.empty ? ` (${inApp.empty} of the app's are empty)` : ""}: --prefill-new marks these R`)
+  }
   console.log(`\nName check:`)
   for (const [k, n] of Object.entries(checks).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(5)}  ${k}`)
   if (PREFILL) {
-    console.log(`\nPre-marked ${tally.Y} Y (new maps) and ${tally.R} R (the hospital's own map in place of a building outline with fewer places).` +
+    console.log(`\nPre-marked ${tally.Y} Y (new maps) and ${tally.R} R (the hospital's own map in place of a map with fewer places).` +
       (sorted.some((c) => !c.checked) ? " (None checked against the app: no DATABASE_URL, so none pre-marked.)" : "") +
       (PREFILL_OWN ? "" : `\nAdd --prefill-own-site to also pre-mark the "likely right" ones.`))
   }
