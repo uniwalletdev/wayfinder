@@ -14,6 +14,7 @@ import { dataPath, repoPath, readJson, log } from "./lib/paths.mjs"
 import { looksLikeHospital } from "./lib/ods.mjs"
 import { readFileSync, writeFileSync, existsSync } from "fs"
 import { readDirectoryRows, readMoved, writeMoved, movedByRefresh } from "./lib/directory-ids.mjs"
+import { readMappedVenues } from "./lib/mapped.mjs"
 
 const STAGE = "generate-venues"
 const OUT = repoPath("src", "lib", "venues", "nhs-hospitals-data.ts")
@@ -100,9 +101,13 @@ lines.push("")
 const moved = readMoved()
 const before = existsSync(OUT) ? readDirectoryRows(readFileSync(OUT, "utf8")) : []
 const bySite = new Map(data.sites.map((s) => [s.odsCode, s]))
+// The app opens a map by its id. build-sites records the slug of a venue it
+// matched by name, and the id of one data/mapped-within.json names; a
+// generated sheet's slug is not its id, so the slug is turned into the id here.
+const idOfSlug = new Map(readMappedVenues().map((v) => [v.slug, v.id]))
 const { gone, shifted } = movedByRefresh(before, included.map((s) => ({ name: s.name, ods: s.odsCode })), new Set(Object.keys(moved.ids)), (ods) => {
   const s = bySite.get(ods)
-  return s?.mappedVenueSlug ? { venue: s.mappedVenueSlug, ...(s.mappedPlace ? { place: s.mappedPlace } : {}) } : null
+  return s?.mappedVenueSlug ? { venue: idOfSlug.get(s.mappedVenueSlug) ?? s.mappedVenueSlug, ...(s.mappedPlace ? { place: s.mappedPlace } : {}) } : null
 })
 for (const g of gone) moved.ids[g.id] = g.to ? { ...g.to, ods: g.ods } : { closed: true, ods: g.ods }
 if (gone.length) writeMoved(moved)

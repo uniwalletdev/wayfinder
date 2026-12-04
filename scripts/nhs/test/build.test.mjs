@@ -52,6 +52,10 @@ try {
     row({ code: "RP401", name: "GREAT ORMOND STREET HOSPITAL FOR CHILDREN", postcode: "WC1N 3JH", parent: "RP4" }),
     // Name matches its mapped venue directly — must be excluded with no alias.
     row({ code: "RQM91", name: "CHARING CROSS HOSPITAL", postcode: "W6 8RF", parent: "RQM" }),
+    // A private hospital 330 m from Macclesfield District General's map,
+    // sharing only "Macclesfield" with it: enough for the name rule, but
+    // another hospital (data/venue-aliases.json notCovered). Must be kept.
+    row({ code: "RJE91", name: "SPIRE REGENCY HOSPITAL (MACCLESFIELD)", postcode: "SK11 8DW" }),
     // An administrative registration — must never become a hospital pin.
     row({ code: "RJ1HQ", name: "TRUST HEAD OFFICE", postcode: "SE1 7EH" }),
     // Closed — must be dropped.
@@ -63,6 +67,7 @@ try {
     "SE1 9RT": { lat: 51.50333, lng: -0.08677, source: "test" },
     "WC1N 3JH": { lat: 51.52267, lng: -0.1199, source: "test" }, // GOSH's own coordinates
     "W6 8RF": { lat: 51.487045, lng: -0.219921, source: "test" }, // Charing Cross's
+    "SK11 8DW": { lat: 53.26014, lng: -2.137812, source: "test" }, // the Spire Regency's
   }))
 
   writeFileSync("data/footprints.geojson", JSON.stringify({
@@ -87,6 +92,7 @@ try {
   check("leaves an ordinary site unmapped", byCode.RJ121?.mappedVenueSlug === null)
   check("excludes a mapped venue found only via its alias", byCode.RP401?.mappedVenueSlug === "gosh", String(byCode.RP401?.mappedVenueSlug))
   check("excludes a mapped venue matched on its own name", byCode.RQM91?.mappedVenueSlug === "charing-cross", String(byCode.RQM91?.mappedVenueSlug))
+  check("keeps a nearby hospital checked to be another", byCode.RJE91?.mappedVenueSlug === null, String(byCode.RJE91?.mappedVenueSlug))
   check("records source attribution", !!data.attribution?.ods && !!data.attribution?.osm)
   check("reports the exclusions it made", /excluded as already fully mapped/.test(buildOut))
 

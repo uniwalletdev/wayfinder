@@ -19,6 +19,24 @@
       "trust": "RRV",
       "group": false,
       "note": "A building of University College Hospital."
+    },
+    {
+      "ods": ["RJZ33"],
+      "name": "King's College Dental Hospital",
+      "venue": "kings-college-hospital",
+      "place": "dental-institute",
+      "trust": "RJZ",
+      "group": false,
+      "note": "The dental hospital is the Dental Institute at King's College Hospital, Denmark Hill."
+    },
+    {
+      "ods": ["RA907"],
+      "name": "Torbay Hospital Annexe",
+      "venue": "torbay-hospital-map-venue",
+      "place": "annexe-f0",
+      "trust": "RA9",
+      "group": false,
+      "note": "The Annexe on Torbay Hospital's own site map."
     }
   ]
 }

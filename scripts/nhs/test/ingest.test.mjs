@@ -566,7 +566,8 @@ try {
     // A saved hospital or shared link with Wythenshawe's old directory id now
     // opens its map (src/lib/venues/directory-moved.json).
     const moved = JSON.parse(readFileSync("src/lib/venues/directory-moved.json", "utf8")).ids
-    check("records where a hospital its map took over went", moved["nhs-wythenshawe-hospital"]?.venue === "wythenshawe" && moved["nhs-wythenshawe-hospital"]?.ods === "A5", JSON.stringify(moved))
+    // By the map's id, which the app opens it by, not its slug ("wythenshawe").
+    check("records where a hospital its map took over went", moved["nhs-wythenshawe-hospital"]?.venue === "wythenshawe-hospital" && moved["nhs-wythenshawe-hospital"]?.ods === "A5", JSON.stringify(moved))
     check("and nothing for a hospital still listed", Object.keys(moved).length === 1, Object.keys(moved).join(", "))
   } finally {
     writeFileSync("src/lib/venues/nhs-hospitals-data.ts", venuesBackup)

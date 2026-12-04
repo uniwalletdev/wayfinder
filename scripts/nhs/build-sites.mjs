@@ -81,6 +81,9 @@ log(STAGE, `${mapped.length} fully-mapped venues to reconcile against`)
 // whatever their name or the register's position, which can be years out of
 // date (a hospital that moved into a shared building).
 const within = withinByOds()
+// Register sites near a mapped hospital, sharing a word of its name, that are
+// another hospital (data/venue-aliases.json notCovered): never covered by it.
+const notCovered = new Set(Object.keys(aliasDoc.notCovered ?? {}))
 
 const records = []
 const seen = new Map()
@@ -109,6 +112,7 @@ for (const site of sites) {
       }
     }
   }
+  if (notCovered.has(site.odsCode)) cover = null
   const inside = within.get(site.odsCode)
   if (inside) cover = { slug: inside.venue, place: inside.place, distanceM: null, overlap: null }
   if (cover) exclusions.push({ site: site.name, odsCode: site.odsCode, ...cover })
