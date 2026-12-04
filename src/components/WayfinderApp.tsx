@@ -257,6 +257,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // what they map is then published for everyone, not kept on the device.
   const [mapEditor, setMapEditor] = useState<{ venueId: string; orgName: string } | null>(null)
   const editingOfficial = mapEditor?.venueId === activeVenueId ? mapEditor : null
+  // Snap the hospital map: a visitor's photo of the wall map, for a real
+  // hospital, outside the mapping tools and the hospital's own editing.
+  const snapMapAllowed = initialMode !== "map" && !editingOfficial && venue.category === "hospital" && !venue.illustrative
   const officialState = useOfficialListingsState()
   const officialListing = officialState.listings[activeVenueId]
   // The venue whose Official edits (if any) are on screen: a link to one of
@@ -1986,12 +1989,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           showMapTools={initialMode === "map"}
           onMapArea={() => setOverlay("survey")}
           onUploadPlan={() => setOverlay("upload-plan")}
-          onSnapMap={
-            initialMode !== "map" && !editingOfficial && venue.category === "hospital" && !venue.illustrative
-              ? () => mapPhotoInputRef.current?.click()
-              : undefined
-          }
+          onSnapMap={snapMapAllowed ? () => mapPhotoInputRef.current?.click() : undefined}
           snapMapUnmapped={venue.floorPlans.length === 0 && venue.waypoints.length === 0}
+          snapMapPartial={venue.floorPlans.length <= 1 && !(venue.floorPlans.length === 0 && venue.waypoints.length === 0)}
           gpsStatus={gpsStatus}
           positionAccuracy={navState.positionAccuracy}
           heading={heading}
@@ -2150,6 +2150,14 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           country={country}
           onSwitchVenue={handleSelectVenue}
           onSelectRemote={overlay === "search" ? handleSelectRemote : undefined}
+          onSnapMap={
+            snapMapAllowed && overlay === "search"
+              ? () => {
+                  setOverlay("none")
+                  mapPhotoInputRef.current?.click()
+                }
+              : undefined
+          }
           onSelect={overlay === "search-origin" ? handleOriginSelect : handleDestinationSelect}
           onClose={() => setOverlay("none")}
         />

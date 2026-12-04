@@ -292,4 +292,20 @@ export const PHOTO: Dict = {
     bn: "অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
     ar: "يُرجى المحاولة مرة أخرى لاحقاً.",
   },
+  "Missing a ward or floor?": {
+    pl: "Brakuje oddziału lub piętra?",
+    ro: "Lipsește o secție sau un etaj?",
+    pa: "ਕੋਈ ਵਾਰਡ ਜਾਂ ਮੰਜ਼ਿਲ ਨਹੀਂ ਮਿਲ ਰਹੀ?",
+    ur: "کوئی وارڈ یا منزل نہیں مل رہی؟",
+    bn: "কোনো ওয়ার্ড বা তলা খুঁজে পাচ্ছেন না?",
+    ar: "هل ينقص جناح أو طابق؟",
+  },
+  "Send a photo of a wall map": {
+    pl: "Wyślij zdjęcie mapy ze ściany",
+    ro: "Trimiteți o fotografie a unei hărți de pe perete",
+    pa: "ਕੰਧ ਵਾਲੇ ਨਕਸ਼ੇ ਦੀ ਫ਼ੋਟੋ ਭੇਜੋ",
+    ur: "دیوار پر لگے نقشے کی تصویر بھیجیں",
+    bn: "দেয়ালের মানচিত্রের ছবি পাঠান",
+    ar: "أرسل صورة لخريطة معلّقة على الجدار",
+  },
 }

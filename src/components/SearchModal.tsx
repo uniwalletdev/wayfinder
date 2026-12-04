@@ -6,7 +6,7 @@ import { WAYPOINT_TYPE_ICONS, WAYPOINT_TYPE_LABELS, waypointDetail } from "@/lib
 import { rankWaypoints, rankNearMisses, scoreWaypoint } from "@/lib/search"
 import type { CrossVenueHit } from "@/lib/cross-venue-search"
 import Overlay from "@/components/Overlay"
-import { Search, X, ChevronRight, MapPin, Loader2, Building2, ArrowRightLeft, LocateFixed } from "lucide-react"
+import { Search, X, ChevronRight, MapPin, Loader2, Building2, ArrowRightLeft, LocateFixed, Camera } from "lucide-react"
 import { mainEntrance } from "@/lib/route-start"
 import { apiUrl } from "@/lib/app-shell"
 import { useT } from "@/lib/i18n/strings"
@@ -43,6 +43,9 @@ interface Props {
   // Picking a place found at ANOTHER hospital (served by /api/search): the app
   // switches venue and routes to it. Only offered when choosing a destination.
   onSelectRemote?: (venueId: string, waypointId: string) => void
+  // Snap the hospital map: offered where a search finds nothing, the moment a
+  // visitor learns the place is missing. Absent where it does not apply.
+  onSnapMap?: () => void
   onSelect: (waypoint: Waypoint) => void
   onClose: () => void
 }
@@ -118,7 +121,7 @@ interface Item {
   render: (active: boolean, id: string) => React.ReactNode
 }
 
-export default function SearchModal({ venueId, waypoints, quickAccess = [], floorNaming, proximity, purpose = "destination", liveLocationAvailable = false, onUseLiveLocation, otherVenues = [], country, onSwitchVenue, onSelectRemote, onSelect, onClose }: Props) {
+export default function SearchModal({ venueId, waypoints, quickAccess = [], floorNaming, proximity, purpose = "destination", liveLocationAvailable = false, onUseLiveLocation, otherVenues = [], country, onSwitchVenue, onSelectRemote, onSnapMap, onSelect, onClose }: Props) {
   const { tr, lang } = useT()
   const isOrigin = purpose === "origin"
   const searchPlaceholder = isOrigin ? tr("Where are you starting from?") : tr("Search a room, place or address…")
@@ -453,9 +456,12 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
         ))}
 
         {trimmed === "" && waypoints.length === 0 && (
-          <p lang={lang} dir="auto" className="px-6 py-10 text-center text-sm text-wf-muted">
-            {tr("Nothing is mapped inside this place yet. Type an address to route to it from outside.")}
-          </p>
+          <div className="flex flex-col items-center px-6 py-10 text-center">
+            <p lang={lang} dir="auto" className="text-sm text-wf-muted">
+              {tr("Nothing is mapped inside this place yet. Type an address to route to it from outside.")}
+            </p>
+            {onSnapMap && !isOrigin && <SnapMapButton onSnapMap={onSnapMap} />}
+          </div>
         )}
 
         {showLoading && (
@@ -516,6 +522,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
               <MapPin size={15} aria-hidden="true" />
               {suggestSent ? tr("Thanks — noted for the venue team") : tr("Suggest this place to the venue team")}
             </button>
+            {onSnapMap && !isOrigin && <SnapMapButton onSnapMap={onSnapMap} />}
           </div>
         )}
       </div>
@@ -623,6 +630,22 @@ function RemoteRow({ id, active, hit, onSelect }: { id: string; active: boolean;
         </span>
       </span>
       <ArrowRightLeft size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
+    </button>
+  )
+}
+
+// Seen the place on the hospital's own wall map? One tap opens the camera.
+function SnapMapButton({ onSnapMap }: { onSnapMap: () => void }) {
+  const { tr, lang } = useT()
+  return (
+    <button
+      onClick={onSnapMap}
+      lang={lang}
+      dir="auto"
+      className="mt-3 flex items-center gap-2 rounded-xl border border-wf-border px-4 py-2.5 text-sm font-semibold text-wf-primary transition-colors hover:border-wf-primary"
+    >
+      <Camera size={15} aria-hidden="true" />
+      {tr("Send a photo of a wall map")}
     </button>
   )
 }

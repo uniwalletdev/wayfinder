@@ -78,6 +78,9 @@ interface Props {
   onSnapMap?: () => void
   // The hospital has no inside map at all, so the offer is made plainly.
   snapMapUnmapped?: boolean
+  // Only part of it is mapped (a single plan: often the site map, without the
+  // floors inside), so the offer stays on the first screen as one line.
+  snapMapPartial?: boolean
   gpsStatus: "requesting" | "active" | "denied"
   // Reported accuracy of the live position in metres; 0 means the demo fix.
   positionAccuracy: number
@@ -149,6 +152,7 @@ export default function LeftPanel({
   onUploadPlan,
   onSnapMap,
   snapMapUnmapped = false,
+  snapMapPartial = false,
   gpsStatus,
   positionAccuracy,
   heading,
@@ -350,6 +354,19 @@ export default function LeftPanel({
                 <ChevronRight size={16} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
               </button>
             )}
+            {!destination && onSnapMap && snapMapPartial && !snapMapUnmapped && (
+              <button
+                onClick={onSnapMap}
+                className="flex w-full items-center gap-2 px-1 py-0.5 text-left text-[13px] text-wf-muted hover:text-wf-primary"
+                lang={lang}
+                dir="auto"
+              >
+                <Camera size={14} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  {tr("Missing a ward or floor?")} <span className="font-semibold text-wf-primary">{tr("Send us a photo")}</span>
+                </span>
+              </button>
+            )}
           </>
         )}
       </div>
@@ -424,9 +441,9 @@ export default function LeftPanel({
             <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
             {/* The asks come after what a visitor came for: one quiet line
                 each, under the list. */}
-            {(!isNavigating && onSnapMap && !snapMapUnmapped) || inviteHospital ? (
+            {(!isNavigating && onSnapMap && !snapMapUnmapped && !snapMapPartial) || inviteHospital ? (
               <div className="mt-3 flex flex-col gap-0.5 border-t border-wf-border-faint pt-2">
-                {!isNavigating && onSnapMap && !snapMapUnmapped && (
+                {!isNavigating && onSnapMap && !snapMapUnmapped && !snapMapPartial && (
                   <button onClick={onSnapMap} className="flex items-center gap-2 py-1.5 text-left text-xs text-wf-muted hover:text-wf-primary" lang={lang} dir="auto">
                     <Camera size={13} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
                     <span className="min-w-0 flex-1">
