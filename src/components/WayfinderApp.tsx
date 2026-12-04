@@ -14,6 +14,7 @@ import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/cou
 import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
+import { movedDirectoryVenue } from "@/lib/venues/directory-moved"
 import { isSiteOnly, siteDestination } from "@/lib/site-destination"
 import {
   loadUserVenues, saveUserVenues, loadActiveVenueId, saveActiveVenueId, loadVenueChoice, saveVenueChoice,
@@ -28,7 +29,7 @@ import ToastHost, { toast } from "@/components/Toast"
 import type { TravelMode } from "@/lib/types"
 import type { SurveyResult } from "@/components/SurveyMode"
 import type { UploadPlanResult } from "@/components/UploadPlanMode"
-import { sendPhotoMap } from "@/lib/photo-map-client"
+import { sendMapPhotos } from "@/lib/photo-map-client"
 import LeftPanel from "@/components/LeftPanel"
 import ExploreSheet, { type ExploreFocus } from "@/components/ExploreSheet"
 import { HelpButton, HelpSheet, helpNudgeDue, markHelpNudged } from "@/components/HelpImprove"
@@ -153,8 +154,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // Messages raised from callbacks and effects read the current language
   // through this, so changing language does not re-run them.
   const trRef = useRef(tr)
-  // Upload plan opened by a visitor (Snap the hospital map), not the mapping tools.
-  const [snapFromVisitor, setSnapFromVisitor] = useState(false)
+  // "Send us a photo of the hospital's map": a visitor picks or takes photos
+  // and they go to Findway's staff as they are (src/lib/photo-map-client.ts).
+  const mapPhotoInputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     trRef.current = tr
   }, [tr])
@@ -757,8 +759,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // (start-up) leaves the overlay and navigation state alone. Resolves to the
   // venue, or null when nothing by that id exists here yet.
   const switchToVenueId = useCallback(
-    async (id: string, opts?: { silent?: boolean; floor?: number }): Promise<Venue | null> => {
+    async (requested: string, opts?: { silent?: boolean; floor?: number }): Promise<Venue | null> => {
       const seq = ++switchSeqRef.current
+      // A directory hospital one of Findway's maps has since taken over (a
+      // saved hospital, a recent): that map, at the building when it is one.
+      const moved = movedDirectoryVenue(requested)
+      const id = moved?.venue ?? requested
+      if (moved?.place && !pendingLinkRef.current) pendingLinkRef.current = { venueId: id, destinationId: moved.place }
       let target: Venue | null = userVenuesRef.current.find((v) => v.id === id) ?? null
       if (!target) {
         venueLoadingRef.current = id
@@ -811,6 +818,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     try {
       link = linkFromSearchParams(new URLSearchParams(window.location.search))
     } catch {}
+    // A link to a directory hospital a map has since taken over opens the map.
+    const linkMoved = movedDirectoryVenue(link?.venueId)
+    if (link && linkMoved) link = { ...link, venueId: linkMoved.venue, destinationId: link.destinationId ?? linkMoved.place }
     if (link && (link.destinationId || link.venueId)) {
       pendingLinkRef.current = link
       setExploring(false)
@@ -821,7 +831,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // right on first paint; any other venue is fetched, and the default stays
     // up until it lands.
     // Read before applyVenue below records the default as the open venue.
-    const saved = loadActiveVenueId()
+    const lastOpen = loadActiveVenueId()
+    const saved = movedDirectoryVenue(lastOpen)?.venue ?? lastOpen
     applyVenue(DEFAULT_VENUE, { floor })
     // Inside the apps, ask the website now which built-in maps it has improved.
     prefetchLiveMaps()
@@ -1257,7 +1268,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // said so, not silently ignored, and a malformed number never reaches the
   // position pipeline (the parser drops it).
   const handleQRDetected = useCallback((data: string) => {
-    const link = parseWayfinderLink(data)
+    let link = parseWayfinderLink(data)
+    const moved = movedDirectoryVenue(link?.venueId)
+    if (link && moved) link = { ...link, venueId: moved.venue, destinationId: link.destinationId ?? moved.place }
     const tr = trRef.current
     if (!link) {
       toast.warning(tr("That isn’t a Findway code"), tr("Look for a Findway poster at an entrance or lift lobby."))
@@ -1387,17 +1400,6 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // the plan image itself is saved so it renders as the floor's map layer.
   const handleUploadComplete = useCallback(async (result: UploadPlanResult) => {
     setOverlay("none")
-    // A visitor's photo of the hospital's wall map: theirs to use straight
-    // away on this phone (below), and sent for Findway's staff to approve
-    // before anyone else sees it.
-    if (snapFromVisitor && !editingOfficial && (result.floorPlans.length > 0 || result.waypoints.length > 0)) {
-      const tr = trRef.current
-      void sendPhotoMap({ id: activeVenueId, name: venue.name }, result).then((r) => {
-        if (r.ok) toast.success(tr("Thank you: your map is on this phone now"), tr("We’ll check it and add it to Findway for everyone."))
-        else if (r.error === "rate_limited") toast.warning(tr("Your map is on this phone"), tr("You’ve sent several maps today, so this one wasn’t sent for everyone."))
-        else toast.warning(tr("Your map is on this phone"), tr("It couldn’t be sent for everyone right now."))
-      })
-    }
     if (result.waypoints.length > 0) {
       await persistNewWaypoints(result.waypoints)
     }
@@ -1460,7 +1462,24 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         "The plan image will only last until you close the app. Free up space (delete unused places) or upload a smaller file to keep it."
       )
     }
-  }, [activeVenueId, customFloorPlans, persistNewWaypoints, editingOfficial, refreshOfficialEdits, snapFromVisitor, venue.name])
+  }, [activeVenueId, customFloorPlans, persistNewWaypoints, editingOfficial, refreshOfficialEdits])
+
+  // Photos a visitor chose of the hospital's wall map: sent as they are.
+  const handleMapPhotos = useCallback(
+    (files: FileList | null) => {
+      const list = files ? Array.from(files) : []
+      if (!list.length) return
+      const tr = trRef.current
+      toast.info(tr("Sending your photo…"), tr("Thank you for helping map this hospital."))
+      void sendMapPhotos({ id: activeVenueId, name: venue.name }, list).then((r) => {
+        if (r.ok) toast.success(tr("Thank you: your photo is with us"), tr("We’ll use it to map this hospital for everyone."))
+        else if (r.error === "rate_limited") toast.warning(tr("You’ve sent several photos today"), tr("Please try again tomorrow."))
+        else if (r.error === "offline") toast.warning(tr("Your photo wasn’t sent"), tr("You seem to be offline. Please try again when you have signal."))
+        else toast.warning(tr("Your photo wasn’t sent"), tr("Please try again later."))
+      })
+    },
+    [activeVenueId, venue.name]
+  )
 
   const handleSelectVenue = useCallback((id: string) => {
     void switchToVenueId(id)
@@ -1469,7 +1488,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // A ward found at another hospital (see /api/search): open that hospital and
   // route to the ward once its points are in — the same path a shared link
   // takes.
-  const handleSelectRemote = useCallback((venueId: string, waypointId: string) => {
+  const handleSelectRemote = useCallback((requested: string, waypointId: string) => {
+    const venueId = movedDirectoryVenue(requested)?.venue ?? requested
     pendingLinkRef.current = { venueId, destinationId: waypointId }
     setOverlay("none")
     void switchToVenueId(venueId)
@@ -1582,7 +1602,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   useEffect(() => {
     const link = pendingLinkRef.current
     if (!link) return
-    if (link.venueId && link.venueId !== activeVenueId) {
+    // The venue on its way to the screen, not only the one this render shows:
+    // an effect left over from the render before a switch can run after the
+    // switch has put the new venue in place (its module just landed) and
+    // before that venue renders. Read from the render, the link's hospital
+    // looked missing: "That place isn't available here" over its own map.
+    const current = baseVenueRef.current.id
+    if (link.venueId && link.venueId !== current) {
       // Its module is on the way: this effect re-runs when it lands.
       if (venueLoadingRef.current === link.venueId) return
       const target = userVenues.find((v) => v.id === link.venueId)
@@ -1601,6 +1627,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       pendingLinkRef.current = null
       return
     }
+    // Its points are not on screen yet: this runs again when they are.
+    if (current !== activeVenueId) return
     if (link.anchor && !navState.currentPosition) return
     // An Official hospital's edits may rename, move or add the place.
     if (officialReadyFor !== activeVenueId) return
@@ -1908,6 +1936,18 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           onFeedback={() => setHelpOpen(true)}
         />
       ) : (
+        <>
+        <input
+          ref={mapPhotoInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            handleMapPhotos(e.target.files)
+            e.target.value = ""
+          }}
+        />
         <LeftPanel
           venue={venue}
           userInitials={null}
@@ -1945,16 +1985,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           }}
           showMapTools={initialMode === "map"}
           onMapArea={() => setOverlay("survey")}
-          onUploadPlan={() => {
-            setSnapFromVisitor(false)
-            setOverlay("upload-plan")
-          }}
+          onUploadPlan={() => setOverlay("upload-plan")}
           onSnapMap={
             initialMode !== "map" && !editingOfficial && venue.category === "hospital" && !venue.illustrative
-              ? () => {
-                  setSnapFromVisitor(true)
-                  setOverlay("upload-plan")
-                }
+              ? () => mapPhotoInputRef.current?.click()
               : undefined
           }
           snapMapUnmapped={venue.floorPlans.length === 0 && venue.waypoints.length === 0}
@@ -1979,6 +2013,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             setOverlay(arSupported && navState.route && navState.destination ? "ar-camera" : "live-camera")
           }}
         />
+        </>
       )}
 
       <div className="relative flex-1">
@@ -2212,7 +2247,6 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           floorNaming={venue.floorNaming}
           onClose={() => setOverlay("none")}
           onUploadComplete={handleUploadComplete}
-          visitor={snapFromVisitor}
         />
       )}
 

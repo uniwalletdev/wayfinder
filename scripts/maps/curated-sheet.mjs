@@ -74,8 +74,14 @@ function floorsOf(c) {
 // The picture a raster floor is drawn on, at the reference width: an image
 // file, or a PDF page rendered.
 async function referencePicture(source, refW) {
-  let input
-  if (source.image) input = readFileSync(join(ROOT, source.image))
+  let input, density
+  if (source.image) {
+    input = readFileSync(join(ROOT, source.image))
+    // A drawing (SVG) is rendered at the size asked for, not drawn small and
+    // blown up: its own width is the reference width (scripts/maps/draw-schematic.mjs).
+    const svgW = source.image.endsWith(".svg") ? Number(input.toString("utf8", 0, 400).match(/\bwidth="([\d.]+)"/)?.[1]) : 0
+    if (svgW) density = (72 * refW) / svgW
+  }
   else {
     const dir = mkdtempSync(join(tmpdir(), "curated-"))
     try {
@@ -87,7 +93,7 @@ async function referencePicture(source, refW) {
       rmSync(dir, { recursive: true, force: true })
     }
   }
-  const img = sharp(input).flatten({ background: "#ffffff" }).resize({ width: refW })
+  const img = sharp(input, density ? { density } : {}).flatten({ background: "#ffffff" }).resize({ width: refW })
   const { data, info } = await img.clone().raw().toBuffer({ resolveWithObject: true })
   return { png: await img.png().toBuffer(), data, width: info.width, height: info.height, channels: info.channels }
 }
@@ -207,7 +213,10 @@ async function buildFloor(c, f, refW, outDir, fitted) {
   //    it is; anything else is turned north-up, and a picture is written as
   //    WebP.
   let file, bounds, geom = null, pic = null, scale = 1
-  const up = kind === "axes" ? null : northUp(fit, f.frame, f.placement.res)
+  // source.supersample: the picture made this many times finer than the
+  // reference pixels (a drawing whose lettering is small against them).
+  const ss = f.source.supersample ?? 1
+  const up = kind === "axes" ? null : northUp(fit, f.frame, f.placement.res ?? (ss > 1 ? mPerPx / ss : undefined))
   // A PDF used as a picture can still have its routes traced from its shapes
   // (a fill colour, the gaps between fills) when its picture is what the
   // vector reader gets wrong (patterns, spot inks), not its shapes.
@@ -218,9 +227,10 @@ async function buildFloor(c, f, refW, outDir, fitted) {
     geom = readSvgGeometry(svg)
   }
   if (raster) {
-    pic = await referencePicture(f.source, refW)
+    if (ss > 1 && [f.network?.indoor, f.network?.outdoor].some((n) => n?.raster)) throw new Error(`${c.slug}/${f.id}: a supersampled picture cannot have its corridors traced`)
+    pic = await referencePicture(f.source, refW * ss)
     const [x0, y0, x1, y1] = f.frame.map(Math.round)
-    let crop = await sharp(pic.png).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()
+    let crop = await sharp(pic.png).extract({ left: x0 * ss, top: y0 * ss, width: (x1 - x0) * ss, height: (y1 - y0) * ss }).png().toBuffer()
     // source.clear: { color, tol }: the page colour made see-through (a floor
     // drawn as a diagram on a white page).
     if (f.source.clear) {
@@ -262,7 +272,9 @@ async function buildFloor(c, f, refW, outDir, fitted) {
 
   // Routes a drawing shows without a fill (a dashed concourse, a walkway the
   // same colour as the ground), given in the configuration. Each end is joined
-  // to whatever route it stops at, as a destination would be.
+  // to whatever route it stops at, as a destination would be, unless the path
+  // says join: false (it meets the others only where it shares a point with
+  // them: parts of a floor reached by different lifts, kept apart).
   const joins = []
   // Staff-only corridors the configuration draws (access: "staff"): kept apart
   // so the venue marks them, and routing leaves them out of a visitor's route.
@@ -271,7 +283,7 @@ async function buildFloor(c, f, refW, outDir, fitted) {
     const net = p.kind === "indoor" ? indoor : outdoor
     const ends = [p.px[0], p.px[p.px.length - 1]]
     const line = p.px.map(([x, y]) => [x, y])
-    for (const end of ends) {
+    for (const end of p.join === false ? [] : ends) {
       const s = attach([...indoor, ...outdoor], end, 25 / mPerPx)
       if (s && s.distancePx * mPerPx > 0.5) joins.push([s.from, end])
     }
@@ -343,7 +355,7 @@ async function build(configPath) {
   if (c.city) L.push(`  city: "${esc(c.city)}",`)
   if (c.postcode) L.push(`  postcode: "${esc(c.postcode)}",`)
   if (c.emergency) L.push("  emergency: true,")
-  if (c.floorNaming) L.push(`  floorNaming: { ${c.floorNaming.word ? `word: "${esc(c.floorNaming.word)}", ` : ""}groundLevel: ${c.floorNaming.groundLevel} },`)
+  if (c.floorNaming) L.push(`  floorNaming: { ${c.floorNaming.word ? `word: "${esc(c.floorNaming.word)}", ` : ""}groundLevel: ${c.floorNaming.groundLevel}${c.floorNaming.signs ? `, signs: ${JSON.stringify(c.floorNaming.signs)}` : ""} },`)
   if (c.accessibility) L.push(`  accessibility: ${JSON.stringify(c.accessibility).replace(/"(\w+)":/g, "$1: ")},`)
   L.push(`  quickAccess: [${c.quick.map((q) => `"${esc(q)}"`).join(", ")}],`)
   L.push("  floorPlans: [")

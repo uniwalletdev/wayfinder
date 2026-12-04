@@ -23,7 +23,8 @@ export default function PhotoMapsView() {
     setBusy(m.id)
     try {
       const r = (await adminSend("POST", "/api/admin/photo-maps", { id: m.id, decision })) as { places?: number; plans?: number }
-      if (decision === "approved") toast.success(`Added to ${m.venueName}`, `${r.plans ?? 0} plan${r.plans === 1 ? "" : "s"} and ${r.places ?? 0} places, for everyone.`)
+      if (decision === "approved" && photoOnly(m)) toast.success(`Accepted for ${m.venueName}`, "Nothing was put on the map: build it from the photo, then publish it.")
+      else if (decision === "approved") toast.success(`Added to ${m.venueName}`, `${r.plans ?? 0} plan${r.plans === 1 ? "" : "s"} and ${r.places ?? 0} places, for everyone.`)
       else toast.success("Rejected", "Nothing was added to the map.")
       reload()
     } catch (err) {
@@ -50,7 +51,7 @@ export default function PhotoMapsView() {
     <>
       <PageHeader
         title="Map photos"
-        description="Maps visitors made in Findway by photographing a hospital's wall map. Check the photo and what was read from it: approve to add the plan, places and routes to that hospital's map for everyone; reject to drop it. One photo is enough once approved."
+        description="Photos visitors sent of a hospital's wall map. Most are photos only (Send us a photo): nothing was read or placed on the phone, so accept one to build that hospital's map from it, or reject it. Older submissions were read and lined up on the phone: approve one to add its plan, places and routes to that hospital's map for everyone. One photo is enough once approved."
       />
       {error ? (
         <ErrorState error={error} onRetry={reload} />
@@ -69,6 +70,7 @@ export default function PhotoMapsView() {
                     <span className="flex flex-wrap items-center gap-2">
                       {m.venueName}
                       <Badge tone="amber">Waiting</Badge>
+                      {photoOnly(m) && <Badge tone="primary">Photo only: build the map from it</Badge>}
                       <span className="text-[12.5px] font-normal text-wf-muted">
                         {fmtAgo(m.createdAt)} · {SOURCE[m.source] ?? m.source}
                       </span>
@@ -123,7 +125,7 @@ export default function PhotoMapsView() {
                       {canEdit && (
                         <div className="mt-3 flex gap-2">
                           <Button tone="primary" busy={busy === m.id} onClick={() => decide(m, "approved")}>
-                            <Check size={15} aria-hidden="true" /> Approve and add to map
+                            <Check size={15} aria-hidden="true" /> {photoOnly(m) ? "Accept: we'll build it" : "Approve and add to map"}
                           </Button>
                           <Button tone="secondary" disabled={busy === m.id} onClick={() => decide(m, "rejected")}>
                             <X size={15} aria-hidden="true" /> Reject
@@ -162,4 +164,9 @@ export default function PhotoMapsView() {
       )}
     </>
   )
+}
+
+// A photo sent as it is: no plan placed on the map, nothing read from it.
+function photoOnly(m: PhotoMapSummary): boolean {
+  return m.places.length === 0 && m.plans.length > 0 && m.plans.every((p) => !p.placed)
 }

@@ -1,0 +1,599 @@
+{
+  "description": "University College Hospital (UCLH), built from the hospital's Floor G sign and building directory by the main reception, and the floor list in its Tower lifts (photographed December 2026), by scripts/maps/curated-sheet.mjs. Floor G is the sign's photograph; every other floor is drawn by scripts/maps/draw-schematic.mjs from the directory, in the same pixels (the photograph, upright, 1512 px wide). Codes: T is the Tower, P the Podium. The streets round the hospital, and the UCLH buildings on the trust's leaflet map, are OpenStreetMap's (api.openstreetmap.org, 3 December 2026), put into the sign's pixels through Floor G's placement; the leaflet only says which buildings and on which side their main doors are.",
+  "slug": "university-college-hospital",
+  "id": "university-college-hospital",
+  "name": "University College Hospital",
+  "subtitle": "University College London Hospitals NHS Foundation Trust · 235 Euston Road, London NW1 2BU",
+  "country": "GB",
+  "city": "London",
+  "postcode": "NW1 2BU",
+  "emergency": true,
+  "defaultZoom": 18,
+  "floorNaming": {
+    "word": "Floor",
+    "groundLevel": 0,
+    "signs": {"-2": "B", "-1": "LG", "0": "G"}
+  },
+  "sources": [
+    {"title": "University College Hospital Floor G sign and building directory", "revision": "photographed December 2026"},
+    {"title": "Tower lift floor list", "revision": "photographed December 2026"},
+    {"title": "UCLH leaflet map: the Royal National ENT and Eastman Dental Hospitals and other UCLH buildings", "revision": "photographed December 2026"}
+  ],
+  "reference": {
+    "width": 1512,
+    "height": 2016
+  },
+  "floors": [
+    {
+      "id": "g",
+      "floor": 0,
+      "label": "Floor G",
+      "image": "floor-g",
+      "source": {"image": "map/uploads/uch-floor-g.jpg", "clear": {"color": "#383836", "tol": 34}, "note": "Photograph of the Floor G sign by the main reception (December 2026), supplied by the user. map/ is untracked."},
+      "frame": [125, 165, 1245, 1830],
+      "masks": [{"rect": [125, 165, 1245, 282], "note": "the strip above the routes: the foot of the big G, and glare"}],
+      "network": {
+        "paths": [
+          {"kind": "indoor", "name": "Main reception corridor, Euston Road door to Beaumont Place door", "px": [[400, 948], [505, 948], [778, 948], [875, 948]]},
+          {"kind": "indoor", "name": "Corridor to the Podium", "px": [[505, 948], [505, 1105], [422, 1105], [422, 1660]]},
+          {"kind": "indoor", "name": "Lift lobby (lifts to all floors)", "px": [[778, 948], [778, 750], [778, 625]]},
+          {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]},
+          {"kind": "indoor", "name": "Corridor to the lifts to floors B, LG, 1 and 2", "px": [[505, 948], [505, 868], [558, 868], [558, 678]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 31030)", "px": [[1834.6, 285.3], [1842, 372.7]]},
+          {"kind": "outdoor", "name": "University Street (OpenStreetMap way 4082616)", "px": [[3108.1, 2162.8], [3089.3, 2066]]},
+          {"kind": "outdoor", "name": "Huntley Street (OpenStreetMap way 5090248)", "px": [[1944.4, 1096.1], [1961.2, 1099.8], [2011, 1101.4], [2387.8, 1103.6]]},
+          {"kind": "outdoor", "name": "Beaumont Place (OpenStreetMap way 8369303)", "px": [[944.1, 1953.9], [949.5, 1913.8], [947.3, 1898.2], [836, 1118.7]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 17929789)", "px": [[4375.6, 2207.2], [4308.9, 2206.9]]},
+          {"kind": "outdoor", "name": "University Street (OpenStreetMap way 17929793)", "px": [[3002.5, 1093.8], [3008.7, 1014.8], [2951.3, 429.2], [2948.9, 390.9], [2942.5, 363.3], [2938.6, 272.7]]},
+          {"kind": "outdoor", "name": "Huntley Street (OpenStreetMap way 17929796)", "px": [[5647.1, 1072], [5663.5, 1071.7]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 40606945)", "px": [[370, 308.1], [413.3, 302], [462.1, 298.8]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 41588157)", "px": [[1834.6, 285.3], [1914.2, 282.5]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 41588174)", "px": [[1979, 2089.6], [1881.3, 2075.5], [1742, 2059.6], [1679.2, 2054.8]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 52918816)", "px": [[1979, 2089.6], [1983.5, 2200.1], [1982.9, 2203.5], [2098, 2864.2], [2110, 2933.2]]},
+          {"kind": "outdoor", "name": "Shropshire Place (OpenStreetMap way 58987876)", "px": [[4588.5, 1327.1], [4546.8, 1327.9], [4141.2, 1334.6]]},
+          {"kind": "outdoor", "name": "Mortimer Market (OpenStreetMap way 90247861)", "px": [[4154.1, 1804.4], [4126.8, 1805.6], [4116, 1806.1], [4102.8, 1806.8]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 235992910)", "px": [[279.7, -307.2], [280.3, -234.8], [280.6, -197.8], [281.2, -113]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 279154261)", "px": [[170.4, 1599.4], [125.1, 1665.1], [103.3, 1705], [87.9, 1736.7], [77.2, 1773.8]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 279154263)", "px": [[212, 1505.6], [240.7, 1436.5], [257, 1383.9], [265, 1333.8], [263.8, 1260.3], [253.1, 1108.3], [240, 962.4], [239.1, 952.5], [237.1, 906.9]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 279154272)", "px": [[-69.2, 1756.2], [-31.8, 1715.3], [93.7, 1604.4], [117.4, 1581.8]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 279154278)", "px": [[268.2, 1799.2], [477.7, 1841.3]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 279154280)", "px": [[706.1, 1922.9], [518.6, 1889.5]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 279154281)", "px": [[77.2, 1773.8], [268.2, 1799.2]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 279154306)", "px": [[212, 1505.6], [222.1, 1542.5], [200.7, 1566], [195, 1572.3], [170.4, 1599.4]]},
+          {"kind": "outdoor", "name": "Huntley Street (OpenStreetMap way 303559639)", "px": [[3002.5, 1093.8], [3076.7, 1094.8], [3462.6, 1091.9], [3988.1, 1088], [4048.2, 1084.8], [4266.6, 1083.3], [5505.6, 1074.8], [5530, 1074.7], [5588.7, 1073.4]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 303559648)", "px": [[1979, 2089.6], [2081.4, 2101.3], [2136.7, 2106.1], [2163.7, 2107.7], [2558, 2130.3], [2874.4, 2147.4], [2937.8, 2152], [2998.6, 2156], [3108.1, 2162.8]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 316158482)", "px": [[237.1, 906.9], [231.4, 670.1], [242.9, 577.1], [257.2, 491.4], [258.9, 481.2], [271.4, 434.6]]},
+          {"kind": "outdoor", "name": "Mortimer Market (OpenStreetMap way 402061426)", "px": [[3911.9, 1810.6], [3904.3, 1810.8], [3663.3, 1816.7], [3493.1, 1817.5], [3482.7, 1706.5], [3464.1, 1506.8]]},
+          {"kind": "outdoor", "name": "Mortimer Market (OpenStreetMap way 402061428)", "px": [[4102.8, 1806.8], [3911.9, 1810.6]]},
+          {"kind": "outdoor", "name": "Capper Street (OpenStreetMap way 520517823)", "px": [[4201.1, 1918.4], [4184.2, 1844.7], [4164.8, 1826.2], [4154.1, 1804.4]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 587317657)", "px": [[4642.5, 2206.6], [4626.1, 2206.5]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 589640599)", "px": [[1679.2, 2054.8], [1359.3, 2016]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 589644425)", "px": [[1300.3, 289.8], [1569, 285.6]]},
+          {"kind": "outdoor", "name": "University Street (OpenStreetMap way 614306543)", "px": [[3089.3, 2066], [3080.2, 1963.8], [3031.9, 1417.9], [3006.4, 1139.1]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 674756318)", "px": [[944.1, 1953.9], [781.4, 1932.8]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 674756319)", "px": [[4230.7, 2205.5], [4181.1, 2204], [3862.3, 2196.2], [3839.1, 2196.3]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 685020269)", "px": [[3839.1, 2196.3], [3328.5, 2173.2], [3268.7, 2171.3], [3221.3, 2169.5], [3108.1, 2162.8]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 685020271)", "px": [[1344, 2013.7], [1126.7, 1981.9], [1056, 1970.9], [1004.1, 1963], [944.1, 1953.9]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 685100528)", "px": [[477.7, 1841.3], [518.6, 1889.5]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 694562111)", "px": [[536.4, 301.5], [553.4, 301.3], [962, 296.3], [1010.3, 296.1]]},
+          {"kind": "outdoor", "name": "Beaumont Place (OpenStreetMap way 741025765)", "px": [[832.3, 1080.8], [841.5, 1021.5], [872.1, 1002.1], [894.6, 992.1], [918.6, 981.4]]},
+          {"kind": "outdoor", "name": "Beaumont Place (OpenStreetMap way 741025767)", "px": [[836, 1118.7], [832.3, 1080.8]]},
+          {"kind": "outdoor", "name": "Capper Street (OpenStreetMap way 747147372)", "px": [[4107.7, 1503.5], [4149.6, 1764.8], [4154.1, 1804.4]]},
+          {"kind": "outdoor", "name": "Capper Street (OpenStreetMap way 747147375)", "px": [[4048.2, 1084.8], [4079, 1335.6]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 851719171)", "px": [[2822.8, 271.7], [2853, 271.9], [2889.5, 272.3]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 860776043)", "px": [[1897.1, 1091.6], [1901.2, 1374.5], [1957.8, 1696.9], [1969.1, 1885.4]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 860776044)", "px": [[1969.1, 1885.4], [1971.7, 1945.7], [1975.2, 2002.9], [1979, 2089.6]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 874162024)", "px": [[2110, 2933.2], [2118.2, 2972.8]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 876833209)", "px": [[1886.4, 816], [1890, 910], [1893, 987.6], [1897.1, 1091.6]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 876833210)", "px": [[1842, 372.7], [1846, 444.2]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 884555174)", "px": [[2337.8, 276.1], [2378.3, 274.2], [2777.5, 271.3]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 884555178)", "px": [[3085.2, 272.4], [3143.9, 270.7]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 884555182)", "px": [[1914.2, 282.5], [1948.8, 281.9], [1985.7, 281.6]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 884555184)", "px": [[2182.9, 277], [2259.5, 277.2], [2337.8, 276.1]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 884555185)", "px": [[1985.7, 281.6], [2182.9, 277]]},
+          {"kind": "outdoor", "name": "University Street (OpenStreetMap way 887715771)", "px": [[3006.4, 1139.1], [3002.5, 1093.8]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 913020667)", "px": [[4626.1, 2206.5], [4547.6, 2204.6]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 996665162)", "px": [[4308.9, 2206.9], [4274.9, 2206.7], [4230.7, 2205.5]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 996665163)", "px": [[4547.6, 2204.6], [4375.6, 2207.2]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1003519506)", "px": [[2938.6, 272.7], [3023.1, 273.3]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 1006630385)", "px": [[1876.7, 737.6], [1885.3, 807.4], [1886.4, 816]]},
+          {"kind": "outdoor", "name": "Grafton Way (OpenStreetMap way 1006630386)", "px": [[1846, 444.2], [1876.7, 737.6]]},
+          {"kind": "outdoor", "name": "Huntley Street (OpenStreetMap way 1006631257)", "px": [[1897.1, 1091.6], [1944.4, 1096.1]]},
+          {"kind": "outdoor", "name": "Huntley Street (OpenStreetMap way 1006631258)", "px": [[2387.8, 1103.6], [2427.5, 1103.3], [2736.5, 1097.4], [2962.7, 1094], [3002.5, 1093.8]]},
+          {"kind": "outdoor", "name": "Huntley Street (OpenStreetMap way 1033680852)", "px": [[5588.7, 1073.4], [5647.1, 1072]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1059707540)", "px": [[1569, 285.6], [1663.8, 283.1], [1716.3, 282.3], [1834.6, 285.3]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 1059707542)", "px": [[277.2, 421.1], [306.6, 363.5], [317.6, 350.8], [338.8, 326.4]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 1059707545)", "px": [[271.4, 434.6], [277.2, 421.1]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 1059707548)", "px": [[117.4, 1581.8], [145.7, 1549.4], [167.4, 1524.4], [212, 1505.6]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1062480573)", "px": [[1010.3, 296.1], [1152.3, 293.1], [1174.2, 292.6], [1300.3, 289.8]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1062480574)", "px": [[462.1, 298.8], [536.4, 301.5]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 1062480575)", "px": [[338.8, 326.4], [370, 308.1]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1186049313)", "px": [[3023.1, 273.3], [3044.4, 273.5], [3085.2, 272.4]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1186049314)", "px": [[2889.5, 272.3], [2938.6, 272.7]]},
+          {"kind": "outdoor", "name": "Gower Street (OpenStreetMap way 1186049315)", "px": [[2777.5, 271.3], [2822.8, 271.7]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 1264391398)", "px": [[77.2, 1773.8], [62.9, 1888.5]]},
+          {"kind": "outdoor", "name": "Euston Road (OpenStreetMap way 1264391399)", "px": [[-83.9, 1872], [-69.2, 1756.2]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 1264391400)", "px": [[518.6, 1889.5], [461.8, 1917.6], [399.1, 1916.9]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 1264391401)", "px": [[399.1, 1916.9], [329.9, 1911], [249.9, 1904]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 1264391402)", "px": [[249.9, 1904], [62.9, 1888.5]]},
+          {"kind": "outdoor", "name": "Mortimer Market (OpenStreetMap way 1443505747)", "px": [[3464.1, 1506.8], [3887.1, 1501.7], [4056, 1503.4], [4065.3, 1503.6], [4107.7, 1503.5]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 1571923850)", "px": [[1359.3, 2016], [1344, 2013.7]]},
+          {"kind": "outdoor", "name": "Tottenham Court Road (OpenStreetMap way 1571923851)", "px": [[781.4, 1932.8], [706.1, 1922.9]]},
+          {"kind": "outdoor", "name": "Shropshire Place (OpenStreetMap way 1571923865)", "px": [[4141.2, 1334.6], [4128.7, 1334.7], [4079, 1335.6]]},
+          {"kind": "outdoor", "name": "Capper Street (OpenStreetMap way 1571923866)", "px": [[4079, 1335.6], [4107.7, 1503.5]]},
+          {"kind": "outdoor", "name": "UCH main entrance to Euston Road", "px": [[400, 948], [240, 962.4]]},
+          {"kind": "outdoor", "name": "UCH Beaumont Place door to Beaumont Place", "px": [[875, 948], [894.6, 992.1]]},
+          {"kind": "outdoor", "name": "Emergency Department entrance to Gower Street", "px": [[1154.8, 410.7], [1152.3, 293.1]]},
+          {"kind": "outdoor", "name": "Elizabeth Garrett Anderson Wing to Grafton Way", "px": [[1769.1, 821.8], [1885.3, 807.4]]},
+          {"kind": "outdoor", "name": "Grafton Way Building to Tottenham Court Road", "px": [[2168.5, 2024], [2163.7, 2107.7]]},
+          {"kind": "outdoor", "name": "Macmillan Cancer Centre to Huntley Street", "px": [[3463.1, 1158.8], [3462.6, 1091.9]]},
+          {"kind": "outdoor", "name": "Mortimer Market Centre to Mortimer Market", "px": [[3558.6, 1699.4], [3482.7, 1706.5]]},
+          {"kind": "outdoor", "name": "Cotton Rooms to University Street", "px": [[3179.1, 1955], [3080.2, 1963.8]]},
+          {"kind": "outdoor", "name": "Royal National ENT and Eastman Dental Hospitals to Huntley Street", "px": [[4267.1, 1157.7], [4266.6, 1083.3]]}
+        ]
+      },
+      "placement": {
+        "fit": "affine",
+        "note": "Placed on OpenStreetMap (fetched 3 December 2026 from api.openstreetmap.org) by the outline of the University College Hospital building (way 4960726): its corners on Euston Road, Gower Street and Beaumont Place, the step beside the Tower, the rounded west end, and the Euston Road main entrance. The sign draws the Tower larger than the Podium (about 0.07 against 0.12 m a pixel), so a single affine fit leaves about 10 m RMS, 15 m at the Euston Road entrance. North is to the upper left: Gower Street is the sign's top.",
+        "gcps": [
+          {"px": [340, 368], "world": [51.525375, -0.136072], "note": "Euston Road x Gower Street corner of the building (the sign's top left)"},
+          {"px": [1048, 368], "world": [51.524981, -0.135613], "note": "East corner of the Tower on Gower Street (the sign's top right)"},
+          {"px": [1048, 850], "world": [51.52483, -0.136007], "note": "South corner of the Tower (the sign's right, below the Tower)"},
+          {"px": [875, 850], "world": [51.524984, -0.136218], "note": "Inner corner where the building steps in beside the Tower, by the Beaumont Place door"},
+          {"px": [400, 948], "world": [51.525252, -0.136538], "note": "Main entrance from Euston Road (OpenStreetMap entrance=main)"},
+          {"px": [380, 1745], "world": [51.524763, -0.137745], "note": "Rounded west end of the Podium, by the Café & Restaurant"},
+          {"px": [875, 1752], "world": [51.524462, -0.1376], "note": "South corner of the Podium on Beaumont Place"}
+        ]
+      }
+    },
+    {
+      "id": "b",
+      "floor": -2,
+      "label": "Floor B",
+      "image": "floor-b",
+      "source": {"image": "data/curated/university-college-hospital/floor-b.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-b.svg",
+        "title": "Floor B",
+        "subtitle": "Radiotherapy",
+        "outlines": [
+          {"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]},
+          {"name": "Podium", "points": [[368, 850], [875, 850], [875, 1752], [420, 1752], [368, 1700]]}
+        ],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]},
+          {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]},
+          {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]},
+          {"kind": "indoor", "name": "Corridor to the lifts to floors B, LG, 1 and 2", "px": [[778, 880], [558, 880], [558, 678]]},
+          {"kind": "indoor", "name": "Corridor into the Podium", "px": [[778, 880], [620, 880], [620, 1650]]}
+        ]
+      },
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "lg",
+      "floor": -1,
+      "label": "Floor LG",
+      "image": "floor-lg",
+      "source": {"image": "data/curated/university-college-hospital/floor-lg.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-lg.svg",
+        "title": "Floor LG",
+        "subtitle": "Fracture Clinic; Therapies & Rehabilitation; X-Ray; Mortuary",
+        "outlines": [
+          {"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]},
+          {"name": "Podium", "points": [[368, 850], [875, 850], [875, 1752], [420, 1752], [368, 1700]]}
+        ],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]},
+          {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]},
+          {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]},
+          {"kind": "indoor", "name": "Corridor to the lifts to floors B, LG, 1 and 2", "px": [[778, 880], [558, 880], [558, 678]]},
+          {"kind": "indoor", "name": "Corridor into the Podium", "px": [[778, 880], [620, 880], [620, 1650]]}
+        ]
+      },
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f1",
+      "floor": 1,
+      "label": "Floor 1",
+      "image": "floor-1",
+      "source": {"image": "data/curated/university-college-hospital/floor-1.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-1.svg",
+        "title": "Floor 1",
+        "subtitle": "Acute Medical Unit (AMU) T01; Outpatient Clinics",
+        "outlines": [
+          {"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]},
+          {"name": "Podium", "points": [[368, 850], [875, 850], [875, 1752], [420, 1752], [368, 1700]]}
+        ],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]},
+          {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]},
+          {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]},
+          {"kind": "indoor", "name": "Corridor to the lifts to floors B, LG, 1 and 2", "px": [[778, 880], [558, 880], [558, 678]]},
+          {"kind": "indoor", "name": "Corridor into the Podium", "px": [[778, 880], [620, 880], [620, 1650]]}
+        ]
+      },
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f2",
+      "floor": 2,
+      "label": "Floor 2",
+      "image": "floor-2",
+      "source": {"image": "data/curated/university-college-hospital/floor-2.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-2.svg",
+        "title": "Floor 2",
+        "subtitle": "Day Surgery Unit T02; Imaging & Endoscopy",
+        "outlines": [
+          {"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]},
+          {"name": "Podium", "points": [[368, 850], [875, 850], [875, 1752], [420, 1752], [368, 1700]]}
+        ],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]},
+          {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]},
+          {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]},
+          {"kind": "indoor", "name": "Corridor to the lifts to floors B, LG, 1 and 2", "px": [[778, 880], [558, 880], [558, 678]]},
+          {"kind": "indoor", "name": "Corridor into the Podium", "px": [[778, 880], [620, 880], [620, 1650]]}
+        ]
+      },
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f3",
+      "floor": 3,
+      "label": "Floor 3",
+      "image": "floor-3",
+      "source": {"image": "data/curated/university-college-hospital/floor-3.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-3.svg",
+        "title": "Floor 3",
+        "subtitle": "Critical Care T03; Operating Theatres",
+        "outlines": [
+          {"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]},
+          {"name": "Podium", "points": [[368, 850], [875, 850], [875, 1752], [420, 1752], [368, 1700]]}
+        ],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}, {"kind": "indoor", "name": "Corridor into the Podium", "px": [[778, 880], [620, 880], [620, 1650]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f4",
+      "floor": 4,
+      "label": "Floor 4",
+      "image": "floor-4",
+      "source": {"image": "data/curated/university-college-hospital/floor-4.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-4.svg",
+        "title": "Floor 4",
+        "subtitle": "Estates & Facilities; Sterile Services",
+        "outlines": [
+          {"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]},
+          {"name": "Podium", "points": [[368, 850], [875, 850], [875, 1752], [420, 1752], [368, 1700]]}
+        ],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}, {"kind": "indoor", "name": "Corridor into the Podium", "px": [[778, 880], [620, 880], [620, 1650]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f5",
+      "floor": 5,
+      "label": "Floor 5",
+      "image": "floor-5",
+      "source": {"image": "data/curated/university-college-hospital/floor-5.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-5.svg",
+        "title": "Floor 5",
+        "subtitle": "Nuclear Medicine T05",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f6",
+      "floor": 6,
+      "label": "Floor 6",
+      "image": "floor-6",
+      "source": {"image": "data/curated/university-college-hospital/floor-6.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-6.svg",
+        "title": "Floor 6",
+        "subtitle": "Adult Inpatients & PACU/Critical Care T06",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f7",
+      "floor": 7,
+      "label": "Floor 7",
+      "image": "floor-7",
+      "source": {"image": "data/curated/university-college-hospital/floor-7.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-7.svg",
+        "title": "Floor 7",
+        "subtitle": "Adult Inpatients T07",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f8",
+      "floor": 8,
+      "label": "Floor 8",
+      "image": "floor-8",
+      "source": {"image": "data/curated/university-college-hospital/floor-8.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-8.svg",
+        "title": "Floor 8",
+        "subtitle": "Adult Inpatients T08",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f9",
+      "floor": 9,
+      "label": "Floor 9",
+      "image": "floor-9",
+      "source": {"image": "data/curated/university-college-hospital/floor-9.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-9.svg",
+        "title": "Floor 9",
+        "subtitle": "Adult Inpatients T09",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f10",
+      "floor": 10,
+      "label": "Floor 10",
+      "image": "floor-10",
+      "source": {"image": "data/curated/university-college-hospital/floor-10.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-10.svg",
+        "title": "Floor 10",
+        "subtitle": "Adult Inpatients T10",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f11",
+      "floor": 11,
+      "label": "Floor 11",
+      "image": "floor-11",
+      "source": {"image": "data/curated/university-college-hospital/floor-11.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-11.svg",
+        "title": "Floor 11",
+        "subtitle": "Children's Inpatients T11",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f12",
+      "floor": 12,
+      "label": "Floor 12",
+      "image": "floor-12",
+      "source": {"image": "data/curated/university-college-hospital/floor-12.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-12.svg",
+        "title": "Floor 12",
+        "subtitle": "Young People's Unit T12",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f13",
+      "floor": 13,
+      "label": "Floor 13",
+      "image": "floor-13",
+      "source": {"image": "data/curated/university-college-hospital/floor-13.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-13.svg",
+        "title": "Floor 13",
+        "subtitle": "Adult Inpatients T13",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f14",
+      "floor": 14,
+      "label": "Floor 14",
+      "image": "floor-14",
+      "source": {"image": "data/curated/university-college-hospital/floor-14.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-14.svg",
+        "title": "Floor 14",
+        "subtitle": "Adult Inpatients T14",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f15",
+      "floor": 15,
+      "label": "Floor 15",
+      "image": "floor-15",
+      "source": {"image": "data/curated/university-college-hospital/floor-15.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-15.svg",
+        "title": "Floor 15",
+        "subtitle": "Inpatients, ECHO and Sleep Services T15",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    },
+    {
+      "id": "f16",
+      "floor": 16,
+      "label": "Floor 16",
+      "image": "floor-16",
+      "source": {"image": "data/curated/university-college-hospital/floor-16.svg", "clear": {"color": "#ffffff", "tol": 2}},
+      "frame": [125, 165, 1245, 1830],
+      "schematic": {
+        "out": "data/curated/university-college-hospital/floor-16.svg",
+        "title": "Floor 16",
+        "subtitle": "Adult Inpatients T16",
+        "outlines": [{"name": "Tower", "points": [[340, 368], [1048, 368], [1048, 850], [340, 850]]}],
+        "note": "Drawn from the building directory and the lift's floor list: what is on this floor and whether it is in the Tower or the Podium, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {"paths": [{"kind": "indoor", "name": "Lift lobby", "px": [[778, 625], [778, 880]]}, {"kind": "indoor", "name": "Corridor by the stairs", "px": [[528, 625], [778, 625]]}, {"kind": "indoor", "name": "Tower corridor", "px": [[778, 625], [1000, 625]]}]},
+      "placement": {"fit": "shift", "floor": "g", "pairs": [{"px": [776, 750], "same": [776, 750], "note": "Lifts to all floors: drawn in the ground floor's place"}]}
+    }
+  ],
+  "centerPx": [700, 1000],
+  "quick": ["Main Entrance, Euston Road", "Emergency Department & Same Day Emergency Care (SDEC)", "Main Reception", "Outpatient Clinics", "Imaging & Endoscopy", "Pharmacy", "Café & Restaurant"],
+  "notes": "University College Hospital's Floor G sign and building directory, with the floor list in the Tower lifts. Floor G is drawn by the hospital; the other floors are drawn from the directory and show which departments are on them, in the Tower or the Podium, not where on the floor. The Emergency Department is entered from Gower Street. The Elizabeth Garrett Anderson Wing is reached along Gower Street. The UCLH buildings round it, from the trust's leaflet map, are pinned at their doors as OpenStreetMap maps them: the Elizabeth Garrett Anderson Wing, the Grafton Way Building, the Macmillan Cancer Centre, the Mortimer Market Centre, the Cotton Rooms and the Royal National ENT and Eastman Dental Hospitals, with routes along the streets between them.",
+  "places": [
+    {"name": "Main Entrance, Euston Road", "type": "exit", "px": [400, 948], "floor": "g", "description": "Way out to Euston Road. Euston Square station (Circle, Hammersmith & City and Metropolitan lines) is a minute's walk, Warren Street (Northern and Victoria lines) three."},
+    {"name": "Beaumont Place entrance", "type": "exit", "px": [875, 948], "floor": "g", "description": "Way out to Blue Badge parking."},
+    {"name": "Emergency Department entrance, Gower Street", "type": "exit", "px": [1154.8, 410.7], "floor": "g", "description": "The Emergency Department is entered from Gower Street, not through the main hospital: from the Euston Road entrance, turn left along Euston Road and right into Gower Street. The door as OpenStreetMap maps it."},
+    {"name": "Emergency Department & Same Day Emergency Care (SDEC)", "type": "department", "px": [1160, 440], "floor": "g", "description": "T00. Entered from Gower Street."},
+    {"name": "Main Reception", "type": "reception", "px": [652, 912], "floor": "g", "description": "Information desk."},
+    {"name": "Toilets, Main Reception", "type": "toilet", "px": [655, 1058], "floor": "g"},
+    {"name": "Accessible toilet", "type": "toilet", "px": [478, 1152], "floor": "g"},
+    {"name": "Patient Lounge", "type": "other", "px": [500, 1237], "floor": "g"},
+    {"name": "Pharmacy", "type": "pharmacy", "px": [462, 1322], "floor": "g"},
+    {"name": "Cashiers", "type": "other", "px": [462, 1385], "floor": "g"},
+    {"name": "Medical Examiner's Office", "type": "other", "px": [505, 1468], "floor": "g"},
+    {"name": "Chaplaincy (Multi-Faith Room)", "type": "other", "px": [468, 1552], "floor": "g"},
+    {"name": "Toilets, Podium", "type": "toilet", "px": [468, 1612], "floor": "g"},
+    {"name": "Café & Restaurant", "type": "canteen", "px": [455, 1677], "floor": "g"},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "g", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "g", "short": "Stairs"},
+    {"name": "Lifts to floors B, LG, 1 and 2", "type": "lift", "px": [593, 750], "floor": "g", "short": "Lifts to B, LG, 1, 2"},
+    {"name": "Radiotherapy", "type": "department", "px": [620, 1300], "floor": "b", "description": "Podium, floor B (P-2)."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "b", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "b", "short": "Stairs"},
+    {"name": "Lifts to floors B, LG, 1 and 2", "type": "lift", "px": [593, 750], "floor": "b", "short": "Lifts to B, LG, 1, 2"},
+    {"name": "Fracture Clinic", "type": "department", "px": [900, 470], "floor": "lg", "description": "Tower, floor LG (T-1)."},
+    {"name": "Therapies & Rehabilitation", "type": "department", "px": [520, 450], "floor": "lg", "description": "Tower, floor LG (T-1)."},
+    {"name": "X-Ray", "type": "department", "px": [440, 760], "floor": "lg", "description": "Tower, floor LG (T-1)."},
+    {"name": "Mortuary", "type": "other", "px": [620, 1300], "floor": "lg", "description": "Podium, floor LG (P-1)."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "lg", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "lg", "short": "Stairs"},
+    {"name": "Lifts to floors B, LG, 1 and 2", "type": "lift", "px": [593, 750], "floor": "lg", "short": "Lifts to B, LG, 1, 2"},
+    {"name": "Acute Medical Unit (AMU) T01", "type": "ward", "px": [900, 470], "floor": "f1", "description": "Tower, floor 1."},
+    {"name": "Outpatient Clinics", "type": "department", "px": [620, 1300], "floor": "f1", "description": "Floor 1. The lift's floor list puts them in the Podium (P01); the ground-floor directory says T01."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f1", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f1", "short": "Stairs"},
+    {"name": "Lifts to floors B, LG, 1 and 2", "type": "lift", "px": [593, 750], "floor": "f1", "short": "Lifts to B, LG, 1, 2"},
+    {"name": "Day Surgery Unit T02", "type": "department", "px": [900, 470], "floor": "f2", "description": "Tower, floor 2."},
+    {"name": "Imaging & Endoscopy", "type": "department", "px": [620, 1300], "floor": "f2", "description": "Podium, floor 2 (P02)."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f2", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f2", "short": "Stairs"},
+    {"name": "Lifts to floors B, LG, 1 and 2", "type": "lift", "px": [593, 750], "floor": "f2", "short": "Lifts to B, LG, 1, 2"},
+    {"name": "Critical Care T03", "type": "ward", "px": [900, 470], "floor": "f3", "description": "Tower, floor 3."},
+    {"name": "Operating Theatres", "type": "department", "px": [620, 1300], "floor": "f3", "description": "Floor 3. The lift's floor list puts them in the Podium (P03); the ground-floor directory says T03."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f3", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f3", "short": "Stairs"},
+    {"name": "Estates & Facilities", "type": "other", "px": [900, 470], "floor": "f4", "description": "Tower, floor 4. No public access."},
+    {"name": "Sterile Services", "type": "other", "px": [620, 1300], "floor": "f4", "description": "Podium, floor 4 (P04). No public access."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f4", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f4", "short": "Stairs"},
+    {"name": "Nuclear Medicine T05", "type": "department", "px": [900, 470], "floor": "f5", "description": "Tower, floor 5."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f5", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f5", "short": "Stairs"},
+    {"name": "Adult Inpatients & PACU/Critical Care T06", "type": "ward", "px": [900, 470], "floor": "f6", "description": "Tower, floor 6."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f6", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f6", "short": "Stairs"},
+    {"name": "Adult Inpatients T07", "type": "ward", "px": [900, 470], "floor": "f7", "description": "Tower, floor 7."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f7", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f7", "short": "Stairs"},
+    {"name": "Adult Inpatients T08", "type": "ward", "px": [900, 470], "floor": "f8", "description": "Tower, floor 8."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f8", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f8", "short": "Stairs"},
+    {"name": "Adult Inpatients T09", "type": "ward", "px": [900, 470], "floor": "f9", "description": "Tower, floor 9."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f9", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f9", "short": "Stairs"},
+    {"name": "Adult Inpatients T10", "type": "ward", "px": [900, 470], "floor": "f10", "description": "Tower, floor 10."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f10", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f10", "short": "Stairs"},
+    {"name": "Children's Inpatients T11", "type": "ward", "px": [900, 470], "floor": "f11", "description": "Tower, floor 11."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f11", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f11", "short": "Stairs"},
+    {"name": "Young People's Unit T12", "type": "ward", "px": [900, 470], "floor": "f12", "description": "Tower, floor 12."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f12", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f12", "short": "Stairs"},
+    {"name": "Adult Inpatients T13", "type": "ward", "px": [900, 470], "floor": "f13", "description": "Tower, floor 13."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f13", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f13", "short": "Stairs"},
+    {"name": "Adult Inpatients T14", "type": "ward", "px": [900, 470], "floor": "f14", "description": "Tower, floor 14."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f14", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f14", "short": "Stairs"},
+    {"name": "Inpatients, ECHO and Sleep Services T15", "type": "ward", "px": [900, 470], "floor": "f15", "description": "Tower, floor 15."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f15", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f15", "short": "Stairs"},
+    {"name": "Adult Inpatients T16", "type": "ward", "px": [900, 470], "floor": "f16", "description": "Tower, floor 16."},
+    {"name": "Lifts to all floors", "type": "lift", "px": [776, 750], "floor": "f16", "short": "Lifts to all floors"},
+    {"name": "Stairs to all floors", "type": "stairs", "px": [588, 588], "floor": "f16", "short": "Stairs"},
+    {"name": "Elizabeth Garrett Anderson Wing", "type": "other", "px": [1769.1, 821.8], "floor": "g", "building": "Elizabeth Garrett Anderson Wing", "description": "University College Hospital, 25 Grafton Way. Main entrance on Grafton Way, opposite the end of Huntley Street (from the trust's leaflet map; OpenStreetMap does not map the door). Its Gower Street door is the Emergency Department's."},
+    {"name": "Grafton Way Building", "type": "other", "px": [2168.5, 2024], "floor": "g", "building": "Grafton Way Building", "description": "1 Grafton Way, on the corner of Tottenham Court Road: the leaflet's 'Cancer and Surgery Facility'. Proton beam therapy (Proton International @ UCLH) is here. Main entrance as OpenStreetMap maps it."},
+    {"name": "Macmillan Cancer Centre", "type": "other", "px": [3463.1, 1158.8], "floor": "g", "building": "Macmillan Cancer Centre", "description": "Huntley Street. Entrance as OpenStreetMap maps it."},
+    {"name": "Mortimer Market Centre", "type": "other", "px": [3558.6, 1699.4], "floor": "g", "building": "Mortimer Market Centre", "description": "Off Capper Street, in Mortimer Market: the courtyard road round the building. The leaflet marks its entrances on the courtyard; the exact door is not mapped."},
+    {"name": "Cotton Rooms", "type": "other", "px": [3179.1, 1955], "floor": "g", "building": "Cotton Rooms", "description": "1 University Street. Main entrance as OpenStreetMap maps it."},
+    {"name": "Royal National ENT and Eastman Dental Hospitals", "type": "other", "px": [4267.1, 1157.7], "floor": "g", "building": "Royal National ENT and Eastman Dental Hospitals", "description": "47-49 Huntley Street: the Royal National ENT Hospital and the Eastman Dental Hospital, moved here from Gray's Inn Road. Entrance as OpenStreetMap maps it."}
+  ]
+}

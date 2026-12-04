@@ -63,4 +63,17 @@ group("the entrances a walker actually arrives at")
   check("which both display as Level 2", floorLabel(main.floor, GOSH_VENUE.floorNaming) === "Level 2 (ground floor)")
 }
 
+group("a venue whose signs name some storeys with letters")
+{
+  // University College Hospital's lifts run B, LG, G, 1-16.
+  const uch = { word: "Floor", groundLevel: 0, signs: { "-2": "B", "-1": "LG", "0": "G" } }
+  check("the lower ground floor is LG, not Basement 1", floorLabel(-1, uch) === "Floor LG", floorLabel(-1, uch))
+  check("the basement is B", floorLabel(-2, uch) === "Floor B")
+  check("the ground floor says so", floorLabel(0, uch) === "Floor G (ground floor)", floorLabel(0, uch))
+  check("numbered floors keep their numbers", floorLabel(7, uch) === "Floor 7")
+  check("the rail shows the lift buttons", [-2, -1, 0, 1, 16].map((f) => floorShortLabel(f, uch)).join(" ") === "B LG G 1 16")
+  check("the ground hint names it", floorGroundHint(0, uch) === "Floor G — the ground floor")
+  check("a scheme without signs is unchanged", floorShortLabel(3, { word: "Level", groundLevel: 2 }) === "L5")
+}
+
 report()

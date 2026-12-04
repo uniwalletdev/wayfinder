@@ -1,0 +1,1743 @@
+{
+  "description": "The Royal London Hospital for Integrated Medicine (UCLH), 60 Great Ormond Street, a hospital of its own built by scripts/maps/curated-sheet.mjs. Every floor is drawn by scripts/maps/draw-schematic.mjs from the hospital's lift directory (photographed December 2026), on the building's outline as OpenStreetMap maps it (way 1390491266), with its two doors on Great Ormond Street (OpenStreetMap nodes 13470087712 and 13470087710) and the street itself; pixels are 0.05 m, north up. The directory gives floors, not rooms, so departments are spread along the corridors. The same building is also on the Great Ormond Street Hospital map, whose families walk over for their Zebra, Rabbit and Hippo clinics: scripts/generate-gosh-venue.mjs takes its departments from this file's `gosh` fields (name on that map, kind, note), so the two maps cannot disagree on what is here.",
+  "slug": "royal-london-hospital-for-integrated-medicine",
+  "id": "royal-london-hospital-for-integrated-medicine",
+  "name": "Royal London Hospital for Integrated Medicine",
+  "subtitle": "University College London Hospitals NHS Foundation Trust · 60 Great Ormond Street, London WC1N 3HR",
+  "country": "GB",
+  "city": "London",
+  "postcode": "WC1N 3HR",
+  "emergency": false,
+  "defaultZoom": 19,
+  "floorNaming": {
+    "word": "Floor",
+    "groundLevel": 0,
+    "signs": {
+      "-1": "LG",
+      "0": "G"
+    }
+  },
+  "sources": [
+    {
+      "title": "Royal London Hospital for Integrated Medicine lift directory",
+      "revision": "photographed December 2026"
+    },
+    {
+      "title": "OpenStreetMap: the building, its doors and Great Ormond Street",
+      "revision": "December 2026"
+    }
+  ],
+  "reference": {
+    "width": 1900,
+    "height": 1900
+  },
+  "centerPx": [
+    914.6,
+    838.4
+  ],
+  "quick": [
+    "Integrated Medicine entrance, Great Ormond Street",
+    "Outpatient Department",
+    "Pharmacy",
+    "Café",
+    "Zebra Outpatients",
+    "Rabbit Outpatients",
+    "Hippo Outpatients"
+  ],
+  "notes": "The Royal London Hospital for Integrated Medicine, part of UCLH, at 60 Great Ormond Street on the corner of Queen Square. Both doors are on Great Ormond Street, at street level (G). The lift buttons read LG, G and 1 to 5. Great Ormond Street Hospital holds its Zebra (1), Rabbit (2) and Hippo (4) outpatient clinics here, and the National Hospital for Neurology and Neurosurgery its Uro-Neurology, Day Care and outpatient clinics. Each floor shows which departments are on it, not where on the floor.",
+  "floors": [
+    {
+      "id": "g",
+      "floor": 0,
+      "label": "Floor G",
+      "image": "floor-g",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-g.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-g.svg",
+        "title": "Floor G",
+        "subtitle": "Street level: the doors on Great Ormond Street",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Integrated Medicine entrance hall",
+            "px": [
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Outpatient Appointments entrance hall",
+            "px": [
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                623.9,
+                1059.0
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Great Ormond Street (OpenStreetMap way 1428814183)",
+            "px": [
+              [
+                2160.1,
+                824.0
+              ],
+              [
+                1784.7,
+                1025.9
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Great Ormond Street (OpenStreetMap way 2631518)",
+            "px": [
+              [
+                1784.7,
+                1025.9
+              ],
+              [
+                685.8,
+                1588.8
+              ]
+            ]
+          },
+          {
+            "kind": "outdoor",
+            "name": "Great Ormond Street (OpenStreetMap way 1570418238)",
+            "px": [
+              [
+                685.8,
+                1588.8
+              ],
+              [
+                531.7,
+                1661.5
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "similarity",
+        "gcps": [
+          {
+            "px": [
+              1161.1,
+              105.6
+            ],
+            "world": [
+              51.5220752,
+              -0.1213098
+            ],
+            "note": "Building outline, OpenStreetMap node 12871400830"
+          },
+          {
+            "px": [
+              654.3,
+              648.7
+            ],
+            "world": [
+              51.521831,
+              -0.1216756
+            ],
+            "note": "Building outline, OpenStreetMap node 7483322855"
+          },
+          {
+            "px": [
+              248.4,
+              865.6
+            ],
+            "world": [
+              51.5217335,
+              -0.1219686
+            ],
+            "note": "Building outline, OpenStreetMap node 12871400831"
+          },
+          {
+            "px": [
+              582.4,
+              1464.9
+            ],
+            "world": [
+              51.521464,
+              -0.1217275
+            ],
+            "note": "Building outline, OpenStreetMap node 12871400832"
+          },
+          {
+            "px": [
+              1616.8,
+              920.9
+            ],
+            "world": [
+              51.5217086,
+              -0.1209808
+            ],
+            "note": "Building outline, OpenStreetMap node 12871400833"
+          },
+          {
+            "px": [
+              1173.4,
+              1154.2
+            ],
+            "world": [
+              51.5216037,
+              -0.1213009
+            ],
+            "note": "Integrated Medicine door, OpenStreetMap node 13470087712"
+          },
+          {
+            "px": [
+              782.2,
+              1360.0
+            ],
+            "world": [
+              51.5215112,
+              -0.1215833
+            ],
+            "note": "Outpatient Appointments door, OpenStreetMap node 13470087710"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lg",
+      "floor": -1,
+      "label": "Floor LG",
+      "image": "floor-lg",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-lg.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-lg.svg",
+        "title": "Floor LG",
+        "subtitle": "Lower ground",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Stairs lobby",
+            "px": [
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "g",
+        "pairs": [
+          {
+            "px": [
+              922.1,
+              676.3
+            ],
+            "same": [
+              922.1,
+              676.3
+            ],
+            "note": "Lifts: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "1",
+      "floor": 1,
+      "label": "Floor 1",
+      "image": "floor-1",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-1.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-1.svg",
+        "title": "Floor 1",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Stairs lobby",
+            "px": [
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "g",
+        "pairs": [
+          {
+            "px": [
+              922.1,
+              676.3
+            ],
+            "same": [
+              922.1,
+              676.3
+            ],
+            "note": "Lifts: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "floor": 2,
+      "label": "Floor 2",
+      "image": "floor-2",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-2.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-2.svg",
+        "title": "Floor 2",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Stairs lobby",
+            "px": [
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "g",
+        "pairs": [
+          {
+            "px": [
+              922.1,
+              676.3
+            ],
+            "same": [
+              922.1,
+              676.3
+            ],
+            "note": "Lifts: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "floor": 3,
+      "label": "Floor 3",
+      "image": "floor-3",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-3.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-3.svg",
+        "title": "Floor 3",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Stairs lobby",
+            "px": [
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "g",
+        "pairs": [
+          {
+            "px": [
+              922.1,
+              676.3
+            ],
+            "same": [
+              922.1,
+              676.3
+            ],
+            "note": "Lifts: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "floor": 4,
+      "label": "Floor 4",
+      "image": "floor-4",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-4.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-4.svg",
+        "title": "Floor 4",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Stairs lobby",
+            "px": [
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "g",
+        "pairs": [
+          {
+            "px": [
+              922.1,
+              676.3
+            ],
+            "same": [
+              922.1,
+              676.3
+            ],
+            "note": "Lifts: drawn in the ground floor's place"
+          }
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "floor": 5,
+      "label": "Floor 5",
+      "image": "floor-5",
+      "source": {
+        "image": "data/curated/royal-london-hospital-for-integrated-medicine/floor-5.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        60,
+        60,
+        1840,
+        1840
+      ],
+      "schematic": {
+        "out": "data/curated/royal-london-hospital-for-integrated-medicine/floor-5.svg",
+        "title": "Floor 5",
+        "outlines": [
+          {
+            "points": [
+              [
+                1161.1,
+                105.6
+              ],
+              [
+                1120.6,
+                127.4
+              ],
+              [
+                943.3,
+                224.8
+              ],
+              [
+                654.3,
+                648.7
+              ],
+              [
+                270.6,
+                851.8
+              ],
+              [
+                248.4,
+                865.6
+              ],
+              [
+                525.9,
+                1366.6
+              ],
+              [
+                559.4,
+                1426.0
+              ],
+              [
+                582.4,
+                1464.9
+              ],
+              [
+                688.5,
+                1409.1
+              ],
+              [
+                782.2,
+                1360.0
+              ],
+              [
+                1173.4,
+                1154.2
+              ],
+              [
+                1616.8,
+                920.9
+              ]
+            ]
+          }
+        ],
+        "note": "Drawn from the hospital's lift directory: which floor each department is on, not where on the floor. Follow the signs from the lifts."
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Stairs lobby",
+            "px": [
+              [
+                1089.6,
+                994.9
+              ],
+              [
+                1015.1,
+                853.3
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                500.0,
+                1124.2
+              ],
+              [
+                623.9,
+                1059.0
+              ],
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                1385.1,
+                658.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the lifts",
+            "px": [
+              [
+                1015.1,
+                853.3
+              ],
+              [
+                922.1,
+                676.3
+              ],
+              [
+                838.3,
+                517.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "g",
+        "pairs": [
+          {
+            "px": [
+              922.1,
+              676.3
+            ],
+            "same": [
+              922.1,
+              676.3
+            ],
+            "note": "Lifts: drawn in the ground floor's place"
+          }
+        ]
+      }
+    }
+  ],
+  "places": [
+    {
+      "name": "Integrated Medicine entrance, Great Ormond Street",
+      "short": "Integrated Medicine entrance",
+      "type": "exit",
+      "px": [
+        1173.4,
+        1154.2
+      ],
+      "floor": "g",
+      "description": "60 Great Ormond Street, the door OpenStreetMap names Integrated Medicine. Street level, signed G. Russell Square station (Piccadilly line) is about five minutes' walk; Holborn (Central and Piccadilly lines) about ten."
+    },
+    {
+      "name": "Outpatient Appointments entrance, Great Ormond Street",
+      "short": "Outpatient Appointments entrance",
+      "type": "exit",
+      "px": [
+        782.2,
+        1360.0
+      ],
+      "floor": "g",
+      "description": "The door OpenStreetMap names Outpatient Appointments, towards Queen Square. Street level, signed G."
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "g",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "g"
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "lg",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "lg"
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "1",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "1"
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "2",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "2"
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "3",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "3"
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "4",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "4"
+    },
+    {
+      "name": "Lifts",
+      "type": "lift",
+      "px": [
+        922.1,
+        676.3
+      ],
+      "floor": "5",
+      "description": "Lifts to all floors: LG, G and 1 to 5."
+    },
+    {
+      "name": "Stairs",
+      "type": "stairs",
+      "px": [
+        1089.6,
+        994.9
+      ],
+      "floor": "5"
+    },
+    {
+      "name": "British Autogenic Society",
+      "type": "department",
+      "px": [
+        1034.5,
+        357.3
+      ],
+      "floor": "lg",
+      "description": "A charity with its office here.",
+      "gosh": {
+        "cat": "office"
+      }
+    },
+    {
+      "name": "Conference Suite",
+      "type": "other",
+      "px": [
+        897.8,
+        1107.1
+      ],
+      "floor": "lg",
+      "gosh": {
+        "name": "RLHIM Conference Suite",
+        "cat": "public"
+      }
+    },
+    {
+      "name": "Academic & Research Unit",
+      "type": "department",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "lg",
+      "gosh": {
+        "name": "RLHIM Academic & Research Unit",
+        "cat": "office"
+      }
+    },
+    {
+      "name": "Facilities Management",
+      "type": "department",
+      "px": [
+        1313.8,
+        888.3
+      ],
+      "floor": "lg",
+      "gosh": {
+        "name": "RLHIM Facilities Management",
+        "cat": "office"
+      }
+    },
+    {
+      "name": "Uro-Neurology",
+      "type": "department",
+      "px": [
+        1155.5,
+        587.4
+      ],
+      "floor": "g",
+      "description": "Run by the National Hospital for Neurology and Neurosurgery (UCLH).",
+      "gosh": {
+        "cat": "clinical",
+        "about": "National Hospital for Neurology and Neurosurgery (UCLH)"
+      }
+    },
+    {
+      "name": "Pharmacy",
+      "type": "pharmacy",
+      "px": [
+        1313.8,
+        888.3
+      ],
+      "floor": "g",
+      "gosh": {
+        "name": "RLHIM Pharmacy",
+        "cat": "public"
+      }
+    },
+    {
+      "name": "Information Centre",
+      "type": "other",
+      "px": [
+        897.8,
+        1107.1
+      ],
+      "floor": "g",
+      "gosh": {
+        "name": "RLHIM Information Centre",
+        "cat": "public"
+      }
+    },
+    {
+      "name": "Management",
+      "type": "department",
+      "px": [
+        1034.5,
+        357.3
+      ],
+      "floor": "g",
+      "description": "The hospital's management offices.",
+      "gosh": {
+        "name": "RLHIM Management",
+        "cat": "office"
+      }
+    },
+    {
+      "name": "Café",
+      "type": "canteen",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "g",
+      "gosh": {
+        "name": "RLHIM Café",
+        "cat": "public"
+      }
+    },
+    {
+      "name": "Zebra Outpatients",
+      "type": "department",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "1",
+      "description": "Great Ormond Street Hospital's outpatient clinic in this building.",
+      "gosh": {
+        "cat": "clinical",
+        "about": "Great Ormond Street Hospital outpatients"
+      }
+    },
+    {
+      "name": "GOSH Fetal Cardiology",
+      "type": "department",
+      "px": [
+        1155.5,
+        587.4
+      ],
+      "floor": "1",
+      "description": "Great Ormond Street Hospital's fetal heart clinic.",
+      "gosh": {
+        "cat": "clinical",
+        "about": "Great Ormond Street Hospital"
+      }
+    },
+    {
+      "name": "NHNN Day Care Unit",
+      "type": "department",
+      "px": [
+        482.9,
+        941.1
+      ],
+      "floor": "2",
+      "description": "Run by the National Hospital for Neurology and Neurosurgery (UCLH).",
+      "gosh": {
+        "cat": "clinical",
+        "about": "National Hospital for Neurology and Neurosurgery (UCLH)"
+      }
+    },
+    {
+      "name": "NHNN Outpatients",
+      "type": "department",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "2",
+      "description": "Run by the National Hospital for Neurology and Neurosurgery (UCLH).",
+      "gosh": {
+        "cat": "clinical",
+        "about": "National Hospital for Neurology and Neurosurgery (UCLH)"
+      }
+    },
+    {
+      "name": "Rabbit Outpatients",
+      "type": "department",
+      "px": [
+        1155.5,
+        587.4
+      ],
+      "floor": "2",
+      "description": "Great Ormond Street Hospital's outpatient clinic in this building.",
+      "gosh": {
+        "cat": "clinical",
+        "about": "Great Ormond Street Hospital outpatients"
+      }
+    },
+    {
+      "name": "Outpatient Department",
+      "type": "department",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "3",
+      "description": "The hospital's own outpatient clinics: check in here for integrated medicine appointments.",
+      "gosh": {
+        "name": "RLHIM Outpatient Department",
+        "cat": "clinical"
+      }
+    },
+    {
+      "name": "League of Friends Refreshment Bar",
+      "type": "canteen",
+      "px": [
+        897.8,
+        1107.1
+      ],
+      "floor": "3",
+      "gosh": {
+        "cat": "public"
+      }
+    },
+    {
+      "name": "Therapy & Treatment",
+      "type": "department",
+      "px": [
+        482.9,
+        941.1
+      ],
+      "floor": "3",
+      "gosh": {
+        "name": "RLHIM Therapy & Treatment",
+        "cat": "clinical"
+      }
+    },
+    {
+      "name": "British Medical Acupuncture Society (BMAS)",
+      "type": "department",
+      "px": [
+        1034.5,
+        357.3
+      ],
+      "floor": "3",
+      "description": "A society with its office here.",
+      "gosh": {
+        "cat": "office"
+      }
+    },
+    {
+      "name": "NHNN Pre-admission Assessment Clinic",
+      "type": "department",
+      "px": [
+        1313.8,
+        888.3
+      ],
+      "floor": "3",
+      "description": "Run by the National Hospital for Neurology and Neurosurgery (UCLH).",
+      "gosh": {
+        "cat": "clinical",
+        "about": "National Hospital for Neurology and Neurosurgery (UCLH)"
+      }
+    },
+    {
+      "name": "Eye Clinic",
+      "type": "department",
+      "px": [
+        1155.5,
+        587.4
+      ],
+      "floor": "3",
+      "gosh": {
+        "name": "RLHIM Eye Clinic",
+        "cat": "clinical",
+        "about": "UCLH; GOSH's own eye clinic is Ophthalmology Outpatients in the Sight and Sound Centre"
+      }
+    },
+    {
+      "name": "Hippo Outpatients",
+      "type": "department",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "4",
+      "description": "Great Ormond Street Hospital's outpatient clinic in this building.",
+      "gosh": {
+        "cat": "clinical",
+        "about": "Great Ormond Street Hospital outpatients"
+      }
+    },
+    {
+      "name": "Rehabilitation",
+      "type": "department",
+      "px": [
+        1155.5,
+        587.4
+      ],
+      "floor": "4",
+      "gosh": {
+        "name": "RLHIM Rehabilitation",
+        "cat": "clinical"
+      }
+    },
+    {
+      "name": "GOSH Haemophilia Centre",
+      "type": "department",
+      "px": [
+        739.5,
+        806.2
+      ],
+      "floor": "5",
+      "description": "Great Ormond Street Hospital's haemophilia centre.",
+      "gosh": {
+        "cat": "clinical",
+        "about": "Great Ormond Street Hospital"
+      }
+    }
+  ]
+}

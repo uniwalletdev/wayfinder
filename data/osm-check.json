@@ -1,10 +1,10 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-02T16:22:42.794Z",
+ "generatedAt": "2026-12-04T12:26:19.798Z",
  "summary": {
   "ok": 9,
-  "pins-off": 50,
+  "pins-off": 55,
   "plan-off": 12,
   "unchecked": 27
  },
@@ -18,7 +18,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:29:50.428Z"
+   "checkedAt": "2026-12-04T12:10:59.320Z"
   },
   {
    "slug": "alex-map-a4",
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:49:19.644Z"
+   "checkedAt": "2026-12-04T12:21:43.879Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -242,7 +242,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:44:13.560Z"
+   "checkedAt": "2026-12-04T11:43:33.747Z"
   },
   {
    "slug": "basildon-hospital",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:31:55.181Z"
+   "checkedAt": "2026-12-04T12:26:19.236Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -308,7 +308,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T11:04:24.338Z"
+   "checkedAt": "2026-12-04T12:04:03.273Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:32:36.749Z"
+   "checkedAt": "2026-12-04T12:11:32.851Z"
   },
   {
    "slug": "bwh",
@@ -398,7 +398,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:33:18.207Z"
+   "checkedAt": "2026-12-04T11:38:36.646Z"
   },
   {
    "slug": "cannery-trails",
@@ -409,7 +409,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:06:29.510Z"
+   "checkedAt": "2026-12-04T10:39:11.378Z"
   },
   {
    "slug": "cedars-sinai-medical-center",
@@ -602,7 +602,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:45:58.873Z"
+   "checkedAt": "2026-12-04T11:43:48.591Z"
   },
   {
    "slug": "cgh-colour-map-1126-v1-model-1",
@@ -1610,7 +1610,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:46:41.275Z"
+   "checkedAt": "2026-12-04T11:44:19.006Z"
   },
   {
    "slug": "ch-hospital-sitemap",
@@ -3047,7 +3047,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:35:12.815Z"
+   "checkedAt": "2026-12-04T11:18:34.469Z"
   },
   {
    "slug": "charing-cross",
@@ -3475,7 +3475,7 @@
        ],
        [
         51.489381,
-        -0.215882
+        -0.215878
        ],
        [
         51.488906,
@@ -3896,7 +3896,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T20:58:24.907Z"
+   "checkedAt": "2026-12-04T11:46:35.762Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -4492,7 +4492,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:19:06.888Z"
+   "checkedAt": "2026-12-04T12:13:35.574Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -6673,7 +6673,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:47:14.328Z"
+   "checkedAt": "2026-12-04T11:44:33.071Z"
   },
   {
    "slug": "community-diagnostic-centre-site-map",
@@ -7170,7 +7170,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:04:10.386Z"
+   "checkedAt": "2026-12-04T12:22:33.418Z"
   },
   {
    "slug": "cuh",
@@ -7181,7 +7181,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:22:04.925Z"
+   "checkedAt": "2026-12-04T12:13:48.973Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9135,7 +9135,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:22:43.579Z"
+   "checkedAt": "2026-12-04T12:14:32.233Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -9146,7 +9146,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:07:21.696Z"
+   "checkedAt": "2026-12-04T11:59:44.736Z"
   },
   {
    "slug": "download-cfm-3",
@@ -9285,7 +9285,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:48:55.351Z"
+   "checkedAt": "2026-12-04T11:45:09.205Z"
   },
   {
    "slug": "download-cfm-5",
@@ -11632,7 +11632,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:50:38.354Z"
+   "checkedAt": "2026-12-04T11:45:23.382Z"
   },
   {
    "slug": "download-cfm-9",
@@ -13031,7 +13031,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:51:16.898Z"
+   "checkedAt": "2026-12-04T11:45:44.423Z"
   },
   {
    "slug": "download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window",
@@ -13146,7 +13146,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:52:57.744Z"
+   "checkedAt": "2026-12-04T12:00:50.644Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13157,7 +13157,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:24:26.898Z"
+   "checkedAt": "2026-12-04T12:15:14.669Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13168,7 +13168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:25:04.864Z"
+   "checkedAt": "2026-12-04T12:16:08.356Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13179,7 +13179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:32:52.981Z"
+   "checkedAt": "2026-12-04T12:18:15.062Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -13440,13 +13440,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:33:30.192Z"
+   "checkedAt": "2026-12-04T12:18:28.024Z"
   },
   {
    "slug": "gosh",
    "name": "Great Ormond Street Hospital",
-   "considered": 130,
-   "features": 289,
+   "considered": 153,
+   "features": 317,
    "matches": [
     {
      "waypoint": "weston-house",
@@ -13526,6 +13526,33 @@
      "target": [
       51.522561,
       -0.119443
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "rlhim",
+     "name": "Royal London Hospital for Integrated Medicine",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.52158,
+      -0.121334
+     ],
+     "osm": {
+      "id": "w1390491266",
+      "name": "Royal London Hospital for Integrated Medicine",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 1.3,
+     "bearing": 332,
+     "nearest": [
+      51.52159,
+      -0.121343
+     ],
+     "target": [
+      51.52171,
+      -0.121574
      ],
      "flagged": false
     },
@@ -13611,33 +13638,6 @@
      "flagged": false
     },
     {
-     "waypoint": "rlhim",
-     "name": "Royal London Hospital for Integrated Medicine",
-     "type": "other",
-     "floor": 0,
-     "at": [
-      51.521753,
-      -0.12147
-     ],
-     "osm": {
-      "id": "w1390491266",
-      "name": "Royal London Hospital for Integrated Medicine",
-      "kind": "area",
-      "exact": true
-     },
-     "distanceM": 0,
-     "bearing": null,
-     "nearest": [
-      51.521753,
-      -0.12147
-     ],
-     "target": [
-      51.52171,
-      -0.121574
-     ],
-     "flagged": false
-    },
-    {
      "waypoint": "barclay-house",
      "name": "Barclay House",
      "type": "other",
@@ -13665,6 +13665,33 @@
      "flagged": false
     },
     {
+     "waypoint": "zebra-outpatients",
+     "name": "Zebra Outpatients",
+     "type": "department",
+     "floor": 1,
+     "at": [
+      51.521733,
+      -0.121892
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 41,
+     "bearing": 106,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": true
+    },
+    {
      "waypoint": "patient-hotel",
      "name": "Patient Hotel",
      "type": "other",
@@ -13690,29 +13717,56 @@
       -0.121174
      ],
      "flagged": false
+    },
+    {
+     "waypoint": "hippo-outpatients",
+     "name": "Hippo Outpatients",
+     "type": "department",
+     "floor": 4,
+     "at": [
+      51.521733,
+      -0.121892
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 41,
+     "bearing": 106,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": true
     }
    ],
    "fit": {
-    "n": 9,
+    "n": 11,
     "onAsPlaced": 9,
     "onAfterFit": 7,
-    "shiftM": 7.1,
-    "shiftBearing": 79,
-    "turnDeg": 4.6,
-    "scale": 1.144,
-    "rmsBeforeM": 19.7,
-    "rmsAfterM": 8.7,
+    "shiftM": 7,
+    "shiftBearing": 54,
+    "turnDeg": 5.6,
+    "scale": 1.132,
+    "rmsBeforeM": 21.1,
+    "rmsAfterM": 11.5,
     "agreeing": [
      "weston-house",
      "lullaby-factory",
+     "rlhim",
      "school",
      "zayed-centre",
-     "rlhim",
      "barclay-house",
      "patient-hotel"
     ]
    },
-   "verdict": "ok",
+   "verdict": "pins-off",
    "candidates": [
     {
      "id": "w548547984",
@@ -13827,6 +13881,74 @@
        [
         51.522425,
         -0.118927
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1390491266",
+     "tags": {
+      "name": "Royal London Hospital for Integrated Medicine",
+      "old_name": "Royal Homeopathic Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522075,
+        -0.12131
+       ],
+       [
+        51.522065,
+        -0.121339
+       ],
+       [
+        51.522022,
+        -0.121467
+       ],
+       [
+        51.521831,
+        -0.121676
+       ],
+       [
+        51.52174,
+        -0.121953
+       ],
+       [
+        51.521734,
+        -0.121969
+       ],
+       [
+        51.521508,
+        -0.121768
+       ],
+       [
+        51.521482,
+        -0.121744
+       ],
+       [
+        51.521464,
+        -0.121727
+       ],
+       [
+        51.521489,
+        -0.121651
+       ],
+       [
+        51.521511,
+        -0.121583
+       ],
+       [
+        51.521604,
+        -0.121301
+       ],
+       [
+        51.521709,
+        -0.120981
+       ],
+       [
+        51.522075,
+        -0.12131
        ]
       ]
      ]
@@ -14108,74 +14230,6 @@
      ]
     },
     {
-     "id": "w1390491266",
-     "tags": {
-      "name": "Royal London Hospital for Integrated Medicine",
-      "old_name": "Royal Homeopathic Hospital"
-     },
-     "kind": "area",
-     "geometry": [
-      [
-       [
-        51.522075,
-        -0.12131
-       ],
-       [
-        51.522065,
-        -0.121339
-       ],
-       [
-        51.522022,
-        -0.121467
-       ],
-       [
-        51.521831,
-        -0.121676
-       ],
-       [
-        51.52174,
-        -0.121953
-       ],
-       [
-        51.521734,
-        -0.121969
-       ],
-       [
-        51.521508,
-        -0.121768
-       ],
-       [
-        51.521482,
-        -0.121744
-       ],
-       [
-        51.521464,
-        -0.121727
-       ],
-       [
-        51.521489,
-        -0.121651
-       ],
-       [
-        51.521511,
-        -0.121583
-       ],
-       [
-        51.521604,
-        -0.121301
-       ],
-       [
-        51.521709,
-        -0.120981
-       ],
-       [
-        51.522075,
-        -0.12131
-       ]
-      ]
-     ]
-    },
-    {
      "id": "w548547983",
      "tags": {
       "name": "Barclay House"
@@ -14315,6 +14369,21 @@
      ]
     },
     {
+     "id": "n12187913901",
+     "tags": {
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521632,
+        -0.121322
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n948642310",
      "tags": {
       "name": "Paul O'Gorman Patient Hotel"
@@ -14330,7 +14399,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:25:36.993Z"
+   "checkedAt": "2026-12-04T11:23:36.276Z"
   },
   {
    "slug": "grantham-and-district-hospital-map",
@@ -14341,7 +14410,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:26:09.196Z"
+   "checkedAt": "2026-12-04T11:23:55.633Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -14825,7 +14894,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:53:38.268Z"
+   "checkedAt": "2026-12-04T12:01:38.625Z"
   },
   {
    "slug": "hammersmith",
@@ -16793,7 +16862,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:09:47.135Z"
+   "checkedAt": "2026-12-04T12:08:41.885Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -16848,7 +16917,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:56:14.442Z"
+   "checkedAt": "2026-12-04T11:45:57.369Z"
   },
   {
    "slug": "hospital-map-external-2025",
@@ -16859,7 +16928,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:50:04.398Z"
+   "checkedAt": "2026-12-04T12:22:20.089Z"
   },
   {
    "slug": "houston-methodist-hospital",
@@ -17806,7 +17875,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:56:49.700Z"
+   "checkedAt": "2026-12-04T11:49:54.814Z"
   },
   {
    "slug": "hull-royal-infirmary-site-map",
@@ -17817,7 +17886,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:13:25.982Z"
+   "checkedAt": "2026-12-04T11:01:35.178Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -18258,7 +18327,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:35:20.899Z"
+   "checkedAt": "2026-12-04T12:19:05.776Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -18432,7 +18501,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:22:41.909Z"
+   "checkedAt": "2026-12-04T12:04:13.528Z"
   },
   {
    "slug": "johns-hopkins-hospital",
@@ -21093,7 +21162,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:58:29.540Z"
+   "checkedAt": "2026-12-04T12:05:02.360Z"
   },
   {
    "slug": "jr-hospital-sitemap",
@@ -22009,7 +22078,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:37:32.960Z"
+   "checkedAt": "2026-12-04T11:39:42.782Z"
   },
   {
    "slug": "king-george-hospital",
@@ -22020,7 +22089,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-02T11:21:57.340Z"
+   "checkedAt": "2026-12-04T11:07:53.345Z"
   },
   {
    "slug": "kings-college-hospital",
@@ -26693,7 +26762,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:59:11.014Z"
+   "checkedAt": "2026-12-04T11:50:10.230Z"
   },
   {
    "slug": "leicester-royal-infirmary",
@@ -27946,7 +28015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T15:59:46.893Z"
+   "checkedAt": "2026-12-04T11:50:23.570Z"
   },
   {
    "slug": "level-3-floorplan-cuh-map",
@@ -27957,7 +28026,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:14:50.645Z"
+   "checkedAt": "2026-12-04T12:23:31.008Z"
   },
   {
    "slug": "lincoln-county-hospital",
@@ -28461,7 +28530,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-02T11:25:29.816Z"
+   "checkedAt": "2026-12-04T12:06:49.771Z"
   },
   {
    "slug": "lister-map-2026",
@@ -28472,7 +28541,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:01:59.305Z"
+   "checkedAt": "2026-12-04T12:24:13.868Z"
   },
   {
    "slug": "louth-hospital-site-you-are-here-v2",
@@ -29252,7 +29321,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:02:19.558Z"
+   "checkedAt": "2026-12-04T10:51:55.567Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -29263,7 +29332,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:42:24.881Z"
+   "checkedAt": "2026-12-04T12:19:38.037Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -29274,7 +29343,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:43:02.498Z"
+   "checkedAt": "2026-12-04T12:20:09.559Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -30826,7 +30895,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:03:03.355Z"
+   "checkedAt": "2026-12-04T10:52:09.969Z"
   },
   {
    "slug": "map-hgs-heartlands",
@@ -31651,7 +31720,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:03:49.974Z"
+   "checkedAt": "2026-12-04T11:51:09.579Z"
   },
   {
    "slug": "mayo-clinic-downtown-campus",
@@ -33145,7 +33214,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:04:31.284Z"
+   "checkedAt": "2026-12-04T11:51:46.688Z"
   },
   {
    "slug": "mayo-clinic-phoenix-campus",
@@ -33556,7 +33625,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:05:18.690Z"
+   "checkedAt": "2026-12-04T10:53:36.847Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -34677,7 +34746,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:06:04.880Z"
+   "checkedAt": "2026-12-04T11:52:28.980Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -35245,7 +35314,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:06:50.542Z"
+   "checkedAt": "2026-12-04T11:04:19.666Z"
   },
   {
    "slug": "medical-city-dallas",
@@ -35300,7 +35369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:07:28.447Z"
+   "checkedAt": "2026-12-04T12:05:30.278Z"
   },
   {
    "slug": "mile-end-hospital",
@@ -36582,13 +36651,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:43:30.451Z"
+   "checkedAt": "2026-12-04T11:40:23.501Z"
   },
   {
    "slug": "newham-university-hospital",
    "name": "Newham Hospital",
-   "considered": 98,
-   "features": 49,
+   "considered": 120,
+   "features": 56,
    "matches": [
     {
      "waypoint": "emergency-department-f0",
@@ -36915,7 +36984,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:44:41.124Z"
+   "checkedAt": "2026-12-04T11:28:38.316Z"
   },
   {
    "slug": "newyork-presbyterian-weill-cornell",
@@ -37946,7 +38015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:08:07.734Z"
+   "checkedAt": "2026-12-04T11:53:10.394Z"
   },
   {
    "slug": "ngh-hospital-map",
@@ -38982,7 +39051,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:44:09.011Z"
+   "checkedAt": "2026-12-04T11:28:22.751Z"
   },
   {
    "slug": "nmgh",
@@ -39053,7 +39122,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:02:27.110Z"
+   "checkedAt": "2026-12-04T12:07:07.581Z"
   },
   {
    "slug": "noc-site-map",
@@ -40087,7 +40156,173 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:03:07.424Z"
+   "checkedAt": "2026-12-04T12:07:33.090Z"
+  },
+  {
+   "slug": "north-devon-2d-map",
+   "name": "North Devon District Hospital",
+   "considered": 58,
+   "features": 10,
+   "matches": [
+    {
+     "waypoint": "north-devon-district-hospital-f0",
+     "name": "North Devon District Hospital",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.093066,
+      -4.048217
+     ],
+     "osm": {
+      "id": "w1268143933",
+      "name": "North Devon District Hospital",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 46.2,
+     "bearing": 244,
+     "nearest": [
+      51.092884,
+      -4.048811
+     ],
+     "target": [
+      51.092884,
+      -4.048811
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w790762958",
+     "tags": {
+      "name": "North Devon District Hospital Helipad"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.091266,
+        -4.049162
+       ],
+       [
+        51.091269,
+        -4.049122
+       ],
+       [
+        51.091283,
+        -4.048936
+       ],
+       [
+        51.091147,
+        -4.04891
+       ],
+       [
+        51.091129,
+        -4.049135
+       ],
+       [
+        51.091266,
+        -4.049162
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1268143933",
+     "tags": {
+      "name": "North Devon District Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.089453,
+        -4.052567
+       ],
+       [
+        51.091195,
+        -4.047368
+       ],
+       [
+        51.09218,
+        -4.048264
+       ],
+       [
+        51.092648,
+        -4.048628
+       ],
+       [
+        51.093546,
+        -4.049326
+       ],
+       [
+        51.093577,
+        -4.050249
+       ],
+       [
+        51.093474,
+        -4.050291
+       ],
+       [
+        51.09348,
+        -4.050451
+       ],
+       [
+        51.093862,
+        -4.05041
+       ],
+       [
+        51.093902,
+        -4.050671
+       ],
+       [
+        51.093915,
+        -4.050792
+       ],
+       [
+        51.093911,
+        -4.050923
+       ],
+       [
+        51.093852,
+        -4.051941
+       ],
+       [
+        51.093968,
+        -4.052204
+       ],
+       [
+        51.093979,
+        -4.052304
+       ],
+       [
+        51.093546,
+        -4.052914
+       ],
+       [
+        51.09306,
+        -4.053547
+       ],
+       [
+        51.092789,
+        -4.05364
+       ],
+       [
+        51.092635,
+        -4.053938
+       ],
+       [
+        51.089453,
+        -4.052567
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-04T12:01:59.296Z"
   },
   {
    "slug": "northwick-park-hospital-site-map",
@@ -40142,7 +40377,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:28:42.751Z"
+   "checkedAt": "2026-12-04T11:42:12.400Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -40349,7 +40584,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:45:17.945Z"
+   "checkedAt": "2026-12-04T11:29:07.265Z"
   },
   {
    "slug": "orpington-hospital",
@@ -40360,7 +40595,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-02T16:10:17.620Z"
+   "checkedAt": "2026-12-04T12:02:12.503Z"
   },
   {
    "slug": "oxford-road",
@@ -42072,7 +42307,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:20:32.260Z"
+   "checkedAt": "2026-12-04T11:47:23.388Z"
   },
   {
    "slug": "pilgrim-ground-floor",
@@ -42539,7 +42774,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:12:44.199Z"
+   "checkedAt": "2026-12-04T11:38:50.357Z"
   },
   {
    "slug": "pinderfields-hospital-map",
@@ -42636,7 +42871,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:06:39.634Z"
+   "checkedAt": "2026-12-04T12:08:12.982Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -42647,7 +42882,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:22:58.046Z"
+   "checkedAt": "2026-12-04T11:41:12.450Z"
   },
   {
    "slug": "princess-of-wales-community-hospital-site-map",
@@ -42658,7 +42893,245 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:07:44.524Z"
+   "checkedAt": "2026-12-04T12:08:27.296Z"
+  },
+  {
+   "slug": "princess-royal-university-hospital",
+   "name": "Princess Royal University Hospital",
+   "considered": 44,
+   "features": 59,
+   "matches": [
+    {
+     "waypoint": "day-surgery-unit",
+     "name": "Day Surgery Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.366623,
+      0.057788
+     ],
+     "osm": {
+      "id": "w142691633",
+      "name": "Alan Cumming Day Surgery Unit",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 3.7,
+     "bearing": 312,
+     "nearest": [
+      51.366645,
+      0.057749
+     ],
+     "target": [
+      51.366543,
+      0.05754
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "education-centre",
+     "name": "Education Centre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.366353,
+      0.057093
+     ],
+     "osm": {
+      "id": "w142691634",
+      "name": "Education Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.366353,
+      0.057093
+     ],
+     "target": [
+      51.366443,
+      0.05705
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "sainsburys-car-park",
+     "name": "Sainsbury's Car Park",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.367045,
+      0.057182
+     ],
+     "osm": {
+      "id": "w28476791",
+      "name": "Sainsbury's",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 123,
+     "bearing": 225,
+     "nearest": [
+      51.366269,
+      0.055922
+     ],
+     "target": [
+      51.366269,
+      0.055922
+     ],
+     "flagged": true
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w142691633",
+     "tags": {
+      "name": "Alan Cumming Day Surgery Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.366212,
+        0.05752
+       ],
+       [
+        51.366339,
+        0.057359
+       ],
+       [
+        51.366386,
+        0.057423
+       ],
+       [
+        51.366594,
+        0.057058
+       ],
+       [
+        51.366812,
+        0.057358
+       ],
+       [
+        51.366798,
+        0.057383
+       ],
+       [
+        51.36689,
+        0.057512
+       ],
+       [
+        51.366712,
+        0.057846
+       ],
+       [
+        51.366617,
+        0.057707
+       ],
+       [
+        51.366505,
+        0.057907
+       ],
+       [
+        51.366379,
+        0.057779
+       ],
+       [
+        51.366274,
+        0.057624
+       ],
+       [
+        51.366212,
+        0.05752
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5568555651",
+     "tags": {
+      "name": "Education Centre Library"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.366501,
+        0.056926
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w142691634",
+     "tags": {
+      "name": "Education Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.366285,
+        0.057187
+       ],
+       [
+        51.366396,
+        0.057348
+       ],
+       [
+        51.366622,
+        0.056947
+       ],
+       [
+        51.366511,
+        0.056786
+       ],
+       [
+        51.3664,
+        0.056983
+       ],
+       [
+        51.366285,
+        0.057187
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w28476791",
+     "tags": {
+      "name": "Sainsbury's"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.365804,
+        0.054517
+       ],
+       [
+        51.366496,
+        0.055564
+       ],
+       [
+        51.366083,
+        0.056216
+       ],
+       [
+        51.365424,
+        0.055135
+       ],
+       [
+        51.365804,
+        0.054517
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-04T11:53:56.626Z"
   },
   {
    "slug": "qcch",
@@ -43800,7 +44273,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:25:14.354Z"
+   "checkedAt": "2026-12-04T11:41:54.288Z"
   },
   {
    "slug": "qeh-site-map-with-wardssep2026pdf",
@@ -44502,7 +44975,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:12:35.728Z"
+   "checkedAt": "2026-12-04T11:54:29.970Z"
   },
   {
    "slug": "qehb",
@@ -47698,7 +48171,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:14:38.421Z"
+   "checkedAt": "2026-12-04T11:34:53.829Z"
   },
   {
    "slug": "queen-elizabeth-hospital-woolwich",
@@ -47827,7 +48300,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:29:27.399Z"
+   "checkedAt": "2026-12-04T11:47:58.202Z"
   },
   {
    "slug": "queen-marys-roehampton",
@@ -47838,7 +48311,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:32:14.526Z"
+   "checkedAt": "2026-12-04T11:42:32.509Z"
   },
   {
    "slug": "queens-hospital-romford",
@@ -47849,13 +48322,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:15:07.113Z"
+   "checkedAt": "2026-12-04T12:08:58.627Z"
   },
   {
    "slug": "royal-london-hospital",
    "name": "The Royal London Hospital",
    "considered": 24,
-   "features": 394,
+   "features": 395,
    "matches": [
     {
      "waypoint": "grahame-hayton-unit-f0",
@@ -48896,7 +49369,131 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:26:53.317Z"
+   "checkedAt": "2026-12-04T11:24:40.152Z"
+  },
+  {
+   "slug": "royal-london-hospital-for-integrated-medicine",
+   "name": "Royal London Hospital for Integrated Medicine",
+   "considered": 22,
+   "features": 174,
+   "matches": [
+    {
+     "waypoint": "management",
+     "name": "Management",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.521962,
+      -0.121401
+     ],
+     "osm": {
+      "id": "n3031611238",
+      "name": "STONEiMAGE Management",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 284.9,
+     "bearing": 127,
+     "nearest": [
+      51.520421,
+      -0.118118
+     ],
+     "target": [
+      51.520421,
+      -0.118118
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "zebra-outpatients",
+     "name": "Zebra Outpatients",
+     "type": "department",
+     "floor": 1,
+     "at": [
+      51.52176,
+      -0.121614
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 24.7,
+     "bearing": 125,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "hippo-outpatients",
+     "name": "Hippo Outpatients",
+     "type": "department",
+     "floor": 4,
+     "at": [
+      51.52176,
+      -0.121614
+     ],
+     "osm": {
+      "id": "n12187913901",
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 24.7,
+     "bearing": 125,
+     "nearest": [
+      51.521632,
+      -0.121322
+     ],
+     "target": [
+      51.521632,
+      -0.121322
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": null,
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n3031611238",
+     "tags": {
+      "name": "STONEiMAGE Management"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.520421,
+        -0.118118
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n12187913901",
+     "tags": {
+      "name": "Great Ormond Street Outpatients - Zebra and Hippo Clinic Areas"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.521632,
+        -0.121322
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-04T11:59:05.240Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -49301,7 +49898,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:13:21.465Z"
+   "checkedAt": "2026-12-04T11:55:20.864Z"
   },
   {
    "slug": "sgh-site-map",
@@ -51280,7 +51877,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:45:56.331Z"
+   "checkedAt": "2026-12-04T12:21:25.768Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -51805,7 +52402,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:20:24.907Z"
+   "checkedAt": "2026-12-04T11:58:31.756Z"
   },
   {
    "slug": "site-6458-west-park-rehabilitation-hospital",
@@ -51876,7 +52473,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:17:18.573Z"
+   "checkedAt": "2026-12-04T12:24:18.305Z"
   },
   {
    "slug": "southport-hospital-site-map-a3-sept-2024",
@@ -52147,7 +52744,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:36:19.047Z"
+   "checkedAt": "2026-12-04T11:48:31.207Z"
   },
   {
    "slug": "springfield-site-map",
@@ -52684,13 +53281,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:14:08.095Z"
+   "checkedAt": "2026-12-04T12:02:47.156Z"
   },
   {
    "slug": "st-bartholomews",
    "name": "St Bartholomew's Hospital",
    "considered": 39,
-   "features": 404,
+   "features": 507,
    "matches": [
     {
      "waypoint": "robin-brook-centre-f0",
@@ -53204,8 +53801,8 @@
         -0.096811
        ],
        [
-        51.518008,
-        -0.096782
+        51.518017,
+        -0.096777
        ],
        [
         51.518041,
@@ -53258,7 +53855,7 @@
      ]
     },
     {
-     "id": "w1448154300",
+     "id": "w1546132387",
      "tags": {
       "name": "London Museum Smithfield"
      },
@@ -53266,12 +53863,8 @@
      "geometry": [
       [
        [
-        51.518561,
-        -0.105093
-       ],
-       [
-        51.518872,
-        -0.104115
+        51.518869,
+        -0.104126
        ],
        [
         51.519189,
@@ -53299,51 +53892,214 @@
        ],
        [
         51.518304,
-        -0.103226
+        -0.103239
        ],
        [
-        51.518037,
-        -0.103433
+        51.518203,
+        -0.103568
        ],
        [
-        51.517793,
-        -0.103556
+        51.518225,
+        -0.103605
        ],
        [
-        51.517623,
-        -0.103607
+        51.518254,
+        -0.103628
        ],
        [
-        51.517513,
-        -0.103947
+        51.518269,
+        -0.103641
        ],
        [
-        51.517718,
-        -0.104588
+        51.51829,
+        -0.103658
        ],
        [
-        51.517824,
-        -0.104898
+        51.518306,
+        -0.103602
        ],
        [
-        51.517834,
-        -0.104986
+        51.51881,
+        -0.103999
        ],
        [
-        51.517857,
-        -0.105019
+        51.51879,
+        -0.104063
        ],
        [
-        51.518447,
-        -0.105171
+        51.518809,
+        -0.104078
        ],
        [
-        51.518474,
-        -0.105164
+        51.518825,
+        -0.104091
        ],
        [
-        51.518561,
-        -0.105093
+        51.518855,
+        -0.104115
+       ],
+       [
+        51.518869,
+        -0.104126
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1589664889",
+     "tags": {
+      "name": "London Museum"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.518809,
+        -0.104078
+       ],
+       [
+        51.51879,
+        -0.104063
+       ],
+       [
+        51.51881,
+        -0.103999
+       ],
+       [
+        51.518306,
+        -0.103602
+       ],
+       [
+        51.51829,
+        -0.103658
+       ],
+       [
+        51.518269,
+        -0.103641
+       ],
+       [
+        51.518235,
+        -0.103759
+       ],
+       [
+        51.518197,
+        -0.103886
+       ],
+       [
+        51.518173,
+        -0.103867
+       ],
+       [
+        51.518159,
+        -0.103872
+       ],
+       [
+        51.518115,
+        -0.104009
+       ],
+       [
+        51.518056,
+        -0.104193
+       ],
+       [
+        51.517901,
+        -0.104687
+       ],
+       [
+        51.517897,
+        -0.10471
+       ],
+       [
+        51.517898,
+        -0.10473
+       ],
+       [
+        51.5179,
+        -0.104747
+       ],
+       [
+        51.517903,
+        -0.104763
+       ],
+       [
+        51.517914,
+        -0.104781
+       ],
+       [
+        51.517927,
+        -0.104798
+       ],
+       [
+        51.517946,
+        -0.104815
+       ],
+       [
+        51.517966,
+        -0.104831
+       ],
+       [
+        51.517992,
+        -0.104847
+       ],
+       [
+        51.518022,
+        -0.104859
+       ],
+       [
+        51.518079,
+        -0.104872
+       ],
+       [
+        51.518075,
+        -0.104915
+       ],
+       [
+        51.51807,
+        -0.104954
+       ],
+       [
+        51.518071,
+        -0.104963
+       ],
+       [
+        51.518315,
+        -0.105016
+       ],
+       [
+        51.518307,
+        -0.105111
+       ],
+       [
+        51.51846,
+        -0.105146
+       ],
+       [
+        51.518492,
+        -0.105123
+       ],
+       [
+        51.518527,
+        -0.105099
+       ],
+       [
+        51.518756,
+        -0.104366
+       ],
+       [
+        51.518749,
+        -0.104342
+       ],
+       [
+        51.518731,
+        -0.104326
+       ],
+       [
+        51.518772,
+        -0.104194
+       ],
+       [
+        51.518809,
+        -0.104078
        ]
       ]
      ]
@@ -53791,7 +54547,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:31:10.627Z"
+   "checkedAt": "2026-12-04T11:37:58.719Z"
   },
   {
    "slug": "st-georges",
@@ -55399,7 +56155,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:36:54.860Z"
+   "checkedAt": "2026-12-04T11:49:13.813Z"
   },
   {
    "slug": "st-marys-paddington",
@@ -56211,7 +56967,2290 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T17:37:37.931Z"
+   "checkedAt": "2026-12-04T12:23:55.581Z"
+  },
+  {
+   "slug": "st-thomas-hospital",
+   "name": "St Thomas' Hospital",
+   "considered": 185,
+   "features": 659,
+   "matches": [
+    {
+     "waypoint": "evelina-london-childrens-hospital",
+     "name": "Evelina London Children's Hospital",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.498277,
+      -0.118296
+     ],
+     "osm": {
+      "id": "w116629214",
+      "name": "Evelina London Children's Hospital",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.498277,
+      -0.118296
+     ],
+     "target": [
+      51.498277,
+      -0.118296
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "lambeth-wing",
+     "name": "Lambeth Wing",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.499404,
+      -0.118404
+     ],
+     "osm": {
+      "id": "w822377410",
+      "name": "Lambeth Wing",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.499404,
+      -0.118404
+     ],
+     "target": [
+      51.499404,
+      -0.118404
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "central-hall",
+     "name": "Central Hall",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.498792,
+      -0.119146
+     ],
+     "osm": {
+      "id": "w502668597",
+      "name": "Central Hall",
+      "kind": "line",
+      "exact": true
+     },
+     "distanceM": 381.1,
+     "bearing": 280,
+     "nearest": [
+      51.499374,
+      -0.124565
+     ],
+     "target": [
+      51.499374,
+      -0.124565
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "st-thomas-house",
+     "name": "St Thomas' House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.497879,
+      -0.118938
+     ],
+     "osm": {
+      "id": "w125730623",
+      "name": "St Thomas House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.497879,
+      -0.118938
+     ],
+     "target": [
+      51.498014,
+      -0.118932
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "dunhill-fitness-centre",
+     "name": "Dunhill Fitness Centre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.497877,
+      -0.118572
+     ],
+     "osm": {
+      "id": "w125730642",
+      "name": "Dunhill Fitness Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 5.3,
+     "bearing": 330,
+     "nearest": [
+      51.497918,
+      -0.11861
+     ],
+     "target": [
+      51.498031,
+      -0.11856
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "parking-lower-ground-lambeth-palace-road",
+     "name": "Parking, lower ground (Lambeth Palace Road)",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.499825,
+      -0.117698
+     ],
+     "osm": {
+      "id": "w1233592478",
+      "name": "Lambeth Palace Road",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 49,
+     "bearing": 96,
+     "nearest": [
+      51.499775,
+      -0.116995
+     ],
+     "target": [
+      51.499775,
+      -0.116995
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "archbishops-park",
+     "name": "Archbishop's Park",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.497553,
+      -0.117783
+     ],
+     "osm": {
+      "id": "w4260009",
+      "name": "Archbishop's Park",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 21.8,
+     "bearing": 115,
+     "nearest": [
+      51.497469,
+      -0.117498
+     ],
+     "target": [
+      51.497469,
+      -0.117498
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "florence-nightingale-museum",
+     "name": "Florence Nightingale Museum",
+     "type": "other",
+     "floor": -1,
+     "at": [
+      51.500267,
+      -0.118399
+     ],
+     "osm": {
+      "id": "n5741257603",
+      "name": "The Florence Nightingale Museum",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 58.2,
+     "bearing": 120,
+     "nearest": [
+      51.500007,
+      -0.11767
+     ],
+     "target": [
+      51.500007,
+      -0.11767
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "lambeth-wing-lower-ground-entrance",
+     "name": "Lambeth Wing lower ground entrance",
+     "type": "exit",
+     "floor": -1,
+     "at": [
+      51.499687,
+      -0.11837
+     ],
+     "osm": {
+      "id": "w822377410",
+      "name": "Lambeth Wing",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.499687,
+      -0.11837
+     ],
+     "target": [
+      51.499687,
+      -0.11837
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 9,
+    "onAsPlaced": 6,
+    "onAfterFit": 6,
+    "shiftM": 5.2,
+    "shiftBearing": 43,
+    "turnDeg": -1,
+    "scale": 0.994,
+    "rmsBeforeM": 12.9,
+    "rmsAfterM": 11.7,
+    "agreeing": [
+     "evelina-london-childrens-hospital",
+     "lambeth-wing",
+     "st-thomas-house",
+     "dunhill-fitness-centre",
+     "archbishops-park",
+     "lambeth-wing-lower-ground-entrance"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w116629214",
+     "tags": {
+      "name": "Evelina London Children's Hospital"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.498482,
+        -0.119055
+       ],
+       [
+        51.498481,
+        -0.119001
+       ],
+       [
+        51.49852,
+        -0.118984
+       ],
+       [
+        51.4985,
+        -0.118732
+       ],
+       [
+        51.498529,
+        -0.118724
+       ],
+       [
+        51.498518,
+        -0.118616
+       ],
+       [
+        51.498492,
+        -0.11862
+       ],
+       [
+        51.498466,
+        -0.118319
+       ],
+       [
+        51.498492,
+        -0.118314
+       ],
+       [
+        51.498483,
+        -0.118209
+       ],
+       [
+        51.498456,
+        -0.118213
+       ],
+       [
+        51.498417,
+        -0.117701
+       ],
+       [
+        51.498118,
+        -0.118105
+       ],
+       [
+        51.498201,
+        -0.119088
+       ],
+       [
+        51.498405,
+        -0.119055
+       ],
+       [
+        51.498482,
+        -0.119055
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w822377410",
+     "tags": {
+      "name": "Lambeth Wing"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.499745,
+        -0.118718
+       ],
+       [
+        51.499725,
+        -0.118719
+       ],
+       [
+        51.499181,
+        -0.118796
+       ],
+       [
+        51.499141,
+        -0.118317
+       ],
+       [
+        51.499092,
+        -0.117637
+       ],
+       [
+        51.499657,
+        -0.117491
+       ],
+       [
+        51.499703,
+        -0.118059
+       ],
+       [
+        51.499745,
+        -0.118718
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w502435852",
+     "tags": {
+      "name": "Central Hall"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.499317,
+        -0.124822
+       ],
+       [
+        51.499314,
+        -0.124788
+       ],
+       [
+        51.499296,
+        -0.124765
+       ],
+       [
+        51.49929,
+        -0.124765
+       ],
+       [
+        51.499287,
+        -0.124728
+       ],
+       [
+        51.499289,
+        -0.124728
+       ],
+       [
+        51.499307,
+        -0.124691
+       ],
+       [
+        51.499304,
+        -0.124659
+       ],
+       [
+        51.499326,
+        -0.124612
+       ],
+       [
+        51.499346,
+        -0.124607
+       ],
+       [
+        51.499365,
+        -0.124569
+       ],
+       [
+        51.499382,
+        -0.124566
+       ],
+       [
+        51.499408,
+        -0.124596
+       ],
+       [
+        51.499425,
+        -0.124591
+       ],
+       [
+        51.499453,
+        -0.124628
+       ],
+       [
+        51.499456,
+        -0.124658
+       ],
+       [
+        51.49948,
+        -0.124691
+       ],
+       [
+        51.499483,
+        -0.124722
+       ],
+       [
+        51.499464,
+        -0.124758
+       ],
+       [
+        51.499466,
+        -0.124789
+       ],
+       [
+        51.499446,
+        -0.124832
+       ],
+       [
+        51.499424,
+        -0.124837
+       ],
+       [
+        51.499425,
+        -0.124847
+       ],
+       [
+        51.499422,
+        -0.124848
+       ],
+       [
+        51.499409,
+        -0.124872
+       ],
+       [
+        51.499387,
+        -0.124876
+       ],
+       [
+        51.499373,
+        -0.124858
+       ],
+       [
+        51.499369,
+        -0.124859
+       ],
+       [
+        51.499368,
+        -0.124851
+       ],
+       [
+        51.499345,
+        -0.124855
+       ],
+       [
+        51.499317,
+        -0.124822
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w502668596",
+     "tags": {
+      "name": "Central Hall"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499288,
+        -0.124747
+       ],
+       [
+        51.499387,
+        -0.124725
+       ],
+       [
+        51.499484,
+        -0.124703
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w502668597",
+     "tags": {
+      "name": "Central Hall"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499374,
+        -0.124565
+       ],
+       [
+        51.499387,
+        -0.124725
+       ],
+       [
+        51.499401,
+        -0.124906
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w502692905",
+     "tags": {
+      "name": "Central Hall"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499306,
+        -0.124623
+       ],
+       [
+        51.499387,
+        -0.124725
+       ],
+       [
+        51.499467,
+        -0.124824
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w502692906",
+     "tags": {
+      "name": "Central Hall"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499446,
+        -0.124597
+       ],
+       [
+        51.499387,
+        -0.124725
+       ],
+       [
+        51.499324,
+        -0.124853
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w125730623",
+     "tags": {
+      "name": "St Thomas House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.498169,
+        -0.118967
+       ],
+       [
+        51.498152,
+        -0.118786
+       ],
+       [
+        51.497817,
+        -0.118876
+       ],
+       [
+        51.497796,
+        -0.119057
+       ],
+       [
+        51.498135,
+        -0.118975
+       ],
+       [
+        51.498169,
+        -0.118967
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w125730642",
+     "tags": {
+      "name": "Dunhill Fitness Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.498031,
+        -0.11878
+       ],
+       [
+        51.498101,
+        -0.11861
+       ],
+       [
+        51.498086,
+        -0.118466
+       ],
+       [
+        51.498061,
+        -0.118217
+       ],
+       [
+        51.497877,
+        -0.118724
+       ],
+       [
+        51.498031,
+        -0.11878
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n4707342286",
+     "tags": {
+      "name": "Lambeth Palace Road",
+      "official_name": "Lambeth Palace Road, Waterloo"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.500109,
+        -0.116562
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w165069424",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499673,
+        -0.116871
+       ],
+       [
+        51.499612,
+        -0.116881
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w184841491",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500456,
+        -0.116434
+       ],
+       [
+        51.5004,
+        -0.116471
+       ],
+       [
+        51.500354,
+        -0.116525
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w507998508",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500168,
+        -0.116843
+       ],
+       [
+        51.500199,
+        -0.11684
+       ],
+       [
+        51.50025,
+        -0.116757
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w507998509",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.50008,
+        -0.116781
+       ],
+       [
+        51.500127,
+        -0.116838
+       ],
+       [
+        51.500142,
+        -0.116839
+       ],
+       [
+        51.500168,
+        -0.116843
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w507998511",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.50025,
+        -0.116757
+       ],
+       [
+        51.500202,
+        -0.116724
+       ],
+       [
+        51.500166,
+        -0.116727
+       ],
+       [
+        51.500147,
+        -0.116729
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w552868819",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.49844,
+        -0.117397
+       ],
+       [
+        51.498387,
+        -0.117457
+       ],
+       [
+        51.498364,
+        -0.117485
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w557184997",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500354,
+        -0.116525
+       ],
+       [
+        51.500326,
+        -0.116578
+       ],
+       [
+        51.500305,
+        -0.116654
+       ],
+       [
+        51.500292,
+        -0.116752
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w557185007",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.50008,
+        -0.116781
+       ],
+       [
+        51.499863,
+        -0.116836
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w557185021",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.50008,
+        -0.116781
+       ],
+       [
+        51.500029,
+        -0.116687
+       ],
+       [
+        51.499837,
+        -0.116732
+       ],
+       [
+        51.499807,
+        -0.116844
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w564865636",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.49828,
+        -0.117594
+       ],
+       [
+        51.498197,
+        -0.117716
+       ],
+       [
+        51.498088,
+        -0.117893
+       ],
+       [
+        51.497995,
+        -0.118092
+       ],
+       [
+        51.497873,
+        -0.118389
+       ],
+       [
+        51.49773,
+        -0.118798
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w564865637",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.49844,
+        -0.117397
+       ],
+       [
+        51.498588,
+        -0.117257
+       ],
+       [
+        51.498622,
+        -0.117229
+       ],
+       [
+        51.49866,
+        -0.117209
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w632679935",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499612,
+        -0.116881
+       ],
+       [
+        51.499466,
+        -0.116899
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w632679936",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498693,
+        -0.117187
+       ],
+       [
+        51.498718,
+        -0.117212
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w632679944",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498793,
+        -0.117049
+       ],
+       [
+        51.498748,
+        -0.117091
+       ],
+       [
+        51.498711,
+        -0.117115
+       ],
+       [
+        51.498693,
+        -0.117187
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w632679945",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.49913,
+        -0.116971
+       ],
+       [
+        51.499081,
+        -0.116985
+       ],
+       [
+        51.499013,
+        -0.117008
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w679930512",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500292,
+        -0.116752
+       ],
+       [
+        51.500361,
+        -0.116741
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1002105977",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498396,
+        -0.117274
+       ],
+       [
+        51.498438,
+        -0.117217
+       ],
+       [
+        51.498454,
+        -0.117161
+       ],
+       [
+        51.498556,
+        -0.117043
+       ],
+       [
+        51.498688,
+        -0.116953
+       ],
+       [
+        51.498777,
+        -0.116925
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122789",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499013,
+        -0.117008
+       ],
+       [
+        51.498972,
+        -0.11697
+       ],
+       [
+        51.498935,
+        -0.116974
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122790",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498693,
+        -0.117187
+       ],
+       [
+        51.49866,
+        -0.117209
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122793",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498864,
+        -0.117133
+       ],
+       [
+        51.498981,
+        -0.117071
+       ],
+       [
+        51.499013,
+        -0.117008
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122798",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498718,
+        -0.117212
+       ],
+       [
+        51.498739,
+        -0.117213
+       ],
+       [
+        51.498767,
+        -0.117195
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122799",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498767,
+        -0.117195
+       ],
+       [
+        51.498816,
+        -0.117161
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122800",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498935,
+        -0.116974
+       ],
+       [
+        51.498841,
+        -0.117023
+       ],
+       [
+        51.498793,
+        -0.117049
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122801",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499151,
+        -0.116966
+       ],
+       [
+        51.49913,
+        -0.116971
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122803",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499054,
+        -0.117136
+       ],
+       [
+        51.499092,
+        -0.117113
+       ],
+       [
+        51.499158,
+        -0.117095
+       ],
+       [
+        51.499192,
+        -0.117106
+       ],
+       [
+        51.49923,
+        -0.117113
+       ],
+       [
+        51.499381,
+        -0.117081
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050122805",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498841,
+        -0.117225
+       ],
+       [
+        51.498965,
+        -0.117174
+       ],
+       [
+        51.499,
+        -0.117159
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1050124788",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498816,
+        -0.117161
+       ],
+       [
+        51.498864,
+        -0.117133
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064731937",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499349,
+        -0.116916
+       ],
+       [
+        51.499303,
+        -0.116837
+       ],
+       [
+        51.499142,
+        -0.116884
+       ],
+       [
+        51.49913,
+        -0.116971
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064731938",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499349,
+        -0.116916
+       ],
+       [
+        51.499302,
+        -0.116935
+       ],
+       [
+        51.499151,
+        -0.116966
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064731939",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499466,
+        -0.116899
+       ],
+       [
+        51.499394,
+        -0.116909
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064731940",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499673,
+        -0.116871
+       ],
+       [
+        51.49962,
+        -0.116777
+       ],
+       [
+        51.499513,
+        -0.116795
+       ],
+       [
+        51.499466,
+        -0.116899
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064731941",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499807,
+        -0.116844
+       ],
+       [
+        51.499673,
+        -0.116871
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064733218",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499863,
+        -0.116836
+       ],
+       [
+        51.499837,
+        -0.116841
+       ],
+       [
+        51.499807,
+        -0.116844
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064745299",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.50025,
+        -0.116757
+       ],
+       [
+        51.500292,
+        -0.116752
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1064747183",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500147,
+        -0.116729
+       ],
+       [
+        51.500126,
+        -0.116734
+       ],
+       [
+        51.50008,
+        -0.116781
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1088102147",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499873,
+        -0.116977
+       ],
+       [
+        51.499903,
+        -0.116972
+       ],
+       [
+        51.500169,
+        -0.116936
+       ],
+       [
+        51.500241,
+        -0.116928
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1088102148",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500161,
+        -0.116553
+       ],
+       [
+        51.500035,
+        -0.116624
+       ],
+       [
+        51.499783,
+        -0.116675
+       ],
+       [
+        51.499451,
+        -0.116742
+       ],
+       [
+        51.499381,
+        -0.116765
+       ],
+       [
+        51.499098,
+        -0.11685
+       ],
+       [
+        51.499004,
+        -0.116886
+       ],
+       [
+        51.49896,
+        -0.116828
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592470",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498745,
+        -0.117287
+       ],
+       [
+        51.498841,
+        -0.117225
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592471",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.49886,
+        -0.116887
+       ],
+       [
+        51.498777,
+        -0.116925
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592478",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499729,
+        -0.117003
+       ],
+       [
+        51.499738,
+        -0.117002
+       ],
+       [
+        51.499833,
+        -0.116984
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592479",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499665,
+        -0.11702
+       ],
+       [
+        51.499681,
+        -0.117016
+       ],
+       [
+        51.499729,
+        -0.117003
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592480",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499381,
+        -0.117081
+       ],
+       [
+        51.499554,
+        -0.117047
+       ],
+       [
+        51.499657,
+        -0.117022
+       ],
+       [
+        51.499665,
+        -0.11702
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592483",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499394,
+        -0.116909
+       ],
+       [
+        51.499349,
+        -0.116916
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1233592484",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.500308,
+        -0.116462
+       ],
+       [
+        51.500279,
+        -0.116484
+       ],
+       [
+        51.500194,
+        -0.11653
+       ],
+       [
+        51.500161,
+        -0.116553
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1349138206",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498364,
+        -0.117485
+       ],
+       [
+        51.498441,
+        -0.117514
+       ],
+       [
+        51.498466,
+        -0.117483
+       ],
+       [
+        51.498534,
+        -0.117414
+       ],
+       [
+        51.498589,
+        -0.11736
+       ],
+       [
+        51.498632,
+        -0.117322
+       ],
+       [
+        51.49866,
+        -0.117209
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1349138207",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499863,
+        -0.116836
+       ],
+       [
+        51.499893,
+        -0.116915
+       ],
+       [
+        51.499928,
+        -0.116915
+       ],
+       [
+        51.499964,
+        -0.116906
+       ],
+       [
+        51.50001,
+        -0.116898
+       ],
+       [
+        51.500052,
+        -0.11689
+       ],
+       [
+        51.500091,
+        -0.116886
+       ],
+       [
+        51.500135,
+        -0.116883
+       ],
+       [
+        51.500144,
+        -0.116881
+       ],
+       [
+        51.500168,
+        -0.116843
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1349138208",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.499151,
+        -0.116966
+       ],
+       [
+        51.499183,
+        -0.117044
+       ],
+       [
+        51.499199,
+        -0.117058
+       ],
+       [
+        51.499215,
+        -0.11707
+       ],
+       [
+        51.499224,
+        -0.117075
+       ],
+       [
+        51.499233,
+        -0.117079
+       ],
+       [
+        51.499247,
+        -0.117078
+       ],
+       [
+        51.499281,
+        -0.117072
+       ],
+       [
+        51.499306,
+        -0.117067
+       ],
+       [
+        51.499335,
+        -0.117062
+       ],
+       [
+        51.49938,
+        -0.117054
+       ],
+       [
+        51.49942,
+        -0.117046
+       ],
+       [
+        51.499471,
+        -0.117036
+       ],
+       [
+        51.499518,
+        -0.117027
+       ],
+       [
+        51.499532,
+        -0.117023
+       ],
+       [
+        51.49956,
+        -0.117008
+       ],
+       [
+        51.499579,
+        -0.116997
+       ],
+       [
+        51.499612,
+        -0.116881
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1359427965",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.497664,
+        -0.118971
+       ],
+       [
+        51.497573,
+        -0.119167
+       ],
+       [
+        51.497453,
+        -0.119375
+       ],
+       [
+        51.49736,
+        -0.119504
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1359427966",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.49773,
+        -0.118798
+       ],
+       [
+        51.497701,
+        -0.118882
+       ],
+       [
+        51.497664,
+        -0.118971
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1463267999",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498425,
+        -0.117562
+       ],
+       [
+        51.498505,
+        -0.117467
+       ],
+       [
+        51.498574,
+        -0.117428
+       ],
+       [
+        51.498745,
+        -0.117287
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1463268007",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.497599,
+        -0.119313
+       ],
+       [
+        51.497588,
+        -0.11932
+       ],
+       [
+        51.497505,
+        -0.119446
+       ],
+       [
+        51.497369,
+        -0.119618
+       ],
+       [
+        51.497306,
+        -0.119681
+       ],
+       [
+        51.497184,
+        -0.119768
+       ],
+       [
+        51.496078,
+        -0.120507
+       ],
+       [
+        51.496,
+        -0.120564
+       ],
+       [
+        51.495816,
+        -0.120669
+       ],
+       [
+        51.495683,
+        -0.120736
+       ],
+       [
+        51.494958,
+        -0.120979
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1497971492",
+     "tags": {
+      "name": "Lambeth Palace Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.498364,
+        -0.117485
+       ],
+       [
+        51.498329,
+        -0.117528
+       ],
+       [
+        51.49828,
+        -0.117594
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6914065987",
+     "tags": {
+      "name": "Archbishop's Park",
+      "official_name": "Archbishop's Park, Waterloo"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.49826,
+        -0.117504
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4260009",
+     "tags": {
+      "name": "Archbishop's Park"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.495772,
+        -0.118489
+       ],
+       [
+        51.496074,
+        -0.118351
+       ],
+       [
+        51.497069,
+        -0.117803
+       ],
+       [
+        51.497792,
+        -0.117252
+       ],
+       [
+        51.498028,
+        -0.117354
+       ],
+       [
+        51.498047,
+        -0.117738
+       ],
+       [
+        51.498112,
+        -0.117627
+       ],
+       [
+        51.498184,
+        -0.117507
+       ],
+       [
+        51.498348,
+        -0.117291
+       ],
+       [
+        51.498347,
+        -0.117267
+       ],
+       [
+        51.498356,
+        -0.117209
+       ],
+       [
+        51.49838,
+        -0.117173
+       ],
+       [
+        51.498407,
+        -0.117156
+       ],
+       [
+        51.498372,
+        -0.117061
+       ],
+       [
+        51.498091,
+        -0.116216
+       ],
+       [
+        51.49787,
+        -0.1153
+       ],
+       [
+        51.497854,
+        -0.115306
+       ],
+       [
+        51.497753,
+        -0.115341
+       ],
+       [
+        51.497647,
+        -0.115376
+       ],
+       [
+        51.497668,
+        -0.115519
+       ],
+       [
+        51.497387,
+        -0.115725
+       ],
+       [
+        51.497141,
+        -0.11589
+       ],
+       [
+        51.497023,
+        -0.115972
+       ],
+       [
+        51.496609,
+        -0.116256
+       ],
+       [
+        51.496389,
+        -0.116377
+       ],
+       [
+        51.496333,
+        -0.116413
+       ],
+       [
+        51.496157,
+        -0.11651
+       ],
+       [
+        51.495946,
+        -0.116634
+       ],
+       [
+        51.495735,
+        -0.116738
+       ],
+       [
+        51.495629,
+        -0.11723
+       ],
+       [
+        51.495195,
+        -0.117171
+       ],
+       [
+        51.495188,
+        -0.117203
+       ],
+       [
+        51.495178,
+        -0.117246
+       ],
+       [
+        51.495231,
+        -0.117255
+       ],
+       [
+        51.495625,
+        -0.11732
+       ],
+       [
+        51.495605,
+        -0.117492
+       ],
+       [
+        51.495553,
+        -0.118129
+       ],
+       [
+        51.495545,
+        -0.11841
+       ],
+       [
+        51.495772,
+        -0.118489
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5741257603",
+     "tags": {
+      "name": "The Florence Nightingale Museum"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.500007,
+        -0.11767
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-04T12:03:27.826Z"
   },
   {
    "slug": "stoke-mandeville-hospital-map-of-site-december-2023-2",
@@ -56672,7 +59711,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:17:50.587Z"
+   "checkedAt": "2026-12-04T11:56:00.853Z"
   },
   {
    "slug": "the-shrewsbury-and-telford-hospital-nhs-trust-map",
@@ -57662,7 +60701,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:18:34.225Z"
+   "checkedAt": "2026-12-04T11:56:44.222Z"
   },
   {
    "slug": "torbay-hospital-map",
@@ -57681,7 +60720,7 @@
      ],
      "osm": {
       "id": "w44912538",
-      "name": "Torbay Care Trust: The Annexe / John Parkes Unit",
+      "name": "John Parkes Unit",
       "kind": "area",
       "exact": false
      },
@@ -57758,7 +60797,7 @@
     {
      "id": "w44912538",
      "tags": {
-      "name": "Torbay Care Trust: The Annexe / John Parkes Unit"
+      "name": "John Parkes Unit"
      },
      "kind": "area",
      "geometry": [
@@ -57849,7 +60888,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:19:24.133Z"
+   "checkedAt": "2026-12-04T11:57:13.467Z"
   },
   {
    "slug": "trafford",
@@ -57860,7 +60899,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T17:39:24.185Z"
+   "checkedAt": "2026-12-04T11:49:26.245Z"
   },
   {
    "slug": "trust-map-june-2026",
@@ -58407,7 +61446,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:16:46.648Z"
+   "checkedAt": "2026-12-04T12:12:26.272Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -58418,7 +61457,2718 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-23T16:17:15.632Z"
+   "checkedAt": "2026-12-04T12:13:18.340Z"
+  },
+  {
+   "slug": "university-college-hospital",
+   "name": "University College Hospital",
+   "considered": 38,
+   "features": 798,
+   "matches": [
+    {
+     "waypoint": "main-entrance-euston-road",
+     "name": "Main Entrance, Euston Road",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.525147,
+      -0.136685
+     ],
+     "osm": {
+      "id": "w279154263",
+      "name": "Euston Road",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 12.6,
+     "bearing": 329,
+     "nearest": [
+      51.525244,
+      -0.136778
+     ],
+     "target": [
+      51.525244,
+      -0.136778
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "beaumont-place-entrance",
+     "name": "Beaumont Place entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.524868,
+      -0.136394
+     ],
+     "osm": {
+      "id": "w741025765",
+      "name": "Beaumont Place",
+      "kind": "line",
+      "exact": false
+     },
+     "distanceM": 4.6,
+     "bearing": 207,
+     "nearest": [
+      51.524831,
+      -0.136424
+     ],
+     "target": [
+      51.524831,
+      -0.136424
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "elizabeth-garrett-anderson-wing",
+     "name": "Elizabeth Garrett Anderson Wing",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.5244,
+      -0.13568
+     ],
+     "osm": {
+      "id": "w37982218",
+      "name": "Elizabeth Garrett Anderson Wing",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.5244,
+      -0.13568
+     ],
+     "target": [
+      51.524733,
+      -0.135497
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "grafton-way-building",
+     "name": "Grafton Way Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.52362,
+      -0.137031
+     ],
+     "osm": {
+      "id": "w741020512",
+      "name": "Grafton Way Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": 61,
+     "nearest": [
+      51.52362,
+      -0.137031
+     ],
+     "target": [
+      51.52362,
+      -0.137031
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "macmillan-cancer-centre",
+     "name": "Macmillan Cancer Centre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523251,
+      -0.135091
+     ],
+     "osm": {
+      "id": "w1114959175",
+      "name": "Macmillan Cancer Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.523251,
+      -0.135091
+     ],
+     "target": [
+      51.523174,
+      -0.135411
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mortimer-market-centre",
+     "name": "Mortimer Market Centre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.52295,
+      -0.13575
+     ],
+     "osm": {
+      "id": "w1114959177",
+      "name": "Mortimer Market Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.52295,
+      -0.13575
+     ],
+     "target": [
+      51.522817,
+      -0.135581
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "cotton-rooms",
+     "name": "Cotton Rooms",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.523057,
+      -0.136321
+     ],
+     "osm": {
+      "id": "n1230753787",
+      "name": "Cotton Rooms",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": 17,
+     "nearest": [
+      51.523057,
+      -0.136321
+     ],
+     "target": [
+      51.523057,
+      -0.136321
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "royal-national-ent-and-eastman-dental-hospitals",
+     "name": "Royal National ENT and Eastman Dental Hospitals",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.522779,
+      -0.134598
+     ],
+     "osm": {
+      "id": "w1113340300",
+      "name": "Royal National ENT and Eastman Dental Hospitals",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.522779,
+      -0.134598
+     ],
+     "target": [
+      51.522578,
+      -0.134604
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 8,
+    "onAsPlaced": 8,
+    "onAfterFit": 7,
+    "shiftM": 6.2,
+    "shiftBearing": 206,
+    "turnDeg": 1.3,
+    "scale": 1.047,
+    "rmsBeforeM": 15.1,
+    "rmsAfterM": 12.5,
+    "agreeing": [
+     "main-entrance-euston-road",
+     "beaumont-place-entrance",
+     "grafton-way-building",
+     "macmillan-cancer-centre",
+     "mortimer-market-centre",
+     "cotton-rooms",
+     "royal-national-ent-and-eastman-dental-hospitals"
+    ]
+   },
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "n469786519",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.52575,
+        -0.138437
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n851841220",
+     "tags": {
+      "name": "Euston Road",
+      "official_name": "Euston Road, Euston"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.526272,
+        -0.134236
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n4543005962",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.525742,
+        -0.138542
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n6414086721",
+     "tags": {
+      "name": "Warren Street",
+      "old_name": "Euston Road"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.524718,
+        -0.13853
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w35085540",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525926,
+        -0.13502
+       ],
+       [
+        51.526216,
+        -0.134147
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w49934847",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526296,
+        -0.133571
+       ],
+       [
+        51.526245,
+        -0.133737
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w52918817",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524469,
+        -0.140623
+       ],
+       [
+        51.524587,
+        -0.140376
+       ],
+       [
+        51.52466,
+        -0.140146
+       ],
+       [
+        51.52477,
+        -0.139804
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w201303145",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525224,
+        -0.138148
+       ],
+       [
+        51.525237,
+        -0.138097
+       ],
+       [
+        51.525287,
+        -0.137887
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w227879539",
+     "tags": {
+      "name": "Warren Street",
+      "old_name": "Euston Road"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524663,
+        -0.138375
+       ],
+       [
+        51.524679,
+        -0.138289
+       ],
+       [
+        51.524694,
+        -0.138205
+       ],
+       [
+        51.524684,
+        -0.138116
+       ],
+       [
+        51.524636,
+        -0.138084
+       ],
+       [
+        51.524572,
+        -0.138045
+       ],
+       [
+        51.52451,
+        -0.138087
+       ],
+       [
+        51.524491,
+        -0.138174
+       ],
+       [
+        51.524486,
+        -0.138199
+       ],
+       [
+        51.524494,
+        -0.138204
+       ],
+       [
+        51.524477,
+        -0.138277
+       ],
+       [
+        51.524663,
+        -0.138375
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w235992910",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525993,
+        -0.134419
+       ],
+       [
+        51.525788,
+        -0.135093
+       ],
+       [
+        51.525755,
+        -0.135189
+       ],
+       [
+        51.525738,
+        -0.135238
+       ],
+       [
+        51.525699,
+        -0.13535
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w235992911",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526441,
+        -0.133502
+       ],
+       [
+        51.526478,
+        -0.133382
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w235993022",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526216,
+        -0.134147
+       ],
+       [
+        51.526271,
+        -0.133996
+       ],
+       [
+        51.52629,
+        -0.133947
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154261",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524987,
+        -0.137689
+       ],
+       [
+        51.524983,
+        -0.137804
+       ],
+       [
+        51.524978,
+        -0.13787
+       ],
+       [
+        51.524973,
+        -0.137922
+       ],
+       [
+        51.524962,
+        -0.137977
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154263",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525005,
+        -0.137539
+       ],
+       [
+        51.525019,
+        -0.13743
+       ],
+       [
+        51.525034,
+        -0.13735
+       ],
+       [
+        51.525052,
+        -0.137279
+       ],
+       [
+        51.525086,
+        -0.137182
+       ],
+       [
+        51.525161,
+        -0.136987
+       ],
+       [
+        51.52524,
+        -0.136789
+       ],
+       [
+        51.525262,
+        -0.13673
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154266",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525287,
+        -0.137887
+       ],
+       [
+        51.525302,
+        -0.137833
+       ],
+       [
+        51.525375,
+        -0.137561
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154267",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525458,
+        -0.137253
+       ],
+       [
+        51.525601,
+        -0.136672
+       ],
+       [
+        51.525627,
+        -0.136548
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154269",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524902,
+        -0.139338
+       ],
+       [
+        51.525103,
+        -0.138622
+       ],
+       [
+        51.525121,
+        -0.138556
+       ],
+       [
+        51.525128,
+        -0.13853
+       ],
+       [
+        51.525145,
+        -0.138471
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154270",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525627,
+        -0.136548
+       ],
+       [
+        51.5257,
+        -0.136158
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154271",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52457,
+        -0.139381
+       ],
+       [
+        51.524415,
+        -0.140099
+       ],
+       [
+        51.524282,
+        -0.140691
+       ],
+       [
+        51.524272,
+        -0.14075
+       ],
+       [
+        51.524292,
+        -0.14083
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154272",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525056,
+        -0.138044
+       ],
+       [
+        51.525053,
+        -0.137967
+       ],
+       [
+        51.525029,
+        -0.137743
+       ],
+       [
+        51.525026,
+        -0.137698
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w279154306",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525005,
+        -0.137539
+       ],
+       [
+        51.524982,
+        -0.137582
+       ],
+       [
+        51.524984,
+        -0.137626
+       ],
+       [
+        51.524984,
+        -0.137638
+       ],
+       [
+        51.524987,
+        -0.137689
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w316158482",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525262,
+        -0.13673
+       ],
+       [
+        51.525373,
+        -0.136419
+       ],
+       [
+        51.525408,
+        -0.136289
+       ],
+       [
+        51.525439,
+        -0.136166
+       ],
+       [
+        51.525442,
+        -0.136152
+       ],
+       [
+        51.525456,
+        -0.136082
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527107413",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525145,
+        -0.138471
+       ],
+       [
+        51.525185,
+        -0.138324
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527125965",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524875,
+        -0.13828
+       ],
+       [
+        51.524853,
+        -0.138339
+       ],
+       [
+        51.524831,
+        -0.138397
+       ],
+       [
+        51.524809,
+        -0.138468
+       ],
+       [
+        51.524782,
+        -0.13857
+       ],
+       [
+        51.524601,
+        -0.139261
+       ],
+       [
+        51.52457,
+        -0.139381
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527125966",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524919,
+        -0.138138
+       ],
+       [
+        51.524875,
+        -0.13828
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527422204",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524794,
+        -0.138077
+       ],
+       [
+        51.524779,
+        -0.138135
+       ],
+       [
+        51.524806,
+        -0.138204
+       ],
+       [
+        51.524823,
+        -0.138248
+       ],
+       [
+        51.524853,
+        -0.138264
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w527422206",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524968,
+        -0.137684
+       ],
+       [
+        51.52494,
+        -0.137674
+       ],
+       [
+        51.524862,
+        -0.137792
+       ],
+       [
+        51.52485,
+        -0.137849
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w587007396",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52477,
+        -0.139804
+       ],
+       [
+        51.524902,
+        -0.139338
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w647892783",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526921,
+        -0.132443
+       ],
+       [
+        51.526901,
+        -0.132461
+       ],
+       [
+        51.526859,
+        -0.132527
+       ],
+       [
+        51.526831,
+        -0.132578
+       ],
+       [
+        51.526542,
+        -0.133376
+       ],
+       [
+        51.526509,
+        -0.133473
+       ],
+       [
+        51.526502,
+        -0.133526
+       ],
+       [
+        51.526506,
+        -0.133582
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w671964047",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526506,
+        -0.133582
+       ],
+       [
+        51.526509,
+        -0.133636
+       ],
+       [
+        51.526511,
+        -0.133669
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w776099592",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524302,
+        -0.141252
+       ],
+       [
+        51.524423,
+        -0.140798
+       ],
+       [
+        51.524469,
+        -0.140623
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w823008429",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.5257,
+        -0.136158
+       ],
+       [
+        51.525738,
+        -0.135872
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825175712",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526189,
+        -0.133887
+       ],
+       [
+        51.525993,
+        -0.134419
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825178802",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526663,
+        -0.132514
+       ],
+       [
+        51.526499,
+        -0.132976
+       ],
+       [
+        51.526442,
+        -0.133138
+       ],
+       [
+        51.526431,
+        -0.133169
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825178804",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526431,
+        -0.133169
+       ],
+       [
+        51.526355,
+        -0.133389
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825288047",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.52629,
+        -0.133947
+       ],
+       [
+        51.52632,
+        -0.133865
+       ],
+       [
+        51.526336,
+        -0.133819
+       ],
+       [
+        51.526391,
+        -0.133671
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825288051",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526509,
+        -0.133283
+       ],
+       [
+        51.526708,
+        -0.132665
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w825288061",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525738,
+        -0.135872
+       ],
+       [
+        51.525759,
+        -0.135716
+       ],
+       [
+        51.525792,
+        -0.135422
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w837448595",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526355,
+        -0.133389
+       ],
+       [
+        51.526341,
+        -0.133434
+       ],
+       [
+        51.526296,
+        -0.133571
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w881317812",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526245,
+        -0.133737
+       ],
+       [
+        51.526189,
+        -0.133887
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w970312990",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526793,
+        -0.131843
+       ],
+       [
+        51.526762,
+        -0.131939
+       ],
+       [
+        51.526716,
+        -0.13209
+       ],
+       [
+        51.526711,
+        -0.132105
+       ],
+       [
+        51.526703,
+        -0.132127
+       ],
+       [
+        51.526677,
+        -0.132196
+       ],
+       [
+        51.526263,
+        -0.133368
+       ],
+       [
+        51.526257,
+        -0.133385
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707541",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525079,
+        -0.137601
+       ],
+       [
+        51.525116,
+        -0.137465
+       ],
+       [
+        51.525142,
+        -0.137381
+       ],
+       [
+        51.525325,
+        -0.136888
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707542",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525459,
+        -0.136061
+       ],
+       [
+        51.525468,
+        -0.135966
+       ],
+       [
+        51.525467,
+        -0.135943
+       ],
+       [
+        51.525465,
+        -0.135897
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707543",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525497,
+        -0.136138
+       ],
+       [
+        51.525456,
+        -0.136082
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707545",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525456,
+        -0.136082
+       ],
+       [
+        51.525459,
+        -0.136061
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707546",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525062,
+        -0.137714
+       ],
+       [
+        51.525079,
+        -0.137601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707547",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525026,
+        -0.137698
+       ],
+       [
+        51.525079,
+        -0.137601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059707548",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525026,
+        -0.137698
+       ],
+       [
+        51.525024,
+        -0.137638
+       ],
+       [
+        51.525022,
+        -0.137591
+       ],
+       [
+        51.525005,
+        -0.137539
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1059982082",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525325,
+        -0.136888
+       ],
+       [
+        51.525387,
+        -0.136674
+       ],
+       [
+        51.525427,
+        -0.136491
+       ],
+       [
+        51.525497,
+        -0.136138
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1062480575",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525465,
+        -0.135897
+       ],
+       [
+        51.525455,
+        -0.135854
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1065177555",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525375,
+        -0.137561
+       ],
+       [
+        51.525458,
+        -0.137253
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1112581129",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525792,
+        -0.135422
+       ],
+       [
+        51.525926,
+        -0.13502
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1112581130",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526391,
+        -0.133671
+       ],
+       [
+        51.526441,
+        -0.133502
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1112581131",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.526478,
+        -0.133382
+       ],
+       [
+        51.526493,
+        -0.133334
+       ],
+       [
+        51.526509,
+        -0.133283
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1264391397",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525185,
+        -0.138324
+       ],
+       [
+        51.525224,
+        -0.138148
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1264391398",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524962,
+        -0.137977
+       ],
+       [
+        51.524919,
+        -0.138138
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1264391399",
+     "tags": {
+      "name": "Euston Road"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.525012,
+        -0.138206
+       ],
+       [
+        51.525056,
+        -0.138044
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w8369303",
+     "tags": {
+      "name": "Beaumont Place"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524371,
+        -0.137686
+       ],
+       [
+        51.524386,
+        -0.13763
+       ],
+       [
+        51.524394,
+        -0.13761
+       ],
+       [
+        51.524814,
+        -0.136644
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w741025765",
+     "tags": {
+      "name": "Beaumont Place"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524833,
+        -0.136596
+       ],
+       [
+        51.524855,
+        -0.136512
+       ],
+       [
+        51.524845,
+        -0.136468
+       ],
+       [
+        51.524827,
+        -0.136412
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w741025767",
+     "tags": {
+      "name": "Beaumont Place"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524814,
+        -0.136644
+       ],
+       [
+        51.524833,
+        -0.136596
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w37982218",
+     "tags": {
+      "name": "Elizabeth Garrett Anderson Wing"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.524716,
+        -0.136088
+       ],
+       [
+        51.524764,
+        -0.13597
+       ],
+       [
+        51.524948,
+        -0.13551
+       ],
+       [
+        51.524966,
+        -0.135465
+       ],
+       [
+        51.524969,
+        -0.135457
+       ],
+       [
+        51.524957,
+        -0.135445
+       ],
+       [
+        51.524635,
+        -0.135114
+       ],
+       [
+        51.524631,
+        -0.135111
+       ],
+       [
+        51.524616,
+        -0.135113
+       ],
+       [
+        51.524482,
+        -0.135455
+       ],
+       [
+        51.524375,
+        -0.13574
+       ],
+       [
+        51.524716,
+        -0.136088
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w31030",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524605,
+        -0.134928
+       ],
+       [
+        51.524561,
+        -0.13504
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w4256184",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522226,
+        -0.14064
+       ],
+       [
+        51.52239,
+        -0.140255
+       ],
+       [
+        51.522394,
+        -0.140246
+       ],
+       [
+        51.522402,
+        -0.140197
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w52918816",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523701,
+        -0.137233
+       ],
+       [
+        51.523648,
+        -0.137377
+       ],
+       [
+        51.523647,
+        -0.137382
+       ],
+       [
+        51.52328,
+        -0.138188
+       ],
+       [
+        51.523241,
+        -0.138272
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w741020512",
+     "tags": {
+      "name": "Grafton Way Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.523677,
+        -0.137083
+       ],
+       [
+        51.52362,
+        -0.137031
+       ],
+       [
+        51.523558,
+        -0.136969
+       ],
+       [
+        51.523552,
+        -0.136955
+       ],
+       [
+        51.523551,
+        -0.136946
+       ],
+       [
+        51.523666,
+        -0.136657
+       ],
+       [
+        51.523652,
+        -0.136643
+       ],
+       [
+        51.523651,
+        -0.136642
+       ],
+       [
+        51.523563,
+        -0.136555
+       ],
+       [
+        51.523564,
+        -0.136549
+       ],
+       [
+        51.523427,
+        -0.13641
+       ],
+       [
+        51.523411,
+        -0.136318
+       ],
+       [
+        51.523598,
+        -0.135827
+       ],
+       [
+        51.523514,
+        -0.135746
+       ],
+       [
+        51.523617,
+        -0.135492
+       ],
+       [
+        51.523623,
+        -0.135497
+       ],
+       [
+        51.523628,
+        -0.135488
+       ],
+       [
+        51.52367,
+        -0.135531
+       ],
+       [
+        51.523698,
+        -0.135562
+       ],
+       [
+        51.523704,
+        -0.135549
+       ],
+       [
+        51.523968,
+        -0.135848
+       ],
+       [
+        51.523984,
+        -0.135847
+       ],
+       [
+        51.524081,
+        -0.135948
+       ],
+       [
+        51.52409,
+        -0.136001
+       ],
+       [
+        51.524097,
+        -0.136049
+       ],
+       [
+        51.524025,
+        -0.136232
+       ],
+       [
+        51.524016,
+        -0.136225
+       ],
+       [
+        51.524003,
+        -0.13626
+       ],
+       [
+        51.523931,
+        -0.136445
+       ],
+       [
+        51.52384,
+        -0.136679
+       ],
+       [
+        51.523693,
+        -0.137065
+       ],
+       [
+        51.523677,
+        -0.137083
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w860776043",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524202,
+        -0.13596
+       ],
+       [
+        51.524072,
+        -0.136332
+       ],
+       [
+        51.523892,
+        -0.136725
+       ],
+       [
+        51.5238,
+        -0.136969
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w860776044",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.5238,
+        -0.136969
+       ],
+       [
+        51.523771,
+        -0.137047
+       ],
+       [
+        51.523743,
+        -0.137121
+       ],
+       [
+        51.523701,
+        -0.137233
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w874162024",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523241,
+        -0.138272
+       ],
+       [
+        51.523219,
+        -0.13832
+       ],
+       [
+        51.523086,
+        -0.138595
+       ],
+       [
+        51.522931,
+        -0.138934
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w874162031",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522931,
+        -0.138934
+       ],
+       [
+        51.522844,
+        -0.139126
+       ],
+       [
+        51.522831,
+        -0.139148
+       ],
+       [
+        51.522818,
+        -0.139163
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w876833209",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524334,
+        -0.135601
+       ],
+       [
+        51.524289,
+        -0.135723
+       ],
+       [
+        51.524252,
+        -0.135824
+       ],
+       [
+        51.524202,
+        -0.13596
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w876833210",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524561,
+        -0.13504
+       ],
+       [
+        51.524526,
+        -0.135132
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1006630385",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524375,
+        -0.135502
+       ],
+       [
+        51.524334,
+        -0.135601
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1006630386",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524526,
+        -0.135132
+       ],
+       [
+        51.524375,
+        -0.135502
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1119231343",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522188,
+        -0.140728
+       ],
+       [
+        51.522197,
+        -0.140707
+       ],
+       [
+        51.522226,
+        -0.14064
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335738367",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523612,
+        -0.137297
+       ],
+       [
+        51.523611,
+        -0.137321
+       ],
+       [
+        51.523601,
+        -0.137345
+       ],
+       [
+        51.523249,
+        -0.138157
+       ],
+       [
+        51.523231,
+        -0.1382
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1342223994",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523784,
+        -0.137213
+       ],
+       [
+        51.523791,
+        -0.13719
+       ],
+       [
+        51.523798,
+        -0.137174
+       ],
+       [
+        51.524293,
+        -0.135871
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1342223999",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524348,
+        -0.135721
+       ],
+       [
+        51.524379,
+        -0.135644
+       ],
+       [
+        51.5246,
+        -0.135081
+       ],
+       [
+        51.524621,
+        -0.135062
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1532991349",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523701,
+        -0.137394
+       ],
+       [
+        51.523691,
+        -0.137417
+       ],
+       [
+        51.523321,
+        -0.138233
+       ],
+       [
+        51.523308,
+        -0.138263
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1571923861",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524141,
+        -0.135981
+       ],
+       [
+        51.524032,
+        -0.136291
+       ],
+       [
+        51.523868,
+        -0.136704
+       ],
+       [
+        51.52372,
+        -0.1371
+       ],
+       [
+        51.523692,
+        -0.137102
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1571923864",
+     "tags": {
+      "name": "Grafton Way"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.524538,
+        -0.134974
+       ],
+       [
+        51.524531,
+        -0.135011
+       ],
+       [
+        51.524305,
+        -0.135573
+       ],
+       [
+        51.52418,
+        -0.135885
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1114959175",
+     "tags": {
+      "name": "Macmillan Cancer Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.523149,
+        -0.135537
+       ],
+       [
+        51.523142,
+        -0.135537
+       ],
+       [
+        51.522775,
+        -0.135142
+       ],
+       [
+        51.522935,
+        -0.134753
+       ],
+       [
+        51.52346,
+        -0.135306
+       ],
+       [
+        51.523319,
+        -0.13565
+       ],
+       [
+        51.523316,
+        -0.135647
+       ],
+       [
+        51.523304,
+        -0.135634
+       ],
+       [
+        51.523164,
+        -0.135495
+       ],
+       [
+        51.523149,
+        -0.135537
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w90247861",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522552,
+        -0.135525
+       ],
+       [
+        51.522568,
+        -0.135543
+       ],
+       [
+        51.522574,
+        -0.135551
+       ],
+       [
+        51.522581,
+        -0.13556
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w402061426",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522692,
+        -0.135681
+       ],
+       [
+        51.522696,
+        -0.135686
+       ],
+       [
+        51.522835,
+        -0.135841
+       ],
+       [
+        51.522935,
+        -0.135947
+       ],
+       [
+        51.523093,
+        -0.135552
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w402061428",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.522581,
+        -0.13556
+       ],
+       [
+        51.522692,
+        -0.135681
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1114959177",
+     "tags": {
+      "name": "Mortimer Market Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522552,
+        -0.13561
+       ],
+       [
+        51.522725,
+        -0.135226
+       ],
+       [
+        51.522728,
+        -0.135229
+       ],
+       [
+        51.522829,
+        -0.135336
+       ],
+       [
+        51.523003,
+        -0.135526
+       ],
+       [
+        51.52301,
+        -0.135545
+       ],
+       [
+        51.523015,
+        -0.135565
+       ],
+       [
+        51.523018,
+        -0.135585
+       ],
+       [
+        51.523019,
+        -0.135594
+       ],
+       [
+        51.523018,
+        -0.135625
+       ],
+       [
+        51.523013,
+        -0.13564
+       ],
+       [
+        51.52292,
+        -0.135861
+       ],
+       [
+        51.522714,
+        -0.135639
+       ],
+       [
+        51.522671,
+        -0.135742
+       ],
+       [
+        51.522668,
+        -0.135739
+       ],
+       [
+        51.522656,
+        -0.135726
+       ],
+       [
+        51.5226,
+        -0.135665
+       ],
+       [
+        51.522555,
+        -0.135613
+       ],
+       [
+        51.522552,
+        -0.13561
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1443505747",
+     "tags": {
+      "name": "Mortimer Market"
+     },
+     "kind": "line",
+     "geometry": [
+      [
+       [
+        51.523093,
+        -0.135552
+       ],
+       [
+        51.522847,
+        -0.135287
+       ],
+       [
+        51.522747,
+        -0.135186
+       ],
+       [
+        51.522741,
+        -0.13518
+       ],
+       [
+        51.522716,
+        -0.135154
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n1230753787",
+     "tags": {
+      "name": "Cotton Rooms"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.523057,
+        -0.136321
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1113340300",
+     "tags": {
+      "name": "Royal National ENT and Eastman Dental Hospitals"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.522759,
+        -0.134941
+       ],
+       [
+        51.522773,
+        -0.13491
+       ],
+       [
+        51.522799,
+        -0.134855
+       ],
+       [
+        51.522869,
+        -0.134693
+       ],
+       [
+        51.522865,
+        -0.134667
+       ],
+       [
+        51.522589,
+        -0.134372
+       ],
+       [
+        51.522352,
+        -0.134121
+       ],
+       [
+        51.522345,
+        -0.134138
+       ],
+       [
+        51.52223,
+        -0.134405
+       ],
+       [
+        51.522362,
+        -0.134531
+       ],
+       [
+        51.522491,
+        -0.134655
+       ],
+       [
+        51.522507,
+        -0.134671
+       ],
+       [
+        51.522571,
+        -0.134729
+       ],
+       [
+        51.52258,
+        -0.134767
+       ],
+       [
+        51.522759,
+        -0.134941
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-04T12:06:12.021Z"
   },
   {
    "slug": "university-hospital-lewisham",
@@ -59278,7 +65028,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:26:50.987Z"
+   "checkedAt": "2026-12-03T00:23:26.406Z"
   },
   {
    "slug": "west-middlesex-university-hospital-site-map",
@@ -59467,7 +65217,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:27:26.249Z"
+   "checkedAt": "2026-12-04T12:22:45.985Z"
   },
   {
    "slug": "western-eye",
@@ -62104,7 +67854,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-23T16:27:28.346Z"
+   "checkedAt": "2026-12-04T11:25:23.049Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -62770,7 +68520,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:28:36.269Z"
+   "checkedAt": "2026-12-04T11:15:59.061Z"
   },
   {
    "slug": "whiston-site-map-full-site",
@@ -62781,7 +68531,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-11-09T21:27:55.807Z"
+   "checkedAt": "2026-12-04T12:09:35.420Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -63023,7 +68773,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-02T16:19:42.250Z"
+   "checkedAt": "2026-12-04T11:58:03.633Z"
   },
   {
    "slug": "wythenshawe",
@@ -63122,7 +68872,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-11-09T21:29:09.931Z"
+   "checkedAt": "2026-12-04T12:10:21.450Z"
   }
  ]
 }

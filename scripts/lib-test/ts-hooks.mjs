@@ -45,6 +45,11 @@ export async function resolve(specifier, context, nextResolve) {
 }
 
 export async function load(url, context, nextLoad) {
+  // `import data from "./x.json"`, as TypeScript and Next allow it: plain Node
+  // asks for `with { type: "json" }`.
+  if (/\.json$/.test(url) && context.importAttributes?.type !== "json") {
+    return { format: "module", source: `export default ${await readFile(fileURLToPath(url), "utf8")}`, shortCircuit: true }
+  }
   if (!/\.tsx?$/.test(url)) return nextLoad(url, context)
   const path = fileURLToPath(url)
   const { outputText } = ts.transpileModule(await readFile(path, "utf8"), {

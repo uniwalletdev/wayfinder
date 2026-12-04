@@ -12,6 +12,7 @@
 import { loadLocatedSites, metresBetween, inUk } from "./lib/sites.mjs"
 import { nameTokens, tokenOverlap } from "./lib/match.mjs"
 import { readMappedVenues } from "./lib/mapped.mjs"
+import { withinByOds } from "./lib/within.mjs"
 import { dataPath, readJson, writeJson, updateManifest, log } from "./lib/paths.mjs"
 
 const STAGE = "build-sites"
@@ -76,6 +77,13 @@ const mapped = readMappedVenues().map((v) => ({
   tokenSets: [v.name, ...(aliasDoc.aliases?.[v.slug] ?? [])].map((n) => nameTokens(n)),
 }))
 log(STAGE, `${mapped.length} fully-mapped venues to reconcile against`)
+// Hospitals mapped inside another venue (data/mapped-within.json): covered
+// whatever their name or the register's position, which can be years out of
+// date (a hospital that moved into a shared building).
+const within = withinByOds()
+// Register sites near a mapped hospital, sharing a word of its name, that are
+// another hospital (data/venue-aliases.json notCovered): never covered by it.
+const notCovered = new Set(Object.keys(aliasDoc.notCovered ?? {}))
 
 const records = []
 const seen = new Map()
@@ -104,6 +112,9 @@ for (const site of sites) {
       }
     }
   }
+  if (notCovered.has(site.odsCode)) cover = null
+  const inside = within.get(site.odsCode)
+  if (inside) cover = { slug: inside.venue, place: inside.place, distanceM: null, overlap: null }
   if (cover) exclusions.push({ site: site.name, odsCode: site.odsCode, ...cover })
 
   records.push({
@@ -120,6 +131,9 @@ for (const site of sites) {
     // Non-null means a fully-mapped venue already covers this site, so the
     // directory generator must not emit a duplicate pin for it.
     mappedVenueSlug: cover?.slug ?? null,
+    // The place in that map, for a building of a mapped hospital
+    // (data/mapped-within.json): where its old directory id now opens.
+    mappedPlace: cover?.place ?? null,
   })
 }
 

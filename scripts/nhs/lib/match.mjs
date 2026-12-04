@@ -9,9 +9,11 @@
 import { metresBetween } from "./sites.mjs"
 
 // Words in so many NHS names that their presence says nothing. Matching on these
-// would make "Royal United Hospital" and "Royal Free Hospital" look alike.
+// would make "Royal United Hospital" and "Royal Free Hospital" look alike, and
+// "for" the National Hospital for Neurology and the Royal London Hospital for
+// Integrated Medicine, 60 m apart on Queen Square.
 export const BASE_STOPWORDS = new Set([
-  "hospital", "hospitals", "nhs", "trust", "foundation", "the", "and", "of", "site",
+  "hospital", "hospitals", "nhs", "trust", "foundation", "the", "and", "of", "for", "site",
   "centre", "center", "university", "general", "royal", "community", "health", "care",
 ])
 

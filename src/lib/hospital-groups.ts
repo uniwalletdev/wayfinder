@@ -9,6 +9,11 @@ import type { NearVenue } from "./explore"
 export interface HospitalGroupMember {
   // A mapped venue's id, or a register site's ODS code.
   key: string
+  // A hospital mapped as part of another map (data/mapped-within.json): that
+  // map's venue id and the place in it to open at, the Royal London Hospital
+  // for Integrated Medicine's building in the Great Ormond Street map.
+  venue?: string
+  place?: string
   name: string
   lat: number
   lng: number
@@ -52,6 +57,10 @@ export interface GroupMemberRow {
   key: string
   // The hospital to open; missing while the country's list is loading.
   venue: VenueSummary | null
+  // The place in that map to open at, for a hospital mapped inside another.
+  place?: string
+  // Where it is, from the group: enough for directions while venue is missing.
+  at: Coordinates
   distanceM: number
 }
 
@@ -62,8 +71,9 @@ export type NearbyEntry =
 // A group's hospitals, nearest first, each with its venue when listed.
 export function groupMembers(group: HospitalGroup, byKey: Map<string, VenueSummary>, ref: Coordinates | null): GroupMemberRow[] {
   const rows = group.members.map((m) => {
-    const venue = byKey.get(m.key) ?? null
-    return { name: m.name, key: m.key, venue, distanceM: ref ? distanceMeters(ref, venue?.center ?? { lat: m.lat, lng: m.lng }) : NaN }
+    const venue = byKey.get(m.venue ?? m.key) ?? null
+    const at = m.place ? { lat: m.lat, lng: m.lng } : venue?.center ?? { lat: m.lat, lng: m.lng }
+    return { name: m.name, key: m.key, venue, ...(m.place ? { place: m.place } : {}), at, distanceM: ref ? distanceMeters(ref, at) : NaN }
   })
   return ref ? rows.sort((a, b) => a.distanceM - b.distanceM) : rows
 }

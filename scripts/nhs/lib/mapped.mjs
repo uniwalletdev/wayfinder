@@ -31,10 +31,15 @@ const NOT_A_VENUE = new Set([
   "generated-sheets.ts",
   // The NHS trusts with two or more hospitals (scripts/nhs/build-hospital-groups.mjs).
   "hospital-groups-data.ts",
+  "directory-moved.ts",
 ])
 
 // Venue modules are either hand-written or generated, but all of them declare
-// the same three fields in the same shape near the top of the object literal.
+// the same fields in the same shape near the top of the object literal. The
+// first id in a module is its venue's: what the app opens it by, and what
+// src/lib/venues/directory-moved.json names (a generated sheet's id is not its
+// slug: "torbay-hospital-map-venue", slug "torbay-hospital-map").
+const ID_RE = /^\s*id:\s*"([^"]+)"/m
 const SLUG_RE = /^\s*slug:\s*"([^"]+)"/m
 const NAME_RE = /^\s*name:\s*"((?:[^"\\]|\\.)*)"/m
 const CENTER_RE = /^\s*center:\s*\{\s*lat:\s*(-?[\d.]+),\s*lng:\s*(-?[\d.]+)\s*\}/m
@@ -44,18 +49,20 @@ export function readMappedVenues() {
   const venues = []
   for (const file of files) {
     const src = readFileSync(repoPath("src", "lib", "venues", file), "utf8")
+    const id = ID_RE.exec(src)?.[1]
     const slug = SLUG_RE.exec(src)?.[1]
     const name = NAME_RE.exec(src)?.[1]
     const center = CENTER_RE.exec(src)
-    if (!slug || !center) {
+    if (!id || !slug || !center) {
       throw new Error(
-        `src/lib/venues/${file} doesn't expose a slug and center in the expected shape. ` +
+        `src/lib/venues/${file} doesn't expose an id, slug and center in the expected shape. ` +
           `If the venue format changed, update the patterns in scripts/nhs/lib/mapped.mjs — ` +
           `silently skipping it would put a duplicate pin on the map.`
       )
     }
     venues.push({
       file,
+      id,
       slug,
       name: name?.replace(/\\"/g, '"') ?? slug,
       lat: Number(center[1]),

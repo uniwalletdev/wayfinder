@@ -26,6 +26,28 @@ test("UCLH holds its own hospitals, not the ones it runs clinics in", () => {
   for (const n of names(g)) assert.doesNotMatch(n, /outreach|portland|london bridge|harefield|wellington/i)
 })
 
+test("UCLH's six hospitals, each its own: the RLHIM opens its own map", () => {
+  const g = byShort("UCLH")
+  assert.deepEqual(names(g).sort(), [
+    "Eastman Dental Hospital",
+    "Hospital for Tropical Diseases",
+    "National Hospital for Neurology and Neurosurgery",
+    "Royal London Hospital for Integrated Medicine",
+    "Royal National ENT Hospital",
+    "University College Hospital",
+  ])
+  const rlhim = g.members.find((m) => m.name === "Royal London Hospital for Integrated Medicine")
+  // Its own map, not a building of Great Ormond Street's.
+  assert.equal(rlhim.key, "royal-london-hospital-for-integrated-medicine")
+  assert.equal(rlhim.venue, undefined)
+  // The ENT and Eastman Dental hospitals share 47-49 Huntley Street, not the
+  // register's Gray's Inn Road (data/site-corrections.json).
+  for (const n of ["Royal National ENT Hospital", "Eastman Dental Hospital"]) {
+    const m = g.members.find((x) => x.name === n)
+    assert.ok(Math.abs(m.lat - 51.522779) < 1e-5 && Math.abs(m.lng - -0.134598) < 1e-5, n)
+  }
+})
+
 test("the London trusts", () => {
   assert.deepEqual(names(byShort("Barts Health")).sort(), ["Mile End Hospital", "Newham Hospital", "St Bartholomew's Hospital", "The Royal London Hospital", "Whipps Cross Hospital"])
   assert.deepEqual(names(byShort("Royal Free London")).sort(), ["Barnet Hospital", "Chase Farm Hospital", "North Middlesex University Hospital", "Royal Free Hospital"])

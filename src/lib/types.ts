@@ -132,6 +132,13 @@ export interface FloorNaming {
   word?: string
   // The level number displayed for internal floor 0 (the entrance/ground floor).
   groundLevel: number
+  // Storeys the building's signs and lift buttons name with letters, not a
+  // number, keyed by internal floor: University College Hospital's lifts run
+  // B, LG, G, 1-16, so it sets { "-2": "B", "-1": "LG", "0": "G" } with word
+  // "Floor" and groundLevel 0, and reads Floor LG, Floor G, Floor 7 - where the
+  // generic scheme would have called LG "Basement 1". With signs, the floor
+  // rail shows the bare names, as the lift buttons do.
+  signs?: Record<string, string>
 }
 
 export interface Venue {

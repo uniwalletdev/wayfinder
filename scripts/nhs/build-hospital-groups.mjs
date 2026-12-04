@@ -53,6 +53,10 @@ const trustNames = new Map(
     .map((m) => [m[1], m[2].replace(/^"|"$/g, "").replace(/""/g, '"')])
 )
 const curated = JSON.parse(read("data/hospital-groups.json"))
+// Hospitals mapped as part of another map (data/mapped-within.json): a group
+// lists them opening that map at their place.
+const { readMappedWithin, placeIn } = await import("./lib/within.mjs")
+const within = readMappedWithin()
 
 // ---- helpers ---------------------------------------------------------------
 
@@ -139,8 +143,14 @@ const service = (l) => l.kind === "site" && (SERVICE.test(l.name) || VISITING.te
 // are one place when they share a postcode, or sit within 150 m with one name
 // starting with the other's, or a mapped venue sits within 250 m of a site.
 const places = []
+// Listings checked to be different hospitals, however close: two hospitals in
+// one building, or across a square from each other.
+const apartPairs = (curated.apart ?? []).map((pair) => new Set(pair))
+const idOf = (l) => l.ods ?? l.id
+const apart = (a, b) => apartPairs.some((pair) => pair.has(idOf(a)) && pair.has(idOf(b)))
 function placeOf(l) {
   for (const p of places) {
+    if (p.listings.some((o) => apart(l, o))) continue
     for (const o of p.listings) {
       const d = metres(l, o)
       const sameCode = l.postcode && o.postcode && l.postcode === o.postcode && d < 600
@@ -216,6 +226,30 @@ for (const p of places) {
   })
 }
 
+// Hospitals inside another map: one entry each, opening that map at its
+// place, in place of whatever the register filed them as.
+const withinCodes = new Set(within.flatMap((w) => w.ods))
+for (let i = hospitals.length - 1; i >= 0; i--) if (withinCodes.has(hospitals[i].key)) hospitals.splice(i, 1)
+for (const h of hospitals) h.others = h.others.filter((k) => !withinCodes.has(k))
+for (const w of within) {
+  if (!w.group) continue
+  const at = placeIn(w.venue, w.place)
+  if (!at) throw new Error(`data/mapped-within.json: ${w.name} names place "${w.place}" in "${w.venue}", which that map does not have`)
+  const key = w.ods[0]
+  hospitals.push({
+    key,
+    venue: w.venue,
+    place: w.place,
+    name: curated.names?.[key] ?? w.name,
+    trust: w.trust ?? parents[key],
+    lat: at.lat,
+    lng: at.lng,
+    mapped: true,
+    ownCode: false,
+    others: [],
+  })
+}
+
 // ---- groups ----------------------------------------------------------------
 
 const PALETTE = ["#7C4DDB", "#E0533D", "#1A9E8F", "#2A78D6", "#D9801A", "#C2416E", "#3F8F3A", "#5562D6", "#0E8AA8", "#9A5B2E"]
@@ -263,7 +297,7 @@ for (const [code, members] of byTrust) {
     aliases: over.aliases ?? [],
     members: [...new Map(members.map((m) => [norm(m.name), m])).values()]
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((m) => ({ key: m.key, name: m.name, lat: m.lat, lng: m.lng })),
+      .map((m) => ({ key: m.key, ...(m.venue ? { venue: m.venue, place: m.place } : {}), name: m.name, lat: m.lat, lng: m.lng })),
   })
 }
 groups.sort((a, b) => b.members.length - a.members.length || a.short.localeCompare(b.short))
@@ -285,7 +319,8 @@ const out = `// GENERATED FILE — do not edit by hand. Written by
 // hospitals and data/hospital-groups.json; run it again after either changes.
 //
 // A group is an NHS trust with two or more hospitals. A member's key is a
-// mapped venue's id or a register site's ODS code.
+// mapped venue's id or a register site's ODS code; a hospital mapped inside
+// another map (data/mapped-within.json) also has that map's venue and place.
 
 import type { HospitalGroup } from "../hospital-groups"
 
