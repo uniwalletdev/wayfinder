@@ -80,9 +80,29 @@ export default function AiPage() {
         connector</strong>, named Findway, with the address <code>{mcp}</code>.
       </p>
 
+      <h2 id="grok">Findway in Grok</h2>
+      <ol>
+        <li>
+          Open <a href="https://grok.com/connectors">grok.com/connectors</a>, choose <strong>New Connector</strong>, then <strong>Custom</strong>.
+          Custom connectors come with Grok&apos;s paid plans.
+        </li>
+        <li>
+          Enter the address <code>{mcp}</code>. There is no sign-in.
+        </li>
+        <li>Ask in your own words, for example &ldquo;Where is X-ray at St Thomas&apos; Hospital?&rdquo;, and open the directions link it gives you.</li>
+      </ol>
+
+      <h2 id="copilot">Findway in Microsoft 365 Copilot</h2>
+      <p>
+        Coming for hospital and NHS staff: Findway as an agent in Microsoft 365 Copilot at work, in Teams, Outlook and Copilot chat, so staff
+        can tell patients where to go and send them the directions link. Once it is in Microsoft&apos;s Agent Store, your organisation&apos;s
+        IT team turns it on.
+      </p>
+
       <h2>Other AI apps</h2>
       <p>
-        AI apps that connect to MCP servers can use Findway at <code>{mcp}</code>, with no sign-in. It only reads Findway&apos;s public maps.
+        AI apps that connect to MCP servers (Perplexity, Mistral&apos;s Le Chat and others) can use Findway at <code>{mcp}</code>, with no
+        sign-in. It only reads Findway&apos;s public maps.
       </p>
 
       <h2>What it knows</h2>

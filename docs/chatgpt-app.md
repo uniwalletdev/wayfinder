@@ -87,19 +87,30 @@ Google's way into the Gemini app and AI Mode in Search (preview since 28 October
 
 What the console asks for, and Findway's answers:
 
-- **MCP server:** `https://findway.ai/api/mcp`. No sign-in, so no OAuth and no reviewer test account.
-- **Domain check:** Google gives a token to serve from a `.well-known` file on findway.ai. Send the file name and token and it is added like `openai-apps-challenge`.
+- **Create app:** display name **Findway**, category Travel (or Health), type **MCP server**.
+- **MCP server:** `https://findway.ai/api/mcp` (Streamable HTTP, one global endpoint). "Does your server require authorization?" **No**: no OAuth and no reviewer test account.
+- **Domain check:** Google reads `https://findway.ai/.well-known/google-connected-apps`. Put the value Google shows in the Vercel setting `GOOGLE_CONNECTED_APPS_VERIFICATION` and redeploy; the route (`src/app/.well-known/google-connected-apps`) serves it as given, with no redirect. Then press Verify.
 - **Description (under 30 words):** Step-by-step walking directions inside NHS hospitals: find any ward, clinic, department, entrance or facility and get guided there from the entrance.
 - **Capabilities:** find where a ward, clinic or department is (`find_place`); find a hospital and directions to it (`find_hospital`); list what a hospital's map holds (`list_places`).
 - **Example prompts:** "Where is Kangaroo Ward at Great Ormond Street Hospital?"; "Find Medway Maritime Hospital"; "What wards are at Great Ormond Street?"
 - **Links:** privacy https://findway.ai/privacy, terms https://findway.ai/terms, documentation https://findway.ai/ai, demo video https://findway.ai/review/findway-demo.mp4.
 - **Owner:** Universal Wallet Ltd (company 16695347).
 
+Before submitting, Google suggests trying it in **Gemini Apps Developer Mode** (live tool calls inside Gemini). Custom-app testers must be 18+, in the US, in English and signed in to a personal Google Account with Keep Activity on, so a UK tester may have to wait for wider access.
+
 The Android app can later join through AppFunctions, the platform's other route.
 
 ## Copilot
 
-The consumer Copilot app (copilot.microsoft.com) has no way yet for outside developers to add apps or MCP servers. Microsoft 365 Copilot, the work version, does: MCP apps run in Copilot chat, published as an app package through Partner Center to the Microsoft 365 Agent Store. That reaches NHS and other organisations' staff, not the public. Until then, Copilot users reach Findway through the website, which counts their visits as Copilot.
+The consumer Copilot app (copilot.microsoft.com) has no way yet for outside developers to add apps or MCP servers. Microsoft 365 Copilot, the work version, does: Findway's package is in `copilot-agent/` (a declarative agent with Findway's MCP server as its action; how to validate, try and publish it through Partner Center is in `copilot-agent/README.md`). That reaches NHS and other organisations' staff, not the public. Copilot users otherwise reach Findway through the website, which counts their visits as Copilot.
+
+## Grok
+
+Grok (grok.com, paid plans) takes custom connectors: grok.com/connectors → New Connector → Custom → `https://findway.ai/api/mcp`, no sign-in. There is no directory to apply to; the steps are on findway.ai/ai. Its calls are counted as "Other AI apps" unless its User-Agent names Grok.
+
+## Siri
+
+The iPhone app has a Siri and Shortcuts action (`ios/App/App/FindwayIntents.swift`, iOS 16+): "Find a place with Findway" asks which place and hospital, calls `find_place` on the MCP server, says where it is and opens the directions in the app.
 
 ## Test cases
 

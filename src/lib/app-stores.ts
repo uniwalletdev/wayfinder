@@ -7,7 +7,7 @@
 // The version the apps are built as, kept equal to MARKETING_VERSION in
 // ios/App/App.xcodeproj/project.pbxproj and versionName in
 // android/app/build.gradle (scripts/lib-test/app-stores.test.mjs checks).
-export const APP_VERSION = "1.0.5"
+export const APP_VERSION = "1.0.6"
 
 export const BUNDLE_ID = "ai.findway.app"
 

@@ -1,4 +1,5 @@
-Never get lost in a hospital again: a fresh new look across Findway.
-Directions links from ChatGPT, Claude, QR codes and messages now open straight in the app.
-Hospital lists load more reliably on a weak signal, with a Try again button if they cannot.
-Tell us how your visit went with the new Feedback button.
+Directions in Polish, Romanian, Punjabi, Urdu, Bengali and Arabic, written and spoken.
+Hospital groups: find every hospital in a trust, such as UCLH or Barts Health, in one place.
+No inside map yet? Photograph the hospital's wall map and Findway reads it for you.
+Ask Siri: "Find a place with Findway".
+Drag the panel to any height, and clearer hospital lists.
