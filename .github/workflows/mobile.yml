@@ -385,7 +385,14 @@ jobs:
             echo "::error::Apple has already approved version $(grep -m1 -o 'MARKETING_VERSION = [^;]*' ios/App/App.xcodeproj/project.pbxproj | cut -d' ' -f3). Raise MARKETING_VERSION in ios/App/App.xcodeproj/project.pbxproj (and versionName in android/app/build.gradle, APP_VERSION in src/lib/app-stores.ts) and run again."
             exit 1
           fi
-          if [ "$status" -ne 0 ] || grep -q "ERROR: \|Failed to upload\|Validation failed" "$RUNNER_TEMP/altool.log"; then
+          # Success is what altool says it is: it also prints internal
+          # "ERROR:" lines on uploads that went through (run 159: "Failed to
+          # create URL for 'CDUploaderStateInfoResumeFilePath'" next to
+          # "UPLOAD SUCCEEDED with no errors"), so those alone are not a refusal.
+          if [ "$status" -eq 0 ] && grep -q "UPLOAD SUCCEEDED\|No errors uploading" "$RUNNER_TEMP/altool.log" \
+             && ! grep -q "Failed to upload\|Validation failed\|UPLOAD FAILED" "$RUNNER_TEMP/altool.log"; then
+            echo "Uploaded to App Store Connect."
+          else
             echo "::error::Apple refused the upload; its reason is in the log above."
             exit 1
           fi
