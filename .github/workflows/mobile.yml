@@ -138,8 +138,12 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/findway-android-release.aab"
 
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk findway-android-debug.apk
+      # A copy of the build to download, kept 3 days. Optional: when the
+      # account's artifact storage is full, the build still goes to the stores.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
+          retention-days: 3
           name: findway-android
           path: |
             findway-android-debug.apk
@@ -246,8 +250,12 @@ jobs:
           cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator"
           zip -qry "$GITHUB_WORKSPACE/Findway-simulator.app.zip" App.app
 
+      # A copy of the build to download, kept 3 days. Optional: when the
+      # account's artifact storage is full, the build still goes to the stores.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
+          retention-days: 3
           name: findway-ios-simulator
           path: Findway-simulator.app.zip
 
@@ -348,9 +356,13 @@ jobs:
             echo "::warning::The iOS build is not signed with applinks:findway.ai, so findway.ai links will open the website, not the app. Turn on Associated Domains for ai.findway.app at developer.apple.com (Identifiers)."
           fi
 
+      # A copy of the build to download, kept 3 days. Optional: when the
+      # account's artifact storage is full, the build still goes to the stores.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: env.HAS_SIGNING == 'true'
         with:
+          retention-days: 3
           name: findway-ios
           path: findway-ios-release.ipa
 
