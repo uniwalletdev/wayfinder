@@ -82,6 +82,10 @@ function typeLabel(type: string, tr: (en: string) => string): string {
 // How many other hospitals to offer for a query.
 const MAX_VENUE_HITS = 5
 
+// Searches already reported as missed while the app is open ("<venue>:<query>"),
+// so searching the same thing again, even after closing search, counts once.
+const loggedMisses = new Set<string>()
+
 // Fire-and-forget: a missed search is telemetry for the venue's mappers, never
 // something the visitor should wait on or see fail.
 function reportSearchMiss(venueId: string, query: string, suggested: boolean) {
@@ -135,9 +139,6 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   // Which query "Suggest this place" was pressed for — deriving the sent state
   // from the live query means it resets naturally as the visitor types.
   const [suggestedQuery, setSuggestedQuery] = useState<string | null>(null)
-  // Queries already logged this session, so retyping the same thing doesn't
-  // count the miss twice.
-  const loggedMissesRef = useRef<Set<string>>(new Set())
   const listRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const listId = useId()
@@ -274,18 +275,22 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   // Close near-misses to offer as "Did you mean …?" when nothing matched.
   const nearMisses = showEmpty ? rankNearMisses(trimmed, waypoints) : []
 
-  // Record settled empty queries (debounced so half-typed words don't count).
-  // This is what tells a venue owner which places people expect to find here.
+  // Record settled searches that nothing on this hospital's map matched
+  // (debounced so half-typed words don't count). Street results and other
+  // hospitals' wards do not make it a find: they come back for almost any
+  // word, and the miss is what tells the hospital's mappers which places
+  // people expect to find here.
+  const missedHere = trimmed.length >= 3 && filtered.length === 0
   useEffect(() => {
-    if (!showEmpty || trimmed.length < 3) return
-    const key = trimmed.toLowerCase()
-    if (loggedMissesRef.current.has(key)) return
+    if (!missedHere) return
+    const key = `${venueId}:${trimmed.toLowerCase()}`
+    if (loggedMisses.has(key)) return
     const handle = setTimeout(() => {
-      loggedMissesRef.current.add(key)
+      loggedMisses.add(key)
       reportSearchMiss(venueId, trimmed, false)
     }, 1500)
     return () => clearTimeout(handle)
-  }, [showEmpty, trimmed, venueId])
+  }, [missedHere, trimmed, venueId])
 
   const suggestSent = suggestedQuery !== null && suggestedQuery === trimmed
 
