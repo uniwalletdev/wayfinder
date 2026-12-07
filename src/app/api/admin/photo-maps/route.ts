@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   try {
     const r = await decidePhotoMap(id, decision, staff.email ?? staff.userId, note)
     if ("error" in r) return fail(r.error === "not_found" ? 404 : 409, r.error)
-    await audit(staff, `photomaps.${decision}`, r.venueId, { photoMap: id, places: r.places, plans: r.plans, trails: r.trails })
+    await audit(staff, `photomaps.${decision}`, r.venueId, { photoMap: id, places: r.places, updated: r.updated, plans: r.plans, trails: r.trails })
     return ok(r)
   } catch (err) {
     return failed("record a map photo decision", err)

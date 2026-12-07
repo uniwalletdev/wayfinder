@@ -25,6 +25,13 @@ export interface ToastItem {
   body?: string
   // Milliseconds before it dismisses itself. 0 keeps it until closed.
   duration: number
+  action?: ToastAction
+}
+
+// One button on the notice ("Open"), which also closes it.
+export interface ToastAction {
+  label: string
+  onClick: () => void
 }
 
 interface ToastInput {
@@ -32,6 +39,7 @@ interface ToastInput {
   title: string
   body?: string
   duration?: number
+  action?: ToastAction
 }
 
 const DEFAULT_DURATION: Record<ToastKind, number> = {
@@ -52,7 +60,7 @@ function emit() {
 function push(input: ToastInput): number {
   const kind = input.kind ?? "info"
   const id = nextId++
-  items = [...items, { id, kind, title: input.title, body: input.body, duration: input.duration ?? DEFAULT_DURATION[kind] }]
+  items = [...items, { id, kind, title: input.title, body: input.body, duration: input.duration ?? DEFAULT_DURATION[kind], ...(input.action ? { action: input.action } : {}) }]
   emit()
   return id
 }
@@ -105,6 +113,18 @@ function ToastCard({ item }: { item: ToastItem }) {
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-semibold leading-snug text-wf-ink">{item.title}</p>
         {item.body && <p className="mt-0.5 text-[13px] leading-snug text-wf-muted">{item.body}</p>}
+        {item.action && (
+          <button
+            type="button"
+            onClick={() => {
+              dismissToast(item.id)
+              item.action?.onClick()
+            }}
+            className="mt-2 rounded-full bg-wf-primary px-3.5 py-1.5 text-[13px] font-semibold text-white hover:opacity-90"
+          >
+            {item.action.label}
+          </button>
+        )}
       </div>
       <button
         type="button"

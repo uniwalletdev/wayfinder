@@ -64,5 +64,60 @@ export interface PhotoMapSummary {
   plans: { index: number; floor: number; label: string; placed: boolean }[]
   places: { name: string; type: string; floor: number }[]
   trails: number
+  // What Findway read on each photo and where it put it (Read and place).
+  reading: PhotoReading[]
+  // Places approving it added to the map: what the sender is told.
+  addedPlaces: number | null
+}
+
+// One photo, read and lined up with the hospital's map (src/lib/photo-maps.ts,
+// src/lib/photo-placement.ts). Its places are what approving adds.
+export interface PhotoReading {
+  index: number
+  status: "placed" | "not_placed" | "failed"
+  // Why it was not placed, or what went wrong.
+  message: string | null
+  // Labels and directory rows read on the photo.
+  read: number
+  anchors: { name: string; offM: number }[]
+  places: PlaceInput[]
+  // Places on the map the photo moves or renames, made only when the photo is
+  // used as the better map (usePhoto). \`before\` is the place as the shipped
+  // map has it.
+  updates: PhotoPlaceUpdate[]
+  // Places the photo puts somewhere else that stay as the map has them: the
+  // hospital changed them itself, or they are too far off to be the same.
+  differs: { name: string; offM: number }[]
+  // Findway's verdict: the photo shows more of this part of the hospital than
+  // the map does. The reviewer can say otherwise (usePhoto).
+  photoBetter: boolean
+  usePhoto: boolean
+  verdict: string | null
+  unplaced: string[]
+  floor: number | null
+  // The hospital's floors, for the reviewer to move the new places to another.
+  floors: { floor: number; label: string }[]
+  spanM: number | null
+  // A sketch for the reviewer, in metres east and north of the hospital's
+  // centre: the map's places, the anchors and the new places.
+  sketch: { known: [number, number][]; anchors: [number, number][]; added: [number, number][]; moved?: [[number, number], [number, number]][] } | null
+  readAt: string
+}
+
+export interface PhotoPlaceUpdate {
+  placeId: string
+  name: string
+  change: { name?: string; coordinates?: Coordinates }
+  movedM: number | null
+  before: PlaceInput
+}
+
+// What a sender's phone is told about a photo it sent (GET /api/photo-maps).
+export interface PhotoMapStatus {
+  id: string
+  status: "pending" | "approved" | "rejected"
+  venueId: string
+  venueName: string
+  addedPlaces: number | null
 }
 

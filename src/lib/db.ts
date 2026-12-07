@@ -355,6 +355,11 @@ create table if not exists public.wf_photo_maps (
   note        text
 );
 create index if not exists wf_photo_maps_pending_idx on public.wf_photo_maps (created_at desc) where status = 'pending';
+-- What Findway read on each photo and where it put it (src/lib/photo-maps.ts),
+-- and how many places approving it added: what the sender's phone is told.
+-- Mirrored in db/migrations/0015_photo_map_reading.sql.
+alter table public.wf_photo_maps add column if not exists reading jsonb not null default '[]';
+alter table public.wf_photo_maps add column if not exists added_places int;
 create table if not exists public.wf_official_trails (
   id          uuid primary key default gen_random_uuid(),
   venue_id    text not null,

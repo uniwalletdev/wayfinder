@@ -1,15 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { Check, X, ExternalLink } from "lucide-react"
-import { useAdmin, adminSend, PageHeader, Card, Badge, Button, Loading, ErrorState, Empty, fmtAgo, errorText } from "../ui"
+import { Check, X, ExternalLink, ScanSearch } from "lucide-react"
+import { useAdmin, adminSend, PageHeader, Card, Badge, Button, Loading, ErrorState, Empty, Notice, fmtAgo, errorText, AdminError } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
-import type { PhotoMapSummary } from "@/lib/photo-map-input"
+import type { PhotoMapSummary, PhotoReading } from "@/lib/photo-map-input"
 
-// Map photos: maps visitors made by photographing a hospital's wall map in
-// Findway. Each waits here; approving adds its plan, places and routes to
-// that hospital's map for everyone, marked as made from a photo.
+// Map photos: photos visitors send of a hospital's wall map. Read and place
+// reads each photo and lines it up with the places already on that
+// hospital's map (src/lib/photo-map-reading.ts). Where the photo shows more
+// than the map has there it is used as the better map: places it draws
+// somewhere else are moved and ones it names differently renamed; otherwise
+// the map is kept and only what it is missing is added. The reviewer can say
+// otherwise. Approving makes it so for everyone, and the visitor's phone then
+// thanks them (photo-map-client.ts).
 
 const SOURCE: Record<string, string> = { web: "Website", ios: "iPhone app", android: "Android app" }
 
@@ -18,14 +23,82 @@ export default function PhotoMapsView() {
   const canEdit = staff.can("photomaps.edit")
   const { data, error, reload } = useAdmin<{ pending: PhotoMapSummary[]; decided: PhotoMapSummary[] }>("/api/admin/photo-maps")
   const [busy, setBusy] = useState<string | null>(null)
+  // "<id>:<photo index>" while that photo is being read.
+  const [reading, setReading] = useState<string | null>(null)
+  // Readings done in this session, before the list is reloaded.
+  const [fresh, setFresh] = useState<Record<string, PhotoReading[]>>({})
+
+  const readingsOf = (m: PhotoMapSummary): PhotoReading[] => {
+    const byIndex = new Map<number, PhotoReading>()
+    for (const r of m.reading) byIndex.set(r.index, r)
+    for (const r of fresh[m.id] ?? []) byIndex.set(r.index, r)
+    return [...byIndex.values()].sort((a, b) => a.index - b.index)
+  }
+  const keep = (id: string, r: PhotoReading) => setFresh((f) => ({ ...f, [id]: [...(f[id] ?? []).filter((x) => x.index !== r.index), r] }))
+
+  // Each photo in turn: reading one can take a minute.
+  const readAll = async (m: PhotoMapSummary) => {
+    let placed = 0
+    let added = 0
+    let changed = 0
+    for (const p of m.plans) {
+      setReading(`${m.id}:${p.index}`)
+      try {
+        const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: m.id, index: p.index })) as { reading: PhotoReading }
+        keep(m.id, r.reading)
+        if (r.reading.status === "placed") {
+          placed++
+          added += r.reading.places.length
+          changed += changesOf(r.reading)
+        }
+      } catch (err) {
+        const notSetUp = err instanceof AdminError && err.code === "not_configured"
+        toast.error(
+          notSetUp ? "Photo reading is not set up" : "Could not read the photo",
+          notSetUp ? "Add ANTHROPIC_API_KEY to the deployment's environment variables, then try again." : errorText(err)
+        )
+        break
+      }
+    }
+    setReading(null)
+    if (placed)
+      toast.success(
+        `Read ${m.venueName}`,
+        `${added} new place${added === 1 ? "" : "s"}${changed ? `, ${changed} to update` : ""} lined up. Check the sketch, then approve.`
+      )
+  }
+
+  // The reviewer's say on one photo: its floor, or which map is better.
+  const choose = async (m: PhotoMapSummary, index: number, choice: { floor: number } | { usePhoto: boolean }) => {
+    setBusy(m.id)
+    try {
+      const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: m.id, index, ...choice })) as { reading: PhotoReading }
+      keep(m.id, r.reading)
+    } catch (err) {
+      toast.error("Could not change it", errorText(err))
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const decide = async (m: PhotoMapSummary, decision: "approved" | "rejected") => {
     setBusy(m.id)
     try {
-      const r = (await adminSend("POST", "/api/admin/photo-maps", { id: m.id, decision })) as { places?: number; plans?: number }
-      if (decision === "approved" && photoOnly(m)) toast.success(`Accepted for ${m.venueName}`, "Nothing was put on the map: build it from the photo, then publish it.")
-      else if (decision === "approved") toast.success(`Added to ${m.venueName}`, `${r.plans ?? 0} plan${r.plans === 1 ? "" : "s"} and ${r.places ?? 0} places, for everyone.`)
+      const r = (await adminSend("POST", "/api/admin/photo-maps", { id: m.id, decision })) as { places?: number; updated?: number; plans?: number }
+      const added = r.places ?? 0
+      const updated = r.updated ?? 0
+      if (decision === "approved" && added + updated > 0)
+        toast.success(
+          `${m.venueName} updated`,
+          `${[added ? `${added} place${added === 1 ? "" : "s"} added` : "", updated ? `${updated} updated` : ""].filter(Boolean).join(", ")}, for everyone. The visitor's phone will thank them.`
+        )
+      else if (decision === "approved") toast.success(`Accepted for ${m.venueName}`, "Nothing was put on the map: build it from the photo, then publish it.")
       else toast.success("Rejected", "Nothing was added to the map.")
+      setFresh((f) => {
+        const next = { ...f }
+        delete next[m.id]
+        return next
+      })
       reload()
     } catch (err) {
       toast.error("Could not record the decision", errorText(err))
@@ -51,7 +124,7 @@ export default function PhotoMapsView() {
     <>
       <PageHeader
         title="Map photos"
-        description="Photos visitors sent of a hospital's wall map. Most are photos only (Send us a photo): nothing was read or placed on the phone, so accept one to build that hospital's map from it, or reject it. Older submissions were read and lined up on the phone: approve one to add its plan, places and routes to that hospital's map for everyone. One photo is enough once approved."
+        description="Photos visitors sent of a hospital's wall map. Read and place reads each photo and lines it up with the places already on that hospital's map. Where the photo shows more than the map has there, it updates the map: places it draws somewhere else are moved and ones it names differently renamed. Where the map is better, the map is kept and only what it is missing is added. Check, then approve to make it so for everyone; the visitor is thanked on their phone."
       />
       {error ? (
         <ErrorState error={error} onRetry={reload} />
@@ -63,79 +136,100 @@ export default function PhotoMapsView() {
             <Empty title="Nothing waiting">New map photos appear here as visitors send them.</Empty>
           ) : (
             <div className="grid gap-4">
-              {data.pending.map((m) => (
-                <Card
-                  key={m.id}
-                  title={
-                    <span className="flex flex-wrap items-center gap-2">
-                      {m.venueName}
-                      <Badge tone="amber">Waiting</Badge>
-                      {photoOnly(m) && <Badge tone="primary">Photo only: build the map from it</Badge>}
-                      <span className="text-[12.5px] font-normal text-wf-muted">
-                        {fmtAgo(m.createdAt)} · {SOURCE[m.source] ?? m.source}
+              {data.pending.map((m) => {
+                const readings = readingsOf(m)
+                const toAdd = readings.filter((r) => r.status === "placed").reduce((n, r) => n + r.places.length, 0)
+                const toChange = readings.filter((r) => r.status === "placed").reduce((n, r) => n + changesOf(r), 0)
+                const sentPlaces = photoOnly(m) ? 0 : m.places.length
+                const readingThis = reading?.startsWith(`${m.id}:`) ?? false
+                return (
+                  <Card
+                    key={m.id}
+                    title={
+                      <span className="flex flex-wrap items-center gap-2">
+                        {m.venueName}
+                        <Badge tone="amber">Waiting</Badge>
+                        {readings.length === 0 && photoOnly(m) && <Badge tone="primary">Not read yet</Badge>}
+                        {toAdd > 0 && <Badge tone="green">{toAdd} to add</Badge>}
+                        {toChange > 0 && <Badge tone="primary">{toChange} to update</Badge>}
+                        <span className="text-[12.5px] font-normal text-wf-muted">
+                          {fmtAgo(m.createdAt)} · {SOURCE[m.source] ?? m.source}
+                        </span>
                       </span>
-                    </span>
-                  }
-                  action={
-                    <a href={`/navigate?venue=${encodeURIComponent(m.venueId)}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-[13px] text-wf-primary">
-                      Open hospital <ExternalLink size={13} aria-hidden="true" />
-                    </a>
-                  }
-                >
-                  <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                    <div className="space-y-2">
-                      {m.plans.length ? (
-                        m.plans.map((p) => (
-                          <figure key={p.index}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={`/api/admin/photo-maps/${m.id}/image?i=${p.index}`}
-                              alt={`Photo of the map: ${p.label}`}
-                              className="max-h-[360px] w-full rounded-xl border border-wf-border object-contain bg-wf-surface"
-                            />
-                            <figcaption className="mt-1 text-[12.5px] text-wf-muted">
-                              {p.label} (floor {p.floor})
-                            </figcaption>
-                          </figure>
-                        ))
-                      ) : (
-                        <p className="text-[13px] text-wf-muted">No plan image: places only.</p>
+                    }
+                    action={
+                      <a href={`/navigate?venue=${encodeURIComponent(m.venueId)}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-[13px] text-wf-primary">
+                        Open hospital <ExternalLink size={13} aria-hidden="true" />
+                      </a>
+                    }
+                  >
+                    <div className="grid gap-5">
+                      {m.plans.length === 0 && <p className="text-[13px] text-wf-muted">No photo: places only.</p>}
+                      {m.plans.map((p) => {
+                        const r = readings.find((x) => x.index === p.index)
+                        return (
+                          <div key={p.index} className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                            <figure>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={`/api/admin/photo-maps/${m.id}/image?i=${p.index}`}
+                                alt={`Photo of the map: ${p.label}`}
+                                className="max-h-[360px] w-full rounded-xl border border-wf-border bg-wf-surface object-contain"
+                              />
+                              <figcaption className="mt-1 text-[12.5px] text-wf-muted">{p.label}</figcaption>
+                            </figure>
+                            <div className="min-w-0">
+                              {reading === `${m.id}:${p.index}` ? (
+                                <Notice title="Reading the photo…">Finding the names on it and lining them up with the map. This can take a minute.</Notice>
+                              ) : r ? (
+                                <ReadingResult
+                                  r={r}
+                                  canEdit={canEdit}
+                                  busy={busy === m.id}
+                                  onFloor={(floor) => choose(m, p.index, { floor })}
+                                  onUsePhoto={(usePhoto) => choose(m, p.index, { usePhoto })}
+                                />
+                              ) : p.placed ? (
+                                <p className="text-[13px] text-wf-muted">Lined up on the visitor&apos;s phone.</p>
+                              ) : (
+                                <p className="text-[13px] text-wf-muted">Not read yet. Read and place finds the names on the photo and puts them on the map.</p>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      })}
+                      {sentPlaces > 0 && (
+                        <div>
+                          <p className="mb-2 text-[13px] text-wf-body">
+                            <b>{sentPlaces}</b> place{sentPlaces === 1 ? "" : "s"} placed on the visitor&apos;s phone
+                            {m.trails ? (
+                              <>
+                                , <b>{m.trails}</b> route{m.trails === 1 ? "" : "s"}
+                              </>
+                            ) : null}
+                          </p>
+                          <PlaceList places={m.places} />
+                        </div>
                       )}
-                    </div>
-                    <div>
-                      <p className="mb-2 text-[13px] text-wf-body">
-                        <b>{m.places.length}</b> place{m.places.length === 1 ? "" : "s"} read
-                        {m.trails ? (
-                          <>
-                            , <b>{m.trails}</b> route{m.trails === 1 ? "" : "s"}
-                          </>
-                        ) : null}
-                      </p>
-                      <ul className="max-h-[300px] space-y-1 overflow-y-auto rounded-xl border border-wf-border p-2.5 text-[13px]">
-                        {m.places.map((p, i) => (
-                          <li key={i} className="flex justify-between gap-3">
-                            <span className="truncate text-wf-ink">{p.name}</span>
-                            <span className="flex-shrink-0 text-wf-muted">
-                              {p.type} · floor {p.floor}
-                            </span>
-                          </li>
-                        ))}
-                        {m.places.length === 0 && <li className="text-wf-muted">None</li>}
-                      </ul>
                       {canEdit && (
-                        <div className="mt-3 flex gap-2">
-                          <Button tone="primary" busy={busy === m.id} onClick={() => decide(m, "approved")}>
-                            <Check size={15} aria-hidden="true" /> {photoOnly(m) ? "Accept: we'll build it" : "Approve and add to map"}
+                        <div className="flex flex-wrap gap-2 border-t border-wf-border pt-3">
+                          {photoOnly(m) && (
+                            <Button tone={toAdd > 0 ? "secondary" : "primary"} busy={readingThis} disabled={!!reading || busy === m.id} onClick={() => readAll(m)}>
+                              <ScanSearch size={15} aria-hidden="true" /> {readings.length ? "Read again" : "Read and place"}
+                            </Button>
+                          )}
+                          <Button tone={toAdd + toChange > 0 || sentPlaces > 0 ? "primary" : "secondary"} busy={busy === m.id} disabled={readingThis} onClick={() => decide(m, "approved")}>
+                            <Check size={15} aria-hidden="true" /> {approveLabel(toAdd, toChange, sentPlaces, readings.some((r) => r.status === "placed"))}
                           </Button>
-                          <Button tone="secondary" disabled={busy === m.id} onClick={() => decide(m, "rejected")}>
+                          <Button tone="secondary" disabled={busy === m.id || readingThis} onClick={() => decide(m, "rejected")}>
                             <X size={15} aria-hidden="true" /> Reject
                           </Button>
                         </div>
                       )}
                     </div>
-                  </div>
-                </Card>
-              ))}
+                  </Card>
+                )
+              })}
             </div>
           )}
           {data.decided.length > 0 && (
@@ -144,7 +238,7 @@ export default function PhotoMapsView() {
                 {data.decided.map((m) => (
                   <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span>
-                      {m.venueName} · {m.places.length} places
+                      {m.venueName} · {m.addedPlaces ?? m.places.length} place{(m.addedPlaces ?? m.places.length) === 1 ? "" : "s"} added or updated
                     </span>
                     <span className="flex items-center gap-2 text-wf-muted">
                       <Badge tone={m.status === "approved" ? "green" : "red"}>{m.status === "approved" ? "Approved" : m.note ?? "Rejected"}</Badge>
@@ -166,7 +260,225 @@ export default function PhotoMapsView() {
   )
 }
 
-// A photo sent as it is: no plan placed on the map, nothing read from it.
+function ReadingResult({
+  r,
+  canEdit,
+  busy,
+  onFloor,
+  onUsePhoto,
+}: {
+  r: PhotoReading
+  canEdit: boolean
+  busy: boolean
+  onFloor: (floor: number) => void
+  onUsePhoto: (usePhoto: boolean) => void
+}) {
+  if (r.status === "failed") return <Notice tone="error">{r.message ?? "The photo could not be read."}</Notice>
+  if (r.status === "not_placed") {
+    return (
+      <div className="space-y-2">
+        <Notice tone="warning" title="Read, but not placed">
+          {r.message}
+        </Notice>
+        {r.unplaced.length > 0 && (
+          <>
+            <p className="text-[12.5px] text-wf-muted">
+              Read on the photo ({r.unplaced.length}). Build these by hand, or approve as photo only:
+            </p>
+            <NameList names={r.unplaced} />
+          </>
+        )}
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-2.5">
+      <p className="text-[13px] leading-snug text-wf-body">
+        Lined up with <b>{r.anchors.length}</b> places already on the map
+        {r.spanM ? <> (the photo covers about {r.spanM} m)</> : null}:{" "}
+        <span className="text-wf-muted">{r.anchors.map((a) => `${a.name} (${a.offM} m off)`).join(", ")}</span>
+      </p>
+      {r.sketch && <Sketch sketch={r.sketch} showMoves={r.usePhoto} />}
+      <MapChoice r={r} canEdit={canEdit} busy={busy} onUsePhoto={onUsePhoto} />
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <span>
+          <b>{r.places.length}</b> new place{r.places.length === 1 ? "" : "s"}, on
+        </span>
+        <select
+          className="rounded-lg border border-wf-border bg-white px-2 py-1 text-[13px]"
+          value={r.floor ?? 0}
+          disabled={!canEdit || busy}
+          onChange={(e) => onFloor(Number(e.target.value))}
+          aria-label="Floor for the new places"
+        >
+          {r.floors.map((f) => (
+            <option key={f.floor} value={f.floor}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {r.places.length > 0 ? <PlaceList places={r.places} /> : <p className="text-[13px] text-wf-muted">Nothing new: every name on the photo is already on the map.</p>}
+      {(r.differs ?? []).length > 0 && (
+        <details className="text-[12.5px] text-wf-muted">
+          <summary className="cursor-pointer">Kept as the map has them ({r.differs.length})</summary>
+          <p className="mt-1">The photo puts these somewhere else, but the hospital changed them itself or they are too far off to be the same place:</p>
+          <NameList names={r.differs.map((d) => `${d.name} (${d.offM} m off)`)} />
+        </details>
+      )}
+      {r.unplaced.length > 0 && (
+        <details className="text-[12.5px] text-wf-muted">
+          <summary className="cursor-pointer">Read but not placed ({r.unplaced.length})</summary>
+          <NameList names={r.unplaced} />
+        </details>
+      )}
+    </div>
+  )
+}
+
+// Which map is better where the photo covers, and what using the photo
+// changes: Findway's verdict, which the reviewer can turn round.
+function MapChoice({ r, canEdit, busy, onUsePhoto }: { r: PhotoReading; canEdit: boolean; busy: boolean; onUsePhoto: (usePhoto: boolean) => void }) {
+  const updates = r.updates ?? []
+  return (
+    <div className="space-y-2 rounded-xl border border-wf-border p-2.5">
+      {r.verdict && <p className="text-[12.5px] leading-snug text-wf-muted">{r.verdict}</p>}
+      {updates.length > 0 && (
+        <>
+          <div role="radiogroup" aria-label="Which map to use here" className="inline-flex rounded-lg border border-wf-border p-0.5 text-[12.5px]">
+            {[
+              { value: true, label: "Use the photo" },
+              { value: false, label: "Keep the map" },
+            ].map((o) => (
+              <button
+                key={o.label}
+                type="button"
+                role="radio"
+                aria-checked={r.usePhoto === o.value}
+                disabled={!canEdit || busy}
+                onClick={() => r.usePhoto !== o.value && onUsePhoto(o.value)}
+                className={`rounded-md px-2.5 py-1 font-medium ${r.usePhoto === o.value ? "bg-wf-primary text-white" : "text-wf-body"}`}
+              >
+                {o.label}
+                {o.value === r.photoBetter ? " (suggested)" : ""}
+              </button>
+            ))}
+          </div>
+          <p className="text-[13px] text-wf-body">
+            {r.usePhoto ? (
+              <>
+                <b>{updates.length}</b> place{updates.length === 1 ? "" : "s"} on the map updated from the photo:
+              </>
+            ) : (
+              <>The map is kept: these stay as they are.</>
+            )}
+          </p>
+          <ul className={`max-h-[180px] space-y-1 overflow-y-auto rounded-xl border border-wf-border p-2.5 text-[13px] ${r.usePhoto ? "" : "opacity-60"}`}>
+            {updates.map((u) => (
+              <li key={u.placeId} className="flex justify-between gap-3">
+                <span className="truncate text-wf-ink">{u.change.name ? `${u.name} → ${u.change.name}` : u.name}</span>
+                <span className="flex-shrink-0 text-wf-muted">{u.change.name ? "renamed" : `moved ${u.movedM} m`}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
+function PlaceList({ places }: { places: { name: string; type: string; floor: number }[] }) {
+  return (
+    <ul className="max-h-[220px] space-y-1 overflow-y-auto rounded-xl border border-wf-border p-2.5 text-[13px]">
+      {places.map((p, i) => (
+        <li key={i} className="flex justify-between gap-3">
+          <span className="truncate text-wf-ink">{p.name}</span>
+          <span className="flex-shrink-0 text-wf-muted">{p.type}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function NameList({ names }: { names: string[] }) {
+  return <p className="mt-1 max-h-[160px] overflow-y-auto rounded-xl border border-wf-border p-2.5 text-[12.5px] leading-relaxed text-wf-body">{names.join(" · ")}</p>
+}
+
+// Where the new places land against the hospital's map, north up: grey for the
+// places already on it, blue for the ones the photo was lined up by, green for
+// the new ones. A photo matched wrongly shows as green dots out on their own.
+function Sketch({ sketch, showMoves }: { sketch: NonNullable<PhotoReading["sketch"]>; showMoves: boolean }) {
+  const moved = showMoves ? (sketch.moved ?? []) : []
+  const focus = [...sketch.anchors, ...sketch.added, ...moved.flat()]
+  if (!focus.length) return null
+  const xs = focus.map((p) => p[0])
+  const ys = focus.map((p) => p[1])
+  const pad = Math.max(30, (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)) * 0.15)
+  const x0 = Math.min(...xs) - pad
+  const x1 = Math.max(...xs) + pad
+  const y0 = Math.min(...ys) - pad
+  const y1 = Math.max(...ys) + pad
+  const w = x1 - x0
+  const h = y1 - y0
+  const inView = (p: [number, number]) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1
+  const r = Math.max(w, h) / 90
+  return (
+    <figure>
+      <svg viewBox={`${x0} ${-y1} ${w} ${h}`} className="h-[200px] w-full rounded-xl border border-wf-border bg-wf-surface" role="img" aria-label="Sketch of where the new places land">
+        {sketch.known.filter(inView).map((p, i) => (
+          <circle key={`k${i}`} cx={p[0]} cy={-p[1]} r={r * 0.8} fill="#9AA6B5" />
+        ))}
+        {sketch.anchors.map((p, i) => (
+          <circle key={`a${i}`} cx={p[0]} cy={-p[1]} r={r * 1.6} fill="none" stroke="#1565D8" strokeWidth={r * 0.6} />
+        ))}
+        {moved.map(([a, b], i) => (
+          <g key={`m${i}`}>
+            <line x1={a[0]} y1={-a[1]} x2={b[0]} y2={-b[1]} stroke="#D97706" strokeWidth={r * 0.5} strokeDasharray={`${r} ${r * 0.7}`} />
+            <circle cx={b[0]} cy={-b[1]} r={r} fill="#D97706" />
+          </g>
+        ))}
+        {sketch.added.map((p, i) => (
+          <circle key={`n${i}`} cx={p[0]} cy={-p[1]} r={r} fill="#16A34A" />
+        ))}
+      </svg>
+      <figcaption className="mt-1 flex flex-wrap gap-3 text-[12px] text-wf-muted">
+        <span>
+          <span className="text-[#16A34A]">●</span> new
+        </span>
+        {moved.length > 0 && (
+          <span>
+            <span className="text-[#D97706]">●</span> moved to
+          </span>
+        )}
+        <span>
+          <span className="text-[#1565D8]">○</span> lined up by
+        </span>
+        <span>
+          <span className="text-[#9AA6B5]">●</span> already on the map
+        </span>
+        <span>North up</span>
+      </figcaption>
+    </figure>
+  )
+}
+
+// The places on the map a photo changes: none when the map is kept.
+function changesOf(r: PhotoReading): number {
+  return r.usePhoto ? (r.updates ?? []).length : 0
+}
+
+function approveLabel(toAdd: number, toChange: number, sentPlaces: number, placed: boolean): string {
+  const s = (n: number) => (n === 1 ? "" : "s")
+  if (toAdd && toChange) return `Add ${toAdd} and update ${toChange} place${s(toChange)}`
+  if (toAdd) return `Add ${toAdd} place${s(toAdd)} to the map`
+  if (toChange) return `Update ${toChange} place${s(toChange)} on the map`
+  if (sentPlaces) return "Approve and add to map"
+  // Read and lined up, and the map already has all of it.
+  if (placed) return "Accept: the map has it all"
+  return "Accept: we'll build it"
+}
+
+// A photo sent as it is: nothing read or placed on the phone.
 function photoOnly(m: PhotoMapSummary): boolean {
-  return m.places.length === 0 && m.plans.length > 0 && m.plans.every((p) => !p.placed)
+  return m.plans.length > 0 && m.plans.every((p) => !p.placed)
 }

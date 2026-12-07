@@ -29,7 +29,7 @@ import ToastHost, { toast } from "@/components/Toast"
 import type { TravelMode } from "@/lib/types"
 import type { SurveyResult } from "@/components/SurveyMode"
 import type { UploadPlanResult } from "@/components/UploadPlanMode"
-import { sendMapPhotos } from "@/lib/photo-map-client"
+import { checkSentPhotos, sendMapPhotos } from "@/lib/photo-map-client"
 import LeftPanel from "@/components/LeftPanel"
 import ExploreSheet, { type ExploreFocus } from "@/components/ExploreSheet"
 import { HelpButton, HelpSheet, helpNudgeDue, markHelpNudged } from "@/components/HelpImprove"
@@ -1473,9 +1473,17 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       const list = files ? Array.from(files) : []
       if (!list.length) return
       const tr = trRef.current
-      toast.info(tr("Sending your photo…"), tr("Thank you for helping map this hospital."))
+      toast.info(tr("Sending your photo…"))
       void sendMapPhotos({ id: activeVenueId, name: venue.name }, list).then((r) => {
-        if (r.ok) toast.success(tr("Thank you: your photo is with us"), tr("We’ll use it to map this hospital for everyone."))
+        // The thanks says what the photo does: it helps the next person find
+        // their way inside.
+        if (r.ok)
+          toast({
+            kind: "success",
+            title: tr("Thank you for helping!"),
+            body: tr("Your photo will help patients and visitors find their way around {hospital}. We’ll tell you here when it’s on the map.", { hospital: venue.name }),
+            duration: 10000,
+          })
         else if (r.error === "rate_limited") toast.warning(tr("You’ve sent several photos today"), tr("Please try again tomorrow."))
         else if (r.error === "offline") toast.warning(tr("Your photo wasn’t sent"), tr("You seem to be offline. Please try again when you have signal."))
         else toast.warning(tr("Your photo wasn’t sent"), tr("Please try again later."))
@@ -1487,6 +1495,44 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   const handleSelectVenue = useCallback((id: string) => {
     void switchToVenueId(id)
   }, [switchToVenueId])
+
+  // A photo this phone sent of a hospital's wall map is on the map now: say so,
+  // with thanks, once. Checked when the app opens and when it comes back to
+  // the front; nothing is asked when no photo was sent (photo-map-client.ts).
+  useEffect(() => {
+    if (initialMode === "map") return
+    let cancelled = false
+    const check = (opening: boolean) => {
+      if (document.visibilityState !== "visible") return
+      void checkSentPhotos(opening).then((done) => {
+        if (cancelled) return
+        const tr = trRef.current
+        for (const p of done) {
+          const n = p.addedPlaces ?? 0
+          toast({
+            kind: "success",
+            title: n > 0 ? tr("Your map photo is on Findway") : tr("Your map photo was accepted"),
+            body:
+              n > 1
+                ? tr("{n} places from your photo are now on the {hospital} map, helping people find their way. Thank you!", { n, hospital: p.venueName })
+                : n === 1
+                  ? tr("A place from your photo is now on the {hospital} map, helping people find their way. Thank you!", { hospital: p.venueName })
+                  : tr("We’re using it to help people find their way around {hospital}. Thank you!", { hospital: p.venueName }),
+            duration: 20000,
+            action: { label: tr("Open the map"), onClick: () => void switchToVenueId(p.venueId) },
+          })
+        }
+      })
+    }
+    const onVisible = () => check(false)
+    const first = setTimeout(() => check(true), 4000)
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      cancelled = true
+      clearTimeout(first)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [initialMode, switchToVenueId])
 
   // A ward found at another hospital (see /api/search): open that hospital and
   // route to the ward once its points are in — the same path a shared link
