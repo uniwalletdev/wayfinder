@@ -4,6 +4,12 @@
 // server-side so the access token stays off the client, and keep failures soft
 // (an empty list rather than a thrown error). Results are worldwide, biased
 // toward the caller's location (passed as `lat`/`lng`) so nearby places rank first.
+//
+// With `near=1` (search inside a hospital) only places within NEAR_KM of that
+// location are returned, and only ones that really match what was typed: a
+// visitor at a London hospital searching "blood test" wants the hospital's
+// blood tests, or something near it, not "Lood Street" or a street in Germany
+// named "Koblerweg". The hospital finder (ExploreSheet) searches worldwide.
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -12,6 +18,7 @@ import { rateLimit, LIMITS } from "@/lib/rate-limit"
 
 const MAPBOX_URL = "https://api.mapbox.com/geocoding/v5/mapbox.places"
 const MAX_RESULTS = 6
+const NEAR_KM = 5
 
 interface GeocodeResult {
   id: string
@@ -45,6 +52,12 @@ function countryOf(f: MapboxFeature): string | undefined {
   return code && /^[a-z]{2}$/i.test(code) ? code.toUpperCase() : undefined
 }
 
+function kmBetween(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = Math.PI / 180
+  const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2
+  return 12_742 * Math.asin(Math.min(1, Math.sqrt(a)))
+}
+
 export async function GET(request: Request) {
   const limited = rateLimit(request, "geocode", LIMITS.geocode.limit, LIMITS.geocode.windowMs)
   if (limited) return limited
@@ -65,6 +78,8 @@ export async function GET(request: Request) {
   // live position) so the nearest match ranks first — worldwide, no country lock.
   const lat = Number(sp.get("lat"))
   const lng = Number(sp.get("lng"))
+  const hasPoint = sp.get("lat") !== null && sp.get("lng") !== null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+  const near = sp.get("near") === "1" && hasPoint
 
   const params = new URLSearchParams({
     access_token: token,
@@ -72,8 +87,16 @@ export async function GET(request: Request) {
     autocomplete: "true",
     language: "en",
   })
-  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+  if (hasPoint) {
     params.set("proximity", `${lng},${lat}`)
+  }
+  if (near) {
+    const dLat = (NEAR_KM * 1000) / 111_320
+    const dLng = (NEAR_KM * 1000) / (111_320 * Math.max(0.05, Math.cos((lat * Math.PI) / 180)))
+    const r = (v: number) => v.toFixed(5)
+    params.set("bbox", [r(Math.max(-180, lng - dLng)), r(Math.max(-90, lat - dLat)), r(Math.min(180, lng + dLng)), r(Math.min(90, lat + dLat))].join(","))
+    // What was typed, not something spelt like it.
+    params.set("fuzzyMatch", "false")
   }
   const url = `${MAPBOX_URL}/${encodeURIComponent(q)}.json?${params}`
 
@@ -102,6 +125,8 @@ export async function GET(request: Request) {
         }
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
+      // The box is square; the area meant is the circle in it.
+      .filter((r) => !near || kmBetween(lat, lng, r.lat, r.lng) <= NEAR_KM)
 
     return Response.json({ results }, { status: 200 })
   } catch (err) {

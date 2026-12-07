@@ -2188,7 +2188,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           waypoints={allWaypoints}
           quickAccess={venue.quickAccess}
           floorNaming={venue.floorNaming}
-          proximity={navState.currentPosition ?? venue.center}
+          proximity={venue.center}
           purpose={overlay === "search-origin" ? "origin" : "destination"}
           liveLocationAvailable={!!navState.currentPosition}
           onUseLiveLocation={handleResetOrigin}

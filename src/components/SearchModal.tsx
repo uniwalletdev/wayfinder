@@ -21,8 +21,7 @@ interface Props {
   quickAccess?: string[]
   // The active venue's storey numbering (e.g. GOSH's "Level 2" ground floor).
   floorNaming?: FloorNaming
-  // The active venue's centre or the user's live position — biases worldwide
-  // place search toward nearby results.
+  // The active venue's centre: street and place search looks only around it.
   proximity?: Coordinates
   // What the picked place is for. "destination" (default) is the everyday
   // "where to?" search; "origin" is picking a custom starting point, which only
@@ -214,6 +213,8 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
         if (prox) {
           params.set("lat", String(prox.lat))
           params.set("lng", String(prox.lng))
+          // Only places near the hospital, matching what was typed.
+          params.set("near", "1")
         }
         const res = await fetch(apiUrl(`/api/geocode?${params}`), { signal: controller.signal })
         const data = (await res.json()) as { results?: GeoResult[]; error?: string }
