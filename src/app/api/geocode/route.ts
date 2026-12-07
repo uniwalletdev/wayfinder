@@ -52,6 +52,21 @@ function countryOf(f: MapboxFeature): string | undefined {
   return code && /^[a-z]{2}$/i.test(code) ? code.toUpperCase() : undefined
 }
 
+// Every word typed is in the address, the last one perhaps half typed: "car
+// park" is not "Park Walk", nor "blood test" "Testerton Walk".
+const wordsOf = (s: string) =>
+  s
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+function hasEveryWord(address: string, typed: string): boolean {
+  const have = wordsOf(address)
+  const want = wordsOf(typed)
+  return want.every((w, i) => (i === want.length - 1 ? have.some((h) => h.startsWith(w)) : have.includes(w)))
+}
+
 function kmBetween(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const rad = Math.PI / 180
   const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2
@@ -126,7 +141,7 @@ export async function GET(request: Request) {
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
       // The box is square; the area meant is the circle in it.
-      .filter((r) => !near || kmBetween(lat, lng, r.lat, r.lng) <= NEAR_KM)
+      .filter((r) => !near || (kmBetween(lat, lng, r.lat, r.lng) <= NEAR_KM && hasEveryWord(r.description, q)))
 
     return Response.json({ results }, { status: 200 })
   } catch (err) {
