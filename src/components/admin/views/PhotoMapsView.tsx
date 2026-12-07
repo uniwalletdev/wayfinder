@@ -55,7 +55,7 @@ export default function PhotoMapsView() {
         const notSetUp = err instanceof AdminError && err.code === "not_configured"
         toast.error(
           notSetUp ? "Photo reading is not set up" : "Could not read the photo",
-          notSetUp ? "Add ANTHROPIC_API_KEY to the deployment's environment variables, then try again." : errorText(err)
+          notSetUp ? "Add OPENAI_API_KEY or ANTHROPIC_API_KEY to the deployment's environment variables, then try again." : errorText(err)
         )
         break
       }

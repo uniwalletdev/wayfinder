@@ -110,11 +110,20 @@ export async function rebuildLearning(now: number = Date.now()): Promise<{ venue
       let ai: Suggestion[]
       if (before?.key === key) {
         ai = before.suggestions
+        layer.aiNotes = before
       } else {
-        ai = await suggestFromNotes(NAMES.get(venueId) ?? venueId, (ctx.waypoints ?? []).map((w) => w.name), notes)
-        totals.notesRead += notes.length
+        const read = await suggestFromNotes(NAMES.get(venueId) ?? venueId, (ctx.waypoints ?? []).map((w) => w.name), notes)
+        if (read) {
+          ai = read
+          totals.notesRead += notes.length
+          layer.aiNotes = { key, suggestions: ai }
+        } else {
+          // Not read (no key, or the call failed): keep what earlier notes
+          // gave, and read these the next night.
+          ai = before?.suggestions ?? []
+          if (before) layer.aiNotes = before
+        }
       }
-      layer.aiNotes = { key, suggestions: ai }
       layer.suggestions.push(...ai.filter((s) => !ctx.decided?.has(s.id)))
     }
 

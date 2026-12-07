@@ -9,6 +9,7 @@ import { isDatabaseConfigured } from "@/lib/db"
 import { requireStaff, audit } from "@/lib/backoffice/staff"
 import { ok, fail, failed, body } from "@/lib/backoffice/http"
 import { suggestionQueue, decide, undoDecision, learningStatus, rebuildLearning } from "@/lib/learning/store"
+import { notesReader } from "@/lib/learning/ai-notes"
 import { VENUE_ID } from "@/lib/billing/edit-route"
 
 const n = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     // Whether the nightly job can ask this site to learn: it needs the same
     // LEARNING_SECRET here and in the repository's secrets.
     const nightly = (process.env.LEARNING_SECRET?.trim().length ?? 0) >= 32
-    return ok({ ...queue, status: { ...status, nightly } })
+    return ok({ ...queue, status: { ...status, nightly, notes: notesReader() } })
   } catch (err) {
     return failed("read the map-learning queue", err)
   }
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
       const r = await rebuildLearning()
       await audit(staff, "learning.rebuild", null, r)
       return ok({
-        done: `Learned from ${n(r.venues, "hospital")}: ${r.suggestions} to review, ${n(r.zones, "spot")} and ${n(r.closures, "closure")} routes go round.`,
+        done: `Learned from ${n(r.venues, "hospital")}: ${r.suggestions} to review, ${n(r.zones, "spot")} and ${n(r.closures, "closure")} routes go round${r.notesRead ? `, ${n(r.notesRead, "note")} read` : ""}.`,
       })
     }
     if (typeof b.undo === "string") {

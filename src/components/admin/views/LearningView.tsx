@@ -46,6 +46,8 @@ interface Status {
   searches30: number
   waiting: number
   nightly: boolean
+  // Which model reads visitors' written notes about the map; null: none.
+  notes?: "claude" | "openai" | null
 }
 
 // A day and a half: the nightly job has missed a night.
@@ -122,7 +124,11 @@ export default function LearningView() {
 
           <Card title="Suggestions" className={data?.status ? "mt-6" : ""}>
             {!data?.items.length ? (
-              <Empty title="Nothing to review">Suggestions appear here after the nightly rebuild, once enough people have used a hospital’s map.</Empty>
+              <Empty title="Nothing to review">
+                Suggestions appear here after the nightly rebuild, once enough people have used a hospital’s map. One person never changes it: a spot counts when 3
+                different phones agree (2 for a door found shut, within 6 hours), and a missing place when 5 searches for it find nothing. Visitors’ written notes
+                about a route or the map are read each night as they come in.
+              </Empty>
             ) : (
               <Table head={["What", "Hospital", "Why", "Phones", "Seen", ""]}>
                 {data.items.map((item) => {
@@ -224,6 +230,11 @@ function LearningStatusCard({ status: s, canEdit, busy, onLearn }: { status: Sta
   } else if (stale) {
     problems.push(
       `The nightly job has not run ${s.lastLearned ? `since ${fmtAgo(s.lastLearned)}` : "yet"}. It runs from GitHub Actions (Map learning in System), which stops when GitHub cannot take payment. Press Learn now meanwhile.`
+    )
+  }
+  if (s.notes === null) {
+    problems.push(
+      "Visitors’ written notes about the map are not being read: add OPENAI_API_KEY or ANTHROPIC_API_KEY in Vercel (Settings → Environment Variables, then redeploy). Suggestions from phones still work without it."
     )
   }
   if (!s.signals30) {
