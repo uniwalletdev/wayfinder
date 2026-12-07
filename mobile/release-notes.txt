@@ -1,5 +1,3 @@
-Directions in Polish, Romanian, Punjabi, Urdu, Bengali and Arabic, written and spoken.
-Hospital groups: find every hospital in a trust, such as UCLH or Barts Health, in one place.
-No inside map yet? Photograph the hospital's wall map and Findway reads it for you.
-Ask Siri: "Find a place with Findway".
-Drag the panel to any height, and clearer hospital lists.
+Missing a ward or floor? Send a photo of the hospital's wall map, right from search.
+We'll let you know when your photo is on the map. Thank you for helping people find their way.
+Search finds streets and places near the hospital, without far-away look-alikes.
