@@ -138,8 +138,12 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/findway-android-release.aab"
 
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk findway-android-debug.apk
+      # A copy of the build to download, kept 3 days. Optional: when the
+      # account's artifact storage is full, the build still goes to the stores.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
+          retention-days: 3
           name: findway-android
           path: |
             findway-android-debug.apk
@@ -246,8 +250,12 @@ jobs:
           cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator"
           zip -qry "$GITHUB_WORKSPACE/Findway-simulator.app.zip" App.app
 
+      # A copy of the build to download, kept 3 days. Optional: when the
+      # account's artifact storage is full, the build still goes to the stores.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
+          retention-days: 3
           name: findway-ios-simulator
           path: Findway-simulator.app.zip
 
@@ -348,9 +356,13 @@ jobs:
             echo "::warning::The iOS build is not signed with applinks:findway.ai, so findway.ai links will open the website, not the app. Turn on Associated Domains for ai.findway.app at developer.apple.com (Identifiers)."
           fi
 
+      # A copy of the build to download, kept 3 days. Optional: when the
+      # account's artifact storage is full, the build still goes to the stores.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: env.HAS_SIGNING == 'true'
         with:
+          retention-days: 3
           name: findway-ios
           path: findway-ios-release.ipa
 
@@ -373,7 +385,14 @@ jobs:
             echo "::error::Apple has already approved version $(grep -m1 -o 'MARKETING_VERSION = [^;]*' ios/App/App.xcodeproj/project.pbxproj | cut -d' ' -f3). Raise MARKETING_VERSION in ios/App/App.xcodeproj/project.pbxproj (and versionName in android/app/build.gradle, APP_VERSION in src/lib/app-stores.ts) and run again."
             exit 1
           fi
-          if [ "$status" -ne 0 ] || grep -q "ERROR: \|Failed to upload\|Validation failed" "$RUNNER_TEMP/altool.log"; then
+          # Success is what altool says it is: it also prints internal
+          # "ERROR:" lines on uploads that went through (run 159: "Failed to
+          # create URL for 'CDUploaderStateInfoResumeFilePath'" next to
+          # "UPLOAD SUCCEEDED with no errors"), so those alone are not a refusal.
+          if [ "$status" -eq 0 ] && grep -q "UPLOAD SUCCEEDED\|No errors uploading" "$RUNNER_TEMP/altool.log" \
+             && ! grep -q "Failed to upload\|Validation failed\|UPLOAD FAILED" "$RUNNER_TEMP/altool.log"; then
+            echo "Uploaded to App Store Connect."
+          else
             echo "::error::Apple refused the upload; its reason is in the log above."
             exit 1
           fi
