@@ -201,6 +201,7 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
     byHand: null,
     takenAt,
     youAreHere: result.youAreHere ?? null,
+    tokens: result.tokens ?? null,
   }
   await storeReading(id, reading)
   // A new reading starts again: the photo is shown as a map only once placed.

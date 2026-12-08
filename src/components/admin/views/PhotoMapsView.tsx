@@ -32,8 +32,10 @@ export default function PhotoMapsView() {
   const canEdit = staff.can("photomaps.edit")
   const { data, error, reload } = useAdmin<{ pending: PhotoMapSummary[]; decided: PhotoMapSummary[] }>("/api/admin/photo-maps")
   const [busy, setBusy] = useState<string | null>(null)
-  // "<id>:<photo index>" while that photo is being read.
-  const [reading, setReading] = useState<string | null>(null)
+  // "<id>:<photo index>" of each photo being read, or waiting its turn.
+  const [readingNow, setReadingNow] = useState<Map<string, "waiting" | "reading">>(new Map())
+  // Photos ticked to read together.
+  const [selected, setSelected] = useState<Set<string>>(new Set())
   // Readings done in this session, before the list is reloaded.
   const [fresh, setFresh] = useState<Record<string, PhotoReading[]>>({})
 
@@ -48,37 +50,72 @@ export default function PhotoMapsView() {
   // "<id>:<photo index>" while that photo is being placed by hand.
   const [placing, setPlacing] = useState<string | null>(null)
 
-  // Each photo in turn: reading one can take a minute.
-  const readAll = async (m: PhotoMapSummary, only?: number) => {
-    let placed = 0
-    let added = 0
-    let changed = 0
-    for (const p of m.plans) {
-      if (only !== undefined && p.index !== only) continue
-      setReading(`${m.id}:${p.index}`)
-      try {
-        const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: m.id, index: p.index })) as { reading: PhotoReading }
-        keep(m.id, r.reading)
-        if (r.reading.status === "placed") {
-          placed++
-          added += r.reading.places.length
-          changed += changesOf(r.reading)
+  // Read photos, READ_AT_ONCE at a time (each can take a minute). Stops if
+  // reading is not set up; a photo that fails is reported and the rest go on.
+  const readPhotos = async (jobs: { m: PhotoMapSummary; index: number }[]) => {
+    const keyOf = (j: { m: PhotoMapSummary; index: number }) => `${j.m.id}:${j.index}`
+    setReadingNow((s) => new Map([...s, ...jobs.map((j) => [keyOf(j), "waiting"] as const)]))
+    const done: { m: PhotoMapSummary; r: PhotoReading }[] = []
+    const errors: string[] = []
+    let notSetUp = false
+    let next = 0
+    const worker = async () => {
+      while (next < jobs.length && !notSetUp) {
+        const j = jobs[next++]
+        setReadingNow((s) => new Map(s).set(keyOf(j), "reading"))
+        try {
+          const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: j.m.id, index: j.index })) as { reading: PhotoReading }
+          keep(j.m.id, r.reading)
+          done.push({ m: j.m, r: r.reading })
+        } catch (err) {
+          if (err instanceof AdminError && err.code === "not_configured") notSetUp = true
+          else errors.push(`${j.m.venueName}: ${errorText(err)}`)
+        } finally {
+          setReadingNow((s) => {
+            const n = new Map(s)
+            n.delete(keyOf(j))
+            return n
+          })
         }
-      } catch (err) {
-        const notSetUp = err instanceof AdminError && err.code === "not_configured"
-        toast.error(
-          notSetUp ? "Photo reading is not set up" : "Could not read the photo",
-          notSetUp ? "Add OPENAI_API_KEY or ANTHROPIC_API_KEY to the deployment's environment variables, then try again." : errorText(err)
-        )
-        break
       }
     }
-    setReading(null)
-    if (placed)
-      toast.success(
-        `Read ${m.venueName}`,
-        `${added} new place${added === 1 ? "" : "s"}${changed ? `, ${changed} to update` : ""} lined up. Check the sketch, then approve.`
-      )
+    await Promise.all(Array.from({ length: Math.min(READ_AT_ONCE, jobs.length) }, worker))
+    setReadingNow((s) => {
+      const n = new Map(s)
+      for (const j of jobs) n.delete(keyOf(j))
+      return n
+    })
+    if (notSetUp) toast.error("Photo reading is not set up", "Add OPENAI_API_KEY or ANTHROPIC_API_KEY to the deployment's environment variables, then try again.")
+    if (errors.length) toast.error(errors.length === 1 ? "Could not read a photo" : `Could not read ${errors.length} photos`, errors.slice(0, 3).join(" · "))
+    return done
+  }
+
+  // One hospital's photos.
+  const readAll = async (m: PhotoMapSummary, only?: number) => {
+    const done = await readPhotos(m.plans.filter((p) => only === undefined || p.index === only).map((p) => ({ m, index: p.index })))
+    const placed = done.filter((d) => d.r.status === "placed")
+    if (!placed.length) return
+    const added = placed.reduce((n, d) => n + d.r.places.length, 0)
+    const changed = placed.reduce((n, d) => n + changesOf(d.r), 0)
+    toast.success(
+      `Read ${m.venueName}`,
+      `${added} new place${added === 1 ? "" : "s"}${changed ? `, ${changed} to update` : ""} lined up. Check the sketch, then approve.${tokensLine(done.map((d) => d.r))}`
+    )
+  }
+
+  // The ticked hospitals' photos, together.
+  const readSelected = async (list: PhotoMapSummary[]) => {
+    setSelected(new Set())
+    const done = await readPhotos(list.flatMap((m) => m.plans.map((p) => ({ m, index: p.index }))))
+    if (!done.length) return
+    const lined = done.filter((d) => d.r.status === "placed").length
+    const byHand = done.filter((d) => d.r.status === "not_placed").length
+    const failed = done.filter((d) => d.r.status === "failed").length
+    toast.success(
+      `Read ${done.length} photo${done.length === 1 ? "" : "s"}`,
+      [lined && `${lined} lined up with the map`, byHand && `${byHand} to place by hand`, failed && `${failed} could not be read`].filter(Boolean).join(", ") +
+        `.${tokensLine(done.map((d) => d.r))}`
+    )
   }
 
   // Place by hand: readings made before the names' positions were kept are
@@ -197,17 +234,43 @@ export default function PhotoMapsView() {
             <Empty title="Nothing waiting">New map photos appear here as visitors send them.</Empty>
           ) : (
             <div className="grid gap-4">
+              {canEdit && data.pending.some(photoOnly) && (
+                <ReadBar
+                  pending={data.pending.filter(photoOnly)}
+                  readOf={readingsOf}
+                  selected={selected}
+                  setSelected={setSelected}
+                  onRead={(list) => readSelected(list)}
+                />
+              )}
               {data.pending.map((m) => {
                 const readings = readingsOf(m)
                 const toAdd = readings.filter((r) => r.status === "placed").reduce((n, r) => n + r.places.length, 0)
                 const toChange = readings.filter((r) => r.status === "placed").reduce((n, r) => n + changesOf(r), 0)
                 const sentPlaces = photoOnly(m) ? 0 : m.places.length
-                const readingThis = reading?.startsWith(`${m.id}:`) ?? false
+                const readingThis = m.plans.some((p) => readingNow.has(`${m.id}:${p.index}`))
                 return (
                   <Card
                     key={m.id}
                     title={
                       <span className="flex flex-wrap items-center gap-2">
+                        {canEdit && photoOnly(m) && (
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-[#1565D8]"
+                            aria-label={`Select ${m.venueName} to read with others`}
+                            checked={selected.has(m.id)}
+                            disabled={readingThis}
+                            onChange={(e) =>
+                              setSelected((s) => {
+                                const n = new Set(s)
+                                if (e.target.checked) n.add(m.id)
+                                else n.delete(m.id)
+                                return n
+                              })
+                            }
+                          />
+                        )}
                         {m.venueName}
                         <Badge tone="amber">Waiting</Badge>
                         {readings.length === 0 && photoOnly(m) && <Badge tone="primary">Not read yet</Badge>}
@@ -240,10 +303,13 @@ export default function PhotoMapsView() {
                               <figcaption className="mt-1 text-[12.5px] text-wf-muted">
                                 {p.label}
                                 <TakenAt t={p.takenAt ?? r?.takenAt ?? null} venueName={m.venueName} />
+                                {r?.tokens ? <span className="block">Read with {r.tokens.toLocaleString("en-GB")} AI tokens.</span> : null}
                               </figcaption>
                             </figure>
                             <div className="min-w-0">
-                              {reading === `${m.id}:${p.index}` ? (
+                              {readingNow.get(`${m.id}:${p.index}`) === "waiting" ? (
+                                <Notice title="Waiting to be read…">Photos are read {READ_AT_ONCE} at a time; this one is next in line.</Notice>
+                              ) : readingNow.has(`${m.id}:${p.index}`) ? (
                                 <Notice title="Reading the photo…">Finding the names on it and lining them up with the map. This can take a minute.</Notice>
                               ) : r && placing === `${m.id}:${p.index}` ? (
                                 <HandPlacer
@@ -257,7 +323,7 @@ export default function PhotoMapsView() {
                                 <ReadingResult
                                   r={r}
                                   canEdit={canEdit}
-                                  busy={busy === m.id || !!reading}
+                                  busy={busy === m.id || readingThis}
                                   onFloor={(floor) => choose(m, p.index, { floor })}
                                   onUsePhoto={(usePhoto) => choose(m, p.index, { usePhoto })}
                                   onDrop={(name) => choose(m, p.index, { drop: name })}
@@ -289,7 +355,7 @@ export default function PhotoMapsView() {
                       {canEdit && (
                         <div className="flex flex-wrap gap-2 border-t border-wf-border pt-3">
                           {photoOnly(m) && (
-                            <Button tone={toAdd > 0 || readings.length ? "secondary" : "primary"} busy={readingThis} disabled={!!reading || busy === m.id} onClick={() => readAll(m)}>
+                            <Button tone={toAdd > 0 || readings.length ? "secondary" : "primary"} busy={readingThis} disabled={busy === m.id} onClick={() => readAll(m)}>
                               <ScanSearch size={15} aria-hidden="true" /> {readings.length ? "Read again" : "Read and place"}
                             </Button>
                           )}
@@ -544,6 +610,70 @@ function PlaceList({ places, onDrop }: { places: { name: string; type: string; f
         </li>
       ))}
     </ul>
+  )
+}
+
+// Photos read at the same time: more would mostly wait on the AI service.
+const READ_AT_ONCE = 3
+
+const kTokens = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
+
+function tokensLine(readings: PhotoReading[]): string {
+  const total = readings.reduce((n, r) => n + (r.tokens ?? 0), 0)
+  return total ? ` Used ${total.toLocaleString("en-GB")} AI tokens.` : ""
+}
+
+// Read several hospitals' photos at once: tick them (or every one not read
+// yet), see how many AI readings that is (one per photo) and about how many
+// tokens, from the readings so far, then read them together.
+function ReadBar({
+  pending,
+  readOf,
+  selected,
+  setSelected,
+  onRead,
+}: {
+  pending: PhotoMapSummary[]
+  readOf: (m: PhotoMapSummary) => PhotoReading[]
+  selected: Set<string>
+  setSelected: (s: Set<string>) => void
+  onRead: (list: PhotoMapSummary[]) => void
+}) {
+  const notRead = pending.filter((m) => readOf(m).length === 0)
+  const chosen = pending.filter((m) => selected.has(m.id))
+  const photos = chosen.reduce((n, m) => n + m.plans.length, 0)
+  const past = pending.flatMap(readOf).filter((r) => r.tokens)
+  const each = past.length ? Math.round(past.reduce((n, r) => n + (r.tokens ?? 0), 0) / past.length) : 0
+  const allNotRead = notRead.length > 0 && notRead.every((m) => selected.has(m.id))
+  return (
+    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-wf-border bg-white px-4 py-3 text-[13.5px] shadow-sm">
+      {notRead.length > 0 && (
+        <label className="flex items-center gap-2 font-medium text-wf-ink">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[#1565D8]"
+            checked={allNotRead}
+            onChange={() => setSelected(new Set(allNotRead ? [] : notRead.map((m) => m.id)))}
+          />
+          All not read yet ({notRead.length})
+        </label>
+      )}
+      <span className="flex-1 text-wf-muted">
+        {chosen.length
+          ? `${chosen.length} hospital${chosen.length === 1 ? "" : "s"}, ${photos} photo${photos === 1 ? "" : "s"}: ${photos} AI reading${photos === 1 ? "" : "s"}${
+              each ? `, about ${kTokens(each * photos)} tokens (about ${kTokens(each)} each so far)` : ""
+            }.`
+          : "Tick hospitals to read several at once."}
+      </span>
+      {chosen.length > 0 && (
+        <button type="button" className="text-[13px] font-medium text-wf-muted hover:text-wf-ink" onClick={() => setSelected(new Set())}>
+          Clear
+        </button>
+      )}
+      <Button size="sm" tone="primary" disabled={!chosen.length} onClick={() => onRead(chosen)}>
+        <ScanSearch size={15} aria-hidden="true" /> {chosen.length ? `Read ${photos} photo${photos === 1 ? "" : "s"}` : "Read selected"}
+      </Button>
+    </div>
   )
 }
 

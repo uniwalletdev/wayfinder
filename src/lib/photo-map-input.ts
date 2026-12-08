@@ -165,6 +165,8 @@ export interface PhotoReading {
   // spot on that point.
   takenAt?: PhotoTakenAt | null
   youAreHere?: { x: number; y: number } | null
+  // What reading it used, in AI tokens (in and out).
+  tokens?: number | null
   // New places the reviewer left out (a name read wrongly, or two run
   // together), kept to put back.
   dropped?: PlaceInput[]

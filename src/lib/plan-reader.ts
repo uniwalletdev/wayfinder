@@ -57,7 +57,15 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 export type PlanReading =
   // youAreHere: where a wall map marks "You are here" (0..1), if it does.
-  | { ok: true; rooms: DetectedRoom[]; corridors: { x: number; y: number }[][]; sheet: DetectedSheet | null; youAreHere?: { x: number; y: number } | null }
+  // tokens: what the reading used (in and out), as the AI service counts them.
+  | {
+      ok: true
+      rooms: DetectedRoom[]
+      corridors: { x: number; y: number }[][]
+      sheet: DetectedSheet | null
+      youAreHere?: { x: number; y: number } | null
+      tokens?: number | null
+    }
   | { ok: false; error: "not_configured" | "api_error" | "unknown"; message?: string }
 
 export function isPlanReaderConfigured(): boolean {
@@ -204,8 +212,9 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
 
   try {
     let text: string | null
+    let tokens: number | null = null
     if (!apiKey) {
-      text = await readWithOpenAI(openaiKey!, imageDataUrl, prompt, schema)
+      ;({ text, tokens } = await readWithOpenAI(openaiKey!, imageDataUrl, prompt, schema))
     } else {
       const client = new Anthropic({ apiKey })
       const response = await client.messages.create({
@@ -229,8 +238,9 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
 
       const textBlock = response.content.find((b) => b.type === "text")
       text = textBlock && textBlock.type === "text" ? textBlock.text : null
+      tokens = (response.usage?.input_tokens ?? 0) + (response.usage?.output_tokens ?? 0) || null
     }
-    if (!text) return { ok: true, rooms: [], corridors: [], sheet: null }
+    if (!text) return { ok: true, rooms: [], corridors: [], sheet: null, tokens }
 
     const data = JSON.parse(text) as {
       rooms?: DetectedRoom[]
@@ -293,7 +303,7 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
 
     const here = data.youAreHere
     const youAreHere = here?.found === true && typeof here.x === "number" && typeof here.y === "number" ? { x: clamp01(here.x), y: clamp01(here.y) } : null
-    return { ok: true, rooms, corridors, sheet, youAreHere }
+    return { ok: true, rooms, corridors, sheet, youAreHere, tokens }
   } catch (err) {
     if (err instanceof Anthropic.APIError || err instanceof OpenAIError) return { ok: false, error: "api_error", message: err.message }
     return { ok: false, error: "unknown" }
@@ -305,7 +315,12 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
 // OPENAI_VISION_MODEL picks the model, else OPENAI_MODEL, else a default.
 class OpenAIError extends Error {}
 
-async function readWithOpenAI(key: string, imageDataUrl: string, prompt: string, schema: Record<string, unknown>): Promise<string | null> {
+async function readWithOpenAI(
+  key: string,
+  imageDataUrl: string,
+  prompt: string,
+  schema: Record<string, unknown>
+): Promise<{ text: string | null; tokens: number | null }> {
   const model = process.env.OPENAI_VISION_MODEL?.trim() || process.env.OPENAI_MODEL?.trim() || "gpt-5.4-mini"
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
@@ -330,12 +345,14 @@ async function readWithOpenAI(key: string, imageDataUrl: string, prompt: string,
     error?: { message?: string } | null
     output_text?: string
     output?: { type: string; content?: { type: string; text?: string }[] }[]
+    usage?: { input_tokens?: number; output_tokens?: number } | null
   } | null
   if (!res.ok) throw new OpenAIError(data?.error?.message ?? `OpenAI answered ${res.status}`)
-  if (typeof data?.output_text === "string" && data.output_text) return data.output_text
+  const tokens = (data?.usage?.input_tokens ?? 0) + (data?.usage?.output_tokens ?? 0) || null
+  if (typeof data?.output_text === "string" && data.output_text) return { text: data.output_text, tokens }
   for (const item of data?.output ?? []) {
     if (item.type !== "message") continue
-    for (const c of item.content ?? []) if (c.type === "output_text" && c.text) return c.text
+    for (const c of item.content ?? []) if (c.type === "output_text" && c.text) return { text: c.text, tokens }
   }
-  return null
+  return { text: null, tokens }
 }
