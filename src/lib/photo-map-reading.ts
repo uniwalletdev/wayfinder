@@ -10,13 +10,13 @@ import { query } from "./db"
 import { VENUE_LOADERS } from "./venues/catalog-data"
 import { applyOfficialEdits, PLACE_TYPES, type OfficialEdits, type PlaceInput } from "./official-edits"
 import { getEdits } from "./billing/map-edits"
-import { readPlanImage } from "./plan-reader"
+import { readMapPhoto } from "./plan-reader"
 import { placePhotoLabels, placeByCorners, imageSize, toLocalMetres, type KnownPlace } from "./photo-placement"
 import { cornersToBounds, type PlanCorners } from "./plan-georeference"
 import { hospitalLocation } from "./hospital-location"
 import { parseWorldId, getVenue as getWorldVenue } from "./world-db"
 import { floorLabel } from "./waypoint-meta"
-import type { PhotoReading, PhotoTakenAt } from "./photo-map-input"
+import { canLineUpAgain, type PhotoReading, type PhotoTakenAt } from "./photo-map-input"
 import type { Coordinates, Venue, WaypointType } from "./types"
 
 const SKETCH_MAX = 600
@@ -84,31 +84,71 @@ async function storeReading(id: string, reading: PhotoReading): Promise<boolean>
   return (rowCount ?? 0) > 0
 }
 
-export type ReadResult = { reading: PhotoReading } | { error: "not_found" | "not_pending" | "no_photo" | "not_configured" }
+export type ReadResult = { reading: PhotoReading } | { error: "not_found" | "not_pending" | "no_photo" | "not_configured" } | { error: "read_failed"; reason: string }
 
-export async function readPhotoMap(id: string, index: number): Promise<ReadResult> {
-  const { rows } = await query<{ venue_id: string; venue_name: string; status: string; image_type: string | null; image_data: string | null; taken_at: PhotoTakenAt | null }>(
-    `select venue_id, venue_name, status, plans->$2::int->>'imageType' as image_type, plans->$2::int->>'imageData' as image_data,
-            plans->$2::int->'takenAt' as taken_at
+// What the AI read on a photo: the names drawn on it and where (0..1 across
+// and down), the names a directory board on it lists, its "You are here", and
+// its width over its height.
+type Seen = { rooms: { name: string; type: WaypointType; x: number; y: number }[]; directory: string[]; youAreHere: { x: number; y: number } | null; aspect: number }
+
+// What an earlier reading kept of the photo. Readings made before the
+// directory's names were kept have them among the names not placed.
+function seenBefore(r: PhotoReading): Seen {
+  const labels = r.labels ?? []
+  const drawn = new Set(labels.map((l) => l.name))
+  return { rooms: labels, directory: r.directory ?? r.unplaced.filter((n) => !drawn.has(n)), youAreHere: r.youAreHere ?? null, aspect: r.aspect ?? 0 }
+}
+
+// The same photo read for another submission (a visitor who sent it twice).
+async function readingOfSameImage(hash: string): Promise<PhotoReading | null> {
+  const { rows } = await query<{ r: PhotoReading }>(
+    `select r from public.wf_photo_maps m,
+            jsonb_array_elements(case when jsonb_typeof(m.reading) = 'array' then m.reading else '[]'::jsonb end) r
+      where r->>'imageHash' = $1
+      order by r->>'readAt' desc limit 5`,
+    [hash]
+  )
+  return rows.map((x) => x.r).find(canLineUpAgain) ?? null
+}
+
+// Read and place one photo. A photo read before (or the same photo sent
+// again) is lined up again from what was read, without asking the AI: only
+// a photo never read, or fresh (the reviewer asks for it to be read again),
+// is read.
+export async function readPhotoMap(id: string, index: number, fresh = false): Promise<ReadResult> {
+  const { rows } = await query<{ venue_id: string; venue_name: string; status: string; has_image: boolean; image_hash: string | null; taken_at: PhotoTakenAt | null; current: PhotoReading | null }>(
+    `select venue_id, venue_name, status, coalesce(plans->$2::int->>'imageData', '') <> '' as has_image,
+            md5(plans->$2::int->>'imageData') as image_hash, plans->$2::int->'takenAt' as taken_at,
+            (select r from jsonb_array_elements(case when jsonb_typeof(reading) = 'array' then reading else '[]'::jsonb end) r
+              where r->>'index' = $2::text limit 1) as current
        from public.wf_photo_maps where id = $1`,
     [id, index]
   )
   const m = rows[0]
   if (!m) return { error: "not_found" }
   if (m.status !== "pending") return { error: "not_pending" }
-  if (!m.image_data) return { error: "no_photo" }
-  const data = m.image_data.replace(/^data:[^,]*,/, "")
-  const type = m.image_type || "image/jpeg"
+  if (!m.has_image) return { error: "no_photo" }
   const readAt = new Date().toISOString()
+  const earlier = m.current && canLineUpAgain(m.current) ? m.current : null
+  // Placed by hand: lined up again where the reviewer put it.
+  if (!fresh && earlier?.byHand) {
+    const again = await placePhotoByHand(id, index, earlier.byHand.corners, earlier.floor ?? 0)
+    return "error" in again ? { error: "not_found" } : again
+  }
+  const reuse = fresh ? null : earlier ?? (m.image_hash ? await readingOfSameImage(m.image_hash) : null)
 
-  const [result, mapped] = await Promise.all([readPlanImage(`data:${type};base64,${data}`, m.venue_name, 0), mappedVenue(m.venue_id)])
+  const [result, mapped] = await Promise.all([reuse ? null : readImage(id, index, m.venue_name), mappedVenue(m.venue_id)])
   const venue = mapped?.venue ?? null
   const takenAt = m.taken_at ?? null
   // Where to start placing it by hand: the hospital, or where the photo was
   // taken when Findway does not know where the hospital is.
   const centre: Coordinates | null =
     venue?.center ?? (await hospitalLocation(m.venue_id).catch(() => null))?.center ?? (takenAt ? { lat: takenAt.lat, lng: takenAt.lng } : null)
-  if (!result.ok && result.error === "not_configured") return { error: "not_configured" }
+  if (result && !result.ok && result.error === "not_configured") return { error: "not_configured" }
+  // Read again and it failed: the earlier reading stays.
+  if (result && !result.ok && earlier) {
+    return { error: "read_failed", reason: `The photo could not be read again${result.message ? `: ${result.message}` : "."} The earlier reading is kept.` }
+  }
   const failed = (message: string): PhotoReading => ({
     index,
     status: "failed",
@@ -134,15 +174,17 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
     byHand: null,
     takenAt,
     youAreHere: null,
+    imageHash: m.image_hash,
   })
-  if (!result.ok) {
+  if (result && !result.ok) {
     const reading = failed(result.message ? `The photo could not be read: ${result.message}` : "The photo could not be read. Try again.")
     await storeReading(id, reading)
     return { reading }
   }
+  const seen = reuse ? seenBefore(reuse) : result?.ok ? result.seen : null
+  if (!seen) return { error: "not_found" }
 
-  const size = imageSize(Buffer.from(data.slice(0, 350_000), "base64"))
-  const aspect = size ? size.width / size.height : 0
+  const aspect = seen.aspect
   const known: KnownPlace[] = (venue?.waypoints ?? []).map((w) => ({
     id: w.id,
     name: w.name,
@@ -152,17 +194,19 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
     description: w.description ?? null,
     editable: !!mapped?.editable.has(w.id),
   }))
-  const placement = placePhotoLabels(result.rooms, known, aspect, centre ?? known[0]?.coordinates ?? { lat: 0, lng: 0 })
+  const placement = placePhotoLabels(seen.rooms, known, aspect, centre ?? known[0]?.coordinates ?? { lat: 0, lng: 0 })
 
   // A directory board names places without drawing them: listed for the
   // reviewer, not placed.
   const knownNames = new Set(known.map((k) => k.name.trim().toLowerCase()))
   const unplaced = [...placement.unplaced]
-  for (const d of result.sheet?.directory ?? []) {
-    const n = d.name.trim()
+  for (const n of seen.directory) {
     if (!knownNames.has(n.toLowerCase()) && !unplaced.includes(n) && !placement.places.some((p) => p.name === n)) unplaced.push(n)
   }
-  const read = result.rooms.length + (result.sheet?.directory.length ?? 0)
+  const read = seen.rooms.length + seen.directory.length
+  // New places the reviewer left out stay out.
+  const left = new Set((m.current?.dropped ?? []).map((p) => p.name))
+  const newPlaces = placement.places.map((p) => ({ ...p, type: placeType(p.type) }))
   const anchorAt = (name: string) => known.find((k) => k.name === name)?.coordinates
   const reading: PhotoReading = {
     index,
@@ -170,7 +214,7 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
     message: read === 0 ? "Nothing could be read on the photo: no names or labels were found." : placement.reason,
     read,
     anchors: placement.anchors,
-    places: placement.places.map((p) => ({ ...p, type: placeType(p.type) })),
+    places: newPlaces.filter((p) => !left.has(p.name)),
     updates: placement.updates,
     differs: placement.differs,
     photoBetter: placement.photoBetter,
@@ -187,21 +231,23 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
             const at = anchorAt(a.name)
             return at ? [toLocalMetres(venue.center, at)] : []
           }),
-          added: placement.places.map((p) => toLocalMetres(venue.center, p.coordinates)),
+          added: newPlaces.filter((p) => !left.has(p.name)).map((p) => toLocalMetres(venue.center, p.coordinates)),
           moved: placement.updates.flatMap((u) =>
             u.change.coordinates ? [[toLocalMetres(venue.center, u.before.coordinates), toLocalMetres(venue.center, u.change.coordinates)] as [[number, number], [number, number]]] : []
           ),
         }
       : null,
     readAt,
-    labels: result.rooms.slice(0, MAX_LABELS).map((r) => ({ name: r.name, type: placeType(r.type), x: r.x, y: r.y })),
+    labels: seen.rooms.slice(0, MAX_LABELS).map((r) => ({ name: r.name, type: placeType(r.type), x: r.x, y: r.y })),
     aspect: aspect || null,
     centre,
     mapDots: known.slice(0, MAX_LABELS).map((k) => k.coordinates),
     byHand: null,
     takenAt,
-    youAreHere: result.youAreHere ?? null,
-    tokens: result.tokens ?? null,
+    youAreHere: seen.youAreHere,
+    directory: seen.directory,
+    imageHash: m.image_hash,
+    dropped: newPlaces.filter((p) => left.has(p.name)),
   }
   await storeReading(id, reading)
   // A new reading starts again: the photo is shown as a map only once placed.
@@ -210,6 +256,22 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
 }
 
 const MAX_LABELS = 400
+
+// The photo, read by the AI: fetched only now, as lining up again does not
+// need it.
+async function readImage(id: string, index: number, venueName: string): Promise<{ ok: true; seen: Seen } | { ok: false; error: string; message?: string }> {
+  const { rows } = await query<{ image_type: string | null; image_data: string | null }>(
+    "select plans->$2::int->>'imageType' as image_type, plans->$2::int->>'imageData' as image_data from public.wf_photo_maps where id = $1",
+    [id, index]
+  )
+  const raw = rows[0]?.image_data
+  if (!raw) return { ok: false, error: "unknown" }
+  const data = raw.replace(/^data:[^,]*,/, "")
+  const result = await readMapPhoto(`data:${rows[0].image_type || "image/jpeg"};base64,${data}`, venueName)
+  if (!result.ok) return result
+  const size = imageSize(Buffer.from(data.slice(0, 350_000), "base64"))
+  return { ok: true, seen: { rooms: result.rooms, directory: result.directory, youAreHere: result.youAreHere, aspect: size ? size.width / size.height : 0 } }
+}
 
 // Whether approving shows this photo as the map of its floor: its corners on
 // the map when it should, none when not. Marked byHand, so the list still

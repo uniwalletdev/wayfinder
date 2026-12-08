@@ -3,11 +3,13 @@ import { WaypointType } from "./types"
 import { ALL_WAYPOINT_TYPES } from "./waypoint-meta"
 
 // Reads a floor plan or a photo of a hospital's wall map with Claude's vision
-// model, or ChatGPT's when only OPENAI_API_KEY is set: the labelled rooms and
-// the corridors, in coordinates normalised to the image, and for a trust's
-// "site map sheet" its directory table too. Server only. Used by the upload in
-// the app (src/app/api/parse-plan) and by the back office reading a visitor's
-// photo (Map photos, src/lib/photo-maps.ts).
+// model, or ChatGPT's when only OPENAI_API_KEY is set. Server only.
+// readPlanImage, for the upload in the app (src/app/api/parse-plan): the
+// labelled rooms and the corridors, in coordinates normalised to the image,
+// and for a trust's "site map sheet" its directory table too. readMapPhoto,
+// for the back office reading a visitor's photo (Map photos,
+// src/lib/photo-map-reading.ts): only what that uses (the names, where each
+// is, the directory's names and "You are here"), so the AI writes less.
 
 export interface DetectedRoom {
   name: string
@@ -55,52 +57,55 @@ const clamp01 = (n: unknown): number => (typeof n === "number" && isFinite(n) ? 
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
-export type PlanReading =
-  // youAreHere: where a wall map marks "You are here" (0..1), if it does.
-  // tokens: what the reading used (in and out), as the AI service counts them.
-  | {
-      ok: true
-      rooms: DetectedRoom[]
-      corridors: { x: number; y: number }[][]
-      sheet: DetectedSheet | null
-      youAreHere?: { x: number; y: number } | null
-      tokens?: number | null
-    }
-  | { ok: false; error: "not_configured" | "api_error" | "unknown"; message?: string }
+type ReaderError = { ok: false; error: "not_configured" | "api_error" | "unknown"; message?: string }
+
+export type PlanReading = { ok: true; rooms: DetectedRoom[]; corridors: { x: number; y: number }[][]; sheet: DetectedSheet | null } | ReaderError
+
+// youAreHere: where a wall map marks "You are here" (0..1), if it does.
+export type PhotoMapRead = { ok: true; rooms: DetectedRoom[]; directory: string[]; youAreHere: { x: number; y: number } | null } | ReaderError
 
 export function isPlanReaderConfigured(): boolean {
   return !!(process.env.ANTHROPIC_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim())
 }
 
+const ROOMS_SCHEMA = {
+  type: "array",
+  items: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      name: { type: "string" },
+      type: { type: "string", enum: ALL_WAYPOINT_TYPES },
+      x: { type: "number" },
+      y: { type: "number" },
+    },
+    required: ["name", "type", "x", "y"],
+  },
+}
+
+const COORDINATES_PROMPT =
+  "All coordinates you output are normalised to the FULL image: (0,0) is the top-left corner and (1,1) the " +
+  "bottom-right (x increases rightward, y increases downward).\n\n"
+
+// What a room is, and where a directory table's rows go instead (`directoryField`).
+const roomsPrompt = (directoryField: string) =>
+  "1) rooms: identify every distinct, clearly labelled room or space drawn ON THE MAP ARTWORK itself — e.g. a " +
+  "named ward, department, lift, staircase, toilets, pharmacy, café/restaurant, reception, or an entrance/exit — " +
+  "and classify each into the closest type. Only include a room if you can actually read its name or an " +
+  "unambiguous label/icon on the drawing; do not guess or invent names, and do not include walls, furniture or " +
+  "generic corridors as rooms. Give each room the normalised position of its label or centre. When one box or " +
+  "building lists several departments on separate lines (e.g. 'Anti-Coag' / 'Bereavement Office' / 'Stoma Care'), " +
+  "give each as its own room at that box's position, never run together into one name. Do NOT include " +
+  `entries that appear only in a directory/index table — those go in ${directoryField} instead.\n\n`
+
 // imageDataUrl: a data:image/...;base64 URL. venueName and floor go into the
 // instructions (the floor a plan without its own label is on).
 export async function readPlanImage(imageDataUrl: string, venueName: string, floor: number): Promise<PlanReading> {
-  // Claude reads the plan when ANTHROPIC_API_KEY is set; otherwise ChatGPT,
-  // with the OPENAI_API_KEY the back office's funding tools already use.
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
-  const openaiKey = process.env.OPENAI_API_KEY?.trim()
-  if (!apiKey && !openaiKey) return { ok: false, error: "not_configured" }
-  const parsed = parseDataUrl(imageDataUrl)
-  if (!parsed) return { ok: false, error: "unknown", message: "Not an image" }
-
   const schema = {
     type: "object",
     additionalProperties: false,
     properties: {
-      rooms: {
-        type: "array",
-        items: {
-          type: "object",
-          additionalProperties: false,
-          properties: {
-            name: { type: "string" },
-            type: { type: "string", enum: ALL_WAYPOINT_TYPES },
-            x: { type: "number" },
-            y: { type: "number" },
-          },
-          required: ["name", "type", "x", "y"],
-        },
-      },
+      rooms: ROOMS_SCHEMA,
       corridors: {
         type: "array",
         items: {
@@ -166,28 +171,14 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
         },
         required: ["isSheet", "mapRegion", "zones", "directory"],
       },
-      youAreHere: {
-        type: "object",
-        additionalProperties: false,
-        properties: { found: { type: "boolean" }, x: { type: "number" }, y: { type: "number" } },
-        required: ["found", "x", "y"],
-      },
     },
-    required: ["rooms", "corridors", "sheet", "youAreHere"],
+    required: ["rooms", "corridors", "sheet"],
   }
 
   const prompt =
     `This is an uploaded floor plan / map sheet for ${venueName} (default floor if unstated: ${floor}). ` +
-    "All coordinates you output are normalised to the FULL image: (0,0) is the top-left corner and (1,1) the " +
-    "bottom-right (x increases rightward, y increases downward).\n\n" +
-    "1) rooms: identify every distinct, clearly labelled room or space drawn ON THE MAP ARTWORK itself — e.g. a " +
-    "named ward, department, lift, staircase, toilets, pharmacy, café/restaurant, reception, or an entrance/exit — " +
-    "and classify each into the closest type. Only include a room if you can actually read its name or an " +
-    "unambiguous label/icon on the drawing; do not guess or invent names, and do not include walls, furniture or " +
-    "generic corridors as rooms. Give each room the normalised position of its label or centre. When one box or " +
-    "building lists several departments on separate lines (e.g. 'Anti-Coag' / 'Bereavement Office' / 'Stoma Care'), " +
-    "give each as its own room at that box's position, never run together into one name. Do NOT include " +
-    "entries that appear only in a directory/index table — those go in sheet.directory instead.\n\n" +
+    COORDINATES_PROMPT +
+    roomsPrompt("sheet.directory") +
     "2) corridors: trace the walkable corridor/hallway centreline(s) actually drawn on the plan as one or more " +
     "polylines connecting the rooms — each an ordered list of normalised {x,y} points running along the middle of " +
     "a hallway. Skip if no corridors are clearly drawn.\n\n" +
@@ -205,59 +196,14 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
     "under (e.g. 'Outpatients', 'Wards', 'Services'). Read carefully — do not skip rows, do not invent rows.\n" +
     "If the image is NOT such a sheet (a plain floor plan, a photo, a drawing without a directory table), set " +
     "sheet.isSheet=false, sheet.mapRegion to the full image (0,0,1,1) and leave sheet.zones and sheet.directory " +
-    "empty.\n\n" +
-    "4) youAreHere: if the map marks where the viewer is standing ('You are here', 'You are standing here', usually " +
-    "a dot, star or arrow beside those words), set found=true and give the normalised position of that mark. " +
-    "Otherwise found=false, x=0, y=0."
+    "empty."
 
+  const asked = await ask(imageDataUrl, prompt, schema)
+  if (!asked.ok) return asked
+  const data = asked.data as { rooms?: DetectedRoom[]; corridors?: DetectedCorridor[]; sheet?: DetectedSheet } | null
+  if (!data) return { ok: true, rooms: [], corridors: [], sheet: null }
   try {
-    let text: string | null
-    let tokens: number | null = null
-    if (!apiKey) {
-      ;({ text, tokens } = await readWithOpenAI(openaiKey!, imageDataUrl, prompt, schema))
-    } else {
-      const client = new Anthropic({ apiKey })
-      const response = await client.messages.create({
-        model: "claude-opus-4-8",
-        max_tokens: 12000,
-        thinking: { type: "adaptive" },
-        output_config: { format: { type: "json_schema", schema } },
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "image", source: { type: "base64", media_type: parsed.mediaType as "image/jpeg", data: parsed.base64 } },
-              {
-                type: "text",
-                text: prompt,
-              },
-            ],
-          },
-        ],
-      })
-
-      const textBlock = response.content.find((b) => b.type === "text")
-      text = textBlock && textBlock.type === "text" ? textBlock.text : null
-      tokens = (response.usage?.input_tokens ?? 0) + (response.usage?.output_tokens ?? 0) || null
-    }
-    if (!text) return { ok: true, rooms: [], corridors: [], sheet: null, tokens }
-
-    const data = JSON.parse(text) as {
-      rooms?: DetectedRoom[]
-      corridors?: DetectedCorridor[]
-      sheet?: DetectedSheet
-      youAreHere?: { found?: boolean; x?: number; y?: number }
-    }
-
-    const rooms = (Array.isArray(data.rooms) ? data.rooms : [])
-      .filter((r) => typeof r.name === "string" && r.name.trim())
-      .slice(0, MAX_ROOMS)
-      .map((r) => ({
-        name: r.name.trim(),
-        type: (ALL_WAYPOINT_TYPES.includes(r.type) ? r.type : "other") as WaypointType,
-        x: clamp01(r.x),
-        y: clamp01(r.y),
-      }))
+    const rooms = parseRooms(data.rooms)
 
     const corridors = (Array.isArray(data.corridors) ? data.corridors : [])
       .slice(0, MAX_CORRIDORS)
@@ -301,11 +247,112 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
       }
     }
 
-    const here = data.youAreHere
-    const youAreHere = here?.found === true && typeof here.x === "number" && typeof here.y === "number" ? { x: clamp01(here.x), y: clamp01(here.y) } : null
-    return { ok: true, rooms, corridors, sheet, youAreHere, tokens }
+    return { ok: true, rooms, corridors, sheet }
+  } catch {
+    return { ok: false, error: "unknown" }
+  }
+}
+
+// A visitor's photo of a hospital's wall map or directory board (Map photos).
+export async function readMapPhoto(imageDataUrl: string, venueName: string): Promise<PhotoMapRead> {
+  const schema = {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      rooms: ROOMS_SCHEMA,
+      directory: { type: "array", items: { type: "string" } },
+      youAreHere: {
+        type: "object",
+        additionalProperties: false,
+        properties: { found: { type: "boolean" }, x: { type: "number" }, y: { type: "number" } },
+        required: ["found", "x", "y"],
+      },
+    },
+    required: ["rooms", "directory", "youAreHere"],
+  }
+  const prompt =
+    `This is a visitor's photo of a wall map or directory board at ${venueName}. ` +
+    COORDINATES_PROMPT +
+    roomsPrompt("directory") +
+    "2) directory: if the photo shows a directory or index table (rows of department names, often under headings " +
+    "such as 'Outpatients', 'Wards', 'Services', with Floor or Zone columns), give EVERY row's name exactly as " +
+    "printed. Read carefully — do not skip rows, do not invent rows. Empty if there is no such table.\n\n" +
+    "3) youAreHere: if the map marks where the viewer is standing ('You are here', 'You are standing here', usually " +
+    "a dot, star or arrow beside those words), set found=true and give the normalised position of that mark. " +
+    "Otherwise found=false, x=0, y=0."
+
+  const asked = await ask(imageDataUrl, prompt, schema)
+  if (!asked.ok) return asked
+  const data = asked.data as { rooms?: DetectedRoom[]; directory?: unknown[]; youAreHere?: { found?: boolean; x?: number; y?: number } } | null
+  if (!data) return { ok: true, rooms: [], directory: [], youAreHere: null }
+  const directory = (Array.isArray(data.directory) ? data.directory : [])
+    .flatMap((d) => (typeof d === "string" && d.trim() ? [d.trim()] : []))
+    .slice(0, MAX_DIRECTORY)
+  const here = data.youAreHere
+  const youAreHere = here?.found === true && typeof here.x === "number" && typeof here.y === "number" ? { x: clamp01(here.x), y: clamp01(here.y) } : null
+  return { ok: true, rooms: parseRooms(data.rooms), directory, youAreHere }
+}
+
+function parseRooms(v: unknown): DetectedRoom[] {
+  return (Array.isArray(v) ? (v as DetectedRoom[]) : [])
+    .filter((r) => typeof r?.name === "string" && r.name.trim())
+    .slice(0, MAX_ROOMS)
+    .map((r) => ({
+      name: r.name.trim(),
+      type: (ALL_WAYPOINT_TYPES.includes(r.type) ? r.type : "other") as WaypointType,
+      x: clamp01(r.x),
+      y: clamp01(r.y),
+    }))
+}
+
+// One reading: the image and the instructions to the AI service, its answer
+// as the schema's JSON (null when it gave none).
+async function ask(imageDataUrl: string, prompt: string, schema: Record<string, unknown>): Promise<{ ok: true; data: unknown } | ReaderError> {
+  // Claude reads the plan when ANTHROPIC_API_KEY is set; otherwise ChatGPT,
+  // with the OPENAI_API_KEY the back office's funding tools already use.
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
+  const openaiKey = process.env.OPENAI_API_KEY?.trim()
+  if (!apiKey && !openaiKey) return { ok: false, error: "not_configured" }
+  const parsed = parseDataUrl(imageDataUrl)
+  if (!parsed) return { ok: false, error: "unknown", message: "Not an image" }
+  let text: string | null
+  try {
+    if (!apiKey) {
+      text = await readWithOpenAI(openaiKey!, imageDataUrl, prompt, schema)
+    } else {
+      const client = new Anthropic({ apiKey })
+      const response = await client.messages.create({
+        model: "claude-opus-5-5",
+        // Room for its thinking as well as the answer: a long directory board
+        // runs to a few thousand tokens.
+        max_tokens: 16000,
+        thinking: { type: "adaptive" },
+        // Medium: reads a wall map as well as more effort does on the older
+        // model, for far less.
+        output_config: { effort: "medium", format: { type: "json_schema", schema } },
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "image", source: { type: "base64", media_type: parsed.mediaType as "image/jpeg", data: parsed.base64 } },
+              { type: "text", text: prompt },
+            ],
+          },
+        ],
+      })
+      if (response.stop_reason === "refusal") return { ok: false, error: "api_error", message: "The AI service declined to read this image. Try again." }
+      if (response.stop_reason === "max_tokens") return { ok: false, error: "api_error", message: "There was too much on the image to finish reading it." }
+      const textBlock = response.content.find((b) => b.type === "text")
+      text = textBlock && textBlock.type === "text" ? textBlock.text : null
+    }
   } catch (err) {
     if (err instanceof Anthropic.APIError || err instanceof OpenAIError) return { ok: false, error: "api_error", message: err.message }
+    return { ok: false, error: "unknown" }
+  }
+  if (!text) return { ok: true, data: null }
+  try {
+    return { ok: true, data: JSON.parse(text) }
+  } catch {
     return { ok: false, error: "unknown" }
   }
 }
@@ -320,7 +367,7 @@ async function readWithOpenAI(
   imageDataUrl: string,
   prompt: string,
   schema: Record<string, unknown>
-): Promise<{ text: string | null; tokens: number | null }> {
+): Promise<string | null> {
   const model = process.env.OPENAI_VISION_MODEL?.trim() || process.env.OPENAI_MODEL?.trim() || "gpt-5.4-mini"
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
@@ -345,14 +392,12 @@ async function readWithOpenAI(
     error?: { message?: string } | null
     output_text?: string
     output?: { type: string; content?: { type: string; text?: string }[] }[]
-    usage?: { input_tokens?: number; output_tokens?: number } | null
   } | null
   if (!res.ok) throw new OpenAIError(data?.error?.message ?? `OpenAI answered ${res.status}`)
-  const tokens = (data?.usage?.input_tokens ?? 0) + (data?.usage?.output_tokens ?? 0) || null
-  if (typeof data?.output_text === "string" && data.output_text) return { text: data.output_text, tokens }
+  if (typeof data?.output_text === "string" && data.output_text) return data.output_text
   for (const item of data?.output ?? []) {
     if (item.type !== "message") continue
-    for (const c of item.content ?? []) if (c.type === "output_text" && c.text) return { text: c.text, tokens }
+    for (const c of item.content ?? []) if (c.type === "output_text" && c.text) return c.text
   }
-  return { text: null, tokens }
+  return null
 }

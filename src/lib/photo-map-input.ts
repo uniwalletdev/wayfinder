@@ -165,11 +165,21 @@ export interface PhotoReading {
   // spot on that point.
   takenAt?: PhotoTakenAt | null
   youAreHere?: { x: number; y: number } | null
-  // What reading it used, in AI tokens (in and out).
-  tokens?: number | null
+  // The names a directory board on the photo lists, and the photo's
+  // fingerprint: with labels, what lines it up again (or a copy of the same
+  // photo) without reading it again.
+  directory?: string[]
+  imageHash?: string | null
   // New places the reviewer left out (a name read wrongly, or two run
   // together), kept to put back.
   dropped?: PlaceInput[]
+}
+
+// Whether what was read on a photo is kept well enough to line it up again
+// without the AI reading it again: a reading that found names, made since the
+// names' positions were kept.
+export function canLineUpAgain(r: PhotoReading): boolean {
+  return r.status !== "failed" && Array.isArray(r.labels) && r.read > 0
 }
 
 export interface PhotoPlaceUpdate {

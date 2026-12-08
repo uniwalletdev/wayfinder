@@ -8,7 +8,7 @@ import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
 import type { PlanCorners } from "@/lib/plan-georeference"
 import { handStartCorners, TAKEN_NEAR_M } from "@/lib/photo-placement"
-import type { PhotoMapSummary, PhotoReading, PhotoTakenAt } from "@/lib/photo-map-input"
+import { canLineUpAgain, type PhotoMapSummary, type PhotoReading, type PhotoTakenAt } from "@/lib/photo-map-input"
 
 // Leaflet needs a browser.
 const GeoreferenceMap = dynamic(() => import("@/components/GeoreferenceMap"), { ssr: false })
@@ -52,7 +52,9 @@ export default function PhotoMapsView() {
 
   // Read photos, READ_AT_ONCE at a time (each can take a minute). Stops if
   // reading is not set up; a photo that fails is reported and the rest go on.
-  const readPhotos = async (jobs: { m: PhotoMapSummary; index: number }[]) => {
+  // A photo read before is lined up again from what was read, without the
+  // AI, unless fresh asks for it to be read again.
+  const readPhotos = async (jobs: { m: PhotoMapSummary; index: number }[], fresh = false) => {
     const keyOf = (j: { m: PhotoMapSummary; index: number }) => `${j.m.id}:${j.index}`
     setReadingNow((s) => new Map([...s, ...jobs.map((j) => [keyOf(j), "waiting"] as const)]))
     const done: { m: PhotoMapSummary; r: PhotoReading }[] = []
@@ -64,7 +66,7 @@ export default function PhotoMapsView() {
         const j = jobs[next++]
         setReadingNow((s) => new Map(s).set(keyOf(j), "reading"))
         try {
-          const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: j.m.id, index: j.index })) as { reading: PhotoReading }
+          const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: j.m.id, index: j.index, ...(fresh ? { fresh: true } : {}) })) as { reading: PhotoReading }
           keep(j.m.id, r.reading)
           done.push({ m: j.m, r: r.reading })
         } catch (err) {
@@ -91,15 +93,18 @@ export default function PhotoMapsView() {
   }
 
   // One hospital's photos.
-  const readAll = async (m: PhotoMapSummary, only?: number) => {
-    const done = await readPhotos(m.plans.filter((p) => only === undefined || p.index === only).map((p) => ({ m, index: p.index })))
+  const readAll = async (m: PhotoMapSummary, only?: number, fresh = false) => {
+    const done = await readPhotos(
+      m.plans.filter((p) => only === undefined || p.index === only).map((p) => ({ m, index: p.index })),
+      fresh
+    )
     const placed = done.filter((d) => d.r.status === "placed")
     if (!placed.length) return
     const added = placed.reduce((n, d) => n + d.r.places.length, 0)
     const changed = placed.reduce((n, d) => n + changesOf(d.r), 0)
     toast.success(
       `Read ${m.venueName}`,
-      `${added} new place${added === 1 ? "" : "s"}${changed ? `, ${changed} to update` : ""} lined up. Check the sketch, then approve.${tokensLine(done.map((d) => d.r))}`
+      `${added} new place${added === 1 ? "" : "s"}${changed ? `, ${changed} to update` : ""} lined up. Check the sketch, then approve.`
     )
   }
 
@@ -113,8 +118,7 @@ export default function PhotoMapsView() {
     const failed = done.filter((d) => d.r.status === "failed").length
     toast.success(
       `Read ${done.length} photo${done.length === 1 ? "" : "s"}`,
-      [lined && `${lined} lined up with the map`, byHand && `${byHand} to place by hand`, failed && `${failed} could not be read`].filter(Boolean).join(", ") +
-        `.${tokensLine(done.map((d) => d.r))}`
+      [lined && `${lined} lined up with the map`, byHand && `${byHand} to place by hand`, failed && `${failed} could not be read`].filter(Boolean).join(", ") + "."
     )
   }
 
@@ -303,7 +307,6 @@ export default function PhotoMapsView() {
                               <figcaption className="mt-1 text-[12.5px] text-wf-muted">
                                 {p.label}
                                 <TakenAt t={p.takenAt ?? r?.takenAt ?? null} venueName={m.venueName} />
-                                {r?.tokens ? <span className="block">Read with {r.tokens.toLocaleString("en-GB")} AI tokens.</span> : null}
                               </figcaption>
                             </figure>
                             <div className="min-w-0">
@@ -356,7 +359,7 @@ export default function PhotoMapsView() {
                         <div className="flex flex-wrap gap-2 border-t border-wf-border pt-3">
                           {photoOnly(m) && (
                             <Button tone={toAdd > 0 || readings.length ? "secondary" : "primary"} busy={readingThis} disabled={busy === m.id} onClick={() => readAll(m)}>
-                              <ScanSearch size={15} aria-hidden="true" /> {readings.length ? "Read again" : "Read and place"}
+                              <ScanSearch size={15} aria-hidden="true" /> {readLabel(m, readings)}
                             </Button>
                           )}
                           <Button tone={toAdd + toChange > 0 || sentPlaces > 0 ? "primary" : "secondary"} busy={busy === m.id} disabled={readingThis} onClick={() => decide(m, "approved")}>
@@ -365,6 +368,17 @@ export default function PhotoMapsView() {
                           <Button tone="secondary" disabled={busy === m.id || readingThis} onClick={() => decide(m, "rejected")}>
                             <X size={15} aria-hidden="true" /> Reject
                           </Button>
+                          {photoOnly(m) && readings.some(canLineUpAgain) && (
+                            <button
+                              type="button"
+                              className="ml-auto text-[12.5px] font-medium text-wf-muted underline-offset-2 hover:text-wf-ink hover:underline disabled:opacity-50"
+                              disabled={readingThis || busy === m.id}
+                              title="Only if names were read wrongly or missed: reading costs an AI reading, lining up again does not."
+                              onClick={() => readAll(m, undefined, true)}
+                            >
+                              Read the photo{m.plans.length === 1 ? "" : "s"} again
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -616,16 +630,21 @@ function PlaceList({ places, onDrop }: { places: { name: string; type: string; f
 // Photos read at the same time: more would mostly wait on the AI service.
 const READ_AT_ONCE = 3
 
-const kTokens = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
+// Photos read before are lined up again from what was read: only the others
+// need reading.
+const needsReading = (m: PhotoMapSummary, readings: PhotoReading[]) =>
+  m.plans.filter((p) => {
+    const r = readings.find((x) => x.index === p.index)
+    return !r || !canLineUpAgain(r)
+  }).length
 
-function tokensLine(readings: PhotoReading[]): string {
-  const total = readings.reduce((n, r) => n + (r.tokens ?? 0), 0)
-  return total ? ` Used ${total.toLocaleString("en-GB")} AI tokens.` : ""
+function readLabel(m: PhotoMapSummary, readings: PhotoReading[]): string {
+  if (!readings.length) return "Read and place"
+  return needsReading(m, readings) ? "Read again" : "Line up again"
 }
 
 // Read several hospitals' photos at once: tick them (or every one not read
-// yet), see how many AI readings that is (one per photo) and about how many
-// tokens, from the readings so far, then read them together.
+// yet) and read them together. Ones read before are lined up again.
 function ReadBar({
   pending,
   readOf,
@@ -642,8 +661,7 @@ function ReadBar({
   const notRead = pending.filter((m) => readOf(m).length === 0)
   const chosen = pending.filter((m) => selected.has(m.id))
   const photos = chosen.reduce((n, m) => n + m.plans.length, 0)
-  const past = pending.flatMap(readOf).filter((r) => r.tokens)
-  const each = past.length ? Math.round(past.reduce((n, r) => n + (r.tokens ?? 0), 0) / past.length) : 0
+  const toRead = chosen.reduce((n, m) => n + needsReading(m, readOf(m)), 0)
   const allNotRead = notRead.length > 0 && notRead.every((m) => selected.has(m.id))
   return (
     <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-wf-border bg-white px-4 py-3 text-[13.5px] shadow-sm">
@@ -660,8 +678,8 @@ function ReadBar({
       )}
       <span className="flex-1 text-wf-muted">
         {chosen.length
-          ? `${chosen.length} hospital${chosen.length === 1 ? "" : "s"}, ${photos} photo${photos === 1 ? "" : "s"}: ${photos} AI reading${photos === 1 ? "" : "s"}${
-              each ? `, about ${kTokens(each * photos)} tokens (about ${kTokens(each)} each so far)` : ""
+          ? `${chosen.length} hospital${chosen.length === 1 ? "" : "s"}, ${photos} photo${photos === 1 ? "" : "s"}${
+              toRead < photos ? `: ${toRead} to read, ${photos - toRead} already read (lined up again)` : ""
             }.`
           : "Tick hospitals to read several at once."}
       </span>

@@ -6,7 +6,8 @@
 // to line it up with). With a floor, usePhoto, drop or restore, records the
 // reviewer's say on a photo already read instead: which floor its new places
 // go on, whether it is the better map (its moves and renames are made), and
-// which new places are left out.
+// which new places are left out. A photo read before is lined up again from
+// what was read, without the AI; fresh reads it again.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 // Reading a photo with the vision model can take a minute or more.
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
   if (!isDatabaseConfigured()) return fail(503, "no_database")
   const b = await body(request)
   if (!b) return fail(400, "bad_request")
-  const { id, index, floor, usePhoto, corners, drop, restore } = b
+  const { id, index, floor, usePhoto, corners, drop, restore, fresh } = b
   if (typeof id !== "string" || !ID.test(id) || typeof index !== "number" || !Number.isInteger(index) || index < 0 || index > 3) return fail(400, "bad_request")
   if (floor !== undefined && (typeof floor !== "number" || !Number.isInteger(floor) || floor < -10 || floor > 60)) return fail(400, "bad_request")
   try {
@@ -52,9 +53,12 @@ export async function POST(request: Request) {
       if ("error" in r) return fail(404, r.error)
       return ok(r)
     }
-    const r = await readPhotoMap(id, index)
-    if ("error" in r) return fail(r.error === "not_found" || r.error === "no_photo" ? 404 : r.error === "not_configured" ? 503 : 409, r.error)
-    await audit(staff, "photomaps.read", id, { photo: index, status: r.reading.status, places: r.reading.places.length, anchors: r.reading.anchors.length })
+    const r = await readPhotoMap(id, index, fresh === true)
+    if ("error" in r) {
+      if (r.error === "read_failed") return fail(502, r.error, { reason: r.reason })
+      return fail(r.error === "not_found" || r.error === "no_photo" ? 404 : r.error === "not_configured" ? 503 : 409, r.error)
+    }
+    await audit(staff, "photomaps.read", id, { photo: index, status: r.reading.status, places: r.reading.places.length, anchors: r.reading.anchors.length, fresh: fresh === true })
     return ok(r)
   } catch (err) {
     return failed("read the map photo", err)
