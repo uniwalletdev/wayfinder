@@ -140,7 +140,7 @@ try {
       const [title, end] = await R.renderSlides(browser, b, postDir, { size: R.VERTICAL, prefix: "card" })
       b.media.slides = [join(postDir, title), join(postDir, end)]
       try {
-        b.media.video = VV.makeClipVideo({ dir: postDir, titleCard: title, clip: b.clip, endCard: end })
+        b.media.video = await VV.makeClipVideo({ dir: postDir, titleCard: title, clip: b.clip, endCard: end, topic: b.title ?? b.hook })
       } catch (err) {
         problems.push(`${b.id}: left out, ${err instanceof Error ? err.message : "the video failed"}`)
         b.dropped = true
@@ -161,7 +161,7 @@ try {
         process.stdout.write(`  recording ${b.demo.from} → ${b.demo.to} at ${b.hospital.name}… `)
         const rec = await V.recordWalk(browser, { appUrl, demo: b.demo, start: startingPoint(page.venue), dir: postDir })
         if (rec.walk) {
-          b.media.video = V.makeVideo({ dir: postDir, titleCard: title, walk: rec.walk, endCard: end })
+          b.media.video = await V.makeVideo({ dir: postDir, titleCard: title, walk: rec.walk, endCard: end, topic: b.title ?? b.hook })
           rmSync(rec.tmp, { recursive: true, force: true })
           console.log("done")
         } else console.log("failed")

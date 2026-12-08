@@ -61,6 +61,7 @@ function input(p: SocialPost, platform: string, site: string): PublishInput {
     postId: p.id,
     caption: p.captions[platform] ?? p.body,
     title: titleOf(p),
+    aiMade: p.checks.some((c) => c.id === "ai-made"),
     media: p.media.map((m) => ({
       name: m.name,
       contentType: m.contentType,

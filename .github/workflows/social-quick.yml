@@ -74,6 +74,12 @@ jobs:
           SUB: ${{ inputs.sub }}
           PICTURE: ${{ inputs.picture }}
           IMAGE: ${{ inputs.image }}
+          # AI video and music (Seedance 2.5, ElevenLabs Music) through fal.ai:
+          # without FAL_KEY the videos use your own tracks, or go out silent.
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          SOCIAL_VIDEO_MODEL: ${{ vars.SOCIAL_VIDEO_MODEL }}
+          SOCIAL_VIDEO_RESOLUTION: ${{ vars.SOCIAL_VIDEO_RESOLUTION }}
+          SOCIAL_MUSIC_MODEL: ${{ vars.SOCIAL_MUSIC_MODEL }}
         run: |
           set -o pipefail
           node scripts/social/quick.mjs --format "$FORMAT" ${DATE:+--date "$DATE"} --time "$TIME" --headline "$HEADLINE" --sub "$SUB" --picture "$PICTURE" ${IMAGE:+--image "$IMAGE"} --site "$SITE_URL" --app "$SITE_URL" | tee quick.log

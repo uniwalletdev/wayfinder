@@ -28,7 +28,15 @@ export async function publishTikTok(input: PublishInput): Promise<PlatformResult
       await call(
         "/video/init/",
         {
-          post_info: { title: input.caption.slice(0, 2200), privacy_level: privacy, disable_duet: false, disable_comment: false, disable_stitch: false },
+          post_info: {
+            title: input.caption.slice(0, 2200),
+            privacy_level: privacy,
+            disable_duet: false,
+            disable_comment: false,
+            disable_stitch: false,
+            // TikTok labels it "AI-generated".
+            ...(input.aiMade ? { is_aigc: true } : {}),
+          },
           source_info: { source: "FILE_UPLOAD", video_size: bytes.length, chunk_size: bytes.length, total_chunk_count: 1 },
         },
         "TikTok video",

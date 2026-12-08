@@ -78,6 +78,13 @@ jobs:
           AI: ${{ inputs.ai == 'true' && secrets.ANTHROPIC_API_KEY != '' && '--ai' || '' }}
           WHATS_NEW: ${{ inputs.whats_new == 'true' && '--whats-new' || '' }}
           AI_VIDEO: ${{ inputs.ai_video == 'true' && '--ai-video' || '' }}
+          # AI music under the demo videos (ElevenLabs, through fal.ai), and
+          # ChatGPT's directions for it: without FAL_KEY, your own tracks or
+          # silent. Not on a push, which only checks the scripts still work.
+          FAL_KEY: ${{ github.event_name != 'push' && secrets.FAL_KEY || '' }}
+          SOCIAL_MUSIC_MODEL: ${{ vars.SOCIAL_MUSIC_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
           set -o pipefail
           node scripts/social/week.mjs ${WEEK:+--week "$WEEK"} --site "$SITE_URL" --app "$SITE_URL" $AI $WHATS_NEW $AI_VIDEO | tee draft.log

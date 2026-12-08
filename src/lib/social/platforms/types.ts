@@ -16,6 +16,9 @@ export interface PublishInput {
   caption: string
   title: string
   media: MediaFile[]
+  // Its video has a real-looking scene made by AI (the "ai-made" check):
+  // TikTok and YouTube are told, as their rules ask.
+  aiMade?: boolean
 }
 
 export type Publish = (input: PublishInput) => Promise<PlatformResult>

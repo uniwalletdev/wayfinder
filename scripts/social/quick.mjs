@@ -146,13 +146,27 @@ try {
     const rec = await V.recordWalk(browser, { appUrl, demo: brief.demo, start: B.startingPoint(page.venue), dir })
     if (!rec.walk) fail(`failed: ${rec.problems.join("; ")}`)
     console.log("done")
-    brief.media = { video: S.makeStoryVideo({ dir, walk: rec.walk }) }
+    const made = await S.makeStoryVideo({ dir, walk: rec.walk, story: brief.story })
+    brief.media = { video: made.video }
     rmSync(rec.tmp, { recursive: true, force: true })
+    for (const n of made.ai.notes) console.log(`  ${n}`)
+    if (made.ai.scene || made.ai.music) console.log(`  AI: ${[made.ai.scene && "opening scene (Seedance)", made.ai.music && "music (ElevenLabs)"].filter(Boolean).join(", ")}, directions by ${made.ai.by === "chatgpt" ? "ChatGPT" : "the written set"}`)
+    // A real-looking AI scene: a person looks at it first, and TikTok and
+    // YouTube are told it is AI-made (src/lib/social/platforms).
+    if (made.ai.scene) {
+      brief.checks.push({
+        level: "warn",
+        id: "ai-made",
+        where: "video",
+        why: "The opening scene was made by AI (Seedance). Check it looks right and shows no readable signs, logos or real hospital. TikTok and YouTube are told it is AI-made.",
+      })
+      brief.approve = false
+    }
     // The hook and end cards as the post's images, as a demo's are.
     const { renameSync } = await import("node:fs")
     renameSync(join(dir, "hook.png"), join(dir, "card-1.png"))
     renameSync(join(dir, "end.png"), join(dir, "card-2.png"))
-    for (const n of ["calm.png", "walkbg.png", "bezel.png"]) rmSync(join(dir, n), { force: true })
+    for (const n of ["calm.png", "walkbg.png", "bezel.png", "hookover.png"]) rmSync(join(dir, n), { force: true })
     brief.media.slides = [join(dir, "card-1.png"), join(dir, "card-2.png")]
   } else {
     const R = await import("./lib/render.mjs")

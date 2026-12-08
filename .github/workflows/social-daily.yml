@@ -56,6 +56,12 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           DATE: ${{ inputs.date }}
+          # AI video and music (Seedance 2.5, ElevenLabs Music) through fal.ai:
+          # without FAL_KEY the videos use your own tracks, or go out silent.
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          SOCIAL_VIDEO_MODEL: ${{ vars.SOCIAL_VIDEO_MODEL }}
+          SOCIAL_VIDEO_RESOLUTION: ${{ vars.SOCIAL_VIDEO_RESOLUTION }}
+          SOCIAL_MUSIC_MODEL: ${{ vars.SOCIAL_MUSIC_MODEL }}
           TIME: ${{ inputs.time || '19:30' }}
         run: |
           set -o pipefail

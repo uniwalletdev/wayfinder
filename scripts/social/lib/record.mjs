@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process"
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { addSoundtrack } from "./music.mjs"
+import { musicFor } from "./ai-media.mjs"
 
 // The soundtrack's room in a size-limited video (about 25 s of AAC at 128k).
 const AUDIO_BYTES = 450_000
@@ -127,8 +128,21 @@ export async function recordWalk(browser, { appUrl, demo, start, dir }) {
   return { walk: frameList(frames, end, join(tmp, "frames.txt")), tmp, problems }
 }
 
+// Music under a finished video: AI music made for it (with FAL_KEY), or your
+// own track, or none. Returns a line on what was used, or why AI music was not.
+async function soundFor(video, dir, topic) {
+  const d = durationOf(video)
+  const ai = await musicFor({ seconds: d, out: join(dir, ".music.mp3"), seed: basename(dir), topic })
+  try {
+    const used = addSoundtrack(video, { seed: basename(dir), bed: ai.file })
+    return ai.why ?? (used ? `sound: ${used}` : "silent (no FAL_KEY and no tracks of your own)")
+  } finally {
+    rmSync(join(dir, ".music.mp3"), { force: true })
+  }
+}
+
 // Title card, walk, end card -> video.mp4 (H.264, 30 fps, 1080 x 1920).
-export function makeVideo({ dir, titleCard, walk, endCard, seconds = 2.5 }) {
+export async function makeVideo({ dir, titleCard, walk, endCard, seconds = 2.5, topic }) {
   const out = join(dir, "video.mp4")
   const v = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=#0A1626,setsar=1,fps=30,format=yuv420p"
   execFileSync(
@@ -144,18 +158,18 @@ export function makeVideo({ dir, titleCard, walk, endCard, seconds = 2.5 }) {
     ],
     { stdio: "inherit" },
   )
-  // Music under it, a whoosh into the walk and a chime on arriving.
-  const d = durationOf(out)
-  addSoundtrack(out, { seed: basename(dir), cues: [{ at: 0, kind: "pop" }, { at: seconds, kind: "whoosh" }, { at: d - (seconds + 0.5), kind: "chime" }] })
+  const note = await soundFor(out, dir, topic)
+  if (note) console.log(`  ${note}`)
   return out
 }
 
 // An existing recording (the ChatGPT demo) between a title card and an end
-// card, as a 720 x 1280 MP4 with music under it (the recording is silent).
+// card, as a 720 x 1280 MP4 with music under it (the recording is silent):
+// AI music, your own track, or none (soundFor).
 // Instagram and Facebook fetch the file from the site in one piece, which a
 // serverless response keeps under about 4.5 MB, so it is compressed until it
 // fits.
-export function makeClipVideo({ dir, titleCard, clip, endCard, seconds = 2.5, maxBytes = 4_000_000 }) {
+export async function makeClipVideo({ dir, titleCard, clip, endCard, seconds = 2.5, maxBytes = 4_000_000, topic }) {
   const out = join(dir, "video.mp4")
   const v = "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=#0A1626,setsar=1,fps=30,format=yuv420p"
   for (const crf of [26, 30, 34, 38]) {
@@ -173,8 +187,8 @@ export function makeClipVideo({ dir, titleCard, clip, endCard, seconds = 2.5, ma
       { stdio: "inherit" },
     )
     if (statSync(out).size > maxBytes - AUDIO_BYTES) continue
-    const d = durationOf(out)
-    addSoundtrack(out, { seed: basename(dir), cues: [{ at: 0, kind: "pop" }, { at: seconds, kind: "whoosh" }, { at: d - (seconds + 0.5), kind: "whoosh" }] })
+    const note = await soundFor(out, dir, topic)
+    if (note) console.log(`  ${note}`)
     if (statSync(out).size <= maxBytes) return out
   }
   throw new Error(`the video is still over ${Math.round(maxBytes / 1e6)} MB after compressing`)

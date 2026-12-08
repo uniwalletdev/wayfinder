@@ -24,7 +24,7 @@ export async function publishYouTube(input: PublishInput): Promise<PlatformResul
       "X-Upload-Content-Length": String(file.size),
       "X-Upload-Content-Type": "video/mp4",
     },
-    body: JSON.stringify(youtubeMetadata(input.title, input.caption, wanted)),
+    body: JSON.stringify(youtubeMetadata(input.title, input.caption, wanted, input.aiMade)),
     signal: AbortSignal.timeout(30_000),
   })
   if (!init.ok) await json(init, "YouTube upload")

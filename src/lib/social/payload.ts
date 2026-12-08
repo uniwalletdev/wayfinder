@@ -12,8 +12,10 @@ export function pickMedia(names: string[]): { video: string | null; images: stri
 }
 
 // YouTube: a title of 100 characters at most without angle brackets, and
-// #Shorts so a vertical video is shown as a Short.
-export function youtubeMetadata(title: string, caption: string, privacy: string) {
+// #Shorts so a vertical video is shown as a Short. aiMade: a real-looking AI
+// scene, which YouTube asks to be declared (it shows "Altered or synthetic
+// content").
+export function youtubeMetadata(title: string, caption: string, privacy: string, aiMade = false) {
   const clean = (s: string) => s.replace(/[<>]/g, "")
   return {
     snippet: {
@@ -22,7 +24,11 @@ export function youtubeMetadata(title: string, caption: string, privacy: string)
       // Science & Technology.
       categoryId: "28",
     },
-    status: { privacyStatus: ["public", "unlisted", "private"].includes(privacy) ? privacy : "public", selfDeclaredMadeForKids: false },
+    status: {
+      privacyStatus: ["public", "unlisted", "private"].includes(privacy) ? privacy : "public",
+      selfDeclaredMadeForKids: false,
+      ...(aiMade ? { containsSyntheticMedia: true } : {}),
+    },
   }
 }
 
