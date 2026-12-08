@@ -8,7 +8,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
-const { placePhotoLabels, imageSize, normaliseName } = await import("../../src/lib/photo-placement.ts")
+const { placePhotoLabels, placeByCorners, imageSize, normaliseName } = await import("../../src/lib/photo-placement.ts")
 const { placedPlanPoint } = await import("../../src/lib/plan-georeference.ts")
 
 const centre = { lat: 51.4985, lng: -0.1188 }
@@ -142,4 +142,30 @@ test("a far-off place of the same name is kept, not moved", () => {
   const r = placePhotoLabels(labels, known, aspect, centre)
   assert.ok(!r.updates.some((u) => u.placeId === "w7"))
   assert.ok(r.differs.some((d) => d.name === "Gassiot House"))
+})
+
+test("placed by hand: every name where the photo puts it within the corners", () => {
+  const corners = { topLeft: { lat: 51.5, lng: -0.12 }, bottomRight: { lat: 51.498, lng: -0.116 } }
+  const photo = [
+    { name: "Car Park A", type: "other", x: 0, y: 0 },
+    { name: "Main Entrance", type: "exit", x: 1, y: 1 },
+    { name: "Pharmacy", type: "pharmacy", x: 0.5, y: 0.5 },
+    { name: "pharmacy", type: "pharmacy", x: 0.51, y: 0.5 },
+    { name: "Mortuary", type: "other", x: 0.25, y: 0.75 },
+  ]
+  const r = placeByCorners(photo, [{ name: "Main entrance" }], corners, 0)
+  assert.ok(!("error" in r))
+  assert.deepEqual(r.already, ["Main Entrance"], "already on the map: not added again")
+  assert.deepEqual(r.places.map((p) => p.name), ["Car Park A", "Pharmacy", "Mortuary"], "a name read twice is added once")
+  assert.deepEqual(r.places[0].coordinates, { lat: 51.5, lng: -0.12 })
+  assert.deepEqual(r.places[1].coordinates, { lat: 51.499, lng: -0.118 })
+  assert.deepEqual(r.places[2].coordinates, { lat: 51.4985, lng: -0.119 })
+  assert.ok(r.places.every((p) => p.floor === 0))
+})
+
+test("placed by hand: corners crossed, tiny or town-sized are refused", () => {
+  const at = (lat, lng) => ({ lat, lng })
+  assert.deepEqual(placeByCorners([], [], { topLeft: at(51.498, -0.12), bottomRight: at(51.5, -0.116) }, 0), { error: "too_small" })
+  assert.deepEqual(placeByCorners([], [], { topLeft: at(51.5, -0.12), bottomRight: at(51.49999, -0.11999) }, 0), { error: "too_small" })
+  assert.deepEqual(placeByCorners([], [], { topLeft: at(51.6, -0.2), bottomRight: at(51.5, -0.1) }, 0), { error: "too_big" })
 })

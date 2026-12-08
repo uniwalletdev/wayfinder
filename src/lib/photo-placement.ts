@@ -28,7 +28,7 @@
 // Pure, so scripts/lib-test/photo-placement.test.mjs can check it.
 
 import type { Coordinates, WaypointType } from "./types"
-import { solvePlanPlacement, placedPlanPoint, type PlanPlacement } from "./plan-georeference"
+import { solvePlanPlacement, placedPlanPoint, projectPlanPoint, type PlanCorners, type PlanPlacement } from "./plan-georeference"
 
 const M_PER_LAT = 111320
 
@@ -385,4 +385,38 @@ export function imageSize(bytes: Uint8Array): { width: number; height: number } 
 export function toLocalMetres(centre: Coordinates, at: Coordinates): [number, number] {
   const mPerLng = M_PER_LAT * Math.cos((centre.lat * Math.PI) / 180)
   return [Math.round((at.lng - centre.lng) * mPerLng), Math.round((at.lat - centre.lat) * M_PER_LAT)]
+}
+
+// A photo placed by hand: the reviewer dragged its corners onto the street
+// map (for a hospital with no map yet, or too few names shared with it to line
+// it up). Every label goes where the photo puts it, except names the map
+// already has and ones read twice; a corner box no bigger than a room or
+// bigger than a town is a slip of the hand.
+export function placeByCorners(
+  labels: ReadLabel[],
+  known: Pick<KnownPlace, "name">[],
+  corners: PlanCorners,
+  floor: number
+): { places: NewPlace[]; already: string[] } | { error: "too_small" | "too_big" } {
+  const { topLeft: tl, bottomRight: br } = corners
+  const wideM = metresBetween({ lat: tl.lat, lng: tl.lng }, { lat: tl.lat, lng: br.lng })
+  const tallM = metresBetween({ lat: tl.lat, lng: tl.lng }, { lat: br.lat, lng: tl.lng })
+  if (Math.max(wideM, tallM) < 10 || tl.lat <= br.lat || tl.lng >= br.lng) return { error: "too_small" }
+  if (Math.max(wideM, tallM) > 5000) return { error: "too_big" }
+  const onMap = new Set(known.map((k) => normaliseName(k.name)))
+  const places: NewPlace[] = []
+  const already: string[] = []
+  const seen = new Set<string>()
+  for (const l of labels) {
+    const key = normaliseName(l.name)
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    if (onMap.has(key)) {
+      already.push(l.name)
+      continue
+    }
+    const at = projectPlanPoint(corners, Math.min(1, Math.max(0, l.x)), Math.min(1, Math.max(0, l.y)))
+    places.push({ name: l.name, type: l.type, coordinates: { lat: round6(at.lat), lng: round6(at.lng) }, floor, description: null })
+  }
+  return { places, already }
 }

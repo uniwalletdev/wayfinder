@@ -102,8 +102,10 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Data refresh started for ${s("countries")}`
     case "photomaps.read":
       return `Map photo read: ${String(detail.places ?? 0)} new place(s), lined up by ${String(detail.anchors ?? 0)} on the map${detail.status === "placed" ? "" : " (not placed)"}`
+    case "photomaps.place":
+      return `Map photo placed by hand: ${String(detail.places ?? 0)} new place(s)`
     case "photomaps.approved":
-      return `Map photo approved: ${String(detail.places ?? 0)} place(s) added to the map`
+      return `Map photo approved: ${String(detail.places ?? 0)} place(s) added${detail.updated ? `, ${String(detail.updated)} updated` : ""}`
     case "photomaps.rejected":
       return "Map photo rejected"
     case "photomaps.takeoff":

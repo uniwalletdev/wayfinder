@@ -3,7 +3,7 @@
 // scripts/lib-test/photo-maps.test.mjs use it; the store is src/lib/photo-maps.ts.
 
 import { parsePlace, parsePlan, parseTrail, MAX_PLACES_PER_REQUEST, PLAN_MAX_BYTES, type PlaceInput } from "./official-edits"
-import type { Coordinates } from "./types"
+import type { Coordinates, WaypointType } from "./types"
 
 export const PHOTO_SOURCE_PREFIX = "photo:"
 const MAX_PLANS = 4
@@ -102,6 +102,22 @@ export interface PhotoReading {
   // centre: the map's places, the anchors and the new places.
   sketch: { known: [number, number][]; anchors: [number, number][]; added: [number, number][]; moved?: [[number, number], [number, number]][] } | null
   readAt: string
+  // The names read on the photo and where (0..1 across and down it), and the
+  // photo's width over its height: to place it by hand when nothing on the
+  // map lines it up. Absent on readings made before these were kept.
+  labels?: { name: string; type: WaypointType; x: number; y: number }[]
+  aspect?: number | null
+  // Where the hospital is, to start the hand placement there, and the places
+  // already on its map, to line the photo up with.
+  centre?: Coordinates | null
+  mapDots?: Coordinates[]
+  // Placed by hand: where the reviewer put the photo's corners, and whether
+  // approving also shows the photo as the map of that floor (only where the
+  // hospital has no map picture there).
+  byHand?: { corners: { topLeft: Coordinates; bottomRight: Coordinates }; planImage: boolean; already: string[] } | null
+  // New places the reviewer left out (a name read wrongly, or two run
+  // together), kept to put back.
+  dropped?: PlaceInput[]
 }
 
 export interface PhotoPlaceUpdate {

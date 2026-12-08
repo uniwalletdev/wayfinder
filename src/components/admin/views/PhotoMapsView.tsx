@@ -1,11 +1,19 @@
 "use client"
 
 import { useState } from "react"
-import { Check, X, ExternalLink, ScanSearch } from "lucide-react"
+import dynamic from "next/dynamic"
+import { Check, X, ExternalLink, ScanSearch, Move, Undo2 } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Card, Badge, Button, Loading, ErrorState, Empty, Notice, fmtAgo, errorText, AdminError } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
+import { defaultPlanCorners, type PlanCorners } from "@/lib/plan-georeference"
 import type { PhotoMapSummary, PhotoReading } from "@/lib/photo-map-input"
+
+// Leaflet needs a browser.
+const GeoreferenceMap = dynamic(() => import("@/components/GeoreferenceMap"), { ssr: false })
+
+// How wide a hand-placed photo starts on the map: about a hospital site.
+const START_SPAN_M = 300
 
 // Map photos: photos visitors send of a hospital's wall map. Read and place
 // reads each photo and lines it up with the places already on that
@@ -36,12 +44,16 @@ export default function PhotoMapsView() {
   }
   const keep = (id: string, r: PhotoReading) => setFresh((f) => ({ ...f, [id]: [...(f[id] ?? []).filter((x) => x.index !== r.index), r] }))
 
+  // "<id>:<photo index>" while that photo is being placed by hand.
+  const [placing, setPlacing] = useState<string | null>(null)
+
   // Each photo in turn: reading one can take a minute.
-  const readAll = async (m: PhotoMapSummary) => {
+  const readAll = async (m: PhotoMapSummary, only?: number) => {
     let placed = 0
     let added = 0
     let changed = 0
     for (const p of m.plans) {
+      if (only !== undefined && p.index !== only) continue
       setReading(`${m.id}:${p.index}`)
       try {
         const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: m.id, index: p.index })) as { reading: PhotoReading }
@@ -68,8 +80,41 @@ export default function PhotoMapsView() {
       )
   }
 
-  // The reviewer's say on one photo: its floor, or which map is better.
-  const choose = async (m: PhotoMapSummary, index: number, choice: { floor: number } | { usePhoto: boolean }) => {
+  // Place by hand: readings made before the names' positions were kept are
+  // read again first.
+  const startPlacing = async (m: PhotoMapSummary, r: PhotoReading) => {
+    if (!r.labels?.length) await readAll(m, r.index)
+    setPlacing(`${m.id}:${r.index}`)
+  }
+
+  const placeByHand = async (m: PhotoMapSummary, index: number, corners: PlanCorners, floor: number) => {
+    setBusy(m.id)
+    try {
+      const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: m.id, index, corners, floor })) as { reading: PhotoReading }
+      keep(m.id, r.reading)
+      setPlacing(null)
+      const n = r.reading.places.length
+      toast.success(`Placed on ${m.venueName}`, `${n} new place${n === 1 ? "" : "s"} where the photo puts them. Check the list, then approve.`)
+    } catch (err) {
+      const code = err instanceof AdminError ? err.code : null
+      toast.error(
+        "Could not place it",
+        code === "too_small"
+          ? "Drag the corners further apart: TL to the top-left of the photo's area on the map, BR to the bottom-right."
+          : code === "too_big"
+            ? "That covers more than 5 km. Zoom in and drag the corners onto the hospital's site."
+            : code === "read_first"
+              ? "Read the photo first."
+              : errorText(err)
+      )
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  // The reviewer's say on one photo: its floor, which map is better, or a new
+  // place left out or put back.
+  const choose = async (m: PhotoMapSummary, index: number, choice: { floor: number } | { usePhoto: boolean } | { drop: string } | { restore: string }) => {
     setBusy(m.id)
     try {
       const r = (await adminSend("POST", "/api/admin/photo-maps/read", { id: m.id, index, ...choice })) as { reading: PhotoReading }
@@ -181,13 +226,24 @@ export default function PhotoMapsView() {
                             <div className="min-w-0">
                               {reading === `${m.id}:${p.index}` ? (
                                 <Notice title="Reading the photo…">Finding the names on it and lining them up with the map. This can take a minute.</Notice>
+                              ) : r && placing === `${m.id}:${p.index}` ? (
+                                <HandPlacer
+                                  r={r}
+                                  imageUrl={`/api/admin/photo-maps/${m.id}/image?i=${p.index}`}
+                                  busy={busy === m.id}
+                                  onPlace={(corners, floor) => placeByHand(m, p.index, corners, floor)}
+                                  onCancel={() => setPlacing(null)}
+                                />
                               ) : r ? (
                                 <ReadingResult
                                   r={r}
                                   canEdit={canEdit}
-                                  busy={busy === m.id}
+                                  busy={busy === m.id || !!reading}
                                   onFloor={(floor) => choose(m, p.index, { floor })}
                                   onUsePhoto={(usePhoto) => choose(m, p.index, { usePhoto })}
+                                  onDrop={(name) => choose(m, p.index, { drop: name })}
+                                  onRestore={(name) => choose(m, p.index, { restore: name })}
+                                  onPlaceByHand={() => startPlacing(m, r)}
                                 />
                               ) : p.placed ? (
                                 <p className="text-[13px] text-wf-muted">Lined up on the visitor&apos;s phone.</p>
@@ -214,7 +270,7 @@ export default function PhotoMapsView() {
                       {canEdit && (
                         <div className="flex flex-wrap gap-2 border-t border-wf-border pt-3">
                           {photoOnly(m) && (
-                            <Button tone={toAdd > 0 ? "secondary" : "primary"} busy={readingThis} disabled={!!reading || busy === m.id} onClick={() => readAll(m)}>
+                            <Button tone={toAdd > 0 || readings.length ? "secondary" : "primary"} busy={readingThis} disabled={!!reading || busy === m.id} onClick={() => readAll(m)}>
                               <ScanSearch size={15} aria-hidden="true" /> {readings.length ? "Read again" : "Read and place"}
                             </Button>
                           )}
@@ -266,38 +322,71 @@ function ReadingResult({
   busy,
   onFloor,
   onUsePhoto,
+  onDrop,
+  onRestore,
+  onPlaceByHand,
 }: {
   r: PhotoReading
   canEdit: boolean
   busy: boolean
   onFloor: (floor: number) => void
   onUsePhoto: (usePhoto: boolean) => void
+  onDrop: (name: string) => void
+  onRestore: (name: string) => void
+  onPlaceByHand: () => void
 }) {
   if (r.status === "failed") return <Notice tone="error">{r.message ?? "The photo could not be read."}</Notice>
+  // Only where Findway knows where the hospital is, and the photo had names.
+  // A reading made before this was kept has neither: reading again finds both.
+  const canPlace = canEdit && r.read > 0 && (!!r.centre || !r.labels)
   if (r.status === "not_placed") {
     return (
-      <div className="space-y-2">
-        <Notice tone="warning" title="Read, but not placed">
+      <div className="space-y-2.5">
+        <Notice tone="warning" title="Read, but not lined up">
           {r.message}
+          {canPlace && " Place it by hand: drag the photo's corners onto the hospital on the street map, and every name goes where the photo puts it."}
         </Notice>
+        {canPlace && (
+          <Button tone="primary" busy={busy} onClick={onPlaceByHand}>
+            <Move size={15} aria-hidden="true" /> {r.labels?.length ? "Place it on the map by hand" : "Read again and place it by hand"}
+          </Button>
+        )}
         {r.unplaced.length > 0 && (
-          <>
-            <p className="text-[12.5px] text-wf-muted">
-              Read on the photo ({r.unplaced.length}). Build these by hand, or approve as photo only:
-            </p>
+          <details className="text-[12.5px] text-wf-muted" open={!canPlace}>
+            <summary className="cursor-pointer">Read on the photo ({r.unplaced.length})</summary>
             <NameList names={r.unplaced} />
-          </>
+          </details>
         )}
       </div>
     )
   }
+  const floorName = r.floors.find((f) => f.floor === r.floor)?.label ?? "this floor"
   return (
     <div className="space-y-2.5">
-      <p className="text-[13px] leading-snug text-wf-body">
-        Lined up with <b>{r.anchors.length}</b> places already on the map
-        {r.spanM ? <> (the photo covers about {r.spanM} m)</> : null}:{" "}
-        <span className="text-wf-muted">{r.anchors.map((a) => `${a.name} (${a.offM} m off)`).join(", ")}</span>
-      </p>
+      {r.byHand ? (
+        <p className="text-[13px] leading-snug text-wf-body">
+          Placed by hand{r.spanM ? <> (the photo covers about {r.spanM} m)</> : null}.{" "}
+          {r.byHand.planImage ? (
+            <>
+              Approving also shows the photo as the map of <b>{floorName}</b>.
+            </>
+          ) : (
+            <span className="text-wf-muted">{floorName} already has a map picture: only the places are added.</span>
+          )}
+          {r.byHand.already.length > 0 && <span className="text-wf-muted"> Already on the map: {r.byHand.already.join(", ")}.</span>}
+        </p>
+      ) : (
+        <p className="text-[13px] leading-snug text-wf-body">
+          Lined up with <b>{r.anchors.length}</b> places already on the map
+          {r.spanM ? <> (the photo covers about {r.spanM} m)</> : null}:{" "}
+          <span className="text-wf-muted">{r.anchors.map((a) => `${a.name} (${a.offM} m off)`).join(", ")}</span>
+        </p>
+      )}
+      {canPlace && (
+        <button type="button" disabled={busy} onClick={onPlaceByHand} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-wf-primary disabled:opacity-50">
+          <Move size={13} aria-hidden="true" /> {r.byHand ? "Move it on the map" : "Wrong place? Place it by hand instead"}
+        </button>
+      )}
       {r.sketch && <Sketch sketch={r.sketch} showMoves={r.usePhoto} />}
       <MapChoice r={r} canEdit={canEdit} busy={busy} onUsePhoto={onUsePhoto} />
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
@@ -318,7 +407,27 @@ function ReadingResult({
           ))}
         </select>
       </div>
-      {r.places.length > 0 ? <PlaceList places={r.places} /> : <p className="text-[13px] text-wf-muted">Nothing new: every name on the photo is already on the map.</p>}
+      {r.places.length > 0 ? (
+        <PlaceList places={r.places} onDrop={canEdit && !busy ? onDrop : undefined} />
+      ) : (
+        <p className="text-[13px] text-wf-muted">Nothing new: every name on the photo is already on the map.</p>
+      )}
+      {(r.dropped ?? []).length > 0 && (
+        <p className="text-[12.5px] text-wf-muted">
+          Left out:{" "}
+          {r.dropped!.map((d, i) => (
+            <span key={d.name}>
+              {i > 0 && " · "}
+              {d.name}
+              {canEdit && (
+                <button type="button" disabled={busy} onClick={() => onRestore(d.name)} className="ml-1 inline-flex items-center gap-0.5 font-medium text-wf-primary disabled:opacity-50">
+                  <Undo2 size={11} aria-hidden="true" /> put back
+                </button>
+              )}
+            </span>
+          ))}
+        </p>
+      )}
       {(r.differs ?? []).length > 0 && (
         <details className="text-[12.5px] text-wf-muted">
           <summary className="cursor-pointer">Kept as the map has them ({r.differs.length})</summary>
@@ -340,6 +449,8 @@ function ReadingResult({
 // changes: Findway's verdict, which the reviewer can turn round.
 function MapChoice({ r, canEdit, busy, onUsePhoto }: { r: PhotoReading; canEdit: boolean; busy: boolean; onUsePhoto: (usePhoto: boolean) => void }) {
   const updates = r.updates ?? []
+  // Nothing to choose: the photo only adds (or was placed by hand).
+  if (!r.verdict && !updates.length) return null
   return (
     <div className="space-y-2 rounded-xl border border-wf-border p-2.5">
       {r.verdict && <p className="text-[12.5px] leading-snug text-wf-muted">{r.verdict}</p>}
@@ -387,16 +498,82 @@ function MapChoice({ r, canEdit, busy, onUsePhoto }: { r: PhotoReading; canEdit:
   )
 }
 
-function PlaceList({ places }: { places: { name: string; type: string; floor: number }[] }) {
+// The new places; with onDrop, each can be left out (a name read wrongly, or
+// two run together).
+function PlaceList({ places, onDrop }: { places: { name: string; type: string; floor: number }[]; onDrop?: (name: string) => void }) {
   return (
-    <ul className="max-h-[220px] space-y-1 overflow-y-auto rounded-xl border border-wf-border p-2.5 text-[13px]">
+    <ul className="max-h-[260px] space-y-1 overflow-y-auto rounded-xl border border-wf-border p-2.5 text-[13px]">
       {places.map((p, i) => (
-        <li key={i} className="flex justify-between gap-3">
+        <li key={i} className="flex items-center justify-between gap-3">
           <span className="truncate text-wf-ink">{p.name}</span>
-          <span className="flex-shrink-0 text-wf-muted">{p.type}</span>
+          <span className="flex flex-shrink-0 items-center gap-2 text-wf-muted">
+            {p.type}
+            {onDrop && (
+              <button type="button" onClick={() => onDrop(p.name)} aria-label={`Leave out ${p.name}`} title="Leave out" className="rounded p-0.5 hover:bg-wf-surface hover:text-wf-ink">
+                <X size={13} aria-hidden="true" />
+              </button>
+            )}
+          </span>
         </li>
       ))}
     </ul>
+  )
+}
+
+// Place a photo by hand: drag its corners onto the hospital on the street
+// map; every name read on it goes where the photo puts it.
+function HandPlacer({
+  r,
+  imageUrl,
+  busy,
+  onPlace,
+  onCancel,
+}: {
+  r: PhotoReading
+  imageUrl: string
+  busy: boolean
+  onPlace: (corners: PlanCorners, floor: number) => void
+  onCancel: () => void
+}) {
+  const [floor, setFloor] = useState(r.floor ?? r.floors.find((f) => f.floor === 0)?.floor ?? r.floors[0]?.floor ?? 0)
+  const [start] = useState<PlanCorners | null>(() => r.byHand?.corners ?? (r.centre ? defaultPlanCorners(r.centre, r.aspect || 1.4, START_SPAN_M) : null))
+  if (!start) return <Notice tone="warning">Findway does not know where this hospital is, so the photo cannot be placed on the street map.</Notice>
+  return (
+    <div className="space-y-2.5">
+      <p className="text-[13px] leading-snug text-wf-body">
+        Drag the <b>TL</b> and <b>BR</b> corners until the photo sits over the hospital on the street map: line up its buildings, roads and car parks.
+        {(r.mapDots ?? []).length > 0 && <> Blue rings are places already on the map.</>} Zoom in to be exact.
+      </p>
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <span>The photo shows</span>
+        <select
+          className="rounded-lg border border-wf-border bg-white px-2 py-1 text-[13px]"
+          value={floor}
+          disabled={busy}
+          onChange={(e) => setFloor(Number(e.target.value))}
+          aria-label="Floor the photo shows"
+        >
+          {r.floors.map((f) => (
+            <option key={f.floor} value={f.floor}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+        <Button size="sm" tone="ghost" disabled={busy} onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+      <div className="h-[460px] overflow-hidden rounded-xl border border-wf-border">
+        <GeoreferenceMap
+          imageUrl={imageUrl}
+          initialCorners={start}
+          dots={r.mapDots ?? []}
+          busy={busy}
+          confirmLabel={`Place ${r.labels?.length ?? 0} name${r.labels?.length === 1 ? "" : "s"} here`}
+          onConfirm={(corners) => onPlace(corners, floor)}
+        />
+      </div>
+    </div>
   )
 }
 

@@ -44,7 +44,7 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
   }>(
     `select id::text, venue_id, venue_name, source, status, created_at::text, decided_at::text, decided_by, note, added_places,
             case when status = 'pending' then reading end as reading,
-            (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label', 'placed', jsonb_typeof(p->'bounds') = 'array')), '[]') from jsonb_array_elements(plans) p) as plans,
+            (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label', 'placed', jsonb_typeof(p->'bounds') = 'array' and not coalesce((p->>'byHand')::boolean, false))), '[]') from jsonb_array_elements(plans) p) as plans,
             (select coalesce(jsonb_agg(jsonb_build_object('name', x->'name', 'type', x->'type', 'floor', x->'floor')), '[]') from jsonb_array_elements(places) x) as places,
             jsonb_array_length(trails) as trails
        from public.wf_photo_maps

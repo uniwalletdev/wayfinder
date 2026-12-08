@@ -169,7 +169,9 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
     "named ward, department, lift, staircase, toilets, pharmacy, café/restaurant, reception, or an entrance/exit — " +
     "and classify each into the closest type. Only include a room if you can actually read its name or an " +
     "unambiguous label/icon on the drawing; do not guess or invent names, and do not include walls, furniture or " +
-    "generic corridors as rooms. Give each room the normalised position of its label or centre. Do NOT include " +
+    "generic corridors as rooms. Give each room the normalised position of its label or centre. When one box or " +
+    "building lists several departments on separate lines (e.g. 'Anti-Coag' / 'Bereavement Office' / 'Stoma Care'), " +
+    "give each as its own room at that box's position, never run together into one name. Do NOT include " +
     "entries that appear only in a directory/index table — those go in sheet.directory instead.\n\n" +
     "2) corridors: trace the walkable corridor/hallway centreline(s) actually drawn on the plan as one or more " +
     "polylines connecting the rooms — each an ordered list of normalised {x,y} points running along the middle of " +
