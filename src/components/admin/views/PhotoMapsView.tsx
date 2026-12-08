@@ -6,8 +6,9 @@ import { Check, X, ExternalLink, ScanSearch, Move, Undo2 } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Card, Badge, Button, Loading, ErrorState, Empty, Notice, fmtAgo, errorText, AdminError } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
-import { defaultPlanCorners, type PlanCorners } from "@/lib/plan-georeference"
-import type { PhotoMapSummary, PhotoReading } from "@/lib/photo-map-input"
+import type { PlanCorners } from "@/lib/plan-georeference"
+import { handStartCorners, TAKEN_NEAR_M } from "@/lib/photo-placement"
+import type { PhotoMapSummary, PhotoReading, PhotoTakenAt } from "@/lib/photo-map-input"
 
 // Leaflet needs a browser.
 const GeoreferenceMap = dynamic(() => import("@/components/GeoreferenceMap"), { ssr: false })
@@ -221,7 +222,10 @@ export default function PhotoMapsView() {
                                 alt={`Photo of the map: ${p.label}`}
                                 className="max-h-[360px] w-full rounded-xl border border-wf-border bg-wf-surface object-contain"
                               />
-                              <figcaption className="mt-1 text-[12.5px] text-wf-muted">{p.label}</figcaption>
+                              <figcaption className="mt-1 text-[12.5px] text-wf-muted">
+                                {p.label}
+                                <TakenAt t={p.takenAt ?? r?.takenAt ?? null} venueName={m.venueName} />
+                              </figcaption>
                             </figure>
                             <div className="min-w-0">
                               {reading === `${m.id}:${p.index}` ? (
@@ -338,7 +342,7 @@ function ReadingResult({
   if (r.status === "failed") return <Notice tone="error">{r.message ?? "The photo could not be read."}</Notice>
   // Only where Findway knows where the hospital is, and the photo had names.
   // A reading made before this was kept has neither: reading again finds both.
-  const canPlace = canEdit && r.read > 0 && (!!r.centre || !r.labels)
+  const canPlace = canEdit && r.read > 0 && (!!r.centre || !!r.takenAt || !r.labels)
   if (r.status === "not_placed") {
     return (
       <div className="space-y-2.5">
@@ -520,6 +524,22 @@ function PlaceList({ places, onDrop }: { places: { name: string; type: string; f
   )
 }
 
+// Where the photo was taken, and how far that is from the hospital's pin: far
+// off, it may be a photo of another hospital.
+function TakenAt({ t, venueName }: { t: PhotoTakenAt | null; venueName: string }) {
+  if (!t) return null
+  const from = t.source === "photo" ? "location saved in the photo" : "the phone's location when it was sent"
+  const far = t.offM != null && t.offM > TAKEN_NEAR_M
+  const dist = t.offM == null ? null : t.offM >= 1000 ? `${(t.offM / 1000).toFixed(1)} km` : `${t.offM} m`
+  return (
+    <span className={`block ${far ? "font-medium text-amber-800" : ""}`}>
+      {far
+        ? `Taken ${dist} from ${venueName} (${from}): check it is this hospital's map.`
+        : `Taken ${dist ? `${dist} from the hospital's pin` : "here"} (${from}${t.accuracyM ? `, to about ${t.accuracyM} m` : ""}).`}
+    </span>
+  )
+}
+
 // Place a photo by hand: drag its corners onto the hospital on the street
 // map; every name read on it goes where the photo puts it.
 function HandPlacer({
@@ -536,12 +556,16 @@ function HandPlacer({
   onCancel: () => void
 }) {
   const [floor, setFloor] = useState(r.floor ?? r.floors.find((f) => f.floor === 0)?.floor ?? r.floors[0]?.floor ?? 0)
-  const [start] = useState<PlanCorners | null>(() => r.byHand?.corners ?? (r.centre ? defaultPlanCorners(r.centre, r.aspect || 1.4, START_SPAN_M) : null))
+  const [start] = useState<PlanCorners | null>(
+    () => r.byHand?.corners ?? handStartCorners({ centre: r.centre ?? null, aspect: r.aspect ?? 0, spanM: START_SPAN_M, takenAt: r.takenAt, youAreHere: r.youAreHere })
+  )
+  const near = !!r.takenAt && (r.takenAt.offM == null || r.takenAt.offM <= TAKEN_NEAR_M)
   if (!start) return <Notice tone="warning">Findway does not know where this hospital is, so the photo cannot be placed on the street map.</Notice>
   return (
     <div className="space-y-2.5">
       <p className="text-[13px] leading-snug text-wf-body">
         Drag the <b>TL</b> and <b>BR</b> corners until the photo sits over the hospital on the street map: line up its buildings, roads and car parks.
+        {near && (r.youAreHere ? <> It starts with the photo&apos;s &ldquo;You are here&rdquo; on the red dot, where the photo was taken.</> : <> The red dot is where the photo was taken: usually where the map says &ldquo;You are here&rdquo;.</>)}
         {(r.mapDots ?? []).length > 0 && <> Blue rings are places already on the map.</>} Zoom in to be exact.
       </p>
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
@@ -568,6 +592,7 @@ function HandPlacer({
           imageUrl={imageUrl}
           initialCorners={start}
           dots={r.mapDots ?? []}
+          mark={near && r.takenAt ? { at: r.takenAt, label: "Photo taken here" } : null}
           busy={busy}
           confirmLabel={`Place ${r.labels?.length ?? 0} name${r.labels?.length === 1 ? "" : "s"} here`}
           onConfirm={(corners) => onPlace(corners, floor)}

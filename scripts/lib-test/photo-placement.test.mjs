@@ -8,8 +8,8 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
-const { placePhotoLabels, placeByCorners, imageSize, normaliseName } = await import("../../src/lib/photo-placement.ts")
-const { placedPlanPoint } = await import("../../src/lib/plan-georeference.ts")
+const { placePhotoLabels, placeByCorners, imageSize, normaliseName, handStartCorners } = await import("../../src/lib/photo-placement.ts")
+const { placedPlanPoint, projectPlanPoint } = await import("../../src/lib/plan-georeference.ts")
 
 const centre = { lat: 51.4985, lng: -0.1188 }
 // Where the photo really sits: 200 m across, turned 15°, a 3:2 photo.
@@ -169,3 +169,22 @@ test("placed by hand: corners crossed, tiny or town-sized are refused", () => {
   assert.deepEqual(placeByCorners([], [], { topLeft: at(51.5, -0.12), bottomRight: at(51.49999, -0.11999) }, 0), { error: "too_small" })
   assert.deepEqual(placeByCorners([], [], { topLeft: at(51.6, -0.2), bottomRight: at(51.5, -0.1) }, 0), { error: "too_big" })
 })
+
+test("placing by hand starts at where the photo was taken", () => {
+  const takenAt = { lat: 51.4991, lng: -0.1179, offM: 90 }
+  // "You are here" on the photo lands on where it was taken.
+  const c = handStartCorners({ centre, aspect: 1.5, spanM: 300, takenAt, youAreHere: { x: 0.2, y: 0.8 } })
+  assert.ok(metres(projectPlanPoint(c, 0.2, 0.8), takenAt) < 0.5)
+  assert.ok(Math.abs(metres(c.topLeft, { lat: c.topLeft.lat, lng: c.bottomRight.lng }) - 300) < 1)
+  // No mark read: the photo's middle is there.
+  const m = handStartCorners({ centre, aspect: 1.5, spanM: 300, takenAt, youAreHere: null })
+  assert.ok(metres(projectPlanPoint(m, 0.5, 0.5), takenAt) < 0.5)
+  // Taken far off: over the hospital instead; nothing known: no start.
+  const far = handStartCorners({ centre, aspect: 1.5, spanM: 300, takenAt: { ...takenAt, offM: 4200 }, youAreHere: { x: 0.2, y: 0.8 } })
+  assert.ok(metres(projectPlanPoint(far, 0.5, 0.5), centre) < 0.5)
+  assert.equal(handStartCorners({ centre: null, aspect: 1.5, spanM: 300, takenAt: null }), null)
+  // Findway does not know where the hospital is: where the photo was taken will do.
+  const only = handStartCorners({ centre: null, aspect: 0, spanM: 300, takenAt: { ...takenAt, offM: null } })
+  assert.ok(metres(projectPlanPoint(only, 0.5, 0.5), takenAt) < 0.5)
+})
+

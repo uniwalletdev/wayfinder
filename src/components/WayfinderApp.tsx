@@ -117,6 +117,8 @@ const MAP_STYLE_KEY = "wayfinder.mapStyle"
 const ALWAYS_STEPFREE_KEY = "wayfinder.alwaysStepFree"
 // "I work here" (staff routes), per hospital: wayfinder.staffRoutes.<venue id>.
 const STAFF_ROUTES_KEY = "wayfinder.staffRoutes."
+// A GPS fix older than this says little about where a wall-map photo was taken.
+const PHOTO_FIX_MAX_AGE_MS = 5 * 60 * 1000
 
 // "navigate" opens straight into the search/route flow; "map" opens the
 // self-survey overlay so the user starts mapping an area immediately. The
@@ -162,6 +164,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   }, [tr])
   const mapHandleRef = useRef<MapHandle | null>(null)
   const gpsActiveRef = useRef(false)
+  // The latest GPS fix, sent with a wall-map photo as where it was taken.
+  const lastFixRef = useRef<{ lat: number; lng: number; accuracy: number; at: number } | null>(null)
 
   // Which map rendering the user is looking at: the flat Leaflet plan or the
   // rotatable three.js building model. Both read the same navigation state.
@@ -606,6 +610,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           const firstFix = !gpsActiveRef.current
           gpsActiveRef.current = true
           setGpsStatus("active")
+          lastFixRef.current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, at: Date.now() }
           // Feed GPS in as an anchor; indoors it's ignored in favour of
           // dead-reckoning, outdoors it (re-)anchors the estimate.
           setAnchor({ position: { lat: fix.lat, lng: fix.lng }, accuracy: fix.accuracy, source: "gps" })
@@ -1474,7 +1479,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       if (!list.length) return
       const tr = trRef.current
       toast.info(tr("Sending your photo…"))
-      void sendMapPhotos({ id: activeVenueId, name: venue.name }, list).then((r) => {
+      // Where the phone is, if it had a fix in the last few minutes.
+      const fix = lastFixRef.current
+      const here = fix && Date.now() - fix.at < PHOTO_FIX_MAX_AGE_MS ? { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy } : null
+      void sendMapPhotos({ id: activeVenueId, name: venue.name }, list, here).then((r) => {
         // The thanks says what the photo does: it helps the next person find
         // their way inside.
         if (r.ok)

@@ -16,7 +16,7 @@ import { cornersToBounds, type PlanCorners } from "./plan-georeference"
 import { hospitalLocation } from "./hospital-location"
 import { parseWorldId, getVenue as getWorldVenue } from "./world-db"
 import { floorLabel } from "./waypoint-meta"
-import type { PhotoReading } from "./photo-map-input"
+import type { PhotoReading, PhotoTakenAt } from "./photo-map-input"
 import type { Coordinates, Venue, WaypointType } from "./types"
 
 const SKETCH_MAX = 600
@@ -87,8 +87,9 @@ async function storeReading(id: string, reading: PhotoReading): Promise<boolean>
 export type ReadResult = { reading: PhotoReading } | { error: "not_found" | "not_pending" | "no_photo" | "not_configured" }
 
 export async function readPhotoMap(id: string, index: number): Promise<ReadResult> {
-  const { rows } = await query<{ venue_id: string; venue_name: string; status: string; image_type: string | null; image_data: string | null }>(
-    `select venue_id, venue_name, status, plans->$2::int->>'imageType' as image_type, plans->$2::int->>'imageData' as image_data
+  const { rows } = await query<{ venue_id: string; venue_name: string; status: string; image_type: string | null; image_data: string | null; taken_at: PhotoTakenAt | null }>(
+    `select venue_id, venue_name, status, plans->$2::int->>'imageType' as image_type, plans->$2::int->>'imageData' as image_data,
+            plans->$2::int->'takenAt' as taken_at
        from public.wf_photo_maps where id = $1`,
     [id, index]
   )
@@ -102,7 +103,11 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
 
   const [result, mapped] = await Promise.all([readPlanImage(`data:${type};base64,${data}`, m.venue_name, 0), mappedVenue(m.venue_id)])
   const venue = mapped?.venue ?? null
-  const centre: Coordinates | null = venue?.center ?? (await hospitalLocation(m.venue_id).catch(() => null))?.center ?? null
+  const takenAt = m.taken_at ?? null
+  // Where to start placing it by hand: the hospital, or where the photo was
+  // taken when Findway does not know where the hospital is.
+  const centre: Coordinates | null =
+    venue?.center ?? (await hospitalLocation(m.venue_id).catch(() => null))?.center ?? (takenAt ? { lat: takenAt.lat, lng: takenAt.lng } : null)
   if (!result.ok && result.error === "not_configured") return { error: "not_configured" }
   const failed = (message: string): PhotoReading => ({
     index,
@@ -127,6 +132,8 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
     centre,
     mapDots: [],
     byHand: null,
+    takenAt,
+    youAreHere: null,
   })
   if (!result.ok) {
     const reading = failed(result.message ? `The photo could not be read: ${result.message}` : "The photo could not be read. Try again.")
@@ -192,6 +199,8 @@ export async function readPhotoMap(id: string, index: number): Promise<ReadResul
     centre,
     mapDots: known.slice(0, MAX_LABELS).map((k) => k.coordinates),
     byHand: null,
+    takenAt,
+    youAreHere: result.youAreHere ?? null,
   }
   await storeReading(id, reading)
   // A new reading starts again: the photo is shown as a map only once placed.

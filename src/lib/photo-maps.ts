@@ -9,13 +9,34 @@
 
 import { query } from "./db"
 import { addPlaces, addPlan, addTrails, changePlace } from "./billing/map-edits"
+import { hospitalLocation } from "./hospital-location"
+import { distanceMeters } from "./routing"
 import type { PlaceInput } from "./official-edits"
 import type { Coordinates } from "./types"
-import { PHOTO_SOURCE_PREFIX, type PhotoMapInput, type PhotoMapStatus, type PhotoMapSummary, type PhotoPlan as Plan, type PhotoReading } from "./photo-map-input"
+import { PHOTO_SOURCE_PREFIX, type PhotoMapInput, type PhotoMapStatus, type PhotoMapSummary, type PhotoPlan as Plan, type PhotoReading, type PhotoTakenAt } from "./photo-map-input"
 
 export { parsePhotoMap, PHOTO_SOURCE_PREFIX, type PhotoMapInput, type PhotoMapStatus, type PhotoMapSummary, type PhotoReading } from "./photo-map-input"
 
+// How far from the hospital a photo's location still says something: the
+// phone's own fix further off than this means it was sent from somewhere
+// else (home, later), so it is not kept. A location in the photo itself is
+// kept further out, to show a photo of another hospital for what it is.
+const PHONE_KEEP_M = 3000
+const PHOTO_KEEP_M = 50_000
+
 export async function submitPhotoMap(m: PhotoMapInput): Promise<string> {
+  if (m.plans.some((p) => p.takenAt)) {
+    const where = await hospitalLocation(m.venueId).catch(() => null)
+    m = {
+      ...m,
+      plans: m.plans.map((p) => {
+        if (!p.takenAt) return p
+        const offM = where ? Math.round(distanceMeters(where.center, p.takenAt)) : null
+        const keep = offM == null || offM <= (p.takenAt.source === "phone" ? PHONE_KEEP_M : PHOTO_KEEP_M)
+        return { ...p, takenAt: keep ? { ...p.takenAt, offM } : null }
+      }),
+    }
+  }
   const { rows } = await query<{ id: string }>(
     `insert into public.wf_photo_maps (venue_id, venue_name, source, plans, places, trails)
      values ($1, $2, $3, $4, $5, $6) returning id::text`,
@@ -36,7 +57,7 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
     decided_at: string | null
     decided_by: string | null
     note: string | null
-    plans: { floor: number; label: string; placed: boolean }[]
+    plans: { floor: number; label: string; placed: boolean; takenAt: PhotoTakenAt | null }[]
     places: { name: string; type: string; floor: number }[]
     trails: number
     reading: PhotoReading[] | null
@@ -44,7 +65,7 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
   }>(
     `select id::text, venue_id, venue_name, source, status, created_at::text, decided_at::text, decided_by, note, added_places,
             case when status = 'pending' then reading end as reading,
-            (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label', 'placed', jsonb_typeof(p->'bounds') = 'array' and not coalesce((p->>'byHand')::boolean, false))), '[]') from jsonb_array_elements(plans) p) as plans,
+            (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label', 'placed', jsonb_typeof(p->'bounds') = 'array' and not coalesce((p->>'byHand')::boolean, false), 'takenAt', p->'takenAt')), '[]') from jsonb_array_elements(plans) p) as plans,
             (select coalesce(jsonb_agg(jsonb_build_object('name', x->'name', 'type', x->'type', 'floor', x->'floor')), '[]') from jsonb_array_elements(places) x) as places,
             jsonb_array_length(trails) as trails
        from public.wf_photo_maps
@@ -62,7 +83,7 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
     decidedAt: r.decided_at,
     decidedBy: r.decided_by,
     note: r.note,
-    plans: r.plans.map((p, index) => ({ index, floor: p.floor, label: p.label, placed: p.placed !== false })),
+    plans: r.plans.map((p, index) => ({ index, floor: p.floor, label: p.label, placed: p.placed !== false, takenAt: p.takenAt ?? null })),
     places: r.places,
     trails: r.trails,
     reading: r.reading ?? [],

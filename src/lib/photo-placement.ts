@@ -28,7 +28,7 @@
 // Pure, so scripts/lib-test/photo-placement.test.mjs can check it.
 
 import type { Coordinates, WaypointType } from "./types"
-import { solvePlanPlacement, placedPlanPoint, projectPlanPoint, type PlanCorners, type PlanPlacement } from "./plan-georeference"
+import { solvePlanPlacement, placedPlanPoint, projectPlanPoint, defaultPlanCorners, type PlanCorners, type PlanPlacement } from "./plan-georeference"
 
 const M_PER_LAT = 111320
 
@@ -419,4 +419,35 @@ export function placeByCorners(
     places.push({ name: l.name, type: l.type, coordinates: { lat: round6(at.lat), lng: round6(at.lng) }, floor, description: null })
   }
   return { places, already }
+}
+
+// Where placing a photo by hand starts. The photo was most likely taken
+// standing at the wall map, so where it was taken is where the map's "You are
+// here" is: the photo starts with that mark (or, without one, its middle) on
+// that point. A photo taken far from the hospital (or with no location) starts
+// over the hospital instead. Null when neither is known.
+export const TAKEN_NEAR_M = 1500
+
+export function handStartCorners(o: {
+  centre: Coordinates | null
+  aspect: number
+  spanM: number
+  takenAt?: { lat: number; lng: number; offM: number | null } | null
+  youAreHere?: { x: number; y: number } | null
+}): PlanCorners | null {
+  const aspect = o.aspect > 0 ? o.aspect : 1.4
+  const t = o.takenAt
+  if (t && (t.offM == null || t.offM <= TAKEN_NEAR_M)) {
+    const at = { lat: t.lat, lng: t.lng }
+    const c = defaultPlanCorners(at, aspect, o.spanM)
+    if (!o.youAreHere) return c
+    const mark = projectPlanPoint(c, o.youAreHere.x, o.youAreHere.y)
+    const dLat = at.lat - mark.lat
+    const dLng = at.lng - mark.lng
+    return {
+      topLeft: { lat: c.topLeft.lat + dLat, lng: c.topLeft.lng + dLng },
+      bottomRight: { lat: c.bottomRight.lat + dLat, lng: c.bottomRight.lng + dLng },
+    }
+  }
+  return o.centre ? defaultPlanCorners(o.centre, aspect, o.spanM) : null
 }

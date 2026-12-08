@@ -38,3 +38,21 @@ test("bad parts are dropped, limits kept", () => {
   assert.equal(m.plans.length, 4)
   assert.equal(m.source, "web")
 })
+
+test("where a photo was taken: its own location, else the phone's, else none", () => {
+  const photos = [IMG, IMG, IMG]
+  const m = parsePhotoMap({
+    venueId: "nhs-airedale-general-hospital",
+    photos,
+    takenAt: [{ lat: 53.8961, lng: -1.9564 }, null, { lat: 999, lng: 0 }],
+    here: { lat: 53.8963, lng: -1.957, accuracy: 18.6 },
+  })
+  assert.deepEqual(m.plans[0].takenAt, { lat: 53.8961, lng: -1.9564, accuracyM: null, source: "photo", offM: null })
+  assert.deepEqual(m.plans[1].takenAt, { lat: 53.8963, lng: -1.957, accuracyM: 19, source: "phone", offM: null })
+  assert.equal(m.plans[2].takenAt.source, "phone")
+  // A vague fix from the phone, or none, sends nothing.
+  const vague = parsePhotoMap({ venueId: "gosh", photos: [IMG], here: { lat: 51.5, lng: -0.1, accuracy: 2000 } })
+  assert.equal(vague.plans[0].takenAt, null)
+  assert.equal(parsePhotoMap({ venueId: "gosh", photos: [IMG] }).plans[0].takenAt, null)
+  assert.equal(parsePhotoMap({ venueId: "gosh", photos: [IMG], here: { lat: "51.5", lng: -0.1, accuracy: 5 } }).plans[0].takenAt, null)
+})

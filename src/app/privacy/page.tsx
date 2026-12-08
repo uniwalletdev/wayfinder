@@ -100,8 +100,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Snap the hospital map.</strong> If you photograph a hospital&apos;s wall map, the photo is sent to the server and read by an AI
           model, and the map made from it works on your phone straight away. The photo, the places read from it and where you placed it are also
-          kept so Findway&apos;s staff can check them and, if approved, add them to that hospital&apos;s map for everyone. Nothing that identifies
-          you is sent with it. Please photograph the map, not people. A photo map is deleted 30 days after it is rejected, 90 days after it is
+          kept so Findway&apos;s staff can check them and, if approved, add them to that hospital&apos;s map for everyone. So staff can put it in
+          the right place, where the photo was taken is sent with it: the location saved in the photo, if your phone saved one, or else where
+          your phone was when you sent it, only if you have already let Findway use your location (it never asks for it to send a photo), and
+          not kept if you sent it from away from the hospital. Nothing that identifies you is sent with it. Please photograph the map, not
+          people. A photo map is deleted 30 days after it is rejected, 90 days after it is
           approved (the map made from it stays), and after 180 days if nobody has decided.
         </li>
         <li>

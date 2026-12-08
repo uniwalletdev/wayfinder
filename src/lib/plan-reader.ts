@@ -56,7 +56,8 @@ const clamp01 = (n: unknown): number => (typeof n === "number" && isFinite(n) ? 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 export type PlanReading =
-  | { ok: true; rooms: DetectedRoom[]; corridors: { x: number; y: number }[][]; sheet: DetectedSheet | null }
+  // youAreHere: where a wall map marks "You are here" (0..1), if it does.
+  | { ok: true; rooms: DetectedRoom[]; corridors: { x: number; y: number }[][]; sheet: DetectedSheet | null; youAreHere?: { x: number; y: number } | null }
   | { ok: false; error: "not_configured" | "api_error" | "unknown"; message?: string }
 
 export function isPlanReaderConfigured(): boolean {
@@ -157,8 +158,14 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
         },
         required: ["isSheet", "mapRegion", "zones", "directory"],
       },
+      youAreHere: {
+        type: "object",
+        additionalProperties: false,
+        properties: { found: { type: "boolean" }, x: { type: "number" }, y: { type: "number" } },
+        required: ["found", "x", "y"],
+      },
     },
-    required: ["rooms", "corridors", "sheet"],
+    required: ["rooms", "corridors", "sheet", "youAreHere"],
   }
 
   const prompt =
@@ -190,7 +197,10 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
     "under (e.g. 'Outpatients', 'Wards', 'Services'). Read carefully — do not skip rows, do not invent rows.\n" +
     "If the image is NOT such a sheet (a plain floor plan, a photo, a drawing without a directory table), set " +
     "sheet.isSheet=false, sheet.mapRegion to the full image (0,0,1,1) and leave sheet.zones and sheet.directory " +
-    "empty."
+    "empty.\n\n" +
+    "4) youAreHere: if the map marks where the viewer is standing ('You are here', 'You are standing here', usually " +
+    "a dot, star or arrow beside those words), set found=true and give the normalised position of that mark. " +
+    "Otherwise found=false, x=0, y=0."
 
   try {
     let text: string | null
@@ -226,6 +236,7 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
       rooms?: DetectedRoom[]
       corridors?: DetectedCorridor[]
       sheet?: DetectedSheet
+      youAreHere?: { found?: boolean; x?: number; y?: number }
     }
 
     const rooms = (Array.isArray(data.rooms) ? data.rooms : [])
@@ -280,7 +291,9 @@ export async function readPlanImage(imageDataUrl: string, venueName: string, flo
       }
     }
 
-    return { ok: true, rooms, corridors, sheet }
+    const here = data.youAreHere
+    const youAreHere = here?.found === true && typeof here.x === "number" && typeof here.y === "number" ? { x: clamp01(here.x), y: clamp01(here.y) } : null
+    return { ok: true, rooms, corridors, sheet, youAreHere }
   } catch (err) {
     if (err instanceof Anthropic.APIError || err instanceof OpenAIError) return { ok: false, error: "api_error", message: err.message }
     return { ok: false, error: "unknown" }

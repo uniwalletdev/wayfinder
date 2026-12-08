@@ -11,8 +11,40 @@ const MAX_TRAILS = 40
 
 // A plan with no bounds is a photo sent as it is (below): not placed on the
 // map, so approving it adds nothing; Findway's staff build the map from it.
-export type PhotoPlan = Omit<NonNullable<ReturnType<typeof parsePlan>>, "bounds"> & { bounds: NonNullable<ReturnType<typeof parsePlan>>["bounds"] | null }
+// Where a photo was taken: the GPS tags in the photo itself, or else where
+// the phone was when it sent it. Usually the wall map's "You are here".
+// offM: how far that is from the hospital's pin, when Findway knows it.
+export interface PhotoTakenAt {
+  lat: number
+  lng: number
+  accuracyM: number | null
+  source: "photo" | "phone"
+  offM: number | null
+}
+
+export type PhotoPlan = Omit<NonNullable<ReturnType<typeof parsePlan>>, "bounds"> & {
+  bounds: NonNullable<ReturnType<typeof parsePlan>>["bounds"] | null
+  // byHand: corners the back office set (src/lib/photo-map-reading.ts).
+  byHand?: boolean
+  takenAt?: PhotoTakenAt | null
+}
 type Plan = PhotoPlan
+
+const MAX_PHONE_ACCURACY_M = 300
+
+// A point a phone sent: on the globe, and (for the phone's own fix) one no
+// vaguer than a few hundred metres.
+function parseTakenAt(v: unknown, source: PhotoTakenAt["source"]): PhotoTakenAt | null {
+  if (!v || typeof v !== "object") return null
+  const o = v as Record<string, unknown>
+  const lat = Number(o.lat)
+  const lng = Number(o.lng)
+  if (typeof o.lat !== "number" || typeof o.lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null
+  if (lat === 0 && lng === 0) return null
+  const acc = typeof o.accuracy === "number" && Number.isFinite(o.accuracy) && o.accuracy >= 0 ? Math.round(o.accuracy) : null
+  if (source === "phone" && (acc == null || acc > MAX_PHONE_ACCURACY_M)) return null
+  return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, accuracyM: acc, source, offM: null }
+}
 
 // "Send us a photo of the hospital's map": the photo alone, nothing read or
 // lined up on the phone. A visitor should not have to place a map to help.
@@ -38,7 +70,17 @@ export function parsePhotoMap(b: Record<string, unknown>): PhotoMapInput | { err
   const venueName = typeof b.venueName === "string" ? b.venueName.trim().slice(0, 160) : ""
   const source = b.source === "ios" || b.source === "android" ? b.source : "web"
   const placed = (Array.isArray(b.plans) ? b.plans : []).slice(0, MAX_PLANS).map(parsePlan).filter((p): p is NonNullable<ReturnType<typeof parsePlan>> => !!p)
-  const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, MAX_PLANS).map(parsePhoto).filter((p): p is Plan => !!p)
+  // Each photo's own location (takenAt, in the order of photos), else where
+  // the phone was (here).
+  const takenAt = Array.isArray(b.takenAt) ? b.takenAt : []
+  const here = parseTakenAt(b.here, "phone")
+  const photos = (Array.isArray(b.photos) ? b.photos : [])
+    .slice(0, MAX_PLANS)
+    .map((v, i): Plan | null => {
+      const p = parsePhoto(v, i)
+      return p && { ...p, takenAt: parseTakenAt(takenAt[i], "photo") ?? here }
+    })
+    .filter((p): p is Plan => !!p)
   const plans: Plan[] = placed.length ? placed : photos
   const places = (Array.isArray(b.places) ? b.places : []).slice(0, MAX_PLACES_PER_REQUEST).map(parsePlace).filter((p): p is PlaceInput => !!p)
   const trails = (Array.isArray(b.trails) ? b.trails : [])
@@ -61,7 +103,7 @@ export interface PhotoMapSummary {
   note: string | null
   // The plans without their images (fetched one by one for the preview).
   // placed: false for a photo sent as it is, which nothing places on the map.
-  plans: { index: number; floor: number; label: string; placed: boolean }[]
+  plans: { index: number; floor: number; label: string; placed: boolean; takenAt?: PhotoTakenAt | null }[]
   places: { name: string; type: string; floor: number }[]
   trails: number
   // What Findway read on each photo and where it put it (Read and place).
@@ -115,6 +157,11 @@ export interface PhotoReading {
   // approving also shows the photo as the map of that floor (only where the
   // hospital has no map picture there).
   byHand?: { corners: { topLeft: Coordinates; bottomRight: Coordinates }; planImage: boolean; already: string[] } | null
+  // Where the photo was taken, and where the wall map marks "You are here"
+  // (0..1 across and down it), if it does: hand placement starts with that
+  // spot on that point.
+  takenAt?: PhotoTakenAt | null
+  youAreHere?: { x: number; y: number } | null
   // New places the reviewer left out (a name read wrongly, or two run
   // together), kept to put back.
   dropped?: PlaceInput[]

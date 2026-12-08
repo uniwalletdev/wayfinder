@@ -14,13 +14,14 @@ import type { Coordinates } from "@/lib/types"
 // result once, on confirm. Used when a visitor maps a hospital from a photo
 // (UploadPlanMode) and when the back office places a visitor's photo of a
 // wall map by hand (Map photos); `dots` are places already on the hospital's
-// map, to line the photo up with.
+// map, to line the photo up with; `mark` is where the photo was taken.
 export default function GeoreferenceMap({
   imageUrl,
   initialCorners,
   onConfirm,
   confirmLabel = "Confirm placement",
   dots = [],
+  mark = null,
   busy = false,
 }: {
   imageUrl: string
@@ -28,6 +29,7 @@ export default function GeoreferenceMap({
   onConfirm: (corners: PlanCorners) => void
   confirmLabel?: string
   dots?: Coordinates[]
+  mark?: { at: Coordinates; label: string } | null
   busy?: boolean
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -74,6 +76,11 @@ export default function GeoreferenceMap({
     makeHandle("BR", "bottomRight")
 
     for (const d of dots) L.circleMarker([d.lat, d.lng], { radius: 4, color: "#1565D8", weight: 1.5, fillColor: "#fff", fillOpacity: 1 }).addTo(map)
+    if (mark)
+      L.circleMarker([mark.at.lat, mark.at.lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#D93025", fillOpacity: 1 })
+        // On hover: always shown, it would cover a corner handle.
+        .bindTooltip(mark.label, { direction: "top", offset: [0, -8] })
+        .addTo(map)
 
     mapRef.current = map
     return () => {

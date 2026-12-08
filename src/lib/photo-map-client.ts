@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core"
 import { apiUrl } from "./app-shell"
+import { gpsFromJpeg } from "./photo-exif"
 import type { FloorPlan, SurveyTrail, Waypoint } from "./types"
 import type { PhotoMapStatus } from "./photo-map-input"
 
@@ -68,7 +69,15 @@ export async function sendPhotoMap(
 // "Send us a photo of the hospital's map": the photos as they are, at most
 // four, for Findway's staff to build the map from. Nothing is read or lined
 // up on the phone, and nothing changes on it: a visitor helps with one tap.
-export async function sendMapPhotos(venue: { id: string; name: string }, files: File[]): Promise<PhotoMapResult> {
+// With each photo goes where it was taken, which is most likely where the wall
+// map says "You are here": the location saved in the photo if it has one,
+// else `here`, where the phone was a moment ago (only if Findway already has
+// the phone's location; it never asks for it to send a photo).
+export async function sendMapPhotos(
+  venue: { id: string; name: string },
+  files: File[],
+  here?: { lat: number; lng: number; accuracy: number } | null
+): Promise<PhotoMapResult> {
   const read = (f: File) =>
     new Promise<string>((resolve, reject) => {
       const r = new FileReader()
@@ -76,9 +85,21 @@ export async function sendMapPhotos(venue: { id: string; name: string }, files: 
       r.onerror = () => reject(r.error)
       r.readAsDataURL(f)
     })
+  // Read before shrinking, which drops it.
+  const takenAtOf = async (f: File) => {
+    if (f.type !== "image/jpeg") return null
+    try {
+      return gpsFromJpeg(new Uint8Array(await f.slice(0, 256 * 1024).arrayBuffer()))
+    } catch {
+      return null
+    }
+  }
   let photos: string[]
+  let takenAt: ({ lat: number; lng: number } | null)[]
   try {
-    photos = await Promise.all(files.filter((f) => f.type.startsWith("image/")).slice(0, 4).map(async (f) => shrink(await read(f))))
+    const chosen = files.filter((f) => f.type.startsWith("image/")).slice(0, 4)
+    takenAt = await Promise.all(chosen.map(takenAtOf))
+    photos = await Promise.all(chosen.map(async (f) => shrink(await read(f))))
   } catch {
     return { ok: false, error: "failed" }
   }
@@ -89,7 +110,7 @@ export async function sendMapPhotos(venue: { id: string; name: string }, files: 
     res = await fetch(apiUrl("/api/photo-maps"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ venueId: venue.id, venueName: venue.name, source: p === "ios" || p === "android" ? p : "web", photos }),
+      body: JSON.stringify({ venueId: venue.id, venueName: venue.name, source: p === "ios" || p === "android" ? p : "web", photos, takenAt, here: here ?? null }),
     })
   } catch {
     return { ok: false, error: "offline" }
