@@ -3,9 +3,9 @@
 // the page. Narrow screens get the sections as a row of tabs under the brand.
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { createContext, useContext, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { UserButton } from "@clerk/nextjs"
-import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins, Layers, Camera } from "lucide-react"
+import { LayoutDashboard, Earth, Building2, Inbox, SearchX, Activity, Users, ScrollText, Server, Navigation, ExternalLink, LogOut, CreditCard, Megaphone, Smartphone, TrendingUp, Sparkles, HandCoins, Layers, Camera, RefreshCw } from "lucide-react"
 import ToastHost from "@/components/Toast"
 import { Badge } from "./ui"
 import { ROLE_LABELS, type Permission, type Role } from "@/lib/backoffice/roles"
@@ -112,6 +112,55 @@ function Who({ staff }: { staff: ClientStaff }) {
   )
 }
 
+// A tab left open across a deploy keeps running the old back office (moving
+// between its pages does not reload it). It asks which version the server
+// runs when it comes back into view, and every ten minutes, and offers to
+// reload when that has changed since it was opened.
+const VERSION_CHECK_MS = 10 * 60 * 1000
+
+async function serverVersion(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/admin/version", { cache: "no-store" })
+    if (!res.ok) return null
+    const body = (await res.json()) as { version?: unknown }
+    return typeof body.version === "string" ? body.version : null
+  } catch {
+    return null
+  }
+}
+
+function NewVersion() {
+  const [stale, setStale] = useState(false)
+  useEffect(() => {
+    let mine: string | null = null
+    let stopped = false
+    const check = async () => {
+      const now = await serverVersion()
+      if (stopped || !now) return
+      if (!mine) mine = now
+      else if (now !== mine) setStale(true)
+    }
+    void check()
+    const onVisible = () => document.visibilityState === "visible" && void check()
+    document.addEventListener("visibilitychange", onVisible)
+    const timer = window.setInterval(check, VERSION_CHECK_MS)
+    return () => {
+      stopped = true
+      document.removeEventListener("visibilitychange", onVisible)
+      window.clearInterval(timer)
+    }
+  }, [])
+  if (!stale) return null
+  return (
+    <div role="status" className="fixed inset-x-3 bottom-3 z-[2000] mx-auto flex max-w-[560px] flex-wrap items-center justify-between gap-3 rounded-2xl bg-wf-ink px-4 py-3 text-[14px] text-white shadow-lg print:hidden">
+      <span>A new version of the back office is out. Reload to use it.</span>
+      <button type="button" onClick={() => window.location.reload()} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 font-semibold text-wf-ink">
+        <RefreshCw size={15} aria-hidden="true" /> Reload
+      </button>
+    </div>
+  )
+}
+
 export default function AdminShell({ staff, children }: { staff: ClientStaff; children: ReactNode }) {
   const pathname = usePathname()
   const sections = SECTIONS.filter((s) => staff.permissions.includes(s.permission))
@@ -119,6 +168,7 @@ export default function AdminShell({ staff, children }: { staff: ClientStaff; ch
   return (
     <StaffContext.Provider value={staff}>
       <ToastHost />
+      <NewVersion />
       {/* Scrolls itself, like the reading pages: a page that relied on body
           scrolling froze in the iOS app. */}
       <div className="flex h-dvh flex-col bg-wf-surface-2 lg:flex-row print:block print:h-auto print:bg-white">

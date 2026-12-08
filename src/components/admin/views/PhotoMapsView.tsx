@@ -166,6 +166,21 @@ export default function PhotoMapsView() {
     }
   }
 
+  const reopen = async (m: PhotoMapSummary) => {
+    setBusy(m.id)
+    try {
+      await adminSend("POST", "/api/admin/photo-maps", { id: m.id, reopen: true })
+      toast.success(`${m.venueName} is back in the queue`, "Read it and place it on the map (by hand if need be), then approve it.")
+      reload()
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    } catch (err) {
+      const onMap = err instanceof AdminError && err.code === "on_map"
+      toast.error("Could not reopen it", onMap ? "Something from it is on the map: take it off the map first." : errorText(err))
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <>
       <PageHeader
@@ -298,14 +313,22 @@ export default function PhotoMapsView() {
                 {data.decided.map((m) => (
                   <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span>
-                      {m.venueName} · {m.addedPlaces ?? m.places.length} place{(m.addedPlaces ?? m.places.length) === 1 ? "" : "s"} added or updated
+                      {m.venueName} ·{" "}
+                      {m.status === "approved" && !m.onMap
+                        ? "nothing on the map yet"
+                        : `${m.addedPlaces ?? m.places.length} place${(m.addedPlaces ?? m.places.length) === 1 ? "" : "s"} added or updated`}
                     </span>
                     <span className="flex items-center gap-2 text-wf-muted">
                       <Badge tone={m.status === "approved" ? "green" : "red"}>{m.status === "approved" ? "Approved" : m.note ?? "Rejected"}</Badge>
                       {fmtAgo(m.decidedAt)} · {m.decidedBy}
-                      {canEdit && m.status === "approved" && (
+                      {canEdit && m.onMap && (
                         <Button size="sm" tone="ghost" busy={busy === m.id} onClick={() => takeOff(m)}>
                           Take off map
+                        </Button>
+                      )}
+                      {canEdit && !m.onMap && m.plans.length > 0 && (
+                        <Button size="sm" tone="ghost" busy={busy === m.id} onClick={() => reopen(m)}>
+                          Reopen
                         </Button>
                       )}
                     </span>

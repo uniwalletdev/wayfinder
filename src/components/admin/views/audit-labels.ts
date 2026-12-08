@@ -110,6 +110,8 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return "Map photo rejected"
     case "photomaps.takeoff":
       return "Map photo taken off the map"
+    case "photomaps.reopen":
+      return "Map photo reopened, to place it again"
     case "session.sign_in":
       return "Signed in with the owner password"
     case "session.sign_out":

@@ -62,13 +62,15 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
     trails: number
     reading: PhotoReading[] | null
     added_places: number | null
+    on_map: boolean | null
   }>(
     `select id::text, venue_id, venue_name, source, status, created_at::text, decided_at::text, decided_by, note, added_places,
+            case when status <> 'pending' then ${ON_MAP_SQL} end as on_map,
             case when status = 'pending' then reading end as reading,
             (select coalesce(jsonb_agg(jsonb_build_object('floor', p->'floor', 'label', p->'label', 'placed', jsonb_typeof(p->'bounds') = 'array' and not coalesce((p->>'byHand')::boolean, false), 'takenAt', p->'takenAt')), '[]') from jsonb_array_elements(plans) p) as plans,
             (select coalesce(jsonb_agg(jsonb_build_object('name', x->'name', 'type', x->'type', 'floor', x->'floor')), '[]') from jsonb_array_elements(places) x) as places,
             jsonb_array_length(trails) as trails
-       from public.wf_photo_maps
+       from public.wf_photo_maps m
       where status = 'pending' or decided_at > now() - interval '30 days'
       order by (status = 'pending') desc, coalesce(decided_at, created_at) desc
       limit 200`
@@ -88,6 +90,7 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
     trails: r.trails,
     reading: r.reading ?? [],
     addedPlaces: r.added_places,
+    onMap: r.on_map ?? false,
   }))
   return { pending: all.filter((x) => x.status === "pending"), decided: all.filter((x) => x.status !== "pending") }
 }
@@ -171,6 +174,31 @@ async function applyUpdates(venueId: string, reading: PhotoReading[], tag: strin
     }
   }
   return n
+}
+
+// Anything from photo map m on its hospital's map now.
+const ON_MAP_SQL = `(exists (select 1 from public.wf_official_places o where o.venue_id = m.venue_id and o.updated_by = '${PHOTO_SOURCE_PREFIX}' || m.id::text and o.removed_at is null)
+        or exists (select 1 from public.wf_official_plans o where o.venue_id = m.venue_id and o.updated_by = '${PHOTO_SOURCE_PREFIX}' || m.id::text and o.removed_at is null)
+        or exists (select 1 from public.wf_official_trails o where o.venue_id = m.venue_id and o.created_by = '${PHOTO_SOURCE_PREFIX}' || m.id::text and o.removed_at is null))`
+
+// Put a decided photo back in the queue: one accepted with nothing put on the
+// map ("we'll build it"), rejected by mistake, or taken off, to read and place
+// it (by hand, if need be) and approve it again. One with anything on the map
+// is taken off first. What was read on it is kept.
+export async function reopenPhotoMap(id: string): Promise<{ venueId: string } | { error: "not_found" | "pending" | "on_map" }> {
+  const { rows } = await query<{ venue_id: string; status: string; on_map: boolean }>(
+    `select m.venue_id, m.status, ${ON_MAP_SQL} as on_map from public.wf_photo_maps m where m.id = $1`,
+    [id]
+  )
+  const m = rows[0]
+  if (!m) return { error: "not_found" }
+  if (m.status === "pending") return { error: "pending" }
+  if (m.on_map) return { error: "on_map" }
+  await query(
+    "update public.wf_photo_maps set status = 'pending', decided_at = null, decided_by = null, note = null, added_places = null where id = $1 and status <> 'pending'",
+    [id]
+  )
+  return { venueId: m.venue_id }
 }
 
 // Take an approved photo map off the hospital's map again: everything added

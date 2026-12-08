@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic"
 import { isDatabaseConfigured } from "@/lib/db"
 import { requireStaff, audit } from "@/lib/backoffice/staff"
 import { ok, fail, failed, body } from "@/lib/backoffice/http"
-import { decidePhotoMap, photoMapQueue, takeOffPhotoMap } from "@/lib/photo-maps"
+import { decidePhotoMap, photoMapQueue, reopenPhotoMap, takeOffPhotoMap } from "@/lib/photo-maps"
 
 const ID = /^[0-9a-f-]{36}$/i
 
@@ -37,6 +37,16 @@ export async function POST(request: Request) {
       return ok(r)
     } catch (err) {
       return failed("take a photo map off the map", err)
+    }
+  }
+  if (b.reopen === true && typeof id === "string" && ID.test(id)) {
+    try {
+      const r = await reopenPhotoMap(id)
+      if ("error" in r) return fail(r.error === "not_found" ? 404 : 409, r.error)
+      await audit(staff, "photomaps.reopen", r.venueId, { photoMap: id })
+      return ok(r)
+    } catch (err) {
+      return failed("reopen a map photo", err)
     }
   }
   const note = typeof b.note === "string" ? b.note.trim().slice(0, 300) || null : null

@@ -43,7 +43,8 @@ function jpeg({ le = true, lat, lng, latRef = "N", lngRef = "W", gps = true } = 
     const deg = Math.floor(d)
     const minF = (d - deg) * 60
     const min = Math.floor(minF)
-    w32(o, deg), w32(o + 4, 1), w32(o + 8, min), w32(o + 12, 1), w32(o + 16, Math.round((minF - min) * 60 * 10000)), w32(o + 20, 10000)
+    const parts = [deg, 1, min, 1, Math.round((minF - min) * 60 * 10000), 10000]
+    parts.forEach((v, i) => w32(o + i * 4, v))
   }
   dms(80, lat)
   dms(104, lng)

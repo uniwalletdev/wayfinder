@@ -110,6 +110,9 @@ export interface PhotoMapSummary {
   reading: PhotoReading[]
   // Places approving it added to the map: what the sender is told.
   addedPlaces: number | null
+  // Decided ones: whether anything from it is on the hospital's map now.
+  // With nothing there, it can be reopened.
+  onMap?: boolean
 }
 
 // One photo, read and lined up with the hospital's map (src/lib/photo-maps.ts,
