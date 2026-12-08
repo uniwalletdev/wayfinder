@@ -8,7 +8,8 @@
 //   the platforms can fetch it from the site in one piece.
 import { execFileSync } from "node:child_process"
 import { statSync, unlinkSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
+import { addSoundtrack } from "./music.mjs"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url))
@@ -127,8 +128,13 @@ export function makeStoryVideo({ dir, walk, maxBytes = 4_000_000 }) {
       `[0][1]xfade=transition=slideleft:duration=0.4:offset=2.8[a];[a][2]xfade=transition=fade:duration=0.4:offset=5.6[b];[b][3]xfade=transition=fade:duration=0.4:offset=${(5.2 + d).toFixed(2)}[out]`,
       "-map", "[out]", "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", out,
     ])
-    if (statSync(out).size <= maxBytes) break
+    if (statSync(out).size <= maxBytes - 450_000) break
   }
+  // Music under it: a whoosh on each cut, a chime as the end card comes in.
+  addSoundtrack(out, {
+    seed: basename(dir),
+    cues: [{ at: 0, kind: "pop" }, { at: 2.8, kind: "whoosh" }, { at: 5.6, kind: "whoosh" }, { at: 5.2 + d, kind: "chime" }],
+  })
   for (const n of [".walk.mp4", ".walkc.mp4", ".hook.mp4", ".calm.mp4", ".end.mp4"]) unlinkSync(p(n))
   if (statSync(out).size > maxBytes) throw new Error(`the video is still over ${Math.round(maxBytes / 1e6)} MB after compressing`)
   return out

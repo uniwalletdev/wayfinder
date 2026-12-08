@@ -7,7 +7,12 @@
 // ffmpeg on the PATH for the MP4; without ffmpeg the raw recording is kept.
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
+import { addSoundtrack } from "./music.mjs"
+
+// The soundtrack's room in a size-limited video (about 25 s of AAC at 128k).
+const AUDIO_BYTES = 450_000
+const durationOf = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim())
 
 // Guidance would send its walk to the database as a corridor trace, and a
 // search miss would be logged: neither is real data (as in store-screenshots).
@@ -139,11 +144,14 @@ export function makeVideo({ dir, titleCard, walk, endCard, seconds = 2.5 }) {
     ],
     { stdio: "inherit" },
   )
+  // Music under it, a whoosh into the walk and a chime on arriving.
+  const d = durationOf(out)
+  addSoundtrack(out, { seed: basename(dir), cues: [{ at: 0, kind: "pop" }, { at: seconds, kind: "whoosh" }, { at: d - (seconds + 0.5), kind: "chime" }] })
   return out
 }
 
 // An existing recording (the ChatGPT demo) between a title card and an end
-// card, as a 720 x 1280 MP4 with no sound (the recording's track is silent).
+// card, as a 720 x 1280 MP4 with music under it (the recording is silent).
 // Instagram and Facebook fetch the file from the site in one piece, which a
 // serverless response keeps under about 4.5 MB, so it is compressed until it
 // fits.
@@ -164,6 +172,9 @@ export function makeClipVideo({ dir, titleCard, clip, endCard, seconds = 2.5, ma
       ],
       { stdio: "inherit" },
     )
+    if (statSync(out).size > maxBytes - AUDIO_BYTES) continue
+    const d = durationOf(out)
+    addSoundtrack(out, { seed: basename(dir), cues: [{ at: 0, kind: "pop" }, { at: seconds, kind: "whoosh" }, { at: d - (seconds + 0.5), kind: "whoosh" }] })
     if (statSync(out).size <= maxBytes) return out
   }
   throw new Error(`the video is still over ${Math.round(maxBytes / 1e6)} MB after compressing`)
