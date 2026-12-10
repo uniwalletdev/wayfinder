@@ -103,4 +103,49 @@ group("finding Play's reports")
   check("thirteen months, oldest first", m.length === 13 && m[0] === "202511" && m[12] === "202611")
 }
 
+group("the period the Growth page shows")
+{
+  const today = "2026-12-10"
+  const d30 = U.growthPeriod("30d", today)
+  check("last 30 days: today and the 29 before", d30.from === "2026-11-11" && d30.to === today && d30.days === 30)
+  check("compared with the 30 days just before", d30.prev.from === "2026-10-12" && d30.prev.to === "2026-11-10")
+  check("last 7 days", U.growthPeriod("7d", today).from === "2026-12-04")
+  check("last 12 months is a year of days", U.growthPeriod("12m", today).days === 365)
+  check("nothing asked for is the last 30 days", U.growthPeriod(null, today).key === "30d" && U.growthPeriod("rubbish", today).key === "30d")
+
+  const all = U.growthPeriod("all", today, { start: "2026-03-05" })
+  check("all time runs from the first day counted", all.from === "2026-03-05" && all.to === today && all.days === 281)
+  check("all time is compared with nothing", all.prev === null)
+  check("all time with nothing counted yet is today", U.growthPeriod("all", today, { start: null }).from === today)
+
+  const c = U.growthPeriod("custom", today, { from: "2026-06-01", to: "2026-06-30" })
+  check("chosen dates, both included", c.key === "custom" && c.days === 30)
+  check("chosen dates compared with as many days before", c.prev.from === "2026-05-02" && c.prev.to === "2026-05-31")
+  const swapped = U.growthPeriod("custom", today, { from: "2026-06-30", to: "2026-06-01" })
+  check("dates the wrong way round are swapped", swapped.from === "2026-06-01" && swapped.to === "2026-06-30")
+  check("a future end stops at today", U.growthPeriod("custom", today, { from: "2026-12-01", to: "2027-02-01" }).to === today)
+  check("an impossible date falls back to 30 days", U.growthPeriod("custom", today, { from: "2026-02-30", to: "2026-03-10" }).key === "30d")
+  check("a missing date falls back to 30 days", U.growthPeriod("custom", today, { from: "2026-02-01" }).key === "30d")
+  const one = U.growthPeriod("custom", today, { from: "2026-12-01", to: "2026-12-01" })
+  check("a single day", one.days === 1 && one.prev.from === "2026-11-30" && one.prev.to === "2026-11-30")
+}
+
+group("the months and days the Growth page charts")
+{
+  const months = U.growthMonths({ from: "2026-11-11", to: "2026-12-10" })
+  check("a short period still shows twelve months", months.length === 12 && months[0] === "2026-01-01" && months.at(-1) === "2026-12-01")
+  const long = U.growthMonths({ from: "2025-03-05", to: "2026-12-10" })
+  check("a longer period shows every month it touches", long.length === 22 && long[0] === "2025-03-01")
+  const past = U.growthMonths({ from: "2026-06-01", to: "2026-06-30" })
+  check("a past period ends at its own month", past.at(-1) === "2026-06-01" && past[0] === "2025-07-01")
+
+  const today = "2026-12-10"
+  const d = U.growthChartDays({ from: "2026-11-11", to: today }, today)
+  check("a period ending today leaves today out", d.days.length === 29 && d.days.at(-1) === "2026-12-09" && !d.weekly)
+  const past30 = U.growthChartDays({ from: "2026-06-01", to: "2026-06-30" }, today)
+  check("a past period keeps its last day", past30.days.length === 30 && past30.days.at(-1) === "2026-06-30")
+  check("past half a year, drawn a week at a time", U.growthChartDays({ from: "2025-12-11", to: today }, today).weekly)
+  check("a period that is only today shows today, as it has nothing else", U.growthChartDays({ from: today, to: today }, today).days.length === 1)
+}
+
 report()

@@ -1,4 +1,6 @@
-// The Growth page's numbers (src/lib/backoffice/growth.ts), the stores'
+// The Growth page's numbers (src/lib/backoffice/growth.ts) for a period
+// (?period=7d|30d|90d|12m|all, or ?period=custom&from=YYYY-MM-DD&to=YYYY-MM-DD;
+// the last 30 days when none is given), the stores'
 // ratings (src/lib/backoffice/stores.ts) and when the download reports were
 // last fetched. Fetching them again, at most every six hours, starts after
 // the answer is sent; POST does it now.
@@ -18,7 +20,8 @@ export async function GET(request: Request) {
   if (response) return response
   if (!isDatabaseConfigured()) return ok({ database: false })
   after(() => syncStoreStats().catch((err) => console.warn("Store sync failed:", err instanceof Error ? err.message : err)))
-  const [data, sync, stores] = await Promise.all([growth(), syncStatus().catch(() => []), appStoresReport().catch(() => null)])
+  const q = new URL(request.url).searchParams
+  const [data, sync, stores] = await Promise.all([growth({ period: q.get("period"), from: q.get("from"), to: q.get("to") }), syncStatus().catch(() => []), appStoresReport().catch(() => null)])
   return ok({
     database: true,
     ...data,

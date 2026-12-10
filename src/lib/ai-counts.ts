@@ -25,12 +25,20 @@ export interface AiSummary {
   byAssistant: { assistant: Assistant; visits: number; questions: number }[]
 }
 
-export async function aiSummary(days = 30): Promise<AiSummary> {
-  const { rows } = await query<{ assistant: string; kind: string; n: number }>(
-    `select assistant, kind, sum(count)::int as n from public.ai_counts
-     where day > current_date - $1::int group by assistant, kind`,
-    [days],
-  )
+// The last `days` days, or the days from `from` to `to`, both included.
+export async function aiSummary(range: number | { from: string; to: string } = 30): Promise<AiSummary> {
+  const { rows } =
+    typeof range === "number"
+      ? await query<{ assistant: string; kind: string; n: number }>(
+          `select assistant, kind, sum(count)::int as n from public.ai_counts
+           where day > current_date - $1::int group by assistant, kind`,
+          [range],
+        )
+      : await query<{ assistant: string; kind: string; n: number }>(
+          `select assistant, kind, sum(count)::int as n from public.ai_counts
+           where day between $1::date and $2::date group by assistant, kind`,
+          [range.from, range.to],
+        )
   const per = new Map<Assistant, { visits: number; questions: number }>()
   let visits = 0
   let appVisits = 0

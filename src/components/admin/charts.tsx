@@ -131,7 +131,18 @@ function roundedTop(x: number, y: number, w: number, h: number, r: number): stri
 }
 
 // Lines over days, one per series, with a crosshair read-out.
-export function Lines({ data, keys, height = 200 }: { data: { day: string; values: Partial<Record<Key, number>> }[]; keys: readonly Key[]; height?: number }) {
+export function Lines({
+  data,
+  keys,
+  height = 200,
+  tipLabel,
+}: {
+  data: { day: string; values: Partial<Record<Key, number>> }[]
+  keys: readonly Key[]
+  height?: number
+  // What the tooltip calls a point; the day by default.
+  tipLabel?: (day: string) => string
+}) {
   const [hover, setHover] = useState<number | null>(null)
   const width = 640
   const pad = { l: 36, r: 8, t: 12, b: 26 }
@@ -190,7 +201,7 @@ export function Lines({ data, keys, height = 200 }: { data: { day: string; value
       </svg>
       {hover !== null && (
         <Tip at={x(hover) / width}>
-          <b>{shortDay(data[hover].day, true)}</b>
+          <b>{tipLabel ? tipLabel(data[hover].day) : shortDay(data[hover].day, true)}</b>
           {keys.map((k) => (
             <div key={k} className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-sm" style={{ background: SERIES[k] }} />
