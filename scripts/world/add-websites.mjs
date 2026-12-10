@@ -44,7 +44,7 @@ if (!COUNTRIES.length) {
 mkdirSync(CACHE, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-async function sparql(query) {
+async function sparql(query, retries = 3) {
   const res = await fetchRetry(
     ENDPOINT,
     {
@@ -52,7 +52,7 @@ async function sparql(query) {
       headers: { "user-agent": UA, accept: "application/sparql-results+json", "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ query }).toString(),
     },
-    { retries: 3, baseMs: 5000, timeoutMs: 90_000 }
+    { retries, baseMs: 5000, timeoutMs: 90_000 }
   )
   const json = await res.json()
   await sleep(1500)
@@ -73,9 +73,20 @@ async function typesOfHospital() {
 }
 
 // One query, split in two and asked again when Wikidata runs out of time.
+// Wikidata stops a query at 60 seconds, so asking the same one again rarely
+// helps: one retry, then the halves. Each country gets WIKIDATA_BUDGET_MIN
+// minutes; after that the kinds not yet asked are skipped (Germany and France
+// took ten hours each before this).
+const BUDGET_MS = Number(process.env.WIKIDATA_BUDGET_MIN ?? 60) * 60_000
+let deadline = Infinity
+let skipped = 0
 async function askInParts(cc, types, need, into) {
+  if (Date.now() > deadline) {
+    skipped += types.length
+    return into
+  }
   try {
-    return hospitalsFromSparql(await sparql(hospitalsQuery(cc, { types, need })), into)
+    return hospitalsFromSparql(await sparql(hospitalsQuery(cc, { types, need }), 1), into)
   } catch (err) {
     if (types.length > 1) {
       const half = Math.ceil(types.length / 2)
@@ -95,9 +106,12 @@ async function wikidataHospitals(cc) {
   }
   const types = await typesOfHospital()
   let hospitals = []
+  deadline = Date.now() + BUDGET_MS
+  skipped = 0
   for (let i = 0; i < types.length; i += 60) {
     for (const need of ["website", "operator"]) hospitals = await askInParts(cc, types.slice(i, i + 60), need, hospitals)
   }
+  if (skipped) console.warn(`[${STAGE}] ${cc}: Wikidata time limit (${BUDGET_MS / 60_000} min) reached; ${skipped} kind-and-need asks skipped, using the ${hospitals.length} hospitals that came`)
   if (!hospitals.length) throw new Error("no answer for any kind of hospital")
   const doc = { country: cc, fetchedAt: new Date().toISOString(), hospitals, operators: {} }
   writeFileSync(file, JSON.stringify(doc) + "\n")
