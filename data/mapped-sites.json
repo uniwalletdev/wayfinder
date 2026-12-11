@@ -224,33 +224,6 @@
       "notes": "Site map published by Manchester University NHS Foundation Trust (2019 edition). During the rebuild of the Manchester Royal Infirmary Emergency Department (Project RED, due to complete in summer 2026) the Emergency Department and Urgent Treatment Centre entrances moved to a temporary building outside the MRI Outpatients entrance, near the Grafton Street car park; the A&E pins here follow the 2019 sheet. The trust's February 2025 campus map is newer than this sheet."
     },
     {
-      "slug": "trafford",
-      "id": "trafford-general-hospital",
-      "name": "Trafford General Hospital",
-      "subtitle": "Manchester University NHS FT · Moorside Road, Davyhulme, Manchester M41 5SL",
-      "file": "map/Trafford-General-Hospital-map.pdf",
-      "page": 1,
-      "center": [
-        53.45619,
-        -2.35566
-      ],
-      "spanM": 300,
-      "plan": [
-        0,
-        0.1,
-        0.5,
-        0.92
-      ],
-      "quick": [
-        "Main Entrance",
-        "Blue Zone",
-        "Green Zone",
-        "Red Zone",
-        "Urgent Care Centre"
-      ],
-      "notes": "Colour-zoned map (Blue / Green / Red) with a ground and first-floor plan and a full department directory. AccessAble accessibility guide available."
-    },
-    {
       "slug": "wythenshawe",
       "id": "wythenshawe-hospital",
       "name": "Wythenshawe Hospital",

@@ -25,6 +25,7 @@ import { WASHINGTON_DC_VA_MEDICAL_CENTER_VENUE } from "./washington-dc-va-medica
 import { WEXHAM_PARK_HOSPITAL_VENUE } from "./wexham-park-hospital"
 import { THE_WHITTINGTON_HOSPITAL_VENUE } from "./the-whittington-hospital"
 import { GUYS_HOSPITAL_VENUE } from "./guys-hospital"
+import { TRAFFORD_VENUE } from "./trafford"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -46,7 +47,6 @@ import { BWH_VENUE } from "./bwh"
 import { QEHB_VENUE } from "./qehb"
 import { NMGH_VENUE } from "./nmgh"
 import { OXFORD_ROAD_VENUE } from "./oxford-road"
-import { TRAFFORD_VENUE } from "./trafford"
 import { WYTHENSHAWE_VENUE } from "./wythenshawe"
 import { GENERATED_SHEET_VENUES } from "./generated-sheets"
 import { NHS_HOSPITAL_VENUES } from "./nhs-hospitals"
@@ -88,7 +88,6 @@ export const SEED_VENUES: Venue[] = [
   QEHB_VENUE,
   NMGH_VENUE,
   OXFORD_ROAD_VENUE,
-  TRAFFORD_VENUE,
   WYTHENSHAWE_VENUE,
   CANNERY_TRAILS_VENUE,
   // Built from the hospital's own map by scripts/maps/curated-sheet.mjs
@@ -120,6 +119,9 @@ export const SEED_VENUES: Venue[] = [
   THE_WHITTINGTON_HOSPITAL_VENUE,
   // From a visitor's photo of its campus map (December 2026).
   GUYS_HOSPITAL_VENUE,
+  // From a visitor's photo of its site map and directory (December 2026);
+  // it replaces the venue built from the trust's sheet, which sat 1 km east.
+  TRAFFORD_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the

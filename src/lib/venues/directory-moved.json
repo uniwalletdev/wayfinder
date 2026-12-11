@@ -53,6 +53,8 @@
     "nhs-the-whittington-hospital": { "venue": "the-whittington-hospital", "ods": "RALWH" },
     "nhs-the-whittington-hospital-elective-surgical-hub": { "venue": "the-whittington-hospital", "ods": "W5Q6P" },
     "nhs-torbay-hospital-annexe": { "venue": "torbay-hospital-map-venue", "place": "annexe-f0", "ods": "RA907" },
+    "nhs-trafford-general-hospital": { "venue": "trafford-general-hospital", "ods": "P0K5B" },
+    "nhs-trafford-hospital-elective-surgical-hub": { "venue": "trafford-general-hospital", "ods": "S7B2K" },
     "nhs-uclh-outreach-the-whittington-hospital": { "venue": "the-whittington-hospital", "ods": "RRV91" },
     "nhs-university-college-hospital": { "venue": "university-college-hospital", "ods": "RRV03" },
     "nhs-university-college-hospital-elizabeth-garrett-anderson-wing": { "venue": "university-college-hospital", "place": "elizabeth-garrett-anderson-wing", "ods": "RRV11" },

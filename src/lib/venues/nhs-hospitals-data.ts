@@ -1947,8 +1947,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["Townlands Community Hospital", 51.538741, -0.90797, "RNUDR", "RG9 2DR"],
   ["Townlands Hospital", 51.539467, -0.909668, "RBF37", "RG9 2EB"],
   ["Townlands Hospital", 51.538741, -0.90797, "RWXLF", "RG9 2DR"],
-  ["Trafford General Hospital", 53.454076, -2.37068, "P0K5B", "M41 5SL"],
-  ["Trafford Hospital Elective Surgical Hub", 53.454076, -2.37068, "S7B2K", "M41 5SL"],
   ["Transform - the Pines Hospital", 53.393882, -2.252759, "X2M9I", "M22 4RZ"],
   ["Treliske Hospital", 50.266675, -5.091511, "RK903", "TR1 3LJ"],
   ["Trinity Hospital", 51.01394, -3.091637, "RH5T8", "TA1 3JG"],
