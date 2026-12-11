@@ -207,6 +207,13 @@ for (const source of sourcesDoc.sources) {
   // tuned values, and re-drafting them would throw that work away.
   if (!source.trustCode) continue
   if (alreadyDrafted.has(source.slug) && !FORCE) continue
+  // Rebuilt by hand (data/curated/<slug>.json, often from a visitor's photo of
+  // the hospital's sign): drafting its sheet again would publish the old map
+  // over that work.
+  if (existsSync(dataPath("curated", `${source.slug}.json`))) {
+    log(STAGE, `  skip ${source.slug}: built by hand (data/curated/${source.slug}.json)`)
+    continue
+  }
 
   const reject = (reason, detail) => {
     rejectedDoc.rejections.push({ slug: source.slug, url: source.url, trustName: source.trustName, reason, detail })

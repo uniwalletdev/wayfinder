@@ -51,6 +51,10 @@ export const PERMISSIONS = {
   // the queue, editors approve them onto the map.
   "photomaps.view": "viewer",
   "photomaps.edit": "editor",
+  // "Map it fully": Claude builds the hospital's map from the photo in a
+  // GitHub workflow (it costs money), and putting that map live changes the
+  // app for everyone, so both are an admin's.
+  "photomaps.map": "admin",
   "system.view": "viewer",
   // The apps on the App Store and Google Play: versions, review, ratings.
   "apps.view": "viewer",

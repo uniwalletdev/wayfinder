@@ -95,6 +95,19 @@ export async function photoMapQueue(): Promise<{ pending: PhotoMapSummary[]; dec
   return { pending: all.filter((x) => x.status === "pending"), decided: all.filter((x) => x.status !== "pending") }
 }
 
+// How many photos a photo map has, for "Map it fully"; null when there is no
+// such photo map.
+export async function photoMapPhotoCount(id: string): Promise<{ venueId: string; venueName: string; photos: number } | null> {
+  const { rows } = await query<{ venue_id: string; venue_name: string; photos: number }>(
+    `select venue_id, venue_name,
+            (select count(*) from jsonb_array_elements(plans) p where coalesce(p->>'imageData', '') <> '')::int as photos
+       from public.wf_photo_maps where id = $1`,
+    [id]
+  )
+  const r = rows[0]
+  return r ? { venueId: r.venue_id, venueName: r.venue_name, photos: Number(r.photos) } : null
+}
+
 // One plan's image, for the reviewer.
 export async function photoMapImage(id: string, index: number): Promise<{ type: string; data: Buffer } | null> {
   const { rows } = await query<{ image_type: string; image_data: string }>(

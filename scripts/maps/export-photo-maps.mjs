@@ -13,11 +13,21 @@
 //
 // Run by .github/workflows/photo-maps-export.yml, which encrypts the folder
 // before it leaves the runner. Locally: DATABASE_URL=... node scripts/maps/export-photo-maps.mjs [out]
+//
+// With --id <uuid>, only that photo map (.github/workflows/map-photo.yml, which
+// maps one hospital from its photo on the runner).
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import pg from "pg"
 
-const OUT = process.argv[2] || "photo-maps-export"
+const args = process.argv.slice(2)
+const at = args.indexOf("--id")
+const ONLY = at >= 0 ? args.splice(at, 2)[1] : null
+if (at >= 0 && !/^[0-9a-f-]{36}$/i.test(ONLY ?? "")) {
+  console.error("--id needs a photo map's id (a UUID)")
+  process.exit(1)
+}
+const OUT = args[0] || "photo-maps-export"
 const url = (process.env.DATABASE_URL || process.env.DATABASE_PUBLIC_URL || "").trim().replace(/^['"]+|['"]+$/g, "")
 if (!url) {
   console.error("DATABASE_URL is not set")
@@ -44,7 +54,9 @@ const { rows } = await client.query(
   `select id::text, venue_id, venue_name, source, status, created_at::text, decided_at::text, note,
           added_places, plans, places, trails, reading
      from public.wf_photo_maps
-    order by created_at`
+    ${ONLY ? "where id = $1" : ""}
+    order by created_at`,
+  ONLY ? [ONLY] : []
 )
 await client.end()
 

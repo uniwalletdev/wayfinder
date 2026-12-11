@@ -15,7 +15,7 @@
 // Run: node scripts/maps/build-venues.mjs
 import { extractAnyLabels as extractLabels, closeOcr } from "./extract-image.mjs"
 import { readSheets } from "./sheets.mjs"
-import { writeFileSync } from "fs"
+import { existsSync, writeFileSync } from "fs"
 // The app's own placement solver, imported directly rather than reimplemented:
 // the pins the pipeline writes and the picture the renderer turns have to come
 // out of one transform. Node strips the types (22.18+).
@@ -204,6 +204,13 @@ async function build(v) {
 // gitignored.
 if (process.argv[1]?.endsWith("build-venues.mjs")) {
   for (const v of VENUES) {
+    // A hospital rebuilt by hand (data/curated/<slug>.json, often from a
+    // visitor's photo of its sign) keeps its slug, so building its old sheet
+    // would overwrite that work.
+    if (existsSync(`data/curated/${v.slug}.json`)) {
+      console.log(`${v.slug}: skipped, built by hand (data/curated/${v.slug}.json)`)
+      continue
+    }
     const r = await build(v)
     // The residual is the whole point of reporting anything here: it is how far
     // the fit misses the mapper's own control points, and the only number that

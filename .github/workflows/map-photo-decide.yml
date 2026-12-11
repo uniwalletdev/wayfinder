@@ -1,0 +1,126 @@
+# "Put it live" and "Throw it away" in the back office's Map photos, for a map
+# Claude built from a visitor's photo (map-photo.yml) and left on its branch.
+#
+# live: merges the branch into main, after checking the app still builds with
+# it on today's main (the generated lists, which other maps change too, are
+# made again rather than merged), and deletes the branch. Vercel then deploys
+# main, and the app picks the map up from the website.
+# discard: deletes the branch.
+name: Map from a photo, decided
+run-name: "${{ inputs.action == 'live' && 'Put it live' || 'Throw it away' }}: ${{ inputs.branch }} (${{ inputs.photo_map }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      photo_map:
+        description: "The photo map's id"
+        required: true
+        type: string
+      branch:
+        description: "The map's branch (map-photo/...)"
+        required: true
+        type: string
+      action:
+        description: "live or discard"
+        required: true
+        type: choice
+        options: [live, discard]
+
+permissions:
+  contents: write
+
+# One at a time, so two maps going live together don't race for main.
+concurrency:
+  group: map-photo-decide
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    name: Decide
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PHOTO_MAP: ${{ inputs.photo_map }}
+      BRANCH: ${{ inputs.branch }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the inputs
+        run: |
+          [[ "$PHOTO_MAP" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || { echo "::error title=Result::That is not a photo map's id."; exit 1; }
+          id8=$(printf '%s' "$PHOTO_MAP" | cut -c1-8 | tr 'A-F' 'a-f')
+          [[ "$BRANCH" =~ ^map-photo/[a-z0-9][a-z0-9-]{0,79}-$id8$ ]] || { echo "::error title=Result::That is not this photo map's branch."; exit 1; }
+          gh api "repos/${{ github.repository }}/git/ref/heads/$BRANCH" --jq .ref > /dev/null 2>&1 || { echo "::error title=Result::The map's branch is gone: it was already put live or thrown away."; exit 1; }
+
+      - name: Throw it away
+        if: inputs.action == 'discard'
+        run: |
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$BRANCH"
+          echo "::notice title=Result::Thrown away."
+
+      - uses: actions/checkout@v5
+        if: inputs.action == 'live'
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        if: inputs.action == 'live'
+        with:
+          node-version: 22
+          cache: npm
+      - if: inputs.action == 'live'
+        run: npm ci
+
+      - name: Merge it with today's main
+        if: inputs.action == 'live'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin "refs/heads/$BRANCH"
+          title=$(git log -1 --format=%s FETCH_HEAD)
+          # Two maps built side by side both add a line at the same place in
+          # the venue list and the moved directory ids: keep both (the checks
+          # below catch a bad result before anything is pushed).
+          printf '%s\n' 'src/lib/venues/index.ts merge=union' 'src/lib/venues/directory-moved.json merge=union' >> .git/info/attributes
+          # Lists made from the venues: taken from either side, then made again.
+          generated='^src/lib/venues/(catalog-data|hospital-groups-data|generated-sheets)\.ts$'
+          if ! git merge --no-ff --no-edit -m "$title (put live from the back office)" FETCH_HEAD > /dev/null; then
+            clash=$(git diff --name-only --diff-filter=U)
+            other=$(printf '%s\n' "$clash" | grep -vE "$generated" || true)
+            if [ -n "$other" ]; then
+              echo "Clashes:"; printf '%s\n' "$other"
+              echo "::error title=Result::Changes made since this map was built clash with it, so it was not put live. Map it again, or ask Claude Code to merge it."
+              exit 1
+            fi
+            for f in $clash; do git checkout --theirs -- "$f"; done
+            git add -A
+            git commit -q --no-edit
+          fi
+          for i in 1 2 3; do
+            npm run -s nhs:registry > /dev/null
+            npm run -s nhs:catalog > /dev/null
+            npm run -s nhs:groups > /dev/null
+            [ -z "$(git status --porcelain)" ] && break
+            git add -A
+            git commit -q -m "Make the venue lists again after putting $title live"
+          done
+
+      - name: Check the app with it
+        if: inputs.action == 'live'
+        run: |
+          set +e
+          fails=""
+          npm run -s typecheck > /dev/null 2>&1 || fails="$fails types"
+          npm run -s nhs:test > "$RUNNER_TEMP/tests.txt" 2>&1 || fails="$fails tests"
+          npm run -s build > /dev/null 2>&1 || fails="$fails build"
+          set -e
+          grep -h "FAIL" "$RUNNER_TEMP/tests.txt" | head -20 || true
+          [ -z "$fails" ] || { echo "::error title=Result::With today's app these checks failed:$fails. It was not put live. Map it again, or ask Claude Code to look."; exit 1; }
+
+      - name: Put it live
+        if: inputs.action == 'live'
+        run: |
+          # main may have moved while the checks ran.
+          git pull -q --no-rebase --no-edit origin main || { echo "::error title=Result::main changed while it was being checked and now clashes with it. Press Put it live again."; exit 1; }
+          git push -q origin HEAD:main
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$BRANCH" || true
+          echo "::notice title=Result::Live. The website and the app have it in a few minutes."

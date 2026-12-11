@@ -1,0 +1,243 @@
+# "Map it fully" in the back office's Map photos: Claude builds a hospital's
+# map from a photo a visitor sent, the way Wexham Park, the Whittington, Guy's
+# and Trafford were built by hand (.claude/skills/map-photo/SKILL.md), checks
+# it, and leaves it on a branch, map-photo/<slug>-<first 8 of the id>. Nothing
+# goes live from here: the back office shows the new map, and "Put it live"
+# (map-photo-decide.yml) merges it into main.
+#
+# Needs: DATABASE_URL (to fetch the photo) and ANTHROPIC_API_KEY. Each run
+# stops spending at budget_usd.
+#
+# This repository is public, and so are its run logs and artifacts. The photo
+# never leaves the runner: the log shows counts, the cost and the outcome only,
+# never Claude's transcript, and the branch is refused if it holds anything
+# outside the map's own files or anything of the photo.
+name: Map from a photo
+run-name: "Map it fully: ${{ inputs.hospital || 'photo map' }} (${{ inputs.photo_map }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      photo_map:
+        description: "The photo map's id, from the back office"
+        required: true
+        type: string
+      hospital:
+        description: "Which hospital it is, if not the one the visitor picked (optional)"
+        required: false
+        type: string
+        default: ""
+      budget_usd:
+        description: "The most Claude may spend on this run, in US dollars"
+        required: false
+        type: string
+        default: "40"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-photo-${{ inputs.photo_map }}
+  cancel-in-progress: false
+
+jobs:
+  map:
+    name: Map it
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    outputs:
+      outcome: ${{ steps.result.outputs.outcome }}
+      slug: ${{ steps.result.outputs.slug }}
+    steps:
+      - name: Check the inputs
+        env:
+          PHOTO_MAP: ${{ inputs.photo_map }}
+          HOSPITAL: ${{ inputs.hospital }}
+          BUDGET: ${{ inputs.budget_usd }}
+          HAS_CLAUDE: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_DATABASE: ${{ secrets.DATABASE_URL != '' }}
+        run: |
+          [[ "$PHOTO_MAP" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || { echo "::error title=Result::That is not a photo map's id."; exit 1; }
+          [[ "$BUDGET" =~ ^[0-9]{1,3}(\.[0-9]{1,2})?$ ]] && awk -v b="$BUDGET" 'BEGIN { exit !(b >= 1 && b <= 200) }' || { echo "::error title=Result::The budget must be from 1 to 200 dollars."; exit 1; }
+          [ "${#HOSPITAL}" -le 120 ] || { echo "::error title=Result::The hospital's name is too long."; exit 1; }
+          [ "$HAS_CLAUDE" = true ] || { echo "::error title=Result::Mapping is not set up: add the ANTHROPIC_API_KEY secret to the repository (Settings, Secrets and variables, Actions)."; exit 1; }
+          [ "$HAS_DATABASE" = true ] || { echo "::error title=Result::Mapping is not set up: add the DATABASE_URL secret to the repository."; exit 1; }
+
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python for the mapping kit
+        run: pip install --quiet shapely==2.2.0 numpy==2.5.5 pillow==13.0.0 pillow-heif==1.8.1
+
+      - name: Fetch the photo map
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PHOTO_MAP: ${{ inputs.photo_map }}
+        run: |
+          node scripts/maps/export-photo-maps.mjs --id "$PHOTO_MAP" "$RUNNER_TEMP/photo" > /dev/null
+          dir=$(find "$RUNNER_TEMP/photo" -mindepth 1 -maxdepth 1 -type d | head -1)
+          [ -n "$dir" ] || { echo "::error title=Result::There is no photo map with that id."; exit 1; }
+          python3 scripts/maps/photo-kit/prep.py "$dir" > /dev/null
+          n=$(find "$dir" -name 'photo-*.jpg' | wc -l)
+          [ "$n" -gt 0 ] || { echo "::error title=Result::That photo map has no photo to map from."; exit 1; }
+          echo "$n photo(s)"
+          mkdir -p "$RUNNER_TEMP/work" "$RUNNER_TEMP/out"
+          { echo "PHOTO_DIR=$dir"; echo "WORK=$RUNNER_TEMP/work"; echo "OUT_DIR=$RUNNER_TEMP/out"; } >> "$GITHUB_ENV"
+
+      # Claude Code, on the skill. Its shell commands never see the API key
+      # (CLAUDE_CODE_SUBPROCESS_ENV_SCRUB), and this job's GitHub token is not
+      # on the runner (persist-credentials: false), so nothing it runs can
+      # push or reach the database.
+      - name: Map it (Claude)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          DISABLE_AUTOUPDATER: "1"
+          HOSPITAL: ${{ inputs.hospital }}
+          BUDGET: ${{ inputs.budget_usd }}
+        run: |
+          prompt="Map the photo map in \$PHOTO_DIR, following the map-photo skill (.claude/skills/map-photo/SKILL.md) from start to finish. Read the skill first. Your scratch folder is \$WORK and your report goes in \$OUT_DIR."
+          if [ -n "$HOSPITAL" ]; then prompt="$prompt The person who started this run says the hospital is in the HOSPITAL environment variable; trust it over the name the visitor picked."; fi
+          set +e
+          npx -y @anthropic-ai/claude-code@2.1.332 -p "$prompt" \
+            --model claude-opus-5-5 \
+            --max-budget-usd "$BUDGET" \
+            --add-dir "$RUNNER_TEMP" \
+            --output-format json \
+            --allowedTools "Bash,Read,Edit,Write,Glob,Grep,TodoWrite,Skill" > "$RUNNER_TEMP/claude.json"
+          code=$?
+          set -e
+          # The cost and how it ended, never what it said.
+          jq -r '"Claude: \(.subtype // "?"), \(.num_turns // "?") turns, $\(.total_cost_usd // 0 | tostring | .[0:6])"' "$RUNNER_TEMP/claude.json" || true
+          echo "Claude exited $code"
+
+      - name: Read the result
+        id: result
+        run: |
+          r="$OUT_DIR/result.json"
+          outcome=$(jq -r '.outcome // empty' "$r" 2>/dev/null || true)
+          slug=$(jq -r '.slug // empty' "$r" 2>/dev/null || true)
+          reason=$(jq -r '.reason // empty' "$r" 2>/dev/null | tr -d '\r\n' | cut -c1-300 || true)
+          case "$outcome" in mapped|skipped|failed) ;; *) outcome=failed; reason="Claude stopped before it finished (it may have reached the budget or the time limit)." ;; esac
+          if [ "$outcome" = mapped ] && ! [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,79}$ ]]; then outcome=failed; reason="The result named no usable slug."; fi
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "REASON=$reason" >> "$GITHUB_ENV"
+          echo "Outcome: $outcome"
+
+      - name: Stop here when there is no map
+        if: steps.result.outputs.outcome != 'mapped'
+        env:
+          OUTCOME: ${{ steps.result.outputs.outcome }}
+        run: |
+          git checkout -- . && git clean -fdq -- data public src scripts .claude || true
+          msg=$(printf '%s' "${REASON:-No reason given.}" | sed 's/%/%25/g')
+          if [ "$OUTCOME" = skipped ]; then echo "::notice title=Result::Skipped: $msg"; exit 0; fi
+          echo "::error title=Result::$msg"; exit 1
+
+      # Only the map's own files, and nothing of the photo: no picture but the
+      # drawings and previews the build makes from its own drawing, and no
+      # picture embedded in a drawing.
+      - name: Check what changed
+        id: guard
+        run: |
+          find . -name __pycache__ -type d -prune -exec rm -rf {} +
+          git add -A
+          changed=$(git diff --cached --name-only)
+          [ -n "$changed" ] || { echo "::error title=Result::Claude said it mapped it, but nothing changed."; exit 1; }
+          allowed='^(data/curated/|public/floorplans/|public/venue-previews/|src/lib/venues/|data/(mapped-sites|venue-aliases|mapped-within)\.json$|scripts/maps/photo-kit/examples/[a-z0-9-]+/[a-z0-9_-]+\.py$|scripts/([a-z]+/)?test/|scripts/lib-test/)'
+          bad=$(printf '%s\n' "$changed" | grep -vE "$allowed" || true)
+          [ -z "$bad" ] || { echo "Outside the map's files:"; printf '%s\n' "$bad"; echo "::error title=Result::Claude changed files outside the map's own, so nothing was kept."; exit 1; }
+          added=$(git diff --cached --name-only --diff-filter=d)
+          pics=$(printf '%s\n' "$added" | grep -iE '\.(jpe?g|png|gif|heic|heif|bmp|tiff?|webp|avif)$' | grep -vE '^public/(floorplans/[a-z0-9-]+/[a-z0-9_-]+\.webp|venue-previews/[a-z0-9-]+\.webp)$' || true)
+          [ -z "$pics" ] || { echo "::error title=Result::The change held a picture that is not one of the map's drawings, so nothing was kept."; exit 1; }
+          # (grep without -q: with pipefail, -q stopping early fails the pipe.)
+          if git diff --cached -U0 -- . ':!*.webp' | grep -E '^\+' | grep -iE 'data:image/|<image[ >]|xlink:href' > /dev/null; then echo "::error title=Result::A drawing had a picture inside it, so nothing was kept."; exit 1; fi
+          git diff --cached --raw --no-abbrev | awk '{print $4}' > "$RUNNER_TEMP/blobs.txt"
+          for f in "$PHOTO_DIR"/*; do
+            if grep -x "$(git hash-object "$f")" "$RUNNER_TEMP/blobs.txt" > /dev/null; then echo "::error title=Result::The photo itself was in the change, so nothing was kept."; exit 1; fi
+          done
+          git diff --cached --stat | tail -1
+
+      - name: Checks
+        run: |
+          set +e
+          fails=""
+          npm run -s lint > /dev/null 2>&1 || fails="$fails lint"
+          npm run -s typecheck > /dev/null 2>&1 || fails="$fails types"
+          npm run -s nhs:test > "$RUNNER_TEMP/tests.txt" 2>&1 || fails="$fails tests"
+          node scripts/maps/audit-venues.mjs --venue "${{ steps.result.outputs.slug }}" > "$RUNNER_TEMP/audit.txt" 2>&1 || fails="$fails audit"
+          npm run -s build > /dev/null 2>&1 || fails="$fails build"
+          set -e
+          grep -h "FAIL" "$RUNNER_TEMP/tests.txt" | head -20 || true
+          if [ -n "$fails" ]; then echo "::error title=Result::The map was built, but these checks failed:$fails. Nothing was kept."; exit 1; fi
+          echo "All checks passed."
+
+      - name: Package the change
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle"
+          git diff --cached --binary > "$RUNNER_TEMP/bundle/change.patch"
+          cp "$OUT_DIR/result.json" "$RUNNER_TEMP/bundle/"
+          if [ -s "$OUT_DIR/summary.md" ]; then head -c 20000 "$OUT_DIR/summary.md" > "$RUNNER_TEMP/bundle/summary.md"; else echo "No summary was written." > "$RUNNER_TEMP/bundle/summary.md"; fi
+          size=$(stat -c %s "$RUNNER_TEMP/bundle/change.patch")
+          [ "$size" -lt 60000000 ] || { echo "::error title=Result::The change is too big ($size bytes)."; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-photo-change
+          path: ${{ runner.temp }}/bundle
+          retention-days: 3
+
+  publish:
+    name: Leave it on a branch
+    needs: map
+    if: needs.map.outputs.outcome == 'mapped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-photo-change
+          path: ${{ runner.temp }}/bundle
+      - name: Commit it to its branch
+        env:
+          PHOTO_MAP: ${{ inputs.photo_map }}
+          SLUG: ${{ needs.map.outputs.slug }}
+        run: |
+          b="$RUNNER_TEMP/bundle"
+          branch="map-photo/$SLUG-$(printf '%s' "$PHOTO_MAP" | cut -c1-8 | tr 'A-F' 'a-f')"
+          name=$(jq -r '.name // empty' "$b/result.json" | tr -d '\r\n' | cut -c1-80)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git apply --index "$b/change.patch"
+          {
+            echo "${name:-$SLUG}, from a visitor's photo"
+            echo
+            # Mentions in the summary would notify people on GitHub.
+            sed 's/@/(at)/g' "$b/summary.md"
+            echo
+            venue=$(jq -r '.venueId // empty' "$b/result.json")
+            if [[ "$venue" =~ ^[a-z0-9][a-z0-9-]{0,120}$ ]]; then echo "Venue: $venue"; fi
+            echo "Photo map: $PHOTO_MAP"
+          } > "$RUNNER_TEMP/message.txt"
+          git commit -q -F "$RUNNER_TEMP/message.txt"
+          git push -q --force origin "HEAD:refs/heads/$branch"
+          echo "Left on $branch."
+          {
+            echo "### Ready to check"
+            echo
+            echo "The new map is on the branch \`$branch\`. Look at it in the back office (Map photos) and press **Put it live**, or see the changes: https://github.com/${{ github.repository }}/compare/${{ github.sha }}...$branch"
+          } >> "$GITHUB_STEP_SUMMARY"

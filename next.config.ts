@@ -33,7 +33,7 @@ const reportOnlyPolicy = [
   "style-src 'self' 'unsafe-inline'",
   // Street tiles, floor plans (data: URLs for uploaded plans), QR codes (data:),
   // Clerk avatars.
-  "img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://img.clerk.com",
+  "img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://img.clerk.com https://raw.githubusercontent.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.clerk.accounts.dev https://clerk-telemetry.com https://*.basemaps.cartocdn.com",
   // The pdf.js worker is bundled and run from a blob.

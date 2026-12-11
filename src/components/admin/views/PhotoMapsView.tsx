@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import { Check, X, ExternalLink, ScanSearch, Move, Undo2 } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Card, Badge, Button, Loading, ErrorState, Empty, Notice, fmtAgo, errorText, AdminError } from "../ui"
@@ -9,6 +9,7 @@ import { toast } from "@/components/Toast"
 import type { PlanCorners } from "@/lib/plan-georeference"
 import { handStartCorners, TAKEN_NEAR_M } from "@/lib/photo-placement"
 import { canLineUpAgain, type PhotoMapSummary, type PhotoReading, type PhotoTakenAt } from "@/lib/photo-map-input"
+import { FullMap, type FullMapInfo } from "./FullMap"
 
 // Leaflet needs a browser.
 const GeoreferenceMap = dynamic(() => import("@/components/GeoreferenceMap"), { ssr: false })
@@ -49,6 +50,20 @@ export default function PhotoMapsView() {
 
   // "<id>:<photo index>" while that photo is being placed by hand.
   const [placing, setPlacing] = useState<string | null>(null)
+
+  // Map it fully: where Claude's mapping of each photo has got to, asked
+  // again every minute while one is going.
+  const withPhotos = data ? [...data.pending, ...data.decided].filter((m) => m.plans.length > 0).map((m) => m.id) : []
+  const full = useAdmin<FullMapInfo>(withPhotos.length ? `/api/admin/photo-maps/map-fully?ids=${withPhotos.join(",")}` : null)
+  const going = Object.values(full.data?.jobs ?? {}).some((j) => j.state === "mapping" || j.state === "going_live" || j.state === "throwing_away")
+  const reloadFull = full.reload
+  useEffect(() => {
+    if (!going) return
+    const t = setInterval(reloadFull, 60_000)
+    return () => clearInterval(t)
+  }, [going, reloadFull])
+  const fullMap = (m: PhotoMapSummary, compact = false) =>
+    m.plans.length > 0 ? <FullMap id={m.id} venueName={m.venueName} job={full.data?.jobs[m.id]} info={full.data} compact={compact} onChange={reloadFull} /> : null
 
   // Read photos, READ_AT_ONCE at a time (each can take a minute). Stops if
   // reading is not set up; a photo that fails is reported and the rest go on.
@@ -226,7 +241,7 @@ export default function PhotoMapsView() {
     <>
       <PageHeader
         title="Map photos"
-        description="Photos visitors sent of a hospital's wall map. Read and place reads each photo and lines it up with the places already on that hospital's map. Where the photo shows more than the map has there, it updates the map: places it draws somewhere else are moved and ones it names differently renamed. Where the map is better, the map is kept and only what it is missing is added. Check, then approve to make it so for everyone; the visitor is thanked on their phone."
+        description="Photos visitors sent of a hospital's wall map. Read and place reads each photo and lines it up with the places already on that hospital's map. Where the photo shows more than the map has there, it updates the map: places it draws somewhere else are moved and ones it names differently renamed. Where the map is better, the map is kept and only what it is missing is added. Check, then approve to make it so for everyone; the visitor is thanked on their phone. Map it fully has Claude build the hospital's whole map from the photo instead, for you to check and put live."
       />
       {error ? (
         <ErrorState error={error} onRetry={reload} />
@@ -342,6 +357,7 @@ export default function PhotoMapsView() {
                           </div>
                         )
                       })}
+                      {fullMap(m)}
                       {sentPlaces > 0 && (
                         <div>
                           <p className="mb-2 text-[13px] text-wf-body">
@@ -412,6 +428,7 @@ export default function PhotoMapsView() {
                         </Button>
                       )}
                     </span>
+                    {m.plans.length > 0 && <div className="w-full">{fullMap(m, true)}</div>}
                   </li>
                 ))}
               </ul>

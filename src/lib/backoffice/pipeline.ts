@@ -16,11 +16,13 @@ export const WORKFLOWS = [
   { file: "social.yml", name: "Social drafts" },
   { file: "funding-finder.yml", name: "Funding finder" },
   { file: "map-learning.yml", name: "Map learning" },
+  { file: "map-photo.yml", name: "Map from a photo" },
   { file: "mobile.yml", name: "Mobile apps" },
   { file: "ci.yml", name: "CI" },
 ] as const
 
 export interface WorkflowRun {
+  id: number
   number: number
   status: string
   conclusion: string | null
@@ -35,20 +37,28 @@ export interface WorkflowRun {
 const token = () => process.env.GITHUB_DISPATCH_TOKEN?.trim() || ""
 export const canDispatch = () => token().length > 0
 
-const headers = (auth: boolean): Record<string, string> => ({
+export const githubHeaders = (auth: boolean): Record<string, string> => ({
   Accept: "application/vnd.github+json",
   "User-Agent": "findway-backoffice",
   "X-GitHub-Api-Version": "2022-11-28",
   ...(auth && token() ? { Authorization: `Bearer ${token()}` } : {}),
 })
 
+const headers = githubHeaders
+
 // GitHub allows 60 unauthenticated requests an hour per address, shared on a
 // serverless host, so answers are kept for two minutes per instance.
 const cache = new Map<string, { at: number; runs: WorkflowRun[] }>()
 const TTL_MS = 120_000
 
+// After starting a workflow: its next read asks GitHub again.
+export function forgetRuns(file: string) {
+  for (const key of cache.keys()) if (key.startsWith(`${file}:`)) cache.delete(key)
+}
+
 export async function recentRuns(file: string, n = 5): Promise<{ runs: WorkflowRun[]; error?: string }> {
-  const hit = cache.get(file)
+  const key = `${file}:${n}`
+  const hit = cache.get(key)
   if (hit && Date.now() - hit.at < TTL_MS) return { runs: hit.runs }
   try {
     const res = await fetch(`https://api.github.com/repos/${REPOSITORY}/actions/workflows/${file}/runs?per_page=${n}`, {
@@ -59,6 +69,7 @@ export async function recentRuns(file: string, n = 5): Promise<{ runs: WorkflowR
     if (!res.ok) return { runs: hit?.runs ?? [], error: `GitHub answered ${res.status}` }
     const data = (await res.json()) as { workflow_runs?: Record<string, unknown>[] }
     const runs = (data.workflow_runs ?? []).map((r) => ({
+      id: Number(r.id),
       number: Number(r.run_number),
       status: String(r.status),
       conclusion: (r.conclusion as string | null) ?? null,
@@ -69,7 +80,7 @@ export async function recentRuns(file: string, n = 5): Promise<{ runs: WorkflowR
       updatedAt: String(r.updated_at),
       url: String(r.html_url),
     }))
-    cache.set(file, { at: Date.now(), runs })
+    cache.set(key, { at: Date.now(), runs })
     return { runs }
   } catch (err) {
     return { runs: hit?.runs ?? [], error: err instanceof Error ? err.message.slice(0, 120) : "unreachable" }
@@ -95,7 +106,7 @@ export async function startDataRefresh(countries: string): Promise<{ ok: boolean
     signal: AbortSignal.timeout(10_000),
   })
   if (res.status === 204) {
-    cache.delete("world-data.yml")
+    forgetRuns("world-data.yml")
     return { ok: true }
   }
   return { ok: false, error: `GitHub answered ${res.status}` }
@@ -112,7 +123,7 @@ export async function startSocialDrafts(week: string, ai: boolean): Promise<{ ok
     signal: AbortSignal.timeout(10_000),
   })
   if (res.status === 204) {
-    cache.delete("social.yml")
+    forgetRuns("social.yml")
     return { ok: true }
   }
   return { ok: false, error: `GitHub answered ${res.status}` }
@@ -130,7 +141,7 @@ export async function startFundingFinder(note: string): Promise<{ ok: boolean; e
     signal: AbortSignal.timeout(10_000),
   })
   if (res.status === 204) {
-    cache.delete("funding-finder.yml")
+    forgetRuns("funding-finder.yml")
     return { ok: true }
   }
   return { ok: false, error: `GitHub answered ${res.status}`, status: res.status }
