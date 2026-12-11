@@ -1,7 +1,7 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-04T23:56:04.495Z",
+ "generatedAt": "2026-12-11T11:41:04.728Z",
  "summary": {
   "ok": 9,
   "pins-off": 55,
@@ -18,7 +18,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:10:59.320Z"
+   "checkedAt": "2026-12-11T11:17:13.047Z"
   },
   {
    "slug": "alex-map-a4",
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:21:43.879Z"
+   "checkedAt": "2026-12-11T11:24:00.887Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:26:19.236Z"
+   "checkedAt": "2026-12-11T11:27:33.991Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:11:32.851Z"
+   "checkedAt": "2026-12-11T11:17:39.975Z"
   },
   {
    "slug": "bwh",
@@ -398,7 +398,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:26:01.198Z"
+   "checkedAt": "2026-12-11T11:37:30.361Z"
   },
   {
    "slug": "cannery-trails",
@@ -409,7 +409,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:17:24.544Z"
+   "checkedAt": "2026-12-11T11:29:20.625Z"
   },
   {
    "slug": "cedars-sinai-medical-center",
@@ -602,7 +602,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T11:43:48.591Z"
+   "checkedAt": "2026-12-11T11:14:09.384Z"
   },
   {
    "slug": "cgh-colour-map-1126-v1-model-1",
@@ -3896,7 +3896,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T11:46:35.762Z"
+   "checkedAt": "2026-12-11T11:14:38.304Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -4492,7 +4492,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:13:35.574Z"
+   "checkedAt": "2026-12-11T11:19:34.964Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -7170,7 +7170,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:22:33.418Z"
+   "checkedAt": "2026-12-11T11:24:33.659Z"
   },
   {
    "slug": "cuh",
@@ -7181,7 +7181,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:13:48.973Z"
+   "checkedAt": "2026-12-11T11:20:11.975Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -13146,7 +13146,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:00:50.644Z"
+   "checkedAt": "2026-12-11T11:15:37.581Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13168,7 +13168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:16:08.356Z"
+   "checkedAt": "2026-12-11T11:21:00.496Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13179,7 +13179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:18:15.062Z"
+   "checkedAt": "2026-12-11T11:21:25.646Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -13440,7 +13440,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:18:28.024Z"
+   "checkedAt": "2026-12-11T11:22:00.209Z"
   },
   {
    "slug": "gosh",
@@ -14410,7 +14410,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T11:23:55.633Z"
+   "checkedAt": "2026-12-11T11:13:18.973Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -17886,7 +17886,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:19:49.944Z"
+   "checkedAt": "2026-12-11T11:31:50.736Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -18338,7 +18338,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:16:08.620Z"
+   "checkedAt": "2026-12-11T11:28:11.964Z"
   },
   {
    "slug": "james-cook-campus-map-jul25",
@@ -22070,7 +22070,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:27:24.444Z"
+   "checkedAt": "2026-12-11T11:38:44.903Z"
   },
   {
    "slug": "king-george-hospital",
@@ -22081,7 +22081,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:21:15.559Z"
+   "checkedAt": "2026-12-11T11:33:07.406Z"
   },
   {
    "slug": "kings-college-hospital",
@@ -28533,7 +28533,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:24:13.868Z"
+   "checkedAt": "2026-12-11T11:26:30.804Z"
   },
   {
    "slug": "louth-hospital-site-you-are-here-v2",
@@ -29313,7 +29313,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:17:55.619Z"
+   "checkedAt": "2026-12-11T11:29:56.874Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -29335,7 +29335,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:20:09.559Z"
+   "checkedAt": "2026-12-11T11:22:50.759Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -30887,7 +30887,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:18:32.070Z"
+   "checkedAt": "2026-12-11T11:30:24.120Z"
   },
   {
    "slug": "map-hgs-heartlands",
@@ -33617,7 +33617,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:19:12.376Z"
+   "checkedAt": "2026-12-11T11:31:14.603Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -34738,7 +34738,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T11:52:28.980Z"
+   "checkedAt": "2026-12-11T11:15:10.943Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -36643,7 +36643,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:27:55.306Z"
+   "checkedAt": "2026-12-11T11:39:22.467Z"
   },
   {
    "slug": "newham-university-hospital",
@@ -38013,7 +38013,7 @@
    "slug": "ngh-hospital-map",
    "name": "Northampton General Hospital",
    "considered": 91,
-   "features": 175,
+   "features": 177,
    "matches": [
     {
      "waypoint": "abington-ground-floor-f0",
@@ -39043,7 +39043,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:23:28.419Z"
+   "checkedAt": "2026-12-11T11:35:39.165Z"
   },
   {
    "slug": "nmgh",
@@ -39114,7 +39114,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:07:07.581Z"
+   "checkedAt": "2026-12-11T11:15:41.998Z"
   },
   {
    "slug": "noc-site-map",
@@ -40369,7 +40369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:29:36.096Z"
+   "checkedAt": "2026-12-11T11:41:04.550Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -40576,7 +40576,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:24:33.373Z"
+   "checkedAt": "2026-12-11T11:36:21.094Z"
   },
   {
    "slug": "orpington-hospital",
@@ -42766,7 +42766,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:26:40.249Z"
+   "checkedAt": "2026-12-11T11:38:27.869Z"
   },
   {
    "slug": "pinderfields-hospital-map",
@@ -42874,7 +42874,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:28:34.036Z"
+   "checkedAt": "2026-12-11T11:39:49.820Z"
   },
   {
    "slug": "princess-of-wales-community-hospital-site-map",
@@ -44265,7 +44265,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:29:01.823Z"
+   "checkedAt": "2026-12-11T11:40:28.379Z"
   },
   {
    "slug": "qeh-site-map-with-wardssep2026pdf",
@@ -48163,7 +48163,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:24:49.795Z"
+   "checkedAt": "2026-12-11T11:36:37.197Z"
   },
   {
    "slug": "queen-elizabeth-hospital-woolwich",
@@ -48320,7 +48320,7 @@
    "slug": "royal-london-hospital",
    "name": "The Royal London Hospital",
    "considered": 24,
-   "features": 395,
+   "features": 396,
    "matches": [
     {
      "waypoint": "grahame-hayton-unit-f0",
@@ -49361,7 +49361,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:22:29.975Z"
+   "checkedAt": "2026-12-11T11:34:20.309Z"
   },
   {
    "slug": "royal-london-hospital-for-integrated-medicine",
@@ -51869,7 +51869,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:21:25.768Z"
+   "checkedAt": "2026-12-11T11:23:22.566Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -52465,7 +52465,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:24:18.305Z"
+   "checkedAt": "2026-12-11T11:27:05.366Z"
   },
   {
    "slug": "southport-hospital-site-map-a3-sept-2024",
@@ -53279,7 +53279,7 @@
    "slug": "st-bartholomews",
    "name": "St Bartholomew's Hospital",
    "considered": 39,
-   "features": 509,
+   "features": 508,
    "matches": [
     {
      "waypoint": "robin-brook-centre-f0",
@@ -53665,10 +53665,6 @@
         -0.096439
        ],
        [
-        51.517611,
-        -0.096501
-       ],
-       [
         51.517623,
         -0.096555
        ],
@@ -53779,10 +53775,6 @@
        [
         51.517806,
         -0.096902
-       ],
-       [
-        51.517848,
-        -0.096877
        ],
        [
         51.517876,
@@ -54539,7 +54531,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:25:25.114Z"
+   "checkedAt": "2026-12-11T11:37:16.145Z"
   },
   {
    "slug": "st-georges",
@@ -61438,7 +61430,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:12:26.272Z"
+   "checkedAt": "2026-12-11T11:18:21.028Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -61449,7 +61441,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:13:18.340Z"
+   "checkedAt": "2026-12-11T11:19:03.120Z"
   },
   {
    "slug": "university-college-hospital",
@@ -65020,7 +65012,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:16:41.855Z"
+   "checkedAt": "2026-12-11T11:28:54.412Z"
   },
   {
    "slug": "west-middlesex-university-hospital-site-map",
@@ -65209,7 +65201,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:22:45.985Z"
+   "checkedAt": "2026-12-11T11:25:11.536Z"
   },
   {
    "slug": "western-eye",
@@ -67846,7 +67838,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:23:01.396Z"
+   "checkedAt": "2026-12-11T11:35:03.847Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -68512,7 +68504,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:21:54.755Z"
+   "checkedAt": "2026-12-11T11:33:39.581Z"
   },
   {
    "slug": "whiston-site-map-full-site",
@@ -68864,7 +68856,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:10:21.450Z"
+   "checkedAt": "2026-12-11T11:16:41.763Z"
   }
  ]
 }
