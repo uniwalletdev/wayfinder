@@ -1,10 +1,10 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-11T12:16:39.001Z",
+ "generatedAt": "2026-12-11T12:53:30.395Z",
  "summary": {
   "ok": 9,
-  "pins-off": 55,
+  "pins-off": 56,
   "plan-off": 12,
   "unchecked": 27
  },
@@ -242,7 +242,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:31:16.521Z"
+   "checkedAt": "2026-12-11T12:20:52.699Z"
   },
   {
    "slug": "basildon-hospital",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:27:33.991Z"
+   "checkedAt": "2026-12-11T12:30:18.328Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:17:39.975Z"
+   "checkedAt": "2026-12-11T12:27:12.105Z"
   },
   {
    "slug": "bwh",
@@ -398,7 +398,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:37:30.361Z"
+   "checkedAt": "2026-12-11T12:36:43.029Z"
   },
   {
    "slug": "cannery-trails",
@@ -602,7 +602,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:14:09.384Z"
+   "checkedAt": "2026-12-11T12:25:05.812Z"
   },
   {
    "slug": "cgh-colour-map-1126-v1-model-1",
@@ -1610,7 +1610,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:48:12.939Z"
+   "checkedAt": "2026-12-11T12:43:25.234Z"
   },
   {
    "slug": "ch-hospital-sitemap",
@@ -4492,7 +4492,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:19:34.964Z"
+   "checkedAt": "2026-12-11T12:27:31.480Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -6673,7 +6673,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:32:33.751Z"
+   "checkedAt": "2026-12-11T12:21:12.008Z"
   },
   {
    "slug": "community-diagnostic-centre-site-map",
@@ -9135,7 +9135,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:14:32.233Z"
+   "checkedAt": "2026-12-11T12:18:24.309Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -9285,7 +9285,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:33:07.439Z"
+   "checkedAt": "2026-12-11T12:21:27.375Z"
   },
   {
    "slug": "download-cfm-5",
@@ -11632,7 +11632,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:33:55.325Z"
+   "checkedAt": "2026-12-11T12:21:41.166Z"
   },
   {
    "slug": "download-cfm-9",
@@ -13031,7 +13031,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:50:00.913Z"
+   "checkedAt": "2026-12-11T12:44:11.866Z"
   },
   {
    "slug": "download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window",
@@ -13146,7 +13146,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:15:37.581Z"
+   "checkedAt": "2026-12-11T12:26:05.517Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13157,7 +13157,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:15:14.669Z"
+   "checkedAt": "2026-12-11T12:18:46.293Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13179,7 +13179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:21:25.646Z"
+   "checkedAt": "2026-12-11T12:28:13.593Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -14399,7 +14399,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:42:37.881Z"
+   "checkedAt": "2026-12-11T12:39:29.548Z"
   },
   {
    "slug": "grantham-and-district-hospital-map",
@@ -14410,7 +14410,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:13:18.973Z"
+   "checkedAt": "2026-12-11T12:24:30.248Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -16917,7 +16917,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:50:30.526Z"
+   "checkedAt": "2026-12-11T12:44:38.056Z"
   },
   {
    "slug": "hospital-map-external-2025",
@@ -16928,7 +16928,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:45:31.523Z"
+   "checkedAt": "2026-12-11T12:40:06.418Z"
   },
   {
    "slug": "houston-methodist-hospital",
@@ -17875,7 +17875,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:38:05.282Z"
+   "checkedAt": "2026-12-11T12:22:58.314Z"
   },
   {
    "slug": "hull-royal-infirmary-site-map",
@@ -17886,7 +17886,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:31:50.736Z"
+   "checkedAt": "2026-12-11T12:32:55.000Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -18327,7 +18327,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:19:05.776Z"
+   "checkedAt": "2026-12-11T12:19:20.888Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -22078,7 +22078,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:38:44.903Z"
+   "checkedAt": "2026-12-11T12:37:11.366Z"
   },
   {
    "slug": "king-george-hospital",
@@ -22089,7 +22089,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:33:07.406Z"
+   "checkedAt": "2026-12-11T12:33:37.126Z"
   },
   {
    "slug": "kings-college-hospital",
@@ -26762,7 +26762,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:53:14.738Z"
+   "checkedAt": "2026-12-11T12:47:24.972Z"
   },
   {
    "slug": "leicester-royal-infirmary",
@@ -28015,7 +28015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:53:32.958Z"
+   "checkedAt": "2026-12-11T12:48:02.528Z"
   },
   {
    "slug": "level-3-floorplan-cuh-map",
@@ -28026,7 +28026,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:46:03.850Z"
+   "checkedAt": "2026-12-11T12:40:22.055Z"
   },
   {
    "slug": "lincoln-county-hospital",
@@ -28541,7 +28541,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:26:30.804Z"
+   "checkedAt": "2026-12-11T12:29:08.694Z"
   },
   {
    "slug": "louth-hospital-site-you-are-here-v2",
@@ -29321,7 +29321,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:29:56.874Z"
+   "checkedAt": "2026-12-11T12:31:33.621Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -29332,7 +29332,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:19:38.037Z"
+   "checkedAt": "2026-12-11T12:19:56.466Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -30895,7 +30895,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:30:24.120Z"
+   "checkedAt": "2026-12-11T12:32:10.761Z"
   },
   {
    "slug": "map-hgs-heartlands",
@@ -31720,7 +31720,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:54:03.794Z"
+   "checkedAt": "2026-12-11T12:48:41.670Z"
   },
   {
    "slug": "mayo-clinic-downtown-campus",
@@ -33214,7 +33214,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:54:38.149Z"
+   "checkedAt": "2026-12-11T12:49:23.698Z"
   },
   {
    "slug": "mayo-clinic-phoenix-campus",
@@ -33625,7 +33625,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:31:14.603Z"
+   "checkedAt": "2026-12-11T12:32:37.199Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -35314,7 +35314,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:46:53.903Z"
+   "checkedAt": "2026-12-11T12:41:59.842Z"
   },
   {
    "slug": "medical-city-dallas",
@@ -36651,7 +36651,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:39:22.467Z"
+   "checkedAt": "2026-12-11T12:37:51.529Z"
   },
   {
    "slug": "newham-university-hospital",
@@ -36984,7 +36984,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:47:29.313Z"
+   "checkedAt": "2026-12-11T12:42:46.770Z"
   },
   {
    "slug": "newyork-presbyterian-weill-cornell",
@@ -38015,7 +38015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:55:05.849Z"
+   "checkedAt": "2026-12-11T12:50:03.842Z"
   },
   {
    "slug": "ngh-hospital-map",
@@ -39122,7 +39122,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:15:41.998Z"
+   "checkedAt": "2026-12-11T12:26:45.923Z"
   },
   {
    "slug": "noc-site-map",
@@ -40322,7 +40322,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:48:54.842Z"
+   "checkedAt": "2026-12-11T12:23:37.136Z"
   },
   {
    "slug": "northwick-park-hospital-site-map",
@@ -42307,7 +42307,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:51:03.722Z"
+   "checkedAt": "2026-12-11T12:45:18.163Z"
   },
   {
    "slug": "pilgrim-ground-floor",
@@ -42774,7 +42774,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:38:27.869Z"
+   "checkedAt": "2026-12-11T12:36:56.290Z"
   },
   {
    "slug": "pinderfields-hospital-map",
@@ -42882,7 +42882,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:39:49.820Z"
+   "checkedAt": "2026-12-11T12:38:35.158Z"
   },
   {
    "slug": "princess-of-wales-community-hospital-site-map",
@@ -43131,7 +43131,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:55:42.963Z"
+   "checkedAt": "2026-12-11T12:51:01.352Z"
   },
   {
    "slug": "qcch",
@@ -44273,7 +44273,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:40:28.379Z"
+   "checkedAt": "2026-12-11T12:38:53.127Z"
   },
   {
    "slug": "qeh-site-map-with-wardssep2026pdf",
@@ -44975,7 +44975,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:56:20.100Z"
+   "checkedAt": "2026-12-11T12:51:49.725Z"
   },
   {
    "slug": "qehb",
@@ -48300,7 +48300,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:51:15.149Z"
+   "checkedAt": "2026-12-11T12:45:49.408Z"
   },
   {
    "slug": "queen-marys-roehampton",
@@ -48311,7 +48311,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:31:01.046Z"
+   "checkedAt": "2026-12-11T12:20:34.760Z"
   },
   {
    "slug": "queens-hospital-romford",
@@ -48322,7 +48322,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:43:28.550Z"
+   "checkedAt": "2026-12-11T12:39:45.537Z"
   },
   {
    "slug": "royal-london-hospital",
@@ -49369,7 +49369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:34:20.309Z"
+   "checkedAt": "2026-12-11T12:34:50.413Z"
   },
   {
    "slug": "royal-london-hospital-for-integrated-medicine",
@@ -49898,7 +49898,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:57:03.647Z"
+   "checkedAt": "2026-12-11T12:52:11.645Z"
   },
   {
    "slug": "sgh-site-map",
@@ -52473,7 +52473,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:27:05.366Z"
+   "checkedAt": "2026-12-11T12:29:38.438Z"
   },
   {
    "slug": "southport-hospital-site-map-a3-sept-2024",
@@ -52744,7 +52744,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:51:27.634Z"
+   "checkedAt": "2026-12-11T12:46:27.212Z"
   },
   {
    "slug": "springfield-site-map",
@@ -56147,7 +56147,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:52:01.929Z"
+   "checkedAt": "2026-12-11T12:46:44.486Z"
   },
   {
    "slug": "st-marys-paddington",
@@ -56959,7 +56959,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:46:24.518Z"
+   "checkedAt": "2026-12-11T12:41:14.488Z"
   },
   {
    "slug": "st-thomas-hospital",
@@ -59703,7 +59703,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:57:31.779Z"
+   "checkedAt": "2026-12-11T12:52:25.540Z"
   },
   {
    "slug": "the-shrewsbury-and-telford-hospital-nhs-trust-map",
@@ -60880,7 +60880,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:58:42.084Z"
+   "checkedAt": "2026-12-11T12:52:52.490Z"
   },
   {
    "slug": "trafford",
@@ -60891,7 +60891,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:37:25.676Z"
+   "checkedAt": "2026-12-11T12:22:12.978Z"
   },
   {
    "slug": "trust-map-june-2026",
@@ -65209,7 +65209,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:25:11.536Z"
+   "checkedAt": "2026-12-11T12:28:49.947Z"
   },
   {
    "slug": "western-eye",
@@ -67846,7 +67846,1001 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:35:03.847Z"
+   "checkedAt": "2026-12-11T12:35:13.673Z"
+  },
+  {
+   "slug": "wexham-park-hospital",
+   "name": "Wexham Park Hospital",
+   "considered": 71,
+   "features": 29,
+   "matches": [
+    {
+     "waypoint": "emergency-assessment-centre-entrance",
+     "name": "Emergency Assessment Centre Entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.53222,
+      -0.576532
+     ],
+     "osm": {
+      "id": "w1335787113",
+      "name": "Emergency Assessment Centre",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.53222,
+      -0.576532
+     ],
+     "target": [
+      51.53222,
+      -0.576532
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "stoma-care",
+     "name": "Stoma Care",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.53313,
+      -0.575407
+     ],
+     "osm": {
+      "id": "w1335787130",
+      "name": "Wards 10 & 11, and Day Surgery Unit, Podiatry, Pre-assessment Clinic, Stoma Care",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 214.4,
+     "bearing": 136,
+     "nearest": [
+      51.531733,
+      -0.573275
+     ],
+     "target": [
+      51.531549,
+      -0.572847
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "snowdrop",
+     "name": "Snowdrop",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.533133,
+      -0.575385
+     ],
+     "osm": {
+      "id": "w1335787134",
+      "name": "Snowdrop Ward & Discharge Lounge",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 130,
+     "bearing": 131,
+     "nearest": [
+      51.532365,
+      -0.57397
+     ],
+     "target": [
+      51.532298,
+      -0.573797
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "discharge-lounge",
+     "name": "Discharge Lounge",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.533121,
+      -0.574814
+     ],
+     "osm": {
+      "id": "w1335787134",
+      "name": "Snowdrop Ward & Discharge Lounge",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 102.4,
+     "bearing": 145,
+     "nearest": [
+      51.532365,
+      -0.57397
+     ],
+     "target": [
+      51.532298,
+      -0.573797
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "cash-office",
+     "name": "Cash Office",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.532606,
+      -0.574222
+     ],
+     "osm": {
+      "id": "w1335787164",
+      "name": "Restaurant, Multi-faith Room, Cash Office, Mortuary",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.532606,
+      -0.574222
+     ],
+     "target": [
+      51.532606,
+      -0.574222
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mortuary",
+     "name": "Mortuary",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.532678,
+      -0.573802
+     ],
+     "osm": {
+      "id": "w1335787164",
+      "name": "Restaurant, Multi-faith Room, Cash Office, Mortuary",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.532678,
+      -0.573802
+     ],
+     "target": [
+      51.532678,
+      -0.573802
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mri-unit",
+     "name": "MRI Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.53217,
+      -0.575659
+     ],
+     "osm": {
+      "id": "w1335787121",
+      "name": "MRI Unit",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.53217,
+      -0.575659
+     ],
+     "target": [
+      51.532189,
+      -0.575632
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "cardiology-investigation-unit",
+     "name": "Cardiology Investigation Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.53202,
+      -0.574218
+     ],
+     "osm": {
+      "id": "w1335787133",
+      "name": "Cardiology Investigation Unit & Intensive Therapy Unit",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.53202,
+      -0.574218
+     ],
+     "target": [
+      51.531959,
+      -0.573909
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "pre-assessment-clinic",
+     "name": "Pre-assessment Clinic",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.53183,
+      -0.572773
+     ],
+     "osm": {
+      "id": "w1335787130",
+      "name": "Wards 10 & 11, and Day Surgery Unit, Podiatry, Pre-assessment Clinic, Stoma Care",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.53183,
+      -0.572773
+     ],
+     "target": [
+      51.531549,
+      -0.572847
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "christiansen-unit",
+     "name": "Christiansen Unit",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.532633,
+      -0.572659
+     ],
+     "osm": {
+      "id": "w1424382794",
+      "name": "Christiansen Unit",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.532633,
+      -0.572659
+     ],
+     "target": [
+      51.532688,
+      -0.572599
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 10,
+    "onAsPlaced": 7,
+    "onAfterFit": 6,
+    "shiftM": 4.6,
+    "shiftBearing": 87,
+    "turnDeg": -1.4,
+    "scale": 1.024,
+    "rmsBeforeM": 9.7,
+    "rmsAfterM": 7.9,
+    "agreeing": [
+     "emergency-assessment-centre-entrance",
+     "cash-office",
+     "mortuary",
+     "mri-unit",
+     "cardiology-investigation-unit",
+     "christiansen-unit"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "w1335787113",
+     "tags": {
+      "name": "Emergency Assessment Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.531517,
+        -0.576514
+       ],
+       [
+        51.531591,
+        -0.576467
+       ],
+       [
+        51.531579,
+        -0.576419
+       ],
+       [
+        51.531506,
+        -0.576123
+       ],
+       [
+        51.531597,
+        -0.576064
+       ],
+       [
+        51.531827,
+        -0.576188
+       ],
+       [
+        51.531944,
+        -0.576096
+       ],
+       [
+        51.531991,
+        -0.575833
+       ],
+       [
+        51.532039,
+        -0.575861
+       ],
+       [
+        51.532015,
+        -0.575994
+       ],
+       [
+        51.532194,
+        -0.576071
+       ],
+       [
+        51.532222,
+        -0.576185
+       ],
+       [
+        51.53225,
+        -0.576167
+       ],
+       [
+        51.532289,
+        -0.576142
+       ],
+       [
+        51.532364,
+        -0.576445
+       ],
+       [
+        51.53158,
+        -0.576945
+       ],
+       [
+        51.531514,
+        -0.576678
+       ],
+       [
+        51.531552,
+        -0.576654
+       ],
+       [
+        51.531517,
+        -0.576514
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335787130",
+     "tags": {
+      "name": "Wards 10 & 11, and Day Surgery Unit, Podiatry, Pre-assessment Clinic, Stoma Care"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.531231,
+        -0.572535
+       ],
+       [
+        51.531272,
+        -0.572555
+       ],
+       [
+        51.531257,
+        -0.572641
+       ],
+       [
+        51.531444,
+        -0.57273
+       ],
+       [
+        51.531398,
+        -0.572984
+       ],
+       [
+        51.531389,
+        -0.572979
+       ],
+       [
+        51.531381,
+        -0.573019
+       ],
+       [
+        51.531392,
+        -0.573024
+       ],
+       [
+        51.531377,
+        -0.573107
+       ],
+       [
+        51.531733,
+        -0.573275
+       ],
+       [
+        51.531746,
+        -0.573203
+       ],
+       [
+        51.531723,
+        -0.573192
+       ],
+       [
+        51.531726,
+        -0.573175
+       ],
+       [
+        51.531735,
+        -0.573126
+       ],
+       [
+        51.531709,
+        -0.573114
+       ],
+       [
+        51.531725,
+        -0.573025
+       ],
+       [
+        51.531731,
+        -0.572987
+       ],
+       [
+        51.531739,
+        -0.572948
+       ],
+       [
+        51.531661,
+        -0.572911
+       ],
+       [
+        51.531676,
+        -0.572833
+       ],
+       [
+        51.531845,
+        -0.572913
+       ],
+       [
+        51.531875,
+        -0.572753
+       ],
+       [
+        51.531706,
+        -0.572673
+       ],
+       [
+        51.531714,
+        -0.572629
+       ],
+       [
+        51.531523,
+        -0.572539
+       ],
+       [
+        51.531484,
+        -0.57252
+       ],
+       [
+        51.531477,
+        -0.572555
+       ],
+       [
+        51.531287,
+        -0.572465
+       ],
+       [
+        51.531279,
+        -0.572507
+       ],
+       [
+        51.531239,
+        -0.572488
+       ],
+       [
+        51.531231,
+        -0.572535
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335787134",
+     "tags": {
+      "name": "Snowdrop Ward & Discharge Lounge"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.532064,
+        -0.573708
+       ],
+       [
+        51.532273,
+        -0.573807
+       ],
+       [
+        51.532266,
+        -0.573845
+       ],
+       [
+        51.532286,
+        -0.573854
+       ],
+       [
+        51.532326,
+        -0.573633
+       ],
+       [
+        51.532418,
+        -0.573677
+       ],
+       [
+        51.53241,
+        -0.573723
+       ],
+       [
+        51.532392,
+        -0.573714
+       ],
+       [
+        51.532358,
+        -0.573901
+       ],
+       [
+        51.532376,
+        -0.573909
+       ],
+       [
+        51.532365,
+        -0.57397
+       ],
+       [
+        51.532043,
+        -0.573819
+       ],
+       [
+        51.532064,
+        -0.573708
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335787164",
+     "tags": {
+      "name": "Restaurant, Multi-faith Room, Cash Office, Mortuary"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.532735,
+        -0.574585
+       ],
+       [
+        51.532715,
+        -0.574698
+       ],
+       [
+        51.532459,
+        -0.574578
+       ],
+       [
+        51.532479,
+        -0.574467
+       ],
+       [
+        51.532494,
+        -0.57438
+       ],
+       [
+        51.532359,
+        -0.574317
+       ],
+       [
+        51.532347,
+        -0.574384
+       ],
+       [
+        51.532295,
+        -0.574359
+       ],
+       [
+        51.532358,
+        -0.574012
+       ],
+       [
+        51.532365,
+        -0.57397
+       ],
+       [
+        51.532376,
+        -0.573909
+       ],
+       [
+        51.53241,
+        -0.573723
+       ],
+       [
+        51.532418,
+        -0.573677
+       ],
+       [
+        51.532448,
+        -0.573514
+       ],
+       [
+        51.532457,
+        -0.573464
+       ],
+       [
+        51.532482,
+        -0.573325
+       ],
+       [
+        51.53251,
+        -0.573165
+       ],
+       [
+        51.53254,
+        -0.573002
+       ],
+       [
+        51.532884,
+        -0.573162
+       ],
+       [
+        51.532918,
+        -0.572976
+       ],
+       [
+        51.533007,
+        -0.573018
+       ],
+       [
+        51.532933,
+        -0.573431
+       ],
+       [
+        51.532931,
+        -0.573443
+       ],
+       [
+        51.532808,
+        -0.573386
+       ],
+       [
+        51.532745,
+        -0.573734
+       ],
+       [
+        51.532861,
+        -0.573788
+       ],
+       [
+        51.532821,
+        -0.574011
+       ],
+       [
+        51.53285,
+        -0.574024
+       ],
+       [
+        51.532822,
+        -0.574184
+       ],
+       [
+        51.53279,
+        -0.574169
+       ],
+       [
+        51.532784,
+        -0.574198
+       ],
+       [
+        51.532675,
+        -0.574147
+       ],
+       [
+        51.532607,
+        -0.574526
+       ],
+       [
+        51.532666,
+        -0.574553
+       ],
+       [
+        51.532735,
+        -0.574585
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335787121",
+     "tags": {
+      "name": "MRI Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.532089,
+        -0.575714
+       ],
+       [
+        51.532126,
+        -0.575731
+       ],
+       [
+        51.532186,
+        -0.575383
+       ],
+       [
+        51.532199,
+        -0.575389
+       ],
+       [
+        51.532242,
+        -0.575136
+       ],
+       [
+        51.532281,
+        -0.575152
+       ],
+       [
+        51.532242,
+        -0.575362
+       ],
+       [
+        51.532279,
+        -0.575378
+       ],
+       [
+        51.532272,
+        -0.57542
+       ],
+       [
+        51.5323,
+        -0.575431
+       ],
+       [
+        51.532241,
+        -0.575773
+       ],
+       [
+        51.53227,
+        -0.575902
+       ],
+       [
+        51.532193,
+        -0.575868
+       ],
+       [
+        51.532167,
+        -0.576016
+       ],
+       [
+        51.532095,
+        -0.575984
+       ],
+       [
+        51.532101,
+        -0.575946
+       ],
+       [
+        51.532051,
+        -0.575926
+       ],
+       [
+        51.532061,
+        -0.575871
+       ],
+       [
+        51.532089,
+        -0.575714
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1335787133",
+     "tags": {
+      "name": "Cardiology Investigation Unit & Intensive Therapy Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.531701,
+        -0.573874
+       ],
+       [
+        51.531756,
+        -0.573563
+       ],
+       [
+        51.531903,
+        -0.573631
+       ],
+       [
+        51.531909,
+        -0.573597
+       ],
+       [
+        51.531778,
+        -0.573537
+       ],
+       [
+        51.531833,
+        -0.573225
+       ],
+       [
+        51.532268,
+        -0.57343
+       ],
+       [
+        51.532215,
+        -0.57373
+       ],
+       [
+        51.532043,
+        -0.573652
+       ],
+       [
+        51.532008,
+        -0.573853
+       ],
+       [
+        51.532358,
+        -0.574012
+       ],
+       [
+        51.532295,
+        -0.574359
+       ],
+       [
+        51.53228,
+        -0.574348
+       ],
+       [
+        51.532002,
+        -0.574218
+       ],
+       [
+        51.53198,
+        -0.574342
+       ],
+       [
+        51.531868,
+        -0.574291
+       ],
+       [
+        51.531926,
+        -0.573965
+       ],
+       [
+        51.531876,
+        -0.573942
+       ],
+       [
+        51.531818,
+        -0.574269
+       ],
+       [
+        51.531645,
+        -0.57419
+       ],
+       [
+        51.531668,
+        -0.57406
+       ],
+       [
+        51.531701,
+        -0.573874
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1424382794",
+     "tags": {
+      "name": "Christiansen Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.532607,
+        -0.572725
+       ],
+       [
+        51.532795,
+        -0.572817
+       ],
+       [
+        51.532817,
+        -0.572682
+       ],
+       [
+        51.532713,
+        -0.572633
+       ],
+       [
+        51.532717,
+        -0.572608
+       ],
+       [
+        51.53282,
+        -0.572659
+       ],
+       [
+        51.532845,
+        -0.572532
+       ],
+       [
+        51.532657,
+        -0.57244
+       ],
+       [
+        51.532663,
+        -0.572407
+       ],
+       [
+        51.532613,
+        -0.572383
+       ],
+       [
+        51.532563,
+        -0.572633
+       ],
+       [
+        51.532594,
+        -0.572648
+       ],
+       [
+        51.532603,
+        -0.572607
+       ],
+       [
+        51.532626,
+        -0.572618
+       ],
+       [
+        51.532607,
+        -0.572725
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-11T12:17:35.178Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -68512,7 +69506,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:33:39.581Z"
+   "checkedAt": "2026-12-11T12:34:11.635Z"
   },
   {
    "slug": "whiston-site-map-full-site",
