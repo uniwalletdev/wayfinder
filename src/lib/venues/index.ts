@@ -23,6 +23,7 @@ import { UNIVERSITY_COLLEGE_HOSPITAL_VENUE } from "./university-college-hospital
 import { ROYAL_LONDON_HOSPITAL_FOR_INTEGRATED_MEDICINE_VENUE } from "./royal-london-hospital-for-integrated-medicine"
 import { WASHINGTON_DC_VA_MEDICAL_CENTER_VENUE } from "./washington-dc-va-medical-center"
 import { WEXHAM_PARK_HOSPITAL_VENUE } from "./wexham-park-hospital"
+import { THE_WHITTINGTON_HOSPITAL_VENUE } from "./the-whittington-hospital"
 import { QEH_VENUE } from "./qeh"
 import { UHL_VENUE } from "./uhl"
 import { BARTS_VENUE } from "./barts"
@@ -114,6 +115,8 @@ export const SEED_VENUES: Venue[] = [
   WASHINGTON_DC_VA_MEDICAL_CENTER_VENUE,
   // From a visitor's photo of its site sign (December 2026).
   WEXHAM_PARK_HOSPITAL_VENUE,
+  // From a visitor's photo of its site map and directory (December 2026).
+  THE_WHITTINGTON_HOSPITAL_VENUE,
   // Venues built automatically from trust site maps found by the ingestion
   // pipeline (scripts/nhs/). Generated as one module so this list doesn't need
   // an import line per hospital as the batch grows. They come after the
