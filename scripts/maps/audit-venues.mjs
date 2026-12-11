@@ -75,7 +75,8 @@ const NOT_A_PLACE =
 
 // Off-site context the sheet includes for orientation — real places, but not
 // destinations inside this venue.
-const OFF_SITE = /\b(station|bus stop|tube|underground|railway|train|park & ride|park and ride|main road|roundabout|a\d{2,}|b\d{3,})\b/i
+// A nurses' station is on the ward, not off the site.
+const OFF_SITE = /\b((?<!nurses'? |nursing )station|bus stop|tube|underground|railway|train|park & ride|park and ride|main road|roundabout|a\d{2,}|b\d{3,})\b/i
 
 function countDestinationWords(name) {
   const hits = name.match(DESTINATION_WORDS)
