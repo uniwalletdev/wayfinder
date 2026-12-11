@@ -5,9 +5,9 @@ export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=ai.
 export const APP_STORE_ID = "6818029311"
 export const APP_STORE_URL: string | null = `https://apps.apple.com/app/id${APP_STORE_ID}`
 
-// Findway's listing in ChatGPT's app directory, once OpenAI has approved it.
-// Until then, "Use in ChatGPT" opens /ai, which says how to connect it.
-export const CHATGPT_APP_URL: string | null = null
+// Findway's listing in ChatGPT's app directory (published December 2026).
+// "Use in ChatGPT" on the home page and /ai open it.
+export const CHATGPT_APP_URL: string | null = "https://chatgpt.com/plugins/plugin_asdk_app_6aee611262f481918a5c48a9f2ba24d0"
 
 // Findway's MCP server, for AI apps that connect to one by address.
 export const MCP_PATH = "/api/mcp"
