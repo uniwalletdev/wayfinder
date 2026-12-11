@@ -84,13 +84,22 @@ function block(p) {
 
 // A place as a pin with its name beside it, wrapped onto lines of `max`
 // characters `step` px apart: to its right, or with "labelSide": "left" to its
-// left, where places crowd.
+// left, where places crowd, or centred "above" or "below" it, as signs set
+// the names along a corridor; "labelDy" moves the name down (px; up if
+// negative), "labelMax" wraps it narrower. "short" is drawn in place of the
+// name (an empty one draws none: places that share a door, named once by the
+// first).
 function pin(p, { size = 12, step = 14, max = 24 } = {}) {
   const [x, y] = p.px
-  const left = p.labelSide === "left"
+  const side = p.labelSide ?? "right"
   let s = `<circle cx="${x}" cy="${y}" r="${size * 0.42}" fill="${p.access === "staff" ? "#64748b" : "#0e5a6e"}" stroke="#ffffff" stroke-width="${size * 0.14}"/>`
-  wrap(p.name, max).forEach((l, i) => {
-    s += label(left ? x - size * 0.75 : x + size * 0.75, y + size * 0.36 + i * step, l, { size, weight: "bold", color: "#0f172a", halo: "#ffffff", haloWidth: size * 0.3, anchor: left ? "end" : "start" })
+  const lines = wrap(p.short ?? p.name, p.labelMax ?? max)
+  const dy = p.labelDy ?? 0
+  lines.forEach((l, i) => {
+    const style = { size, weight: "bold", color: "#0f172a", halo: "#ffffff", haloWidth: size * 0.3 }
+    if (side === "above") s += label(x, y - size * 0.7 - (lines.length - 1 - i) * step + dy, l, { ...style, anchor: "middle" })
+    else if (side === "below") s += label(x, y + size * 1.4 + i * step + dy, l, { ...style, anchor: "middle" })
+    else s += label(side === "left" ? x - size * 0.75 : x + size * 0.75, y + size * 0.36 + i * step + dy, l, { ...style, anchor: side === "left" ? "end" : "start" })
   })
   return s
 }
@@ -115,7 +124,7 @@ export function drawSchematic(c, f) {
   const here = c.places.filter((p) => (p.floor ?? c.floors[0].id) === f.id)
   const iconLabel = (p, size, weight = "normal") => {
     const left = p.labelSide === "left"
-    return label(p.px[0] + (left ? -30 : 30) * k, p.px[1] + 8 * k, p.short ?? p.name, { size: size * Math.max(k, 0.6), weight, haloWidth: 5 * k, anchor: left ? "end" : "start" })
+    return label(p.px[0] + (left ? -30 : 30) * k, p.px[1] + 8 * k + (p.labelDy ?? 0), p.short ?? p.name, { size: size * Math.max(k, 0.6), weight, haloWidth: 5 * k, anchor: left ? "end" : "start" })
   }
   for (const p of here) {
     if (p.type === "lift") {

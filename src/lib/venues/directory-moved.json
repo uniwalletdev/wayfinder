@@ -52,6 +52,8 @@
     "nhs-university-college-hospital-elizabeth-garrett-anderson-wing": { "venue": "university-college-hospital", "place": "elizabeth-garrett-anderson-wing", "ods": "RRV11" },
     "nhs-university-college-hospital-grafton-way-building": { "venue": "university-college-hospital", "place": "grafton-way-building", "ods": "C4M4J" },
     "nhs-university-college-london-hospital": { "venue": "university-college-hospital", "ods": "K2Z3D" },
-    "nhs-university-college-london-hospital-2": { "venue": "university-college-hospital", "ods": "RAL79" }
+    "nhs-university-college-london-hospital-2": { "venue": "university-college-hospital", "ods": "RAL79" },
+    "nhs-wexham-park-hospital": { "venue": "wexham-park-hospital", "ods": "RD750" },
+    "nhs-wexham-park-hospital-peripheral-clinic": { "venue": "wexham-park-hospital", "ods": "RHMH7" }
   }
 }

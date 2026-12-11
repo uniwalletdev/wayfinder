@@ -2116,8 +2116,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["Weston Community Hospital", 51.322331, -2.971405, "U4O9B", "BS23 4TQ"],
   ["Weston General Hospital", 51.322331, -2.971405, "RA301", "BS23 4TQ"],
   ["Weston Park Hospital", 53.38025, -1.495097, "A4Q0V", "S10 2SJ"],
-  ["Wexham Park Hospital", 51.532009, -0.573974, "RD750", "SL2 4HL"],
-  ["Wexham Park Hospital (Peripheral Clinic)", 51.532009, -0.573974, "RHMH7", "SL2 4HL"],
   ["Weybridge Community Hospital", 51.37345, -0.459783, "RTK05", "KT13 8DY"],
   ["Weybridge Hospital", 51.377831, -0.527041, "A2W5N", "KT16 0PZ"],
   ["Weymouth Community Hospital", 50.621025, -2.451009, "RBD05", "DT4 7TB"],
