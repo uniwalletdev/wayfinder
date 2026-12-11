@@ -12,6 +12,8 @@ register(new URL("../../lib-test/ts-hooks.mjs", import.meta.url), import.meta.ur
 const { SEED_VENUES } = await import(fileURLToPath(new URL("../../../src/lib/venues/index.ts", import.meta.url)))
 const B = await import("../lib/briefs.mjs")
 const { checkBrief } = await import(fileURLToPath(new URL("../../../src/lib/social/checks.ts", import.meta.url)))
+// Whether Findway is listed in ChatGPT's apps decides what the posts say about it.
+const { CHATGPT_APP_URL } = await import(fileURLToPath(new URL("../../../src/lib/store-links.ts", import.meta.url)))
 const { scheduleWeek, scheduleCsv } = await import("../lib/schedule.mjs")
 const { rewriteCaptions } = await import("../lib/copy.mjs")
 const { group, check, report } = await import("../../nhs/test/harness.mjs")
@@ -79,7 +81,12 @@ check("asks about a real place at a real hospital", /^Where is .+ at .+\?$/.test
 check("from a checked map", ai.hospital.tier !== "unchecked")
 check("the answer is the map's own words", ai.facts.some((f) => f.source.waypoint && chat.sub.startsWith(f.text)))
 check("links to the page that shows how", new URL(ai.links.linkedin).pathname === "/ai")
-check("says ChatGPT is in review while it is not listed", /in review for ChatGPT's app directory/.test(ai.body) && !/search for Findway in the apps/.test(ai.body))
+check(
+  CHATGPT_APP_URL ? "says to search for Findway in ChatGPT's apps now it is listed" : "says ChatGPT is in review while it is not listed",
+  CHATGPT_APP_URL
+    ? /search for Findway in the apps/.test(ai.body) && !/in review/.test(ai.body)
+    : /in review for ChatGPT's app directory/.test(ai.body) && !/search for Findway in the apps/.test(ai.body)
+)
 check("names both assistants", /ChatGPT/.test(ai.body) && /Claude/.test(ai.body))
 check("an OpenAI endorsement is blocked", blocksAi("Approved by OpenAI") && blocksAi("The official ChatGPT app for hospitals") && blocksAi("An Anthropic partner"))
 check("naming the assistants is fine", !checkBrief({ ...ai, body: "Ask ChatGPT or Claude the way", captions: {} }).some((c) => c.level === "block"))
@@ -112,7 +119,10 @@ const av = withVideo.find((b) => b.format === "ai-video")
 check("only when asked for", !briefs.some((b) => b.format === "ai-video") && !!av)
 check("made from the recording on /ai", av.clip === "public/review/findway-demo.mp4" && new URL(av.links.youtube).pathname === "/ai")
 check("for the video platforms", ["tiktok", "instagram", "youtube", "facebook"].every((p) => av.platforms.includes(p)))
-check("says ChatGPT is in review while it is", /in review for ChatGPT's app directory/.test(av.body))
+check(
+  CHATGPT_APP_URL ? "says to search for Findway in ChatGPT's apps now it is listed" : "says ChatGPT is in review while it is",
+  CHATGPT_APP_URL ? /Search for Findway in ChatGPT's apps/.test(av.body) && !/in review/.test(av.body) : /in review for ChatGPT's app directory/.test(av.body)
+)
 check("the ward it asks about is on the map", av.facts.some((f) => f.source.waypoint === "kangaroo-ward"))
 
 group("hooks")
