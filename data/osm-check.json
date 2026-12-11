@@ -1,9 +1,9 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-11T13:13:17.199Z",
+ "generatedAt": "2026-12-11T13:32:55.154Z",
  "summary": {
-  "ok": 10,
+  "ok": 11,
   "pins-off": 56,
   "plan-off": 12,
   "unchecked": 28
@@ -242,7 +242,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:20:52.699Z"
+   "checkedAt": "2026-12-11T13:23:21.425Z"
   },
   {
    "slug": "basildon-hospital",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:30:18.328Z"
+   "checkedAt": "2026-12-11T13:29:34.673Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -6673,7 +6673,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:21:12.008Z"
+   "checkedAt": "2026-12-11T13:24:15.394Z"
   },
   {
    "slug": "community-diagnostic-centre-site-map",
@@ -7170,7 +7170,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:16:31.163Z"
+   "checkedAt": "2026-12-11T13:19:54.742Z"
   },
   {
    "slug": "cuh",
@@ -9135,7 +9135,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:18:24.309Z"
+   "checkedAt": "2026-12-11T13:21:24.043Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -9285,7 +9285,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:21:27.375Z"
+   "checkedAt": "2026-12-11T13:24:35.373Z"
   },
   {
    "slug": "download-cfm-5",
@@ -11632,7 +11632,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:21:41.166Z"
+   "checkedAt": "2026-12-11T13:24:48.290Z"
   },
   {
    "slug": "download-cfm-9",
@@ -13146,7 +13146,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:26:05.517Z"
+   "checkedAt": "2026-12-11T13:26:50.185Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13157,7 +13157,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:18:46.293Z"
+   "checkedAt": "2026-12-11T13:21:40.895Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13168,7 +13168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:13:34.191Z"
+   "checkedAt": "2026-12-11T13:18:00.685Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13179,7 +13179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:28:13.593Z"
+   "checkedAt": "2026-12-11T13:28:19.871Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -13440,7 +13440,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:13:59.179Z"
+   "checkedAt": "2026-12-11T13:18:29.034Z"
   },
   {
    "slug": "gosh",
@@ -14410,7 +14410,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:24:30.248Z"
+   "checkedAt": "2026-12-11T13:26:03.392Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -14894,7 +14894,1698 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:48:20.146Z"
+   "checkedAt": "2026-12-11T13:14:30.861Z"
+  },
+  {
+   "slug": "guys-hospital",
+   "name": "Guy's Hospital",
+   "considered": 38,
+   "features": 386,
+   "matches": [
+    {
+     "waypoint": "borough-wing",
+     "name": "Borough Wing",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.502883,
+      -0.087888
+     ],
+     "osm": {
+      "id": "w952004366",
+      "name": "Borough Wing & Tabard Annexe",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.502883,
+      -0.087888
+     ],
+     "target": [
+      51.502883,
+      -0.087888
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "tabard-annexe",
+     "name": "Tabard Annexe",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.502679,
+      -0.08643
+     ],
+     "osm": {
+      "id": "w952004366",
+      "name": "Borough Wing & Tabard Annexe",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.502679,
+      -0.08643
+     ],
+     "target": [
+      51.502679,
+      -0.08643
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "munro-clinic",
+     "name": "Munro Clinic",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.502427,
+      -0.08702
+     ],
+     "osm": {
+      "id": "w952004368",
+      "name": "Munro Clinic",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.502427,
+      -0.08702
+     ],
+     "target": [
+      51.50246,
+      -0.087007
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "whsmith",
+     "name": "WHSmith",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.502987,
+      -0.087953
+     ],
+     "osm": {
+      "id": "n848515926",
+      "name": "WHSmith",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": 0,
+     "nearest": [
+      51.502987,
+      -0.087953
+     ],
+     "target": [
+      51.502987,
+      -0.087953
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "guys-cancer-centre",
+     "name": "Guy's Cancer Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.502546,
+      -0.08792
+     ],
+     "osm": {
+      "id": "w492883595",
+      "name": "Guy's Cancer Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.502546,
+      -0.08792
+     ],
+     "target": [
+      51.502512,
+      -0.087743
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "conybeare-house",
+     "name": "Conybeare House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.504497,
+      -0.088147
+     ],
+     "osm": {
+      "id": "w566205517",
+      "name": "Conybeare House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.504497,
+      -0.088147
+     ],
+     "target": [
+      51.504505,
+      -0.088158
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "boland-house-entrance",
+     "name": "Boland House entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.504144,
+      -0.087699
+     ],
+     "osm": {
+      "id": "w566205515",
+      "name": "Science Gallery London",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 119,
+     "nearest": [
+      51.504144,
+      -0.087698
+     ],
+     "target": [
+      51.504055,
+      -0.087666
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "science-gallery-cafe",
+     "name": "Science Gallery Café",
+     "type": "canteen",
+     "floor": 0,
+     "at": [
+      51.504154,
+      -0.087515
+     ],
+     "osm": {
+      "id": "n5882192466",
+      "name": "Science Gallery Café",
+      "kind": "point",
+      "exact": true
+     },
+     "distanceM": 0.1,
+     "bearing": 353,
+     "nearest": [
+      51.504155,
+      -0.087515
+     ],
+     "target": [
+      51.504155,
+      -0.087515
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "shepherds-house",
+     "name": "Shepherd's House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.503711,
+      -0.089018
+     ],
+     "osm": {
+      "id": "w382141845",
+      "name": "Shepherd's House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.503711,
+      -0.089018
+     ],
+     "target": [
+      51.503743,
+      -0.089104
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "shepherds-house-entrance",
+     "name": "Shepherd's House entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.503735,
+      -0.088869
+     ],
+     "osm": {
+      "id": "w382141845",
+      "name": "Shepherd's House",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 209,
+     "nearest": [
+      51.503735,
+      -0.088869
+     ],
+     "target": [
+      51.503743,
+      -0.089104
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "new-hunts-house",
+     "name": "New Hunt's House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.503106,
+      -0.088299
+     ],
+     "osm": {
+      "id": "w90404392",
+      "name": "New Hunt's House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.503106,
+      -0.088299
+     ],
+     "target": [
+      51.503106,
+      -0.088299
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "new-hunts-house-entrance",
+     "name": "New Hunt's House entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.503257,
+      -0.088506
+     ],
+     "osm": {
+      "id": "w90404392",
+      "name": "New Hunt's House",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.503257,
+      -0.088506
+     ],
+     "target": [
+      51.503257,
+      -0.088506
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "hodgkin-building",
+     "name": "Hodgkin Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.503132,
+      -0.089635
+     ],
+     "osm": {
+      "id": "w382141848",
+      "name": "Hodgkin Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.503132,
+      -0.089635
+     ],
+     "target": [
+      51.503132,
+      -0.089635
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "hodgkin-building-entrance",
+     "name": "Hodgkin Building entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.503137,
+      -0.089332
+     ],
+     "osm": {
+      "id": "w382141848",
+      "name": "Hodgkin Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 307,
+     "nearest": [
+      51.503137,
+      -0.089332
+     ],
+     "target": [
+      51.503137,
+      -0.089332
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "nuffield-house",
+     "name": "Nuffield House",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.50269,
+      -0.089235
+     ],
+     "osm": {
+      "id": "w90404351",
+      "name": "Nuffield House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.50269,
+      -0.089235
+     ],
+     "target": [
+      51.502763,
+      -0.089276
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "greenwood-theatre",
+     "name": "Greenwood Theatre",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.502487,
+      -0.085971
+     ],
+     "osm": {
+      "id": "w90404378",
+      "name": "Greenwood Theatre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.502487,
+      -0.085971
+     ],
+     "target": [
+      51.502529,
+      -0.085973
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "greenwood-theatre-entrance",
+     "name": "Greenwood Theatre entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.502537,
+      -0.085662
+     ],
+     "osm": {
+      "id": "w90404378",
+      "name": "Greenwood Theatre",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 280,
+     "nearest": [
+      51.502537,
+      -0.085662
+     ],
+     "target": [
+      51.502529,
+      -0.085973
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "wolfson-house",
+     "name": "Wolfson House",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.50284,
+      -0.085844
+     ],
+     "osm": {
+      "id": "w585403004",
+      "name": "Wolfson House",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.50284,
+      -0.085844
+     ],
+     "target": [
+      51.50279,
+      -0.085849
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "wolfson-house-entrance",
+     "name": "Wolfson House entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.502921,
+      -0.086067
+     ],
+     "osm": {
+      "id": "w585403004",
+      "name": "Wolfson House",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0.1,
+     "bearing": 142,
+     "nearest": [
+      51.502921,
+      -0.086066
+     ],
+     "target": [
+      51.50279,
+      -0.085849
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 19,
+    "onAsPlaced": 19,
+    "onAfterFit": 19,
+    "shiftM": 1.1,
+    "shiftBearing": 234,
+    "turnDeg": 0.5,
+    "scale": 0.999,
+    "rmsBeforeM": 9.3,
+    "rmsAfterM": 9.1,
+    "agreeing": [
+     "borough-wing",
+     "tabard-annexe",
+     "munro-clinic",
+     "whsmith",
+     "guys-cancer-centre",
+     "conybeare-house",
+     "boland-house-entrance",
+     "science-gallery-cafe",
+     "shepherds-house",
+     "shepherds-house-entrance",
+     "new-hunts-house",
+     "new-hunts-house-entrance",
+     "hodgkin-building",
+     "hodgkin-building-entrance",
+     "nuffield-house",
+     "greenwood-theatre",
+     "greenwood-theatre-entrance",
+     "wolfson-house",
+     "wolfson-house-entrance"
+    ]
+   },
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "w952004366",
+     "tags": {
+      "name": "Borough Wing & Tabard Annexe"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502998,
+        -0.088082
+       ],
+       [
+        51.502996,
+        -0.088069
+       ],
+       [
+        51.503009,
+        -0.088065
+       ],
+       [
+        51.503007,
+        -0.088053
+       ],
+       [
+        51.503047,
+        -0.088038
+       ],
+       [
+        51.503018,
+        -0.087813
+       ],
+       [
+        51.502953,
+        -0.087836
+       ],
+       [
+        51.502923,
+        -0.087602
+       ],
+       [
+        51.503026,
+        -0.087571
+       ],
+       [
+        51.503016,
+        -0.087492
+       ],
+       [
+        51.503006,
+        -0.087406
+       ],
+       [
+        51.502923,
+        -0.08743
+       ],
+       [
+        51.502895,
+        -0.087212
+       ],
+       [
+        51.503058,
+        -0.087157
+       ],
+       [
+        51.503032,
+        -0.086946
+       ],
+       [
+        51.502976,
+        -0.086965
+       ],
+       [
+        51.50287,
+        -0.086997
+       ],
+       [
+        51.502842,
+        -0.086777
+       ],
+       [
+        51.502924,
+        -0.086753
+       ],
+       [
+        51.502902,
+        -0.086591
+       ],
+       [
+        51.502862,
+        -0.086602
+       ],
+       [
+        51.502825,
+        -0.086613
+       ],
+       [
+        51.502779,
+        -0.086252
+       ],
+       [
+        51.502773,
+        -0.086253
+       ],
+       [
+        51.502767,
+        -0.086207
+       ],
+       [
+        51.502747,
+        -0.086212
+       ],
+       [
+        51.502746,
+        -0.086198
+       ],
+       [
+        51.502668,
+        -0.086226
+       ],
+       [
+        51.502671,
+        -0.086251
+       ],
+       [
+        51.502606,
+        -0.086273
+       ],
+       [
+        51.502617,
+        -0.086352
+       ],
+       [
+        51.502408,
+        -0.086416
+       ],
+       [
+        51.502434,
+        -0.086645
+       ],
+       [
+        51.502407,
+        -0.086653
+       ],
+       [
+        51.502415,
+        -0.086734
+       ],
+       [
+        51.502461,
+        -0.08672
+       ],
+       [
+        51.502476,
+        -0.086852
+       ],
+       [
+        51.502727,
+        -0.086772
+       ],
+       [
+        51.502821,
+        -0.08751
+       ],
+       [
+        51.502573,
+        -0.087592
+       ],
+       [
+        51.502587,
+        -0.087711
+       ],
+       [
+        51.50263,
+        -0.0877
+       ],
+       [
+        51.502639,
+        -0.087774
+       ],
+       [
+        51.502812,
+        -0.087717
+       ],
+       [
+        51.50283,
+        -0.087858
+       ],
+       [
+        51.502841,
+        -0.087949
+       ],
+       [
+        51.50282,
+        -0.087956
+       ],
+       [
+        51.502845,
+        -0.088141
+       ],
+       [
+        51.502865,
+        -0.088162
+       ],
+       [
+        51.502981,
+        -0.088098
+       ],
+       [
+        51.502998,
+        -0.088082
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w952004368",
+     "tags": {
+      "name": "Munro Clinic"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502489,
+        -0.08718
+       ],
+       [
+        51.502356,
+        -0.087128
+       ],
+       [
+        51.502394,
+        -0.086872
+       ],
+       [
+        51.502462,
+        -0.086898
+       ],
+       [
+        51.50246,
+        -0.086913
+       ],
+       [
+        51.502515,
+        -0.086934
+       ],
+       [
+        51.502495,
+        -0.087062
+       ],
+       [
+        51.502506,
+        -0.087066
+       ],
+       [
+        51.502489,
+        -0.08718
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n848515926",
+     "tags": {
+      "name": "WHSmith"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.502987,
+        -0.087953
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5586551208",
+     "tags": {
+      "name": "WHSmith"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.504362,
+        -0.08605
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5760381481",
+     "tags": {
+      "name": "The Bookshop by WHSmith"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.504838,
+        -0.085954
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5760381484",
+     "tags": {
+      "name": "WHSmith"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.504381,
+        -0.084442
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n11203570733",
+     "tags": {
+      "old_name": "WHSmith"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.50529,
+        -0.086447
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13339185000",
+     "tags": {
+      "name": "WHSmith"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.505075,
+        -0.086847
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w492883595",
+     "tags": {
+      "name": "Guy's Cancer Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.50269,
+        -0.08821
+       ],
+       [
+        51.502701,
+        -0.088196
+       ],
+       [
+        51.502716,
+        -0.088222
+       ],
+       [
+        51.502754,
+        -0.088194
+       ],
+       [
+        51.50274,
+        -0.088166
+       ],
+       [
+        51.50278,
+        -0.088123
+       ],
+       [
+        51.502721,
+        -0.087971
+       ],
+       [
+        51.502691,
+        -0.088002
+       ],
+       [
+        51.5025,
+        -0.087523
+       ],
+       [
+        51.502587,
+        -0.087435
+       ],
+       [
+        51.502505,
+        -0.087225
+       ],
+       [
+        51.502447,
+        -0.087282
+       ],
+       [
+        51.502424,
+        -0.087219
+       ],
+       [
+        51.502385,
+        -0.087254
+       ],
+       [
+        51.502383,
+        -0.087245
+       ],
+       [
+        51.502342,
+        -0.087284
+       ],
+       [
+        51.502357,
+        -0.087326
+       ],
+       [
+        51.502342,
+        -0.087326
+       ],
+       [
+        51.502317,
+        -0.087505
+       ],
+       [
+        51.502323,
+        -0.087516
+       ],
+       [
+        51.50232,
+        -0.08754
+       ],
+       [
+        51.502297,
+        -0.087532
+       ],
+       [
+        51.502221,
+        -0.088071
+       ],
+       [
+        51.502558,
+        -0.088193
+       ],
+       [
+        51.502562,
+        -0.088157
+       ],
+       [
+        51.502577,
+        -0.088162
+       ],
+       [
+        51.502582,
+        -0.088174
+       ],
+       [
+        51.50269,
+        -0.08821
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w566205517",
+     "tags": {
+      "name": "Conybeare House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.504473,
+        -0.088032
+       ],
+       [
+        51.504418,
+        -0.088081
+       ],
+       [
+        51.504485,
+        -0.088293
+       ],
+       [
+        51.504508,
+        -0.088275
+       ],
+       [
+        51.504547,
+        -0.088237
+       ],
+       [
+        51.50459,
+        -0.088194
+       ],
+       [
+        51.504518,
+        -0.087991
+       ],
+       [
+        51.504473,
+        -0.088032
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w566205515",
+     "tags": {
+      "name": "Science Gallery London",
+      "old_name": "Boland House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.504344,
+        -0.087516
+       ],
+       [
+        51.503997,
+        -0.087832
+       ],
+       [
+        51.50394,
+        -0.087879
+       ],
+       [
+        51.503905,
+        -0.087781
+       ],
+       [
+        51.503873,
+        -0.087677
+       ],
+       [
+        51.504273,
+        -0.087313
+       ],
+       [
+        51.504344,
+        -0.087516
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n5882192466",
+     "tags": {
+      "name": "Science Gallery Café"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.504155,
+        -0.087515
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w382141845",
+     "tags": {
+      "name": "Shepherd's House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.503695,
+        -0.089355
+       ],
+       [
+        51.503736,
+        -0.089318
+       ],
+       [
+        51.503729,
+        -0.089297
+       ],
+       [
+        51.50379,
+        -0.089246
+       ],
+       [
+        51.503821,
+        -0.089361
+       ],
+       [
+        51.503837,
+        -0.089422
+       ],
+       [
+        51.503909,
+        -0.089382
+       ],
+       [
+        51.503892,
+        -0.089301
+       ],
+       [
+        51.503867,
+        -0.089198
+       ],
+       [
+        51.503823,
+        -0.089214
+       ],
+       [
+        51.503806,
+        -0.08916
+       ],
+       [
+        51.503854,
+        -0.089127
+       ],
+       [
+        51.503792,
+        -0.088923
+       ],
+       [
+        51.503764,
+        -0.088953
+       ],
+       [
+        51.503735,
+        -0.088869
+       ],
+       [
+        51.503726,
+        -0.088844
+       ],
+       [
+        51.503795,
+        -0.088779
+       ],
+       [
+        51.503758,
+        -0.08865
+       ],
+       [
+        51.503498,
+        -0.088897
+       ],
+       [
+        51.503547,
+        -0.089025
+       ],
+       [
+        51.503625,
+        -0.088945
+       ],
+       [
+        51.50365,
+        -0.089006
+       ],
+       [
+        51.503624,
+        -0.089031
+       ],
+       [
+        51.503661,
+        -0.08914
+       ],
+       [
+        51.503633,
+        -0.089167
+       ],
+       [
+        51.503695,
+        -0.089355
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "n13965407358",
+     "tags": {
+      "name": "New Hunt's House Library"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        51.503388,
+        -0.088261
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w90404392",
+     "tags": {
+      "name": "New Hunt's House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502362,
+        -0.088734
+       ],
+       [
+        51.502339,
+        -0.088746
+       ],
+       [
+        51.50239,
+        -0.088906
+       ],
+       [
+        51.502399,
+        -0.088904
+       ],
+       [
+        51.502408,
+        -0.088958
+       ],
+       [
+        51.50246,
+        -0.088931
+       ],
+       [
+        51.502906,
+        -0.088693
+       ],
+       [
+        51.50292,
+        -0.08876
+       ],
+       [
+        51.502981,
+        -0.088728
+       ],
+       [
+        51.502967,
+        -0.088661
+       ],
+       [
+        51.503526,
+        -0.088363
+       ],
+       [
+        51.503495,
+        -0.088216
+       ],
+       [
+        51.503541,
+        -0.088192
+       ],
+       [
+        51.503522,
+        -0.0881
+       ],
+       [
+        51.503477,
+        -0.088124
+       ],
+       [
+        51.503463,
+        -0.088059
+       ],
+       [
+        51.502437,
+        -0.088606
+       ],
+       [
+        51.502404,
+        -0.088448
+       ],
+       [
+        51.50239,
+        -0.088413
+       ],
+       [
+        51.502372,
+        -0.08839
+       ],
+       [
+        51.50235,
+        -0.08838
+       ],
+       [
+        51.502327,
+        -0.08838
+       ],
+       [
+        51.502299,
+        -0.088398
+       ],
+       [
+        51.502279,
+        -0.088437
+       ],
+       [
+        51.502272,
+        -0.088484
+       ],
+       [
+        51.502276,
+        -0.088533
+       ],
+       [
+        51.502285,
+        -0.088564
+       ],
+       [
+        51.502301,
+        -0.088588
+       ],
+       [
+        51.502336,
+        -0.088607
+       ],
+       [
+        51.502362,
+        -0.088734
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w382141848",
+     "tags": {
+      "name": "Hodgkin Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502773,
+        -0.089431
+       ],
+       [
+        51.502629,
+        -0.089565
+       ],
+       [
+        51.502702,
+        -0.089789
+       ],
+       [
+        51.502761,
+        -0.09002
+       ],
+       [
+        51.502957,
+        -0.089884
+       ],
+       [
+        51.50303,
+        -0.090067
+       ],
+       [
+        51.502904,
+        -0.090174
+       ],
+       [
+        51.503141,
+        -0.090741
+       ],
+       [
+        51.503264,
+        -0.090625
+       ],
+       [
+        51.503177,
+        -0.090421
+       ],
+       [
+        51.503291,
+        -0.090249
+       ],
+       [
+        51.50336,
+        -0.090154
+       ],
+       [
+        51.50329,
+        -0.089993
+       ],
+       [
+        51.503257,
+        -0.090056
+       ],
+       [
+        51.503204,
+        -0.089927
+       ],
+       [
+        51.503257,
+        -0.089852
+       ],
+       [
+        51.503381,
+        -0.090099
+       ],
+       [
+        51.503424,
+        -0.090047
+       ],
+       [
+        51.503378,
+        -0.089905
+       ],
+       [
+        51.503425,
+        -0.089862
+       ],
+       [
+        51.50349,
+        -0.089803
+       ],
+       [
+        51.503465,
+        -0.089736
+       ],
+       [
+        51.50351,
+        -0.089695
+       ],
+       [
+        51.503442,
+        -0.089513
+       ],
+       [
+        51.503322,
+        -0.089213
+       ],
+       [
+        51.503291,
+        -0.089144
+       ],
+       [
+        51.50293,
+        -0.089584
+       ],
+       [
+        51.502863,
+        -0.089691
+       ],
+       [
+        51.50289,
+        -0.089777
+       ],
+       [
+        51.502797,
+        -0.089831
+       ],
+       [
+        51.502749,
+        -0.089722
+       ],
+       [
+        51.502847,
+        -0.089598
+       ],
+       [
+        51.502773,
+        -0.089431
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w90404351",
+     "tags": {
+      "name": "Nuffield House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502581,
+        -0.089409
+       ],
+       [
+        51.502785,
+        -0.08925
+       ],
+       [
+        51.502821,
+        -0.089373
+       ],
+       [
+        51.502795,
+        -0.089392
+       ],
+       [
+        51.502842,
+        -0.089556
+       ],
+       [
+        51.502936,
+        -0.089486
+       ],
+       [
+        51.502854,
+        -0.089199
+       ],
+       [
+        51.502936,
+        -0.089139
+       ],
+       [
+        51.502894,
+        -0.088993
+       ],
+       [
+        51.502798,
+        -0.089068
+       ],
+       [
+        51.502594,
+        -0.089215
+       ],
+       [
+        51.502555,
+        -0.089244
+       ],
+       [
+        51.502532,
+        -0.089262
+       ],
+       [
+        51.502581,
+        -0.089409
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w90404378",
+     "tags": {
+      "name": "Greenwood Theatre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502655,
+        -0.085634
+       ],
+       [
+        51.502552,
+        -0.085658
+       ],
+       [
+        51.502537,
+        -0.085662
+       ],
+       [
+        51.502389,
+        -0.085704
+       ],
+       [
+        51.502354,
+        -0.085784
+       ],
+       [
+        51.502406,
+        -0.086258
+       ],
+       [
+        51.502438,
+        -0.08628
+       ],
+       [
+        51.502577,
+        -0.086241
+       ],
+       [
+        51.5026,
+        -0.086196
+       ],
+       [
+        51.502595,
+        -0.086157
+       ],
+       [
+        51.50272,
+        -0.086127
+       ],
+       [
+        51.502655,
+        -0.085634
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w585403004",
+     "tags": {
+      "name": "Wolfson House"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.502921,
+        -0.086066
+       ],
+       [
+        51.502866,
+        -0.08557
+       ],
+       [
+        51.502655,
+        -0.085634
+       ],
+       [
+        51.50272,
+        -0.086127
+       ],
+       [
+        51.502921,
+        -0.086066
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-11T13:14:17.751Z"
   },
   {
    "slug": "hammersmith",
@@ -17875,7 +19566,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:22:58.314Z"
+   "checkedAt": "2026-12-11T13:25:13.931Z"
   },
   {
    "slug": "hull-royal-infirmary-site-map",
@@ -17886,7 +19577,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:32:55.000Z"
+   "checkedAt": "2026-12-11T13:31:20.685Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -18327,7 +20018,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:19:20.888Z"
+   "checkedAt": "2026-12-11T13:21:54.533Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -18338,7 +20029,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:28:11.964Z"
+   "checkedAt": "2026-12-11T13:14:58.095Z"
   },
   {
    "slug": "james-cook-campus-map-jul25",
@@ -28541,7 +30232,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:29:08.694Z"
+   "checkedAt": "2026-12-11T13:28:52.617Z"
   },
   {
    "slug": "louth-hospital-site-you-are-here-v2",
@@ -29321,7 +31012,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:31:33.621Z"
+   "checkedAt": "2026-12-11T13:29:52.542Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -29332,7 +31023,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:19:56.466Z"
+   "checkedAt": "2026-12-11T13:22:25.489Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -30895,7 +32586,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:32:10.761Z"
+   "checkedAt": "2026-12-11T13:30:20.428Z"
   },
   {
    "slug": "map-hgs-heartlands",
@@ -33625,7 +35316,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:32:37.199Z"
+   "checkedAt": "2026-12-11T13:30:36.587Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -39122,7 +40813,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:26:45.923Z"
+   "checkedAt": "2026-12-11T13:27:31.070Z"
   },
   {
    "slug": "noc-site-map",
@@ -40322,7 +42013,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:23:37.136Z"
+   "checkedAt": "2026-12-11T13:25:28.130Z"
   },
   {
    "slug": "northwick-park-hospital-site-map",
@@ -40584,7 +42275,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:36:21.094Z"
+   "checkedAt": "2026-12-11T13:16:10.601Z"
   },
   {
    "slug": "orpington-hospital",
@@ -40595,7 +42286,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:01:46.401Z"
+   "checkedAt": "2026-12-11T13:16:36.497Z"
   },
   {
    "slug": "oxford-road",
@@ -48311,7 +50002,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:20:34.760Z"
+   "checkedAt": "2026-12-11T13:23:09.129Z"
   },
   {
    "slug": "queens-hospital-romford",
@@ -51877,7 +53568,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:15:14.806Z"
+   "checkedAt": "2026-12-11T13:19:11.290Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -59242,7 +60933,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:03:03.860Z"
+   "checkedAt": "2026-12-11T13:17:28.582Z"
   },
   {
    "slug": "stoke-mandeville-hospital-map-of-site-december-2023-2",
@@ -65182,7 +66873,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:28:54.412Z"
+   "checkedAt": "2026-12-11T13:15:29.540Z"
   },
   {
    "slug": "washington-dc-va-medical-center",
@@ -65382,7 +67073,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:28:49.947Z"
+   "checkedAt": "2026-12-11T13:28:38.522Z"
   },
   {
    "slug": "western-eye",
@@ -69013,7 +70704,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:17:35.178Z"
+   "checkedAt": "2026-12-11T13:20:28.553Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -69679,7 +71370,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:34:11.635Z"
+   "checkedAt": "2026-12-11T13:32:10.776Z"
   },
   {
    "slug": "whiston-site-map-full-site",
