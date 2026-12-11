@@ -264,4 +264,22 @@ group("merged ward captions")
   check("a ward with its specialties is one label", splitWards("Ward 22/23 (Ante natal / Post Natal / Neonatal)") === null)
 }
 
+group("Chinese sheets")
+{
+  const zh = (t) => cleanLabel(t)
+  check("two characters are a place: 急诊", zh("急诊")?.text === "急诊" && zh("急诊").type === "department")
+  check("spaces from OCR are dropped", zh("门 诊 楼")?.text === "门诊楼")
+  check("the storey comes out of the name", zh("住院部（3楼）")?.text === "住院部" && zh("住院部（3楼）").storeyLabel === "3楼")
+  check("a scanner room keeps its code", zh("CT室")?.text === "CT室")
+  check("a gate is an entrance", zh("东门")?.type === "exit")
+  check("a pharmacy", zh("药房")?.type === "pharmacy")
+  check("toilets", zh("卫生间")?.type === "toilet")
+  check("a street is not a place", zh("中山路") === null)
+  check("the phone line is not a place", zh("电话：0571-88888888") === null)
+  check("the key is not a place", zh("图例") === null)
+  check("the map's own title is not a place", zh("医院院区平面图") === null)
+  check("you-are-here is not a place", zh("您的位置") === null)
+  check("a compass point is not a place", zh("北") === null)
+}
+
 report()

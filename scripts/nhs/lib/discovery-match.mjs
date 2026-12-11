@@ -121,6 +121,12 @@ export const PDF_SIGNALS = [
   // Polish and Czech
   { re: /\bplan\s(pieter|pietra|kondygnacji)\b|\bpudorys|pudorys/i, confidence: "high", kind: "floor-plan" },
   { re: /\b(plan|mapa)\s(szpitala|terenu|budynku|budynkow|kampusu|arealu|nemocnice)\b|orientacni\splan/i, confidence: "high", kind: "site-map" },
+  // Chinese (simplified and traditional). Han characters have no word
+  // boundaries, so these match anywhere in the link text or file name.
+  { re: /(院区|院區|全院|总|總|医院|醫院|园区|園區|院内|院內|厂区)\s?(平面|分布|分佈|导航|導航|导视|導視|示意|位置|布局|佈局)\s?(图|圖)/, confidence: "high", kind: "site-map" },
+  { re: /楼层|樓層|各层|各層|楼宇分布|樓宇分佈|平面图|平面圖/, confidence: "high", kind: "floor-plan" },
+  { re: /导视图|導視圖|导航图|導航圖|分布图|分佈圖|示意图|示意圖|位置图|位置圖|来院路线|來院路線|交通(指南|示意|路线|路線)/, confidence: "medium", kind: "site-map" },
+  { re: /地图|地圖/, confidence: "low", kind: "unknown" },
   // Bare "map" anywhere. Weak on its own, which is what `low` records — but a
   // file literally called "map" usually is one, and these are triaged later.
   { re: /\bmaps?\b/i, confidence: "low", kind: "unknown" },
@@ -236,6 +242,11 @@ const PAGE_SIGNALS = [
   { re: /lageplan|plattegrond|planimetri|plan\s(de\s(l\s?)?)?(hopital|acces|site)|plano|mapa|mappa|kart(a|e|ta)\b|kort\b/i, score: 10 },
   { re: /anfahrt|so\sfinden\ssie|orientierung|bereikbaarheid|route(beschrijving)?\b|comment\svenir|nous\strouver|se\srendre|acces\b|como\sllegar|como\schegar|come\sraggiungerci|dove\ssiamo|hitta\s(hit|till)|find\svej|finn\sfrem|saapuminen|dojazd|jak\sdojechac|jak\sse\sk\snam/i, score: 9 },
   { re: /standort|besucher|bezoek|locatie|visiteurs?|visitantes?|visitatori|besok|besog|vierailu|odwiedzaj/i, score: 6 },
+  // Chinese: where a hospital's site keeps its maps and directions.
+  { re: /院区导航|院區導航|院区分布|院區分佈|楼层分布|樓層分佈|楼层导航|樓層導航|楼层索引|平面图|平面圖|导视|導視|导航|導航|分布图|分佈圖|位置图|位置圖/, score: 10 },
+  { re: /来院路线|來院路線|交通指南|乘车路线|乘車路線|如何到达|如何到達|交通位置|来院指南|來院指南|医院地址|醫院地址|联系我们|聯繫我們/, score: 9 },
+  { re: /就医指南|就醫指南|就诊指南|就診指南|就医须知|门诊指南|門診指南|患者服务|病人服務|服务指南|服務指南/, score: 6 },
+  { re: /停车|停車/, score: 5 },
   { re: /parken|parkeren|stationnement|aparcamiento|estacionamento|parcheggio|parkering|pysakointi|parking/i, score: 5 },
 ]
 

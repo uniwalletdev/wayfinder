@@ -18,16 +18,20 @@
 // Results are cached next to the image (<file>.labels.json), so drafting and
 // building read each image once.
 import { PDF_OPTIONS } from "./lib/pdf-options.mjs"
-import { readFileSync, writeFileSync, existsSync } from "fs"
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from "fs"
 import { dirname, join } from "path"
 import { createRequire } from "module"
-import { cleanLabel } from "./lib/labels.mjs"
+import { cleanLabel, hasHan } from "./lib/labels.mjs"
 
 export const IMAGE_FILE = /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i
 export const isImageFile = (file) => IMAGE_FILE.test(String(file ?? ""))
 
-export const OCR_INSTALL = "npm install --no-save tesseract.js@6.0.1 @tesseract.js-data/eng@1.0.0"
+export const OCR_INSTALL = "npm install --no-save tesseract.js@6.0.1 @tesseract.js-data/eng@1.0.0 @tesseract.js-data/chi_sim@1.0.0 @tesseract.js-data/chi_tra@1.0.0 playwright@1.49.1"
 const CACHE_VERSION = 3
+// The languages OCR reads, as tesseract names them: "eng" unless the run sets
+// OCR_LANGS (china.ps1 sets "chi_sim+eng"). Each needs its data package:
+// npm install --no-save @tesseract.js-data/chi_sim@1.0.0
+export const OCR_LANGS = (process.env.OCR_LANGS || "eng").split("+").map((l) => l.trim()).filter(Boolean)
 // A word tesseract is less sure of than this is usually a smudge read as text.
 const MIN_WORD_CONFIDENCE = 65
 // OCR reads small print badly; scale small images up, huge ones down.
@@ -75,13 +79,23 @@ async function ocrWorker() {
   try {
     ;({ createWorker } = await import("tesseract.js"))
     const require = createRequire(join(process.cwd(), "package.json"))
-    langPath = join(dirname(require.resolve("@tesseract.js-data/eng/package.json")), "4.0.0_best_int")
+    const dirs = OCR_LANGS.map((l) => join(dirname(require.resolve(`@tesseract.js-data/${l}/package.json`)), "4.0.0_best_int"))
+    if (dirs.length === 1) langPath = dirs[0]
+    else {
+      // tesseract.js reads every language from one folder; each package has its own.
+      langPath = join(process.cwd(), "node_modules", ".cache", "ocr-langs")
+      mkdirSync(langPath, { recursive: true })
+      OCR_LANGS.forEach((l, i) => {
+        const to = join(langPath, `${l}.traineddata.gz`)
+        if (!existsSync(to)) copyFileSync(join(dirs[i], `${l}.traineddata.gz`), to)
+      })
+    }
   } catch {
     throw new Error(`reading image maps needs OCR, which is not installed. Run once: ${OCR_INSTALL}`)
   }
   // The language data comes from the npm package, so nothing is downloaded at
   // run time and nothing is written to the working folder.
-  worker = await createWorker("eng", 1, { langPath, gzip: true, cacheMethod: "none" })
+  worker = await createWorker(OCR_LANGS.join("+"), 1, { langPath, gzip: true, cacheMethod: "none" })
   // Sparse text: a map is labels scattered over a drawing, not paragraphs.
   await worker.setParameters({ tessedit_pageseg_mode: "11" })
   return worker
@@ -90,6 +104,31 @@ async function ocrWorker() {
 export async function closeOcr() {
   if (worker) await worker.terminate().catch(() => {})
   worker = null
+}
+
+// Whiten every straight run of dark pixels longer than minRun, across and down.
+// Letters are made of short strokes; outlines, roads and frames are long.
+export function eraseLines(buf, w, h, channels, minRun) {
+  const out = Buffer.from(buf)
+  const at = (x, y) => (y * w + x) * channels
+  const clear = (i) => { for (let c = 0; c < channels; c++) out[i + c] = 255 }
+  for (let y = 0; y < h; y++) {
+    let s = -1
+    for (let x = 0; x <= w; x++) {
+      const d = x < w && buf[at(x, y)] < 128
+      if (d && s < 0) s = x
+      if (!d && s >= 0) { if (x - s >= minRun) for (let k = s; k < x; k++) clear(at(k, y)); s = -1 }
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let s = -1
+    for (let y = 0; y <= h; y++) {
+      const d = y < h && buf[at(x, y)] < 128
+      if (d && s < 0) s = y
+      if (!d && s >= 0) { if (y - s >= minRun) for (let k = s; k < y; k++) clear(at(x, k)); s = -1 }
+    }
+  }
+  return out
 }
 
 const lettersShare = (s) => (s.replace(/[^A-Za-z]/g, "").length || 0) / Math.max(1, s.replace(/\s/g, "").length)
@@ -124,7 +163,7 @@ export async function extractImageLabels(file) {
   if (existsSync(cache)) {
     try {
       const c = JSON.parse(readFileSync(cache, "utf8"))
-      if (c.v === CACHE_VERSION) return { labels: c.labels, W: c.W, H: c.H }
+      if (c.v === CACHE_VERSION && (c.langs ?? "eng") === OCR_LANGS.join("+")) return { labels: c.labels, W: c.W, H: c.H }
     } catch {
       // A broken cache is read again from the image.
     }
@@ -139,9 +178,17 @@ export async function extractImageLabels(file) {
   // shape (a building drawn in light blue) as if it were a picture, so light
   // shading is turned white; and maps that write white names on dark buildings
   // are read from the negative.
+  // A third pass with the long straight lines rubbed out: tesseract takes a
+  // name drawn inside a box (a building's outline) for part of a picture and
+  // skips it. On a test map of nine boxed buildings it read two names; with the
+  // outlines gone, all nine.
+  const bw = await gray.clone().threshold(BLACK_BELOW).raw().toBuffer({ resolveWithObject: true })
   const passes = [
     await gray.clone().threshold(BLACK_BELOW).png().toBuffer(),
     await gray.clone().negate().threshold(BLACK_BELOW).png().toBuffer(),
+    await sharp(eraseLines(bw.data, bw.info.width, bw.info.height, bw.info.channels, Math.max(80, Math.round(bw.info.width / 25))), {
+      raw: { width: bw.info.width, height: bw.info.height, channels: bw.info.channels },
+    }).png().toBuffer(),
   ]
 
   const w = await ocrWorker()
@@ -153,7 +200,12 @@ export async function extractImageLabels(file) {
         for (const line of para.lines ?? [])
           for (const seg of segmentsOf(line)) {
             if (seg.fs < 8) continue
-            if (lettersShare(seg.text) < 0.7 || !/[A-Za-z]{3}/.test(seg.text)) continue
+            if (hasHan(seg.text)) {
+              // Chinese: tesseract reads each character as its own word.
+              seg.text = seg.text.replace(/\s+/g, "")
+              const han = (seg.text.match(/\p{Script=Han}/gu) ?? []).length
+              if (han < 2 && !/^[A-Za-z]{1,4}\p{Script=Han}$/u.test(seg.text)) continue
+            } else if (lettersShare(seg.text) < 0.7 || !/[A-Za-z]{3}/.test(seg.text)) continue
           // Hatching and textured fills read as runs of one letter ("Gggg").
           if (/([a-z])\1\1/i.test(seg.text) && new Set(seg.text.toLowerCase().replace(/[^a-z]/g, "")).size <= 2) continue
             // The same words read in both passes count once.
@@ -204,7 +256,7 @@ export async function extractImageLabels(file) {
     keep.push({ text: clean.text, nx: l.cx / ow, ny: l.cy / oh, type: clean.type, floorFromLabel: clean.floorFromLabel, storeyLabel: clean.storeyLabel })
   }
   try {
-    writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, W, H, labels: keep }))
+    writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, langs: OCR_LANGS.join("+"), W, H, labels: keep }))
   } catch {
     // No cache is slower, not wrong.
   }
@@ -218,7 +270,7 @@ export async function ocrText(file) {
   if (existsSync(cache)) {
     try {
       const c = JSON.parse(readFileSync(cache, "utf8"))
-      if (c.v === CACHE_VERSION) return c.text
+      if (c.v === CACHE_VERSION && (c.langs ?? "eng") === OCR_LANGS.join("+")) return c.text
     } catch {}
   }
   const sharp = await sharpOf()

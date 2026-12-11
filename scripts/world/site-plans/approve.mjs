@@ -69,9 +69,18 @@ function informativeFilename(slug) {
   )
 }
 
+function shortHash(s) {
+  let h = 0
+  for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0
+  return h.toString(36)
+}
+
 function slugFor(candidate) {
   const fromFile = slugify(fileNameOf(candidate.url))
-  const slug = informativeFilename(fromFile) ? fromFile : `${slugify(candidate.hospitalName)}-map`
+  // A name in Chinese (or any script without Latin letters) slugifies to
+  // nothing, and every such hospital would share "-map": the OSM id keeps them apart.
+  const byName = slugify(candidate.hospitalName) || `hospital-${String(candidate.hospitalId ?? candidate.id ?? "").replace(/[^a-z0-9]+/gi, "-").toLowerCase() || shortHash(candidate.url)}`
+  const slug = informativeFilename(fromFile) ? fromFile : `${byName}-map`
   return /^[0-9]/.test(slug) ? `site-${slug}` : slug
 }
 

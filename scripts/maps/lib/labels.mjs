@@ -379,7 +379,47 @@ function unwrap(s) {
   return null
 }
 
+// Chinese sheets (China, Taiwan, Hong Kong): the English rules above throw
+// every label away, since they want Latin letters and three characters, and
+// "急诊" (emergency) is two. These keep a short run of Han characters that names
+// a place and drop the sheet's address, phone line, legend and street names.
+const HAN = /\p{Script=Han}/u
+const ZH_NOISE = /地址|电话|電話|热线|熱線|版权|版權|图例|圖例|比例|示意图|示意圖|平面图|平面圖|导视|導視|分布图|分佈圖|指引图|您的位置|当前位置|你在这里|公交|地铁|地鐵|站$|^[东南西北]$|网址|網址|微信|扫码|掃碼|公众号|二维码|更新|日期|仅供参考|僅供參考/
+const ZH_STREET = /(路|街|大道|巷|胡同|大街|公路|高速)$/
+export const hasHan = (s) => HAN.test(String(s ?? ""))
+export function cleanLabelZh(raw) {
+  const s = String(raw).replace(CTRL, "")
+    .replace(/[\s\u3000]+/g, "")
+    .replace(/^[-–—·•|:：,，.。、()（）【】\[\]]+|[-–—·•|:：,，.。、()（）【】\[\]]+$/g, "")
+  const han = (s.match(/\p{Script=Han}/gu) ?? []).length
+  if (s.length > 20) return null
+  // "CT室", "B超室": a scanner's code and one character are a real room.
+  const coded = /^[A-Za-z]{1,4}[室科区區楼樓]$/u.test(s)
+  if (!coded && (han < 2 || han / s.length < 0.5)) return null // mostly codes and numbers
+  if (ZH_NOISE.test(s) || ZH_STREET.test(s)) return null
+  if (/(.)\1\1/u.test(s)) return null
+  const m = s.match(/^(.*?)[(（]?(负?[一二三四五六七八九十\d]+|[Bb]\d)\s*(楼|層|层|F)[)）]?$/u)
+  const name = m && m[1].length >= 2 ? m[1] : s
+  const floorText = m && m[1].length >= 2 ? m[2] + m[3] : undefined
+  return { text: name, type: wtypeZh(name), floorFromLabel: undefined, storeyLabel: floorText }
+}
+export function wtypeZh(n) {
+  if (/急诊|急診|急救/.test(n)) return "department"
+  if (/入口|出口|大门|大門|正门|正門|门岗|門崗|[门門]$/.test(n)) return "exit"
+  if (/药房|藥房|药局|藥局|取药|取藥|药剂|藥劑/.test(n)) return "pharmacy"
+  if (/食堂|餐厅|餐廳|咖啡|超市|便利店|商店|小卖部/.test(n)) return "canteen"
+  if (/服务台|服務台|咨询|諮詢|问询|問詢|导医|導醫|挂号|掛號|收费|收費|接待/.test(n)) return "reception"
+  if (/卫生间|衛生間|厕所|廁所|洗手间|洗手間|母婴|母嬰/.test(n)) return "toilet"
+  if (/病区|病區|病房/.test(n)) return "ward"
+  if (/电梯|電梯/.test(n)) return "lift"
+  if (/楼梯|樓梯|扶梯/.test(n)) return "stairs"
+  if (/停车|停車|车库|車庫/.test(n)) return "other"
+  if (/门诊|門診|住院|医技|醫技|科|中心|楼|樓|大厦|大廈|部|室|院|馆|館|所/.test(n)) return "department"
+  return "other"
+}
+
 export function cleanLabel(raw) {
+  if (hasHan(raw)) return cleanLabelZh(raw)
   const s0 = despace(String(raw).replace(CTRL, ""))
     .replace(/^[\s\-/·|]+|[\s\-/·|£$€*]+$/g, "")
     .replace(/^stop [a-z]{1,2}\s+(?=[A-Z])/i, "") // "Stop N Main entrance": the bus stop's letter

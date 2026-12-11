@@ -41,10 +41,10 @@ Log "=== start: UK (NHS), hospital maps as PDFs and pictures ==="
 # The OCR reader for picture maps and the real browser for sites that refuse
 # plain requests, installed together: npm removes "--no-save" packages it was
 # not asked for in the same command.
-& node -e "require.resolve('tesseract.js');require.resolve('@tesseract.js-data/eng/package.json');require.resolve('playwright')" 2>$null
+& node -e "require.resolve('tesseract.js');['eng','chi_sim','chi_tra'].forEach(l=>require.resolve('@tesseract.js-data/'+l+'/package.json'));require.resolve('playwright')" 2>$null
 if ($LASTEXITCODE -ne 0) {
   Log "[0] installing the OCR reader and the real browser"
-  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" playwright@1.49.1 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
+  & npm install --no-save tesseract.js@6.0.1 "@tesseract.js-data/eng@1.0.0" "@tesseract.js-data/chi_sim@1.0.0" "@tesseract.js-data/chi_tra@1.0.0" playwright@1.49.1 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 }
 & npx playwright install chromium 2>&1 | Tee-Object -FilePath $log -Append | Out-Null
 # The register with each site's trust, its postcode's position and its
