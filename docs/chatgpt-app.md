@@ -18,7 +18,7 @@ Code: `src/lib/mcp/` and `src/app/api/mcp/route.ts`. Tests: `scripts/lib-test/mc
 
 | Where | Status | Managed at |
 | --- | --- | --- |
-| ChatGPT plugin directory | Submitted for review (UK only) | [platform.openai.com/plugins](https://platform.openai.com/plugins) |
+| ChatGPT plugin directory | **Published** (UK): [chatgpt.com/plugins/plugin_asdk_app_6aee…](https://chatgpt.com/plugins/plugin_asdk_app_6aee611262f481918a5c48a9f2ba24d0) | [platform.openai.com/plugins](https://platform.openai.com/plugins) |
 | Claude connector directory | **Published** (slug `findway`; usage in the portal) | [claude.ai/directory/manage](https://claude.ai/directory/manage) |
 | Google Gemini (Connected Apps Platform) | To apply: preview, US developers first, by waitlist | Google Connected Console |
 | Microsoft Copilot | Consumer app takes no outside apps yet; Microsoft 365 Copilot (work) can, via the Agent Store | Partner Center |
