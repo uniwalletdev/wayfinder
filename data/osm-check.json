@@ -1,7 +1,7 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-11T11:41:04.728Z",
+ "generatedAt": "2026-12-11T12:16:39.001Z",
  "summary": {
   "ok": 9,
   "pins-off": 55,
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:24:00.887Z"
+   "checkedAt": "2026-12-11T12:15:44.107Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -308,7 +308,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:51:22.193Z"
+   "checkedAt": "2026-12-11T12:03:52.881Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -1610,7 +1610,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:31:46.247Z"
+   "checkedAt": "2026-12-11T11:48:12.939Z"
   },
   {
    "slug": "ch-hospital-sitemap",
@@ -3047,7 +3047,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T11:18:34.469Z"
+   "checkedAt": "2026-12-11T11:42:03.452Z"
   },
   {
    "slug": "charing-cross",
@@ -3896,7 +3896,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:14:38.304Z"
+   "checkedAt": "2026-12-11T12:09:22.427Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -7170,7 +7170,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:24:33.659Z"
+   "checkedAt": "2026-12-11T12:16:31.163Z"
   },
   {
    "slug": "cuh",
@@ -7181,7 +7181,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:20:11.975Z"
+   "checkedAt": "2026-12-11T12:13:16.704Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9146,7 +9146,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:46:49.861Z"
+   "checkedAt": "2026-12-11T12:00:32.415Z"
   },
   {
    "slug": "download-cfm-3",
@@ -13031,7 +13031,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:33:59.683Z"
+   "checkedAt": "2026-12-11T11:50:00.913Z"
   },
   {
    "slug": "download-map-of-all-floors-at-sir-robert-peel-community-hospital-opens-in-new-window",
@@ -13168,7 +13168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:21:00.496Z"
+   "checkedAt": "2026-12-11T12:13:34.191Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13440,13 +13440,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:22:00.209Z"
+   "checkedAt": "2026-12-11T12:13:59.179Z"
   },
   {
    "slug": "gosh",
    "name": "Great Ormond Street Hospital",
    "considered": 153,
-   "features": 317,
+   "features": 316,
    "matches": [
     {
      "waypoint": "weston-house",
@@ -14399,7 +14399,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T11:23:36.276Z"
+   "checkedAt": "2026-12-11T11:42:37.881Z"
   },
   {
    "slug": "grantham-and-district-hospital-map",
@@ -16862,7 +16862,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:56:03.491Z"
+   "checkedAt": "2026-12-11T12:08:40.491Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -16917,7 +16917,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:34:17.528Z"
+   "checkedAt": "2026-12-11T11:50:30.526Z"
   },
   {
    "slug": "hospital-map-external-2025",
@@ -16928,7 +16928,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:22:20.089Z"
+   "checkedAt": "2026-12-11T11:45:31.523Z"
   },
   {
    "slug": "houston-methodist-hospital",
@@ -18501,7 +18501,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:51:54.889Z"
+   "checkedAt": "2026-12-11T12:04:08.056Z"
   },
   {
    "slug": "johns-hopkins-hospital",
@@ -19900,6 +19900,10 @@
         -76.592681
        ],
        [
+        39.295077,
+        -76.592709
+       ],
+       [
         39.295075,
         -76.592739
        ],
@@ -20890,6 +20894,10 @@
         -76.592141
        ],
        [
+        39.299152,
+        -76.59212
+       ],
+       [
         39.299015,
         -76.592113
        ],
@@ -21154,7 +21162,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:51:59.852Z"
+   "checkedAt": "2026-12-11T12:04:28.758Z"
   },
   {
    "slug": "jr-hospital-sitemap",
@@ -26754,7 +26762,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:38:22.691Z"
+   "checkedAt": "2026-12-11T11:53:14.738Z"
   },
   {
    "slug": "leicester-royal-infirmary",
@@ -28007,7 +28015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:38:49.568Z"
+   "checkedAt": "2026-12-11T11:53:32.958Z"
   },
   {
    "slug": "level-3-floorplan-cuh-map",
@@ -28018,7 +28026,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:23:31.008Z"
+   "checkedAt": "2026-12-11T11:46:03.850Z"
   },
   {
    "slug": "lincoln-county-hospital",
@@ -28522,7 +28530,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:53:20.084Z"
+   "checkedAt": "2026-12-11T12:06:51.143Z"
   },
   {
    "slug": "lister-map-2026",
@@ -29335,7 +29343,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:22:50.759Z"
+   "checkedAt": "2026-12-11T12:14:30.999Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -31712,7 +31720,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:39:42.436Z"
+   "checkedAt": "2026-12-11T11:54:03.794Z"
   },
   {
    "slug": "mayo-clinic-downtown-campus",
@@ -33206,7 +33214,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:40:18.259Z"
+   "checkedAt": "2026-12-11T11:54:38.149Z"
   },
   {
    "slug": "mayo-clinic-phoenix-campus",
@@ -34738,7 +34746,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:15:10.943Z"
+   "checkedAt": "2026-12-11T12:09:56.682Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -35306,7 +35314,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:20:31.474Z"
+   "checkedAt": "2026-12-11T11:46:53.903Z"
   },
   {
    "slug": "medical-city-dallas",
@@ -35361,7 +35369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:52:03.289Z"
+   "checkedAt": "2026-12-11T12:05:34.595Z"
   },
   {
    "slug": "mile-end-hospital",
@@ -36976,13 +36984,13 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:23:56.166Z"
+   "checkedAt": "2026-12-11T11:47:29.313Z"
   },
   {
    "slug": "newyork-presbyterian-weill-cornell",
    "name": "NewYork-Presbyterian / Weill Cornell Medical Center",
    "considered": 34,
-   "features": 155,
+   "features": 154,
    "matches": [
     {
      "waypoint": "emergency",
@@ -38007,7 +38015,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:40:41.447Z"
+   "checkedAt": "2026-12-11T11:55:05.849Z"
   },
   {
    "slug": "ngh-hospital-map",
@@ -40148,7 +40156,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:54:27.881Z"
+   "checkedAt": "2026-12-11T12:07:24.906Z"
   },
   {
    "slug": "north-devon-2d-map",
@@ -40587,7 +40595,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:49:25.198Z"
+   "checkedAt": "2026-12-11T12:01:46.401Z"
   },
   {
    "slug": "oxford-road",
@@ -42299,7 +42307,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:35:02.377Z"
+   "checkedAt": "2026-12-11T11:51:03.722Z"
   },
   {
    "slug": "pilgrim-ground-floor",
@@ -42863,7 +42871,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:54:42.634Z"
+   "checkedAt": "2026-12-11T12:08:06.626Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -42885,7 +42893,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T23:55:15.527Z"
+   "checkedAt": "2026-12-11T12:08:22.832Z"
   },
   {
    "slug": "princess-royal-university-hospital",
@@ -43123,7 +43131,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:41:13.777Z"
+   "checkedAt": "2026-12-11T11:55:42.963Z"
   },
   {
    "slug": "qcch",
@@ -44967,7 +44975,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:41:57.602Z"
+   "checkedAt": "2026-12-11T11:56:20.100Z"
   },
   {
    "slug": "qehb",
@@ -48292,7 +48300,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:35:36.721Z"
+   "checkedAt": "2026-12-11T11:51:15.149Z"
   },
   {
    "slug": "queen-marys-roehampton",
@@ -48314,7 +48322,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:08:58.627Z"
+   "checkedAt": "2026-12-11T11:43:28.550Z"
   },
   {
    "slug": "royal-london-hospital",
@@ -49367,7 +49375,7 @@
    "slug": "royal-london-hospital-for-integrated-medicine",
    "name": "Royal London Hospital for Integrated Medicine",
    "considered": 22,
-   "features": 174,
+   "features": 173,
    "matches": [
     {
      "waypoint": "management",
@@ -49485,7 +49493,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:46:05.966Z"
+   "checkedAt": "2026-12-11T12:00:08.709Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -49890,7 +49898,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:42:32.398Z"
+   "checkedAt": "2026-12-11T11:57:03.647Z"
   },
   {
    "slug": "sgh-site-map",
@@ -51869,7 +51877,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:23:22.566Z"
+   "checkedAt": "2026-12-11T12:15:14.806Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -52394,7 +52402,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:45:24.610Z"
+   "checkedAt": "2026-12-11T11:59:45.606Z"
   },
   {
    "slug": "site-6458-west-park-rehabilitation-hospital",
@@ -52736,7 +52744,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:36:15.699Z"
+   "checkedAt": "2026-12-11T11:51:27.634Z"
   },
   {
    "slug": "springfield-site-map",
@@ -53273,7 +53281,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:50:04.636Z"
+   "checkedAt": "2026-12-11T12:02:21.982Z"
   },
   {
    "slug": "st-bartholomews",
@@ -56139,7 +56147,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:36:52.608Z"
+   "checkedAt": "2026-12-11T11:52:01.929Z"
   },
   {
    "slug": "st-marys-paddington",
@@ -56951,7 +56959,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T12:23:55.581Z"
+   "checkedAt": "2026-12-11T11:46:24.518Z"
   },
   {
    "slug": "st-thomas-hospital",
@@ -59234,7 +59242,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:50:44.576Z"
+   "checkedAt": "2026-12-11T12:03:03.860Z"
   },
   {
    "slug": "stoke-mandeville-hospital-map-of-site-december-2023-2",
@@ -59695,7 +59703,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:43:04.386Z"
+   "checkedAt": "2026-12-11T11:57:31.779Z"
   },
   {
    "slug": "the-shrewsbury-and-telford-hospital-nhs-trust-map",
@@ -60685,7 +60693,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:43:37.582Z"
+   "checkedAt": "2026-12-11T11:58:02.931Z"
   },
   {
    "slug": "torbay-hospital-map",
@@ -60872,7 +60880,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:44:10.260Z"
+   "checkedAt": "2026-12-11T11:58:42.084Z"
   },
   {
    "slug": "trafford",
@@ -61430,7 +61438,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:18:21.028Z"
+   "checkedAt": "2026-12-11T12:11:28.898Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -61441,7 +61449,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:19:03.120Z"
+   "checkedAt": "2026-12-11T12:12:40.541Z"
   },
   {
    "slug": "university-college-hospital",
@@ -64152,7 +64160,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:52:32.817Z"
+   "checkedAt": "2026-12-11T12:06:17.793Z"
   },
   {
    "slug": "university-hospital-lewisham",
@@ -68515,7 +68523,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-04T12:09:35.420Z"
+   "checkedAt": "2026-12-11T11:44:00.951Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -68757,7 +68765,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-04T23:44:48.703Z"
+   "checkedAt": "2026-12-11T11:59:05.443Z"
   },
   {
    "slug": "wythenshawe",
@@ -68856,7 +68864,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:16:41.763Z"
+   "checkedAt": "2026-12-11T12:10:44.931Z"
   }
  ]
 }
