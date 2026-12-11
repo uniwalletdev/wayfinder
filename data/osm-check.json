@@ -1,12 +1,12 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-11T12:53:30.395Z",
+ "generatedAt": "2026-12-11T13:13:17.199Z",
  "summary": {
-  "ok": 9,
+  "ok": 10,
   "pins-off": 56,
   "plan-off": 12,
-  "unchecked": 27
+  "unchecked": 28
  },
  "venues": [
   {
@@ -18,7 +18,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:17:13.047Z"
+   "checkedAt": "2026-12-11T12:55:31.312Z"
   },
   {
    "slug": "alex-map-a4",
@@ -308,7 +308,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:03:52.881Z"
+   "checkedAt": "2026-12-11T13:03:39.769Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -409,7 +409,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:29:20.625Z"
+   "checkedAt": "2026-12-11T12:56:42.571Z"
   },
   {
    "slug": "cedars-sinai-medical-center",
@@ -3047,7 +3047,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:42:03.452Z"
+   "checkedAt": "2026-12-11T12:58:37.484Z"
   },
   {
    "slug": "charing-cross",
@@ -3896,7 +3896,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:09:22.427Z"
+   "checkedAt": "2026-12-11T13:09:50.831Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -7181,7 +7181,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:13:16.704Z"
+   "checkedAt": "2026-12-11T13:12:54.758Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9146,7 +9146,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:00:32.415Z"
+   "checkedAt": "2026-12-11T13:02:11.472Z"
   },
   {
    "slug": "download-cfm-3",
@@ -16862,7 +16862,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:08:40.491Z"
+   "checkedAt": "2026-12-11T13:09:17.395Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -18501,7 +18501,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:04:08.056Z"
+   "checkedAt": "2026-12-11T13:04:08.640Z"
   },
   {
    "slug": "johns-hopkins-hospital",
@@ -21162,7 +21162,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:04:28.758Z"
+   "checkedAt": "2026-12-11T13:04:49.219Z"
   },
   {
    "slug": "jr-hospital-sitemap",
@@ -28530,7 +28530,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:06:51.143Z"
+   "checkedAt": "2026-12-11T13:06:44.773Z"
   },
   {
    "slug": "lister-map-2026",
@@ -34746,7 +34746,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:09:56.682Z"
+   "checkedAt": "2026-12-11T13:10:23.036Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -35369,7 +35369,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:05:34.595Z"
+   "checkedAt": "2026-12-11T13:05:16.078Z"
   },
   {
    "slug": "mile-end-hospital",
@@ -39051,7 +39051,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:35:39.165Z"
+   "checkedAt": "2026-12-11T12:57:12.336Z"
   },
   {
    "slug": "nmgh",
@@ -40156,7 +40156,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:07:24.906Z"
+   "checkedAt": "2026-12-11T13:07:13.406Z"
   },
   {
    "slug": "north-devon-2d-map",
@@ -40377,7 +40377,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:41:04.550Z"
+   "checkedAt": "2026-12-11T12:58:08.009Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -42871,7 +42871,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:08:06.626Z"
+   "checkedAt": "2026-12-11T13:07:49.187Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -42893,7 +42893,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:08:22.832Z"
+   "checkedAt": "2026-12-11T13:08:35.556Z"
   },
   {
    "slug": "princess-royal-university-hospital",
@@ -48171,7 +48171,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:36:37.197Z"
+   "checkedAt": "2026-12-11T12:57:34.053Z"
   },
   {
    "slug": "queen-elizabeth-hospital-woolwich",
@@ -49493,7 +49493,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:00:08.709Z"
+   "checkedAt": "2026-12-11T13:01:27.894Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -52402,7 +52402,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:59:45.606Z"
+   "checkedAt": "2026-12-11T13:01:08.736Z"
   },
   {
    "slug": "site-6458-west-park-rehabilitation-hospital",
@@ -53281,7 +53281,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:02:21.982Z"
+   "checkedAt": "2026-12-11T13:02:53.421Z"
   },
   {
    "slug": "st-bartholomews",
@@ -54539,7 +54539,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:37:16.145Z"
+   "checkedAt": "2026-12-11T12:57:51.872Z"
   },
   {
    "slug": "st-georges",
@@ -60693,7 +60693,169 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:58:02.931Z"
+   "checkedAt": "2026-12-11T12:59:52.818Z"
+  },
+  {
+   "slug": "the-whittington-hospital",
+   "name": "The Whittington Hospital",
+   "considered": 70,
+   "features": 24,
+   "matches": [
+    {
+     "waypoint": "jenner-building-entrance",
+     "name": "Jenner Building entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      51.566963,
+      -0.139819
+     ],
+     "osm": {
+      "id": "w217351513",
+      "name": "Jenner Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0.7,
+     "bearing": 241,
+     "nearest": [
+      51.56696,
+      -0.139828
+     ],
+     "target": [
+      51.566798,
+      -0.140219
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "jenner-building",
+     "name": "Jenner Building",
+     "type": "other",
+     "floor": 0,
+     "at": [
+      51.566789,
+      -0.140127
+     ],
+     "osm": {
+      "id": "w217351513",
+      "name": "Jenner Building",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      51.566789,
+      -0.140127
+     ],
+     "target": [
+      51.566798,
+      -0.140219
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": null,
+   "verdict": "ok",
+   "candidates": [
+    {
+     "id": "w217351513",
+     "tags": {
+      "name": "Jenner Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.566686,
+        -0.140212
+       ],
+       [
+        51.566709,
+        -0.140233
+       ],
+       [
+        51.566628,
+        -0.140469
+       ],
+       [
+        51.566601,
+        -0.140446
+       ],
+       [
+        51.566566,
+        -0.140549
+       ],
+       [
+        51.566775,
+        -0.140734
+       ],
+       [
+        51.566811,
+        -0.140631
+       ],
+       [
+        51.566722,
+        -0.140553
+       ],
+       [
+        51.56681,
+        -0.140296
+       ],
+       [
+        51.566884,
+        -0.140361
+       ],
+       [
+        51.566918,
+        -0.140261
+       ],
+       [
+        51.566844,
+        -0.140195
+       ],
+       [
+        51.566932,
+        -0.139938
+       ],
+       [
+        51.567021,
+        -0.140017
+       ],
+       [
+        51.567056,
+        -0.139914
+       ],
+       [
+        51.566847,
+        -0.139729
+       ],
+       [
+        51.566812,
+        -0.139832
+       ],
+       [
+        51.566838,
+        -0.139855
+       ],
+       [
+        51.566757,
+        -0.140092
+       ],
+       [
+        51.566734,
+        -0.140072
+       ],
+       [
+        51.566686,
+        -0.140212
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-11T12:54:17.146Z"
   },
   {
    "slug": "torbay-hospital-map",
@@ -61438,7 +61600,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:11:28.898Z"
+   "checkedAt": "2026-12-11T13:11:45.070Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -61449,7 +61611,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:12:40.541Z"
+   "checkedAt": "2026-12-11T13:12:16.344Z"
   },
   {
    "slug": "university-college-hospital",
@@ -64160,7 +64322,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:06:17.793Z"
+   "checkedAt": "2026-12-11T13:05:53.664Z"
   },
   {
    "slug": "university-hospital-lewisham",
@@ -65021,6 +65183,17 @@
     }
    ],
    "checkedAt": "2026-12-11T11:28:54.412Z"
+  },
+  {
+   "slug": "washington-dc-va-medical-center",
+   "name": "Washington DC VA Medical Center",
+   "considered": 67,
+   "features": 15,
+   "matches": [],
+   "fit": null,
+   "verdict": "unchecked",
+   "candidates": [],
+   "checkedAt": "2026-12-11T12:54:44.944Z"
   },
   {
    "slug": "west-middlesex-university-hospital-site-map",
@@ -69517,7 +69690,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T11:44:00.951Z"
+   "checkedAt": "2026-12-11T12:59:14.048Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -69759,7 +69932,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:59:05.443Z"
+   "checkedAt": "2026-12-11T13:00:36.133Z"
   },
   {
    "slug": "wythenshawe",
@@ -69858,7 +70031,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:10:44.931Z"
+   "checkedAt": "2026-12-11T13:11:06.470Z"
   }
  ]
 }
