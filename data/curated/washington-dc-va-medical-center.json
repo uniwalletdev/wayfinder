@@ -1,5 +1,5 @@
 {
-  "description": "The Washington DC VA Medical Center, built by scripts/maps/curated-sheet.mjs from the hospital's fourth-floor sign (July 2019), a photo of which a visitor sent through the app (\"Snap the hospital map\", December 2026). The sign is a diagram, not drawn to scale: it says which corridor each place is on and in what order. Floor 4 is drawn by scripts/maps/draw-schematic.mjs from it, stretched to fill the main building's outline as OpenStreetMap maps it (relation 3960821: way 297762598, courtyard way 297762584), north up: the sign's corridors 4EA North and 4EA South lie north and south of each other only with the sign turned half round, which also puts the Main Elevators by the main entrance. Floor 1 is not on the sign: only the way from the main entrance on Irving Street to the lifts, drawn straight. The bus stop, garages, footways and drives are OpenStreetMap's (api.openstreetmap.org, December 2026). Pixels are 0.1 m, north up, from 38.929 N 77.010 W.",
+  "description": "The Washington DC VA Medical Center, built by scripts/maps/curated-sheet.mjs from the hospital's floor signs for the Basement and the Second, Third and Fourth Floors (July 2019), photos of which a visitor sent through the app (\"Snap the hospital map\", December 2026). The signs are diagrams, not drawn to scale: they say which corridor each place is on and in what order. Each floor is drawn by scripts/maps/draw-schematic.mjs from its sign, north up, in the main building's outline as OpenStreetMap maps it (relation 3960821: way 297762598, courtyard way 297762584). The signs face south: turned half round, corridors 3EA and 4EA North lie north of 3EA and 4EA South, 3C North north of 3C South and 3D East east of 3D West, the Main Elevators sit by the Irving Street entrance and the Basement's long corridor to Building 6 runs south inside the building. Floor 4 is stretched to fill the main block; Floor 3 is drawn at its scale (its lifts are as far apart), Floor 2 scaled so its two lift banks land in the same shafts, and the Basement, drawn at about half the others' scale and its far end smaller still, true to the lifts near them and squeezed beyond. Lifts and stairs are in the same shafts on every floor. Floor 1 is not on the signs: only the way from the main entrance on Irving Street to the lifts, drawn straight. The bus stop, garages, footways and drives are OpenStreetMap's (api.openstreetmap.org, December 2026). Pixels are 0.1 m, north up, from 38.929 N 77.010 W.",
   "slug": "washington-dc-va-medical-center",
   "id": "washington-dc-va-medical-center",
   "name": "Washington DC VA Medical Center",
@@ -11,11 +11,14 @@
   "defaultZoom": 18,
   "floorNaming": {
     "word": "Floor",
-    "groundLevel": 1
+    "groundLevel": 1,
+    "signs": {
+      "-1": "B"
+    }
   },
   "sources": [
     {
-      "title": "Washington DC VA Medical Center, Fourth Floor sign",
+      "title": "Washington DC VA Medical Center floor signs: Basement, Second, Third and Fourth Floor",
       "revision": "July 2019, photographed by a visitor, December 2026"
     },
     {
@@ -33,14 +36,14 @@
   ],
   "quick": [
     "Main Entrance",
-    "Main Elevators 1 to 3",
+    "Canteen Cafeteria",
+    "Outpatient Surgical Clinic",
+    "Nuclear Medicine and X-Ray Check-In",
     "MICU, 4B West",
-    "4EA Inpatient Ward",
-    "4C Inpatient Ward",
-    "Cardiac Cath Lab",
-    "Hematology"
+    "Hematology",
+    "Dermatology Clinic"
   ],
-  "notes": "The Washington DC VA Medical Center, 50 Irving Street NW. Floor 4 is mapped from the hospital's own sign: its wards (4C, 4EA and the MICU on 4B West), the cardiology and pulmonary labs, Hematology, the Freedom Auditorium and the Library. The sign is a diagram, so the places are in the right order along the right corridors but not at exact distances. The other floors are not mapped yet.",
+  "notes": "The Washington DC VA Medical Center, 50 Irving Street NW. The Basement and Floors 2, 3 and 4 are mapped from the hospital's own floor signs: the canteen, imaging and physical therapy in the Basement; the outpatient surgical, ENT, urology and oncology clinics and the SICU on Floor 2; mental health, neurology, dermatology and the Agent Orange Clinic on Floor 3; and the wards, cardiology, pulmonary and Hematology on Floor 4. The signs are diagrams, so places are in the right order along the right corridors but not at exact distances. Floor 1 has only the way from the main entrance to the lifts.",
   "floors": [
     {
       "id": "f1",
@@ -633,7 +636,7 @@
           1640,
           1060
         ],
-        "note": "Only the way from the main entrance to the lifts is mapped on this floor. Take the Main Elevators to Floor 4.",
+        "note": "Only the way from the main entrance to the lifts is mapped on this floor. Take the Main Elevators to the other floors.",
         "noteAt": [
           1645,
           1180
@@ -2551,6 +2554,2438 @@
           }
         ]
       }
+    },
+    {
+      "id": "f2",
+      "floor": 1,
+      "label": "Floor 2",
+      "image": "floor-2",
+      "source": {
+        "image": "data/curated/washington-dc-va-medical-center/floor-2.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        250,
+        900,
+        2650,
+        3620
+      ],
+      "schematic": {
+        "out": "data/curated/washington-dc-va-medical-center/floor-2.svg",
+        "title": "Floor 2",
+        "subtitle": "Second Floor, from the hospital's sign (July 2019)",
+        "outlines": [
+          {
+            "points": [
+              [
+                1600.0,
+                1282.0
+              ],
+              [
+                1418.0,
+                1280.0
+              ],
+              [
+                1418.0,
+                1305.0
+              ],
+              [
+                1419.0,
+                1327.0
+              ],
+              [
+                1401.0,
+                1328.0
+              ],
+              [
+                1373.0,
+                1328.0
+              ],
+              [
+                1373.0,
+                1281.0
+              ],
+              [
+                1358.0,
+                1282.0
+              ],
+              [
+                1357.0,
+                1622.0
+              ],
+              [
+                1439.0,
+                1621.0
+              ],
+              [
+                1607.0,
+                1619.0
+              ],
+              [
+                1777.0,
+                1618.0
+              ],
+              [
+                1777.0,
+                1623.0
+              ],
+              [
+                1899.0,
+                1621.0
+              ],
+              [
+                1899.0,
+                1655.0
+              ],
+              [
+                1925.0,
+                1655.0
+              ],
+              [
+                1927.0,
+                1751.0
+              ],
+              [
+                2013.0,
+                1751.0
+              ],
+              [
+                2014.0,
+                1809.0
+              ],
+              [
+                2085.0,
+                1809.0
+              ],
+              [
+                2085.0,
+                1794.0
+              ],
+              [
+                2349.0,
+                1787.0
+              ],
+              [
+                2351.0,
+                1814.0
+              ],
+              [
+                2377.0,
+                1814.0
+              ],
+              [
+                2379.0,
+                1888.0
+              ],
+              [
+                2358.0,
+                1889.0
+              ],
+              [
+                2357.0,
+                2641.0
+              ],
+              [
+                2331.0,
+                2642.0
+              ],
+              [
+                2331.0,
+                2669.0
+              ],
+              [
+                2180.0,
+                2667.0
+              ],
+              [
+                2180.0,
+                2824.0
+              ],
+              [
+                2206.0,
+                2825.0
+              ],
+              [
+                2206.0,
+                2924.0
+              ],
+              [
+                2173.0,
+                2926.0
+              ],
+              [
+                2173.0,
+                2923.0
+              ],
+              [
+                1940.0,
+                2923.0
+              ],
+              [
+                1939.0,
+                3166.0
+              ],
+              [
+                1963.0,
+                3167.0
+              ],
+              [
+                1963.0,
+                3240.0
+              ],
+              [
+                1936.0,
+                3240.0
+              ],
+              [
+                1936.0,
+                3266.0
+              ],
+              [
+                1904.0,
+                3266.0
+              ],
+              [
+                1685.0,
+                3265.0
+              ],
+              [
+                1686.0,
+                3165.0
+              ],
+              [
+                1693.0,
+                3165.0
+              ],
+              [
+                1695.0,
+                2915.0
+              ],
+              [
+                1535.0,
+                2913.0
+              ],
+              [
+                1536.0,
+                2765.0
+              ],
+              [
+                1348.0,
+                2764.0
+              ],
+              [
+                1346.0,
+                2713.0
+              ],
+              [
+                1276.0,
+                2713.0
+              ],
+              [
+                1274.0,
+                2774.0
+              ],
+              [
+                1043.0,
+                2774.0
+              ],
+              [
+                1041.0,
+                2887.0
+              ],
+              [
+                1195.0,
+                2887.0
+              ],
+              [
+                1195.0,
+                3167.0
+              ],
+              [
+                955.0,
+                3168.0
+              ],
+              [
+                956.0,
+                3188.0
+              ],
+              [
+                932.0,
+                3188.0
+              ],
+              [
+                931.0,
+                3168.0
+              ],
+              [
+                729.0,
+                3169.0
+              ],
+              [
+                729.0,
+                3231.0
+              ],
+              [
+                1243.0,
+                3228.0
+              ],
+              [
+                1244.0,
+                3514.0
+              ],
+              [
+                1194.0,
+                3514.0
+              ],
+              [
+                1194.0,
+                3543.0
+              ],
+              [
+                1129.0,
+                3543.0
+              ],
+              [
+                1129.0,
+                3514.0
+              ],
+              [
+                955.0,
+                3515.0
+              ],
+              [
+                955.0,
+                3590.0
+              ],
+              [
+                774.0,
+                3591.0
+              ],
+              [
+                773.0,
+                3516.0
+              ],
+              [
+                740.0,
+                3516.0
+              ],
+              [
+                740.0,
+                3537.0
+              ],
+              [
+                622.0,
+                3538.0
+              ],
+              [
+                622.0,
+                3454.0
+              ],
+              [
+                647.0,
+                3454.0
+              ],
+              [
+                647.0,
+                3361.0
+              ],
+              [
+                674.0,
+                3361.0
+              ],
+              [
+                674.0,
+                3236.0
+              ],
+              [
+                659.0,
+                3236.0
+              ],
+              [
+                659.0,
+                3169.0
+              ],
+              [
+                642.0,
+                3169.0
+              ],
+              [
+                642.0,
+                2886.0
+              ],
+              [
+                629.0,
+                2886.0
+              ],
+              [
+                628.0,
+                2817.0
+              ],
+              [
+                614.0,
+                2817.0
+              ],
+              [
+                614.0,
+                2763.0
+              ],
+              [
+                450.0,
+                2763.0
+              ],
+              [
+                451.0,
+                2585.0
+              ],
+              [
+                467.0,
+                2585.0
+              ],
+              [
+                466.0,
+                2402.0
+              ],
+              [
+                496.0,
+                2402.0
+              ],
+              [
+                497.0,
+                2060.0
+              ],
+              [
+                451.0,
+                2061.0
+              ],
+              [
+                449.0,
+                1932.0
+              ],
+              [
+                293.0,
+                1934.0
+              ],
+              [
+                291.0,
+                1804.0
+              ],
+              [
+                329.0,
+                1802.0
+              ],
+              [
+                328.0,
+                1588.0
+              ],
+              [
+                421.0,
+                1584.0
+              ],
+              [
+                422.0,
+                1552.0
+              ],
+              [
+                449.0,
+                1551.0
+              ],
+              [
+                450.0,
+                1335.0
+              ],
+              [
+                580.0,
+                1334.0
+              ],
+              [
+                580.0,
+                1579.0
+              ],
+              [
+                829.0,
+                1578.0
+              ],
+              [
+                828.0,
+                1446.0
+              ],
+              [
+                710.0,
+                1447.0
+              ],
+              [
+                708.0,
+                1381.0
+              ],
+              [
+                717.0,
+                1376.0
+              ],
+              [
+                707.0,
+                1356.0
+              ],
+              [
+                630.0,
+                1381.0
+              ],
+              [
+                621.0,
+                1344.0
+              ],
+              [
+                668.0,
+                1327.0
+              ],
+              [
+                707.0,
+                1308.0
+              ],
+              [
+                809.0,
+                1246.0
+              ],
+              [
+                878.0,
+                1188.0
+              ],
+              [
+                878.0,
+                1151.0
+              ],
+              [
+                1128.0,
+                1151.0
+              ],
+              [
+                1129.0,
+                1029.0
+              ],
+              [
+                1349.0,
+                1029.0
+              ],
+              [
+                1350.0,
+                1151.0
+              ],
+              [
+                1599.0,
+                1152.0
+              ],
+              [
+                1600.0,
+                1279.0
+              ],
+              [
+                1600.0,
+                1282.0
+              ]
+            ]
+          },
+          {
+            "points": [
+              [
+                641.0,
+                2787.0
+              ],
+              [
+                809.0,
+                2785.0
+              ],
+              [
+                809.0,
+                2886.0
+              ],
+              [
+                923.0,
+                2886.0
+              ],
+              [
+                923.0,
+                2854.0
+              ],
+              [
+                976.0,
+                2852.0
+              ],
+              [
+                975.0,
+                2778.0
+              ],
+              [
+                1009.0,
+                2775.0
+              ],
+              [
+                1009.0,
+                2713.0
+              ],
+              [
+                642.0,
+                2713.0
+              ],
+              [
+                641.0,
+                2787.0
+              ]
+            ],
+            "fill": "#ffffff",
+            "stroke": "#8b929b"
+          }
+        ],
+        "list": {
+          "size": 22,
+          "step": 26,
+          "max": 24
+        },
+        "titleAt": [
+          1640,
+          1060
+        ],
+        "note": "Drawn from the hospital's own sign, a diagram: the right corridors in the right order, not exact distances. Follow the signs on the floor.",
+        "noteAt": [
+          1645,
+          1180
+        ],
+        "noteWrap": 38
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                1403.4,
+                2488.1
+              ],
+              [
+                1403.4,
+                2197.8
+              ],
+              [
+                1403.4,
+                2001.2
+              ],
+              [
+                1403.4,
+                1902.0
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor past the restrooms",
+            "px": [
+              [
+                1879.1,
+                2488.1
+              ],
+              [
+                1788.4,
+                2488.1
+              ],
+              [
+                1696.9,
+                2488.1
+              ],
+              [
+                1663.6,
+                2488.1
+              ],
+              [
+                1592.3,
+                2488.1
+              ],
+              [
+                1403.4,
+                2488.1
+              ],
+              [
+                1315.3,
+                2488.1
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the Oncology Clinic",
+            "px": [
+              [
+                1879.1,
+                2488.1
+              ],
+              [
+                1879.1,
+                2434.5
+              ],
+              [
+                1879.1,
+                2334.2
+              ],
+              [
+                1879.1,
+                2298.2
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Inpatient Corridor 2D South",
+            "px": [
+              [
+                1788.4,
+                2488.1
+              ],
+              [
+                1788.4,
+                2716.9
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Inpatient Corridor 2D North",
+            "px": [
+              [
+                1696.9,
+                2488.1
+              ],
+              [
+                1696.9,
+                2716.9
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor at the 2D Nurses' Station",
+            "px": [
+              [
+                1817.1,
+                2716.9
+              ],
+              [
+                1788.4,
+                2716.9
+              ],
+              [
+                1743.4,
+                2716.9
+              ],
+              [
+                1696.9,
+                2716.9
+              ],
+              [
+                1668.3,
+                2716.9
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to SICU",
+            "px": [
+              [
+                1884.5,
+                1873.1
+              ],
+              [
+                1760.5,
+                1873.1
+              ],
+              [
+                1641.1,
+                1873.1
+              ],
+              [
+                1603.9,
+                1873.1
+              ],
+              [
+                1556.3,
+                1895.1
+              ],
+              [
+                1484.2,
+                1897.9
+              ],
+              [
+                1403.4,
+                1902.0
+              ],
+              [
+                1060.0,
+                1902.0
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the Podiatry Clinic and 2-B West",
+            "px": [
+              [
+                1884.5,
+                2034.7
+              ],
+              [
+                1884.5,
+                1977.8
+              ],
+              [
+                1884.5,
+                1873.1
+              ],
+              [
+                1884.5,
+                1840.0
+              ],
+              [
+                1884.5,
+                1700.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "f1",
+        "pairs": [
+          {
+            "px": [
+              1347.2,
+              2001.2
+            ],
+            "same": [
+              1347.2,
+              2001.2
+            ],
+            "note": "Main Elevators 1 to 3: the same shaft on every floor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f3",
+      "floor": 2,
+      "label": "Floor 3",
+      "image": "floor-3",
+      "source": {
+        "image": "data/curated/washington-dc-va-medical-center/floor-3.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        250,
+        900,
+        2650,
+        3620
+      ],
+      "schematic": {
+        "out": "data/curated/washington-dc-va-medical-center/floor-3.svg",
+        "title": "Floor 3",
+        "subtitle": "Third Floor, from the hospital's sign (July 2019)",
+        "outlines": [
+          {
+            "points": [
+              [
+                1600.0,
+                1282.0
+              ],
+              [
+                1418.0,
+                1280.0
+              ],
+              [
+                1418.0,
+                1305.0
+              ],
+              [
+                1419.0,
+                1327.0
+              ],
+              [
+                1401.0,
+                1328.0
+              ],
+              [
+                1373.0,
+                1328.0
+              ],
+              [
+                1373.0,
+                1281.0
+              ],
+              [
+                1358.0,
+                1282.0
+              ],
+              [
+                1357.0,
+                1622.0
+              ],
+              [
+                1439.0,
+                1621.0
+              ],
+              [
+                1607.0,
+                1619.0
+              ],
+              [
+                1777.0,
+                1618.0
+              ],
+              [
+                1777.0,
+                1623.0
+              ],
+              [
+                1899.0,
+                1621.0
+              ],
+              [
+                1899.0,
+                1655.0
+              ],
+              [
+                1925.0,
+                1655.0
+              ],
+              [
+                1927.0,
+                1751.0
+              ],
+              [
+                2013.0,
+                1751.0
+              ],
+              [
+                2014.0,
+                1809.0
+              ],
+              [
+                2085.0,
+                1809.0
+              ],
+              [
+                2085.0,
+                1794.0
+              ],
+              [
+                2349.0,
+                1787.0
+              ],
+              [
+                2351.0,
+                1814.0
+              ],
+              [
+                2377.0,
+                1814.0
+              ],
+              [
+                2379.0,
+                1888.0
+              ],
+              [
+                2358.0,
+                1889.0
+              ],
+              [
+                2357.0,
+                2641.0
+              ],
+              [
+                2331.0,
+                2642.0
+              ],
+              [
+                2331.0,
+                2669.0
+              ],
+              [
+                2180.0,
+                2667.0
+              ],
+              [
+                2180.0,
+                2824.0
+              ],
+              [
+                2206.0,
+                2825.0
+              ],
+              [
+                2206.0,
+                2924.0
+              ],
+              [
+                2173.0,
+                2926.0
+              ],
+              [
+                2173.0,
+                2923.0
+              ],
+              [
+                1940.0,
+                2923.0
+              ],
+              [
+                1939.0,
+                3166.0
+              ],
+              [
+                1963.0,
+                3167.0
+              ],
+              [
+                1963.0,
+                3240.0
+              ],
+              [
+                1936.0,
+                3240.0
+              ],
+              [
+                1936.0,
+                3266.0
+              ],
+              [
+                1904.0,
+                3266.0
+              ],
+              [
+                1685.0,
+                3265.0
+              ],
+              [
+                1686.0,
+                3165.0
+              ],
+              [
+                1693.0,
+                3165.0
+              ],
+              [
+                1695.0,
+                2915.0
+              ],
+              [
+                1535.0,
+                2913.0
+              ],
+              [
+                1536.0,
+                2765.0
+              ],
+              [
+                1348.0,
+                2764.0
+              ],
+              [
+                1346.0,
+                2713.0
+              ],
+              [
+                1276.0,
+                2713.0
+              ],
+              [
+                1274.0,
+                2774.0
+              ],
+              [
+                1043.0,
+                2774.0
+              ],
+              [
+                1041.0,
+                2887.0
+              ],
+              [
+                1195.0,
+                2887.0
+              ],
+              [
+                1195.0,
+                3167.0
+              ],
+              [
+                955.0,
+                3168.0
+              ],
+              [
+                956.0,
+                3188.0
+              ],
+              [
+                932.0,
+                3188.0
+              ],
+              [
+                931.0,
+                3168.0
+              ],
+              [
+                729.0,
+                3169.0
+              ],
+              [
+                729.0,
+                3231.0
+              ],
+              [
+                1243.0,
+                3228.0
+              ],
+              [
+                1244.0,
+                3514.0
+              ],
+              [
+                1194.0,
+                3514.0
+              ],
+              [
+                1194.0,
+                3543.0
+              ],
+              [
+                1129.0,
+                3543.0
+              ],
+              [
+                1129.0,
+                3514.0
+              ],
+              [
+                955.0,
+                3515.0
+              ],
+              [
+                955.0,
+                3590.0
+              ],
+              [
+                774.0,
+                3591.0
+              ],
+              [
+                773.0,
+                3516.0
+              ],
+              [
+                740.0,
+                3516.0
+              ],
+              [
+                740.0,
+                3537.0
+              ],
+              [
+                622.0,
+                3538.0
+              ],
+              [
+                622.0,
+                3454.0
+              ],
+              [
+                647.0,
+                3454.0
+              ],
+              [
+                647.0,
+                3361.0
+              ],
+              [
+                674.0,
+                3361.0
+              ],
+              [
+                674.0,
+                3236.0
+              ],
+              [
+                659.0,
+                3236.0
+              ],
+              [
+                659.0,
+                3169.0
+              ],
+              [
+                642.0,
+                3169.0
+              ],
+              [
+                642.0,
+                2886.0
+              ],
+              [
+                629.0,
+                2886.0
+              ],
+              [
+                628.0,
+                2817.0
+              ],
+              [
+                614.0,
+                2817.0
+              ],
+              [
+                614.0,
+                2763.0
+              ],
+              [
+                450.0,
+                2763.0
+              ],
+              [
+                451.0,
+                2585.0
+              ],
+              [
+                467.0,
+                2585.0
+              ],
+              [
+                466.0,
+                2402.0
+              ],
+              [
+                496.0,
+                2402.0
+              ],
+              [
+                497.0,
+                2060.0
+              ],
+              [
+                451.0,
+                2061.0
+              ],
+              [
+                449.0,
+                1932.0
+              ],
+              [
+                293.0,
+                1934.0
+              ],
+              [
+                291.0,
+                1804.0
+              ],
+              [
+                329.0,
+                1802.0
+              ],
+              [
+                328.0,
+                1588.0
+              ],
+              [
+                421.0,
+                1584.0
+              ],
+              [
+                422.0,
+                1552.0
+              ],
+              [
+                449.0,
+                1551.0
+              ],
+              [
+                450.0,
+                1335.0
+              ],
+              [
+                580.0,
+                1334.0
+              ],
+              [
+                580.0,
+                1579.0
+              ],
+              [
+                829.0,
+                1578.0
+              ],
+              [
+                828.0,
+                1446.0
+              ],
+              [
+                710.0,
+                1447.0
+              ],
+              [
+                708.0,
+                1381.0
+              ],
+              [
+                717.0,
+                1376.0
+              ],
+              [
+                707.0,
+                1356.0
+              ],
+              [
+                630.0,
+                1381.0
+              ],
+              [
+                621.0,
+                1344.0
+              ],
+              [
+                668.0,
+                1327.0
+              ],
+              [
+                707.0,
+                1308.0
+              ],
+              [
+                809.0,
+                1246.0
+              ],
+              [
+                878.0,
+                1188.0
+              ],
+              [
+                878.0,
+                1151.0
+              ],
+              [
+                1128.0,
+                1151.0
+              ],
+              [
+                1129.0,
+                1029.0
+              ],
+              [
+                1349.0,
+                1029.0
+              ],
+              [
+                1350.0,
+                1151.0
+              ],
+              [
+                1599.0,
+                1152.0
+              ],
+              [
+                1600.0,
+                1279.0
+              ],
+              [
+                1600.0,
+                1282.0
+              ]
+            ]
+          },
+          {
+            "points": [
+              [
+                641.0,
+                2787.0
+              ],
+              [
+                809.0,
+                2785.0
+              ],
+              [
+                809.0,
+                2886.0
+              ],
+              [
+                923.0,
+                2886.0
+              ],
+              [
+                923.0,
+                2854.0
+              ],
+              [
+                976.0,
+                2852.0
+              ],
+              [
+                975.0,
+                2778.0
+              ],
+              [
+                1009.0,
+                2775.0
+              ],
+              [
+                1009.0,
+                2713.0
+              ],
+              [
+                642.0,
+                2713.0
+              ],
+              [
+                641.0,
+                2787.0
+              ]
+            ],
+            "fill": "#ffffff",
+            "stroke": "#8b929b"
+          }
+        ],
+        "list": {
+          "size": 22,
+          "step": 26,
+          "max": 24
+        },
+        "titleAt": [
+          1640,
+          1060
+        ],
+        "note": "Drawn from the hospital's own sign, a diagram: the right corridors in the right order, not exact distances. Follow the signs on the floor.",
+        "noteAt": [
+          1645,
+          1180
+        ],
+        "noteWrap": 38
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Corridor to 3C and 3D",
+            "px": [
+              [
+                1409.0,
+                2517.4
+              ],
+              [
+                1666.6,
+                2517.4
+              ],
+              [
+                1820.0,
+                2517.4
+              ],
+              [
+                1876.5,
+                2517.4
+              ],
+              [
+                1876.5,
+                2445.8
+              ],
+              [
+                1876.5,
+                2351.7
+              ],
+              [
+                1876.5,
+                2261.9
+              ],
+              [
+                1876.5,
+                2201.5
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                1409.0,
+                2517.4
+              ],
+              [
+                1409.0,
+                2091.9
+              ],
+              [
+                1409.0,
+                2001.2
+              ],
+              [
+                1409.0,
+                1889.1
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor 3EA South",
+            "px": [
+              [
+                1409.0,
+                2091.9
+              ],
+              [
+                1293.3,
+                2091.9
+              ],
+              [
+                858.7,
+                2091.9
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor along 3EA",
+            "px": [
+              [
+                858.7,
+                2135.0
+              ],
+              [
+                858.7,
+                2091.9
+              ],
+              [
+                858.7,
+                1977.2
+              ],
+              [
+                858.7,
+                1889.1
+              ],
+              [
+                858.7,
+                1841.1
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor 3EA North",
+            "px": [
+              [
+                1950.0,
+                1889.1
+              ],
+              [
+                1881.8,
+                1889.1
+              ],
+              [
+                1672.5,
+                1889.1
+              ],
+              [
+                1530.5,
+                1889.1
+              ],
+              [
+                1409.0,
+                1889.1
+              ],
+              [
+                858.7,
+                1889.1
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the Dermatology Clinic",
+            "px": [
+              [
+                1881.8,
+                1889.1
+              ],
+              [
+                1881.8,
+                1845.1
+              ],
+              [
+                1881.8,
+                1711.4
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the Agent Orange Clinic",
+            "px": [
+              [
+                1672.5,
+                1889.1
+              ],
+              [
+                1672.5,
+                1809.1
+              ],
+              [
+                1672.5,
+                1711.4
+              ],
+              [
+                1637.1,
+                1665.0
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "f1",
+        "pairs": [
+          {
+            "px": [
+              1347.2,
+              2001.2
+            ],
+            "same": [
+              1347.2,
+              2001.2
+            ],
+            "note": "Main Elevators 1 to 3: the same shaft on every floor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb",
+      "floor": -1,
+      "label": "Basement",
+      "image": "floor-b",
+      "source": {
+        "image": "data/curated/washington-dc-va-medical-center/floor-b.svg",
+        "clear": {
+          "color": "#ffffff",
+          "tol": 2
+        }
+      },
+      "frame": [
+        250,
+        900,
+        2650,
+        3620
+      ],
+      "schematic": {
+        "out": "data/curated/washington-dc-va-medical-center/floor-b.svg",
+        "title": "Basement",
+        "subtitle": "From the hospital's sign (July 2019)",
+        "outlines": [
+          {
+            "points": [
+              [
+                1600.0,
+                1282.0
+              ],
+              [
+                1418.0,
+                1280.0
+              ],
+              [
+                1418.0,
+                1305.0
+              ],
+              [
+                1419.0,
+                1327.0
+              ],
+              [
+                1401.0,
+                1328.0
+              ],
+              [
+                1373.0,
+                1328.0
+              ],
+              [
+                1373.0,
+                1281.0
+              ],
+              [
+                1358.0,
+                1282.0
+              ],
+              [
+                1357.0,
+                1622.0
+              ],
+              [
+                1439.0,
+                1621.0
+              ],
+              [
+                1607.0,
+                1619.0
+              ],
+              [
+                1777.0,
+                1618.0
+              ],
+              [
+                1777.0,
+                1623.0
+              ],
+              [
+                1899.0,
+                1621.0
+              ],
+              [
+                1899.0,
+                1655.0
+              ],
+              [
+                1925.0,
+                1655.0
+              ],
+              [
+                1927.0,
+                1751.0
+              ],
+              [
+                2013.0,
+                1751.0
+              ],
+              [
+                2014.0,
+                1809.0
+              ],
+              [
+                2085.0,
+                1809.0
+              ],
+              [
+                2085.0,
+                1794.0
+              ],
+              [
+                2349.0,
+                1787.0
+              ],
+              [
+                2351.0,
+                1814.0
+              ],
+              [
+                2377.0,
+                1814.0
+              ],
+              [
+                2379.0,
+                1888.0
+              ],
+              [
+                2358.0,
+                1889.0
+              ],
+              [
+                2357.0,
+                2641.0
+              ],
+              [
+                2331.0,
+                2642.0
+              ],
+              [
+                2331.0,
+                2669.0
+              ],
+              [
+                2180.0,
+                2667.0
+              ],
+              [
+                2180.0,
+                2824.0
+              ],
+              [
+                2206.0,
+                2825.0
+              ],
+              [
+                2206.0,
+                2924.0
+              ],
+              [
+                2173.0,
+                2926.0
+              ],
+              [
+                2173.0,
+                2923.0
+              ],
+              [
+                1940.0,
+                2923.0
+              ],
+              [
+                1939.0,
+                3166.0
+              ],
+              [
+                1963.0,
+                3167.0
+              ],
+              [
+                1963.0,
+                3240.0
+              ],
+              [
+                1936.0,
+                3240.0
+              ],
+              [
+                1936.0,
+                3266.0
+              ],
+              [
+                1904.0,
+                3266.0
+              ],
+              [
+                1685.0,
+                3265.0
+              ],
+              [
+                1686.0,
+                3165.0
+              ],
+              [
+                1693.0,
+                3165.0
+              ],
+              [
+                1695.0,
+                2915.0
+              ],
+              [
+                1535.0,
+                2913.0
+              ],
+              [
+                1536.0,
+                2765.0
+              ],
+              [
+                1348.0,
+                2764.0
+              ],
+              [
+                1346.0,
+                2713.0
+              ],
+              [
+                1276.0,
+                2713.0
+              ],
+              [
+                1274.0,
+                2774.0
+              ],
+              [
+                1043.0,
+                2774.0
+              ],
+              [
+                1041.0,
+                2887.0
+              ],
+              [
+                1195.0,
+                2887.0
+              ],
+              [
+                1195.0,
+                3167.0
+              ],
+              [
+                955.0,
+                3168.0
+              ],
+              [
+                956.0,
+                3188.0
+              ],
+              [
+                932.0,
+                3188.0
+              ],
+              [
+                931.0,
+                3168.0
+              ],
+              [
+                729.0,
+                3169.0
+              ],
+              [
+                729.0,
+                3231.0
+              ],
+              [
+                1243.0,
+                3228.0
+              ],
+              [
+                1244.0,
+                3514.0
+              ],
+              [
+                1194.0,
+                3514.0
+              ],
+              [
+                1194.0,
+                3543.0
+              ],
+              [
+                1129.0,
+                3543.0
+              ],
+              [
+                1129.0,
+                3514.0
+              ],
+              [
+                955.0,
+                3515.0
+              ],
+              [
+                955.0,
+                3590.0
+              ],
+              [
+                774.0,
+                3591.0
+              ],
+              [
+                773.0,
+                3516.0
+              ],
+              [
+                740.0,
+                3516.0
+              ],
+              [
+                740.0,
+                3537.0
+              ],
+              [
+                622.0,
+                3538.0
+              ],
+              [
+                622.0,
+                3454.0
+              ],
+              [
+                647.0,
+                3454.0
+              ],
+              [
+                647.0,
+                3361.0
+              ],
+              [
+                674.0,
+                3361.0
+              ],
+              [
+                674.0,
+                3236.0
+              ],
+              [
+                659.0,
+                3236.0
+              ],
+              [
+                659.0,
+                3169.0
+              ],
+              [
+                642.0,
+                3169.0
+              ],
+              [
+                642.0,
+                2886.0
+              ],
+              [
+                629.0,
+                2886.0
+              ],
+              [
+                628.0,
+                2817.0
+              ],
+              [
+                614.0,
+                2817.0
+              ],
+              [
+                614.0,
+                2763.0
+              ],
+              [
+                450.0,
+                2763.0
+              ],
+              [
+                451.0,
+                2585.0
+              ],
+              [
+                467.0,
+                2585.0
+              ],
+              [
+                466.0,
+                2402.0
+              ],
+              [
+                496.0,
+                2402.0
+              ],
+              [
+                497.0,
+                2060.0
+              ],
+              [
+                451.0,
+                2061.0
+              ],
+              [
+                449.0,
+                1932.0
+              ],
+              [
+                293.0,
+                1934.0
+              ],
+              [
+                291.0,
+                1804.0
+              ],
+              [
+                329.0,
+                1802.0
+              ],
+              [
+                328.0,
+                1588.0
+              ],
+              [
+                421.0,
+                1584.0
+              ],
+              [
+                422.0,
+                1552.0
+              ],
+              [
+                449.0,
+                1551.0
+              ],
+              [
+                450.0,
+                1335.0
+              ],
+              [
+                580.0,
+                1334.0
+              ],
+              [
+                580.0,
+                1579.0
+              ],
+              [
+                829.0,
+                1578.0
+              ],
+              [
+                828.0,
+                1446.0
+              ],
+              [
+                710.0,
+                1447.0
+              ],
+              [
+                708.0,
+                1381.0
+              ],
+              [
+                717.0,
+                1376.0
+              ],
+              [
+                707.0,
+                1356.0
+              ],
+              [
+                630.0,
+                1381.0
+              ],
+              [
+                621.0,
+                1344.0
+              ],
+              [
+                668.0,
+                1327.0
+              ],
+              [
+                707.0,
+                1308.0
+              ],
+              [
+                809.0,
+                1246.0
+              ],
+              [
+                878.0,
+                1188.0
+              ],
+              [
+                878.0,
+                1151.0
+              ],
+              [
+                1128.0,
+                1151.0
+              ],
+              [
+                1129.0,
+                1029.0
+              ],
+              [
+                1349.0,
+                1029.0
+              ],
+              [
+                1350.0,
+                1151.0
+              ],
+              [
+                1599.0,
+                1152.0
+              ],
+              [
+                1600.0,
+                1279.0
+              ],
+              [
+                1600.0,
+                1282.0
+              ]
+            ]
+          },
+          {
+            "points": [
+              [
+                641.0,
+                2787.0
+              ],
+              [
+                809.0,
+                2785.0
+              ],
+              [
+                809.0,
+                2886.0
+              ],
+              [
+                923.0,
+                2886.0
+              ],
+              [
+                923.0,
+                2854.0
+              ],
+              [
+                976.0,
+                2852.0
+              ],
+              [
+                975.0,
+                2778.0
+              ],
+              [
+                1009.0,
+                2775.0
+              ],
+              [
+                1009.0,
+                2713.0
+              ],
+              [
+                642.0,
+                2713.0
+              ],
+              [
+                641.0,
+                2787.0
+              ]
+            ],
+            "fill": "#ffffff",
+            "stroke": "#8b929b"
+          }
+        ],
+        "list": {
+          "size": 22,
+          "step": 26,
+          "max": 15
+        },
+        "titleAt": [
+          1640,
+          1060
+        ],
+        "note": "Drawn from the hospital's own sign, a diagram: the right corridors in the right order. The far end, towards Building 6, is drawn nearer than it is. Follow the signs on the floor.",
+        "noteAt": [
+          1645,
+          1180
+        ],
+        "noteWrap": 38
+      },
+      "network": {
+        "paths": [
+          {
+            "kind": "indoor",
+            "name": "Main corridor",
+            "px": [
+              [
+                1450.6,
+                2650.0
+              ],
+              [
+                1450.6,
+                2634.4
+              ],
+              [
+                1450.6,
+                2611.3
+              ],
+              [
+                1450.6,
+                2559.2
+              ],
+              [
+                1450.6,
+                2511.6
+              ],
+              [
+                1450.6,
+                2470.7
+              ],
+              [
+                1450.6,
+                2458.8
+              ],
+              [
+                1450.6,
+                2027.8
+              ],
+              [
+                1450.6,
+                2001.2
+              ],
+              [
+                1450.6,
+                1909.9
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor past the locker rooms",
+            "px": [
+              [
+                2250.0,
+                2471.4
+              ],
+              [
+                2133.6,
+                2471.4
+              ],
+              [
+                2020.1,
+                2471.4
+              ],
+              [
+                1900.8,
+                2471.4
+              ],
+              [
+                1784.4,
+                2471.4
+              ],
+              [
+                1670.9,
+                2471.4
+              ],
+              [
+                1450.6,
+                2470.7
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to MRI and Radiation Therapy",
+            "px": [
+              [
+                2250.0,
+                2471.4
+              ],
+              [
+                2250.0,
+                2542.1
+              ],
+              [
+                2250.0,
+                2610.2
+              ],
+              [
+                2133.6,
+                2611.3
+              ],
+              [
+                2021.6,
+                2612.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the CLC Elevators",
+            "px": [
+              [
+                2250.0,
+                2610.2
+              ],
+              [
+                2277.5,
+                2610.2
+              ],
+              [
+                2277.5,
+                2632.5
+              ],
+              [
+                2277.5,
+                2647.4
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor past Prosthetics",
+            "px": [
+              [
+                2159.8,
+                2027.8
+              ],
+              [
+                1970.6,
+                2027.8
+              ],
+              [
+                1941.5,
+                2027.8
+              ],
+              [
+                1737.8,
+                2027.8
+              ],
+              [
+                1656.3,
+                2027.8
+              ],
+              [
+                1545.1,
+                2027.8
+              ],
+              [
+                1450.6,
+                2027.8
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to DAV Travel",
+            "px": [
+              [
+                2140.9,
+                2027.8
+              ],
+              [
+                2140.9,
+                1920.6
+              ],
+              [
+                2140.9,
+                1840.0
+              ],
+              [
+                2262.5,
+                1840.0
+              ]
+            ]
+          },
+          {
+            "kind": "indoor",
+            "name": "Corridor to the stairwell",
+            "px": [
+              [
+                1450.6,
+                1909.9
+              ],
+              [
+                1187.8,
+                1909.9
+              ],
+              [
+                1099.1,
+                1909.9
+              ]
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "fit": "shift",
+        "floor": "f1",
+        "pairs": [
+          {
+            "px": [
+              1347.2,
+              2001.2
+            ],
+            "same": [
+              1347.2,
+              2001.2
+            ],
+            "note": "Main Elevators 1 to 3: the same shaft on every floor"
+          }
+        ]
+      }
     }
   ],
   "places": [
@@ -2782,7 +5217,7 @@
         2001.2
       ],
       "floor": "f1",
-      "description": "Elevators 1, 2 and 3: up to Floor 4."
+      "description": "Elevators 1, 2 and 3: to every floor."
     },
     {
       "name": "Elevators 4 and 5",
@@ -2792,7 +5227,7 @@
         2458.8
       ],
       "floor": "f1",
-      "description": "Up to Floor 4."
+      "description": "To every floor."
     },
     {
       "name": "Stairwell",
@@ -2852,6 +5287,685 @@
       ],
       "floor": "f1",
       "description": "Metrobus stop (WMATA), from OpenStreetMap."
+    },
+    {
+      "name": "Mental Health Inpatient Ward, 3D East",
+      "type": "ward",
+      "px": [
+        1820.0,
+        2560.0
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Psychology Hoptel and PTSD Trauma Service, 3D West",
+      "type": "ward",
+      "px": [
+        1666.6,
+        2560.0
+      ],
+      "floor": "f3",
+      "description": "The sign spells it \"Trama\". On the hospital's third-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Mental Health Administration Offices",
+      "type": "other",
+      "px": [
+        1409.0,
+        2517.4
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Elevators 4 and 5",
+      "type": "lift",
+      "px": [
+        1592.3,
+        2458.8
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "3C South: PRRC and MHICM",
+      "type": "department",
+      "px": [
+        1891.5,
+        2445.8
+      ],
+      "floor": "f3",
+      "description": "Psychosocial Rehabilitation and Recovery Center, and Mental Health Intensive Case Management. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "SARP Administrative Office",
+      "type": "other",
+      "px": [
+        1890.2,
+        2351.7
+      ],
+      "floor": "f3",
+      "description": "Substance Abuse Rehabilitation Program. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "3C North: SARP",
+      "type": "department",
+      "px": [
+        1890.2,
+        2261.9
+      ],
+      "floor": "f3",
+      "description": "Substance Abuse Rehabilitation Program. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Prayer Chapel and Chaplain Services",
+      "type": "other",
+      "px": [
+        1877.2,
+        2201.5
+      ],
+      "floor": "f3",
+      "description": "At the end of the corridor past 3C. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Chapel",
+      "type": "other",
+      "px": [
+        1495.8,
+        2133.3
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "G.I. Clinic Check-in",
+      "type": "department",
+      "px": [
+        1293.3,
+        2109.1
+      ],
+      "floor": "f3",
+      "description": "Gastroenterology. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Main Elevators 1 to 3",
+      "type": "lift",
+      "px": [
+        1347.2,
+        2001.2
+      ],
+      "floor": "f3",
+      "description": "Elevators 1, 2 and 3. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Stairwell",
+      "type": "stairs",
+      "px": [
+        1187.8,
+        1922.0
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "3EA Inpatient Ward",
+      "type": "ward",
+      "px": [
+        1018.8,
+        1985.2
+      ],
+      "floor": "f3",
+      "description": "Between Corridor 3EA North and Corridor 3EA South. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "3EA Nurses' Station",
+      "type": "reception",
+      "px": [
+        820.0,
+        1977.2
+      ],
+      "floor": "f3",
+      "description": "On the corridor along 3EA. On the hospital's third-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Neurology Sleep Lab and EEG",
+      "type": "department",
+      "px": [
+        1670.2,
+        1905.1
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Suicide Prevention",
+      "type": "department",
+      "px": [
+        1530.5,
+        1870.7
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "WRIISC Check-In",
+      "type": "department",
+      "px": [
+        1896.7,
+        1845.1
+      ],
+      "floor": "f3",
+      "description": "War Related Illness and Injury Study Center. On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Neurology Check-In",
+      "type": "department",
+      "px": [
+        1693.8,
+        1809.1
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "Agent Orange Clinic",
+      "type": "department",
+      "px": [
+        1693.8,
+        1711.4
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Dermatology Clinic",
+      "type": "department",
+      "px": [
+        1881.8,
+        1711.4
+      ],
+      "floor": "f3",
+      "description": "On the hospital's third-floor sign (July 2019)."
+    },
+    {
+      "name": "2D Nurses' Station",
+      "type": "reception",
+      "px": [
+        1743.4,
+        2732.0
+      ],
+      "floor": "f2",
+      "description": "Between Inpatient Corridors 2D South and 2D North. On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Visitor Waiting Area",
+      "type": "other",
+      "px": [
+        1741.1,
+        2645.7
+      ],
+      "floor": "f2",
+      "description": "Between Inpatient Corridors 2D South and 2D North. On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Women's Restroom",
+      "type": "toilet",
+      "px": [
+        1663.6,
+        2507.4
+      ],
+      "floor": "f2",
+      "description": "Accessible. On the hospital's second-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Smoke Shelter",
+      "type": "other",
+      "px": [
+        1851.9,
+        2500.7
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Surgical Services Administrative Office",
+      "type": "other",
+      "px": [
+        1315.3,
+        2497.3
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Infectious Disease",
+      "type": "department",
+      "px": [
+        1894.6,
+        2434.5
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Oncology Clinic",
+      "type": "department",
+      "px": [
+        1894.6,
+        2334.2
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Elevators 4 and 5",
+      "type": "lift",
+      "px": [
+        1592.3,
+        2458.8
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Men's Restroom",
+      "type": "toilet",
+      "px": [
+        1455.3,
+        2463.0
+      ],
+      "floor": "f2",
+      "description": "Accessible. On the hospital's second-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Same-Day Surgery",
+      "type": "department",
+      "px": [
+        1469.8,
+        2204.5
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Main Elevators 1 to 3",
+      "type": "lift",
+      "px": [
+        1347.2,
+        2001.2
+      ],
+      "floor": "f2",
+      "description": "Elevators 1, 2 and 3. On the hospital's second-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Stairwell",
+      "type": "stairs",
+      "px": [
+        1187.8,
+        1922.0
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Anesthesiology Check-in",
+      "type": "department",
+      "px": [
+        1426.5,
+        2001.2
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Urology Clinic",
+      "type": "department",
+      "px": [
+        1484.2,
+        1942.0
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Outpatient Surgical Clinic",
+      "type": "department",
+      "px": [
+        1641.1,
+        1935.4
+      ],
+      "floor": "f2",
+      "description": "Orthopedics, Plastic Surgery, Vascular, Pacemaker, Cardiothoracic and General Surgery. On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Ear, Nose and Throat (ENT) Clinic",
+      "type": "department",
+      "px": [
+        1760.5,
+        1882.0
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Podiatry Clinic Check-in",
+      "type": "department",
+      "px": [
+        1900.0,
+        2033.0
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Vascular Lab",
+      "type": "department",
+      "px": [
+        1900.0,
+        1977.8
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "2-B West Clinic",
+      "type": "department",
+      "px": [
+        1859.7,
+        1840.0
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Vending Machines",
+      "type": "other",
+      "px": [
+        1530.3,
+        1849.6
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "Visitor Area and Balcony",
+      "type": "other",
+      "px": [
+        1436.6,
+        1867.6
+      ],
+      "floor": "f2",
+      "description": "On the hospital's second-floor sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "SICU",
+      "type": "ward",
+      "px": [
+        1060.0,
+        1897.9
+      ],
+      "floor": "f2",
+      "description": "Surgical intensive care unit. On the hospital's second-floor sign (July 2019)."
+    },
+    {
+      "name": "CLC Elevators, Building 6",
+      "type": "other",
+      "px": [
+        2292.5,
+        2632.5
+      ],
+      "floor": "fb",
+      "description": "Elevators 1 and 2 of Building 6, the Community Living Center. Where Building 6 joins is approximate. On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Radiation Therapy and Oncology",
+      "type": "department",
+      "px": [
+        2021.6,
+        2612.8
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "MRI and CT Scan",
+      "type": "department",
+      "px": [
+        2268.5,
+        2602.1
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Men's Locker Room",
+      "type": "other",
+      "px": [
+        2020.1,
+        2447.4
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Wellness Center",
+      "type": "other",
+      "px": [
+        1900.8,
+        2507.4
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Women's Locker Room",
+      "type": "other",
+      "px": [
+        1784.4,
+        2447.4
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Nuclear Medicine and X-Ray Check-In",
+      "type": "department",
+      "px": [
+        1670.9,
+        2507.4
+      ],
+      "floor": "fb",
+      "description": "Nuclear Medicine, X-Ray, Bone Density, Bone Scan, Stress Test, PT Scan and Ultrasound. On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Physical Therapy, Poly-Trauma and Low Vision Check-In",
+      "type": "department",
+      "px": [
+        2133.6,
+        2478.3
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Women's Restroom",
+      "type": "toilet",
+      "px": [
+        1385.6,
+        2634.4
+      ],
+      "floor": "fb",
+      "description": "Accessible. On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Men's Restroom",
+      "type": "toilet",
+      "px": [
+        1385.6,
+        2611.3
+      ],
+      "floor": "fb",
+      "description": "Accessible. On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Canteen Cafeteria",
+      "type": "canteen",
+      "px": [
+        1385.6,
+        2559.2
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Optical Shop",
+      "type": "other",
+      "px": [
+        1385.6,
+        2511.6
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Retail Store",
+      "type": "other",
+      "px": [
+        1385.6,
+        2485.7
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Elevators 4 and 5",
+      "type": "lift",
+      "px": [
+        1592.3,
+        2458.8
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Main Elevators 1 to 3",
+      "type": "lift",
+      "px": [
+        1347.2,
+        2001.2
+      ],
+      "floor": "fb",
+      "description": "Elevators 1, 2 and 3. On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "Stairwell",
+      "type": "stairs",
+      "px": [
+        1187.8,
+        1922.0
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Vending Machines",
+      "type": "other",
+      "px": [
+        1187.8,
+        1883.0
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019).",
+      "labelSide": "left"
+    },
+    {
+      "name": "ATM",
+      "type": "other",
+      "px": [
+        1545.1,
+        1998.0
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Patient Transport Elevator",
+      "type": "other",
+      "px": [
+        1656.3,
+        1991.5
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Prosthetics",
+      "type": "department",
+      "px": [
+        1737.8,
+        2072.1
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Voluntary Service",
+      "type": "other",
+      "px": [
+        1941.5,
+        2082.1
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Recreation Therapy Office",
+      "type": "other",
+      "px": [
+        1970.6,
+        1983.0
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "Recreation Therapy Area",
+      "type": "other",
+      "px": [
+        2159.8,
+        2033.1
+      ],
+      "floor": "fb",
+      "description": "On the hospital's basement sign (July 2019)."
+    },
+    {
+      "name": "DAV Travel",
+      "type": "other",
+      "px": [
+        2170.0,
+        1920.6
+      ],
+      "floor": "fb",
+      "description": "Disabled American Veterans transportation. On the hospital's basement sign (July 2019)."
     }
   ]
 }

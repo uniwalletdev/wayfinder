@@ -83,12 +83,14 @@ function block(p) {
 }
 
 // A place as a pin with its name beside it, wrapped onto lines of `max`
-// characters `step` px apart.
+// characters `step` px apart: to its right, or with "labelSide": "left" to its
+// left, where places crowd.
 function pin(p, { size = 12, step = 14, max = 24 } = {}) {
   const [x, y] = p.px
+  const left = p.labelSide === "left"
   let s = `<circle cx="${x}" cy="${y}" r="${size * 0.42}" fill="${p.access === "staff" ? "#64748b" : "#0e5a6e"}" stroke="#ffffff" stroke-width="${size * 0.14}"/>`
   wrap(p.name, max).forEach((l, i) => {
-    s += label(x + size * 0.75, y + size * 0.36 + i * step, l, { size, weight: "bold", color: "#0f172a", halo: "#ffffff", haloWidth: size * 0.3 })
+    s += label(left ? x - size * 0.75 : x + size * 0.75, y + size * 0.36 + i * step, l, { size, weight: "bold", color: "#0f172a", halo: "#ffffff", haloWidth: size * 0.3, anchor: left ? "end" : "start" })
   })
   return s
 }
@@ -111,7 +113,10 @@ export function drawSchematic(c, f) {
     if (o.name) s += label(lx, ly, o.name.toUpperCase(), { size: 30 * k, weight: "bold", color: o.stroke ?? "#475569", halo: o.fill ?? "#c9ccd1", haloWidth: 5 * k })
   }
   const here = c.places.filter((p) => (p.floor ?? c.floors[0].id) === f.id)
-  const iconLabel = (p, size, weight = "normal") => label(p.px[0] + 30 * k, p.px[1] + 8 * k, p.short ?? p.name, { size: size * Math.max(k, 0.6), weight, haloWidth: 5 * k })
+  const iconLabel = (p, size, weight = "normal") => {
+    const left = p.labelSide === "left"
+    return label(p.px[0] + (left ? -30 : 30) * k, p.px[1] + 8 * k, p.short ?? p.name, { size: size * Math.max(k, 0.6), weight, haloWidth: 5 * k, anchor: left ? "end" : "start" })
+  }
   for (const p of here) {
     if (p.type === "lift") {
       s += liftIcon(p.px, k) + iconLabel(p, 18)
