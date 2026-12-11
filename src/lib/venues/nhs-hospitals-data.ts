@@ -789,8 +789,6 @@ export const NHS_HOSPITAL_SITES: NhsHospitalSite[] = [
   ["Guisborough Primary Care Hospital Ashwood", 54.538848, -1.052178, "RX3FM", "TS14 6HZ"],
   ["Gulson Hospital", 52.405603, -1.498596, "RYG60", "CV1 2HR"],
   ["Gunnersbury Day Hospital", 51.521353, -0.265566, "RKL35", "W3 0DF"],
-  ["Guy's Hospital", 51.503331, -0.086771, "RJ121", "SE1 9RT"],
-  ["Guys Hospital - Covid Vaccination Centre", 51.503331, -0.086771, "X0R5F", "SE1 9RT"],
   ["H & B Hospital Wards", 52.560027, -1.372427, "RT5YF", "LE10 3DA"],
   ["Haddon House Day Hospital", 52.252056, -1.160851, "RP1H9", "NN11 4DY"],
   ["Hadley Wood Hospital", 51.654137, -0.198828, "RAL80", "EN5 5TS"],

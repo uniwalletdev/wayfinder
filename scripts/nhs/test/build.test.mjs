@@ -45,7 +45,7 @@ try {
 
   writeFileSync("data/raw/ods/ets.csv", [
     // An ordinary directory site, nowhere near a mapped venue — must be kept.
-    row({ code: "RJ121", name: "GUY'S HOSPITAL", postcode: "SE1 9RT" }),
+    row({ code: "RJ129", name: "DULWICH COMMUNITY HOSPITAL", postcode: "SE22 8PT" }),
     // Sits exactly on a fully-mapped venue, but ODS calls it "Great Ormond
     // Street Hospital For Children" while the venue module calls itself "GOSH
     // Wayfinder" — zero shared words. Only data/venue-aliases.json catches this.
@@ -64,7 +64,7 @@ try {
 
   writeFileSync("data/geocode-cache.json", JSON.stringify({
     "SE1 7EH": { lat: 51.4989, lng: -0.1187, source: "test" },
-    "SE1 9RT": { lat: 51.50333, lng: -0.08677, source: "test" },
+    "SE22 8PT": { lat: 51.45893, lng: -0.081071, source: "test" },
     "WC1N 3JH": { lat: 51.52267, lng: -0.1199, source: "test" }, // GOSH's own coordinates
     "W6 8RF": { lat: 51.487045, lng: -0.219921, source: "test" }, // Charing Cross's
     "SK11 8DW": { lat: 53.26014, lng: -2.137812, source: "test" }, // the Spire Regency's
@@ -74,8 +74,8 @@ try {
     type: "FeatureCollection",
     features: [{
       type: "Feature",
-      properties: { osmId: "way/1", name: "Guy's Hospital", odsCode: "RJ121" },
-      geometry: { type: "Polygon", coordinates: [[[-0.0875, 51.503], [-0.0865, 51.503], [-0.0865, 51.504], [-0.0875, 51.503]]] },
+      properties: { osmId: "way/1", name: "Dulwich Community Hospital", odsCode: "RJ129" },
+      geometry: { type: "Polygon", coordinates: [[[-0.0815, 51.4585], [-0.0805, 51.4585], [-0.0805, 51.4595], [-0.0815, 51.4585]]] },
     }],
   }))
 
@@ -86,10 +86,10 @@ try {
 
   check("drops closed sites", !byCode.RJ199)
   check("drops administrative registrations", !byCode.RJ1HQ, "a head office became a map pin")
-  check("keeps real hospitals", !!byCode.RJ121)
-  check("joins the parent trust name", byCode.RJ121?.trustName === "Guy's and St Thomas' NHS Foundation Trust", byCode.RJ121?.trustName)
-  check("counts footprints per site", byCode.RJ121?.footprints === 1, String(byCode.RJ121?.footprints))
-  check("leaves an ordinary site unmapped", byCode.RJ121?.mappedVenueSlug === null)
+  check("keeps real hospitals", !!byCode.RJ129)
+  check("joins the parent trust name", byCode.RJ129?.trustName === "Guy's and St Thomas' NHS Foundation Trust", byCode.RJ129?.trustName)
+  check("counts footprints per site", byCode.RJ129?.footprints === 1, String(byCode.RJ129?.footprints))
+  check("leaves an ordinary site unmapped", byCode.RJ129?.mappedVenueSlug === null)
   check("excludes a mapped venue found only via its alias", byCode.RP401?.mappedVenueSlug === "gosh", String(byCode.RP401?.mappedVenueSlug))
   check("excludes a mapped venue matched on its own name", byCode.RQM91?.mappedVenueSlug === "charing-cross", String(byCode.RQM91?.mappedVenueSlug))
   check("keeps a nearby hospital checked to be another", byCode.RJE91?.mappedVenueSlug === null, String(byCode.RJE91?.mappedVenueSlug))
@@ -100,11 +100,11 @@ try {
   run("scripts/nhs/generate-venues.mjs")
   const generated = readFileSync("src/lib/venues/nhs-hospitals-data.ts", "utf8")
 
-  check("emits the kept site", generated.includes("\"Guy's Hospital\""))
+  check("emits the kept site", generated.includes("\"Dulwich Community Hospital\""))
   check("omits the aliased mapped venue", !generated.includes("Great Ormond Street"), "GOSH leaked into the directory")
   check("omits the name-matched mapped venue", !generated.includes("Charing Cross"))
-  check("carries the ODS code through", generated.includes('"RJ121"'))
-  check("carries the postcode through", generated.includes('"SE1 9RT"'))
+  check("carries the ODS code through", generated.includes('"RJ129"'))
+  check("carries the postcode through", generated.includes('"SE22 8PT"'))
   check("marks the file as generated", generated.startsWith("// GENERATED FILE"))
   check("sets the generated-at export", /NHS_DATA_GENERATED_AT = "\d{4}-/.test(generated))
 
@@ -114,7 +114,7 @@ try {
   // shrunken national directory is worse than failing the run.
   writeFileSync("data/geocode-cache.json", JSON.stringify({
     "SE1 7EH": { lat: 0, lng: 0, source: "test" }, // null island
-    "SE1 9RT": { lat: 0, lng: 0, source: "test" },
+    "SE22 8PT": { lat: 0, lng: 0, source: "test" },
     "WC1N 3JH": { lat: 51.52267, lng: -0.1199, source: "test" },
     "W6 8RF": { lat: 51.487045, lng: -0.219921, source: "test" },
   }))

@@ -17,6 +17,8 @@
     "nhs-cuh-at-st-thomas-hospital": { "venue": "st-thomas-hospital", "ods": "Z2K5U" },
     "nhs-golden-jubilee-wing-suite-3-kings-college-hospital": { "venue": "kings-college-hospital", "ods": "RJ251" },
     "nhs-gosh-inpatients-at-chelsea-and-westminster-hospital": { "venue": "chelsea-and-westminster-hospital-site-map-venue", "ods": "RP426" },
+    "nhs-guys-hospital": { "venue": "guys-hospital", "ods": "RJ121" },
+    "nhs-guys-hospital-covid-vaccination-centre": { "venue": "guys-hospital", "ods": "X0R5F" },
     "nhs-homeopathic-hospital-2": { "venue": "royal-london-hospital-for-integrated-medicine", "ods": "RRVLH" },
     "nhs-hull-royal-infirmary": { "venue": "hull-royal-infirmary-site-map-venue", "ods": "RR860" },
     "nhs-john-radcliffe-hospital": { "venue": "jr-hospital-sitemap-venue", "ods": "RBF34" },
