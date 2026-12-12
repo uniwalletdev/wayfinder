@@ -3,7 +3,9 @@ import Capacitor
 import Foundation
 import UIKit
 
-// Siri and Shortcuts: "Hey Siri, find a place with Findway". Siri asks which
+// Siri and Shortcuts: "Hey Siri, Findway find a ward". Phrases lead with the
+// app name (Siri hands "Find a …" to web search first), and Info.plist's
+// INAlternativeAppNames lets Siri take "Find Way" as Findway. Siri asks which
 // place and which hospital, Findway's own server answers (the same one ChatGPT
 // and Claude use, https://findway.ai/api/mcp), Siri says where it is, and the
 // app opens step-by-step directions to it. Also offered in Spotlight and the
@@ -44,9 +46,15 @@ struct FindwayShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: FindPlaceIntent(),
             phrases: [
+                "\(.applicationName) find a ward",
+                "\(.applicationName) find a place",
+                "\(.applicationName) directions",
+                "\(.applicationName) where is a ward",
+                "Open \(.applicationName) directions",
+                "Ask \(.applicationName) where to go",
+                "Search \(.applicationName)",
                 "Find a place with \(.applicationName)",
                 "Find a ward with \(.applicationName)",
-                "Ask \(.applicationName) where to go",
                 "\(.applicationName) directions in a hospital",
             ]
         )

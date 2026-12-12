@@ -110,7 +110,7 @@ Grok (grok.com, paid plans) takes custom connectors: grok.com/connectors → New
 
 ## Siri
 
-The iPhone app has a Siri and Shortcuts action (`ios/App/App/FindwayIntents.swift`, iOS 16+): "Find a place with Findway" asks which place and hospital, calls `find_place` on the MCP server, says where it is and opens the directions in the app.
+The iPhone app has a Siri and Shortcuts action (`ios/App/App/FindwayIntents.swift`, iOS 16+): "Hey Siri, Findway find a ward" asks which place and hospital, calls `find_place` on the MCP server, says where it is and opens the directions in the app. Phrases lead with the app name: in 1.0.7 "Find a place with Findway" went to Siri's web results instead, and Siri can hear the name as "Find Way", which `INAlternativeAppNames` in `Info.plist` now covers (1.0.8).
 
 ## Test cases
 
