@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 // The app's Help button and the stores' Support URL lead here: help with the
 // common problems, the rules for places people publish (App Store guideline
 // 1.2: shared content needs published rules, reporting and a contact), and a
-// form that reaches the back office Inbox. An email address is shown as well
-// when the deployment sets NEXT_PUBLIC_SUPPORT_EMAIL.
-const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || undefined
+// form that reaches the back office Inbox, and Findway's support address
+// (NEXT_PUBLIC_SUPPORT_EMAIL changes it).
+const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "support@uniwallet.ai"
 
 export default function SupportPage() {
   return (
