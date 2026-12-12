@@ -39,7 +39,25 @@ const { values: args } = parseArgs({
     out: { type: "string", default: "content/social/quick" },
   },
 })
-const date = args.date || new Date().toISOString().slice(0, 10)
+// Today in London; or, with no date given and today's time already gone (a
+// scheduled run GitHub started hours late), the next day, skipping Sunday for
+// anything but the verse, so a post never arrives already missed.
+function defaultDate(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  )
+  const d = new Date(`${parts.year}-${parts.month}-${parts.day}T12:00:00Z`)
+  const gone = /^\d{2}:\d{2}$/.test(args.time) && `${parts.hour}:${parts.minute}` > args.time
+  if (gone) {
+    d.setUTCDate(d.getUTCDate() + 1)
+    if (args.format !== "verse" && d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1)
+    console.log(`Today's ${args.time} has passed in London: the post is for ${d.toISOString().slice(0, 10)}`)
+  }
+  return d.toISOString().slice(0, 10)
+}
+const date = args.date || defaultDate()
 const fail = (m) => {
   console.error(m)
   process.exit(1)
