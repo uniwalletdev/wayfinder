@@ -7,25 +7,26 @@
 # map (campus plan, floor directory, signage map, directions...), labels in
 # Chinese are kept,
 # and picture maps are read with Chinese OCR (simplified for China, traditional
-# for Hong Kong, Macau and Taiwan).
+# for Hong Kong, Macau and Taiwan; extract-image.mjs picks it from the folder
+# each map is saved in, so other countries' maps stay English).
 # A country that finishes is written to china-done.txt and skipped next time;
-# stopping and starting again carries on where it stopped.
+# stopping and starting again carries on where it stopped. One that finished
+# without a hospital list (Hong Kong and Macau, before the list knew where to
+# find them) is done again.
 # Start it with china.cmd.
 $ErrorActionPreference = "Continue"
 Set-Location (Join-Path $PSScriptRoot "..\..")
-$Countries = [ordered]@{ "CN" = "chi_sim+eng"; "HK" = "chi_tra+eng"; "TW" = "chi_tra+eng"; "MO" = "chi_tra+eng" }
+$Countries = @("CN", "HK", "TW", "MO")
 $doneFile = "china-done.txt"
 $done = if (Test-Path $doneFile) { @(Get-Content $doneFile | ForEach-Object { $_.Trim() }) } else { @() }
-$todo = @($Countries.Keys | Where-Object { $done -notcontains $_ })
+$todo = @($Countries | Where-Object { ($done -notcontains $_) -or -not (Test-Path "data/world/hospitals/$_.json") })
 Write-Host "China and neighbours: $($todo.Count) to do ($($done.Count) done already): $($todo -join ', ')"
 foreach ($cc in $todo) {
   Write-Host ""
   Write-Host "=============================== $cc ==============================="
-  $env:OCR_LANGS = $Countries[$cc]
   & (Join-Path $PSScriptRoot "usa.ps1") $cc
   Add-Content $doneFile $cc
   & node scripts/world/funnel.mjs --country $cc 2>&1
 }
-Remove-Item Env:OCR_LANGS -ErrorAction SilentlyContinue
 Write-Host ""
 Write-Host "China done. Next: node scripts/world/publish-site-plans.mjs --review-csv maps-review.csv --prefill-new"

@@ -41,16 +41,23 @@ mkdirSync(OUT, { recursive: true })
 
 // The country list comes from OSM too: every national boundary with an ISO
 // code. Territories with their own code (Jersey, Puerto Rico…) are included,
-// because a visitor there expects that territory's hospitals.
+// because a visitor there expects that territory's hospitals. A few carry
+// their code one level down, inside the country they belong to (Hong Kong and
+// Macau are admin_level 3 within China), so level 3 is asked for too; a code
+// found at both levels uses the national one.
+const levelOf = {}
 async function countries() {
   const els = await overpass(`[out:json][timeout:180];
-relation["boundary"="administrative"]["admin_level"="2"]["ISO3166-1"~"^[A-Z]{2}$"];
+relation["boundary"="administrative"]["admin_level"~"^[23]$"]["ISO3166-1"~"^[A-Z]{2}$"];
 out tags;`)
   const byCode = {}
-  for (const el of els) {
+  for (const el of els.sort((a, b) => Number(a.tags.admin_level) - Number(b.tags.admin_level))) {
     const code = el.tags["ISO3166-1"]
     const name = el.tags["name:en"] || el.tags.int_name || el.tags.name
-    if (!byCode[code]) byCode[code] = name
+    if (!byCode[code]) {
+      byCode[code] = name
+      levelOf[code] = el.tags.admin_level
+    }
   }
   return byCode
 }
@@ -103,7 +110,7 @@ for (const code of codes) {
   }
   try {
     const els = await overpass(`[out:json][timeout:600];
-area["ISO3166-1"="${code}"]["admin_level"="2"]->.c;
+area["ISO3166-1"="${code}"]["admin_level"="${levelOf[code] ?? "2"}"]->.c;
 (
   nwr(area.c)["amenity"="hospital"]["name"];
   nwr(area.c)["healthcare"="hospital"]["name"];

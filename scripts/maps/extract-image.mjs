@@ -28,10 +28,17 @@ export const isImageFile = (file) => IMAGE_FILE.test(String(file ?? ""))
 
 export const OCR_INSTALL = "npm install --no-save tesseract.js@6.0.1 @tesseract.js-data/eng@1.0.0 @tesseract.js-data/chi_sim@1.0.0 @tesseract.js-data/chi_tra@1.0.0 playwright@1.49.1"
 const CACHE_VERSION = 3
-// The languages OCR reads, as tesseract names them: "eng" unless the run sets
-// OCR_LANGS (china.ps1 sets "chi_sim+eng"). Each needs its data package:
-// npm install --no-save @tesseract.js-data/chi_sim@1.0.0
-export const OCR_LANGS = (process.env.OCR_LANGS || "eng").split("+").map((l) => l.trim()).filter(Boolean)
+// The languages OCR reads, as tesseract names them, follow the map's own
+// country: a map saved under map/world/auto/cn/ is read for simplified Chinese
+// and English, Hong Kong, Macau and Taiwan for traditional Chinese and English,
+// everything else for English alone. It never comes from a setting for the
+// whole run: a build reads every country's pictures, and reading English maps
+// for Chinese is slower and turns smudges into Chinese "names".
+const LANGS_BY_COUNTRY = { cn: ["chi_sim", "eng"], hk: ["chi_tra", "eng"], mo: ["chi_tra", "eng"], tw: ["chi_tra", "eng"] }
+export function ocrLangsFor(file, country) {
+  const cc = (country ?? String(file ?? "").replace(/\\/g, "/").match(/(?:^|\/)map\/world\/auto\/([a-z]{2})\//i)?.[1] ?? "").toLowerCase()
+  return LANGS_BY_COUNTRY[cc] ?? ["eng"]
+}
 // A word tesseract is less sure of than this is usually a smudge read as text.
 const MIN_WORD_CONFIDENCE = 65
 // OCR reads small print badly; scale small images up, huge ones down.
@@ -72,20 +79,22 @@ export async function imageSize(file) {
   return { W: swap ? meta.height : meta.width, H: swap ? meta.width : meta.height }
 }
 
-let worker = null
-async function ocrWorker() {
-  if (worker) return worker
+// One OCR worker per set of languages, started when first needed.
+const workers = new Map()
+async function ocrWorker(langs) {
+  const key = langs.join("+")
+  if (workers.has(key)) return workers.get(key)
   let createWorker, langPath
   try {
     ;({ createWorker } = await import("tesseract.js"))
     const require = createRequire(join(process.cwd(), "package.json"))
-    const dirs = OCR_LANGS.map((l) => join(dirname(require.resolve(`@tesseract.js-data/${l}/package.json`)), "4.0.0_best_int"))
+    const dirs = langs.map((l) => join(dirname(require.resolve(`@tesseract.js-data/${l}/package.json`)), "4.0.0_best_int"))
     if (dirs.length === 1) langPath = dirs[0]
     else {
       // tesseract.js reads every language from one folder; each package has its own.
       langPath = join(process.cwd(), "node_modules", ".cache", "ocr-langs")
       mkdirSync(langPath, { recursive: true })
-      OCR_LANGS.forEach((l, i) => {
+      langs.forEach((l, i) => {
         const to = join(langPath, `${l}.traineddata.gz`)
         if (!existsSync(to)) copyFileSync(join(dirs[i], `${l}.traineddata.gz`), to)
       })
@@ -95,15 +104,16 @@ async function ocrWorker() {
   }
   // The language data comes from the npm package, so nothing is downloaded at
   // run time and nothing is written to the working folder.
-  worker = await createWorker(OCR_LANGS.join("+"), 1, { langPath, gzip: true, cacheMethod: "none" })
+  const worker = await createWorker(key, 1, { langPath, gzip: true, cacheMethod: "none" })
   // Sparse text: a map is labels scattered over a drawing, not paragraphs.
   await worker.setParameters({ tessedit_pageseg_mode: "11" })
+  workers.set(key, worker)
   return worker
 }
 
 export async function closeOcr() {
-  if (worker) await worker.terminate().catch(() => {})
-  worker = null
+  for (const w of workers.values()) await w.terminate().catch(() => {})
+  workers.clear()
 }
 
 // Whiten every straight run of dark pixels longer than minRun, across and down.
@@ -157,13 +167,14 @@ function segmentsOf(line) {
   })
 }
 
-export async function extractImageLabels(file) {
+export async function extractImageLabels(file, { country } = {}) {
   await ensurePageImage(file)
+  const langs = ocrLangsFor(file, country)
   const cache = `${file}.labels.json`
   if (existsSync(cache)) {
     try {
       const c = JSON.parse(readFileSync(cache, "utf8"))
-      if (c.v === CACHE_VERSION && (c.langs ?? "eng") === OCR_LANGS.join("+")) return { labels: c.labels, W: c.W, H: c.H }
+      if (c.v === CACHE_VERSION && (c.langs ?? "eng") === langs.join("+")) return { labels: c.labels, W: c.W, H: c.H }
     } catch {
       // A broken cache is read again from the image.
     }
@@ -191,7 +202,7 @@ export async function extractImageLabels(file) {
     }).png().toBuffer(),
   ]
 
-  const w = await ocrWorker()
+  const w = await ocrWorker(langs)
   const frags = []
   for (const png of passes) {
     const { data } = await w.recognize(png, {}, { blocks: true })
@@ -256,7 +267,7 @@ export async function extractImageLabels(file) {
     keep.push({ text: clean.text, nx: l.cx / ow, ny: l.cy / oh, type: clean.type, floorFromLabel: clean.floorFromLabel, storeyLabel: clean.storeyLabel })
   }
   try {
-    writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, langs: OCR_LANGS.join("+"), W, H, labels: keep }))
+    writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, langs: langs.join("+"), W, H, labels: keep }))
   } catch {
     // No cache is slower, not wrong.
   }
@@ -265,12 +276,13 @@ export async function extractImageLabels(file) {
 
 // All the words OCR reads on a picture, as plain text: for telling which
 // hospital a map names in its title, not for placing anything.
-export async function ocrText(file) {
+export async function ocrText(file, { country } = {}) {
+  const langs = ocrLangsFor(file, country)
   const cache = `${file}.text.json`
   if (existsSync(cache)) {
     try {
       const c = JSON.parse(readFileSync(cache, "utf8"))
-      if (c.v === CACHE_VERSION && (c.langs ?? "eng") === OCR_LANGS.join("+")) return c.text
+      if (c.v === CACHE_VERSION && (c.langs ?? "eng") === langs.join("+")) return c.text
     } catch {}
   }
   const sharp = await sharpOf()
@@ -279,10 +291,10 @@ export async function ocrText(file) {
   const scale = long < OCR_MIN_SIDE ? OCR_MIN_SIDE / long : long > OCR_MAX_SIDE ? OCR_MAX_SIDE / long : 1
   const png = await sharp(readFileSync(file)).rotate().flatten({ background: "#ffffff" }).resize(Math.round(W * scale), Math.round(H * scale))
     .grayscale().normalise().threshold(BLACK_BELOW).png().toBuffer()
-  const w = await ocrWorker()
+  const w = await ocrWorker(langs)
   const { data } = await w.recognize(png)
   const text = String(data.text ?? "")
-  try { writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, text })) } catch {}
+  try { writeFileSync(cache, JSON.stringify({ v: CACHE_VERSION, langs: langs.join("+"), text })) } catch {}
   return text
 }
 

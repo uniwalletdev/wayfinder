@@ -99,7 +99,7 @@ async function readOne(c) {
   let text
   if (isImageFile(file)) {
     try {
-      text = await ocrText(file)
+      text = await ocrText(file, { country: c.country })
     } catch (err) {
       if (/not installed/.test(err.message)) { ocrMissing = true; return "skip" }
       throw err
