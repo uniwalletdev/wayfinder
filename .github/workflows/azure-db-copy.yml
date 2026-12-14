@@ -5,9 +5,9 @@ name: Copy database to Azure
 # the Azure database. Run it once now for testing, and again just before you
 # switch the domain to Azure (pause writes first so nothing is lost).
 #
-# Needs, in Settings → Environments → azure:
-#   secret SOURCE_DATABASE_URL  Railway Postgres → Variables → DATABASE_PUBLIC_URL
-#   secret AZURE_DATABASE_URL   set by azure/bootstrap.sh
+# Needs one secret, in Settings → Environments → azure (or repo secrets):
+#   SOURCE_DATABASE_URL  Railway → Postgres → Variables → DATABASE_PUBLIC_URL
+# The Azure side comes from azure/config.env and Key Vault.
 
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ on:
         required: true
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
@@ -24,26 +25,42 @@ jobs:
     if: ${{ inputs.confirm == 'copy' }}
     runs-on: ubuntu-latest
     environment: azure
-    container: postgres:17
     steps:
+      - uses: actions/checkout@v4
+      - name: Load Azure config
+        run: |
+          set -a; . azure/config.env; set +a
+          for k in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RG AZURE_KV AZURE_PG; do
+            [ -n "${!k:-}" ] || { echo "::error::$k missing from azure/config.env"; exit 1; }
+            echo "$k=${!k}" >> "$GITHUB_ENV"
+          done
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - name: Dump live → restore into Azure
         env:
           SRC: ${{ secrets.SOURCE_DATABASE_URL }}
-          DST: ${{ secrets.AZURE_DATABASE_URL }}
         run: |
           set -eu
-          [ -n "$SRC" ] || { echo "SOURCE_DATABASE_URL is not set"; exit 1; }
-          [ -n "$DST" ] || { echo "AZURE_DATABASE_URL is not set"; exit 1; }
-          case "$SRC" in *.azure.com*) echo "SOURCE_DATABASE_URL points at Azure, refusing"; exit 1;; esac
-          echo "Source tables: $(psql "$SRC" -Atc "select count(*) from information_schema.tables where table_schema='public'")"
-          pg_dump --format=custom --no-owner --no-privileges --dbname="$SRC" --file=/tmp/db.dump
+          [ -n "$SRC" ] || { echo "::error::Add the SOURCE_DATABASE_URL secret first"; exit 1; }
+          case "$SRC" in *.azure.com*) echo "::error::SOURCE_DATABASE_URL points at Azure, refusing"; exit 1;; esac
+          DST=$(az keyvault secret show --vault-name "$AZURE_KV" -n "db-url-wayfinder" --query value -o tsv)
+          echo "::add-mask::$DST"
+          # Let this runner through the Azure Postgres firewall for this run only.
+          ip=$(curl -fsS https://api.ipify.org)
+          rule="gh-copy-$GITHUB_RUN_ID"
+          az postgres flexible-server firewall-rule create -g "$AZURE_RG" -n "$AZURE_PG" -r "$rule" \
+            --start-ip-address "$ip" --end-ip-address "$ip" -o none
+          trap 'az postgres flexible-server firewall-rule delete -g "$AZURE_RG" -n "$AZURE_PG" -r "$rule" --yes -o none' EXIT
+          pg() { docker run --rm -i --network host -v /tmp:/tmp postgres:17 "$@"; }
+          echo "Source tables: $(pg psql "$SRC" -Atc "select count(*) from information_schema.tables where table_schema='public'")"
+          pg pg_dump --format=custom --no-owner --no-privileges --dbname="$SRC" --file=/tmp/db.dump
           ls -lh /tmp/db.dump
           # Errors (e.g. an extension Azure hasn't allow-listed) are listed, not fatal.
-          pg_restore --no-owner --no-privileges --clean --if-exists --dbname="$DST" /tmp/db.dump 2> /tmp/restore.log || true
+          pg pg_restore --no-owner --no-privileges --clean --if-exists --dbname="$DST" /tmp/db.dump 2> /tmp/restore.log || true
           if [ -s /tmp/restore.log ]; then echo "::warning::pg_restore reported issues:"; cat /tmp/restore.log; fi
-          psql "$DST" -qc "analyze"
-          for db in SRC DST; do
-            eval url=\$$db
-            echo "$db row counts:"
-            psql "$url" -Atc "select relname, n_live_tup from pg_stat_user_tables order by relname" | head -40
-          done
+          pg psql "$DST" -qc "analyze"
+          echo "Live row counts:";  pg psql "$SRC" -Atc "select relname, n_live_tup from pg_stat_user_tables order by relname" | head -40
+          echo "Azure row counts:"; pg psql "$DST" -Atc "select relname, n_live_tup from pg_stat_user_tables order by relname" | head -40
