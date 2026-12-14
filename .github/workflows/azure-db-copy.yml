@@ -1,0 +1,49 @@
+name: Copy database to Azure
+
+# Copies the live database (Railway) into this app's Azure PostgreSQL database.
+# Safe for the live site: it only READS from the source. It REPLACES what is in
+# the Azure database. Run it once now for testing, and again just before you
+# switch the domain to Azure (pause writes first so nothing is lost).
+#
+# Needs, in Settings → Environments → azure:
+#   secret SOURCE_DATABASE_URL  Railway Postgres → Variables → DATABASE_PUBLIC_URL
+#   secret AZURE_DATABASE_URL   set by azure/bootstrap.sh
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "copy" to replace the Azure database with a copy of the live one'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    if: ${{ inputs.confirm == 'copy' }}
+    runs-on: ubuntu-latest
+    environment: azure
+    container: postgres:17
+    steps:
+      - name: Dump live → restore into Azure
+        env:
+          SRC: ${{ secrets.SOURCE_DATABASE_URL }}
+          DST: ${{ secrets.AZURE_DATABASE_URL }}
+        run: |
+          set -eu
+          [ -n "$SRC" ] || { echo "SOURCE_DATABASE_URL is not set"; exit 1; }
+          [ -n "$DST" ] || { echo "AZURE_DATABASE_URL is not set"; exit 1; }
+          case "$SRC" in *.azure.com*) echo "SOURCE_DATABASE_URL points at Azure, refusing"; exit 1;; esac
+          echo "Source tables: $(psql "$SRC" -Atc "select count(*) from information_schema.tables where table_schema='public'")"
+          pg_dump --format=custom --no-owner --no-privileges --dbname="$SRC" --file=/tmp/db.dump
+          ls -lh /tmp/db.dump
+          # Errors (e.g. an extension Azure hasn't allow-listed) are listed, not fatal.
+          pg_restore --no-owner --no-privileges --clean --if-exists --dbname="$DST" /tmp/db.dump 2> /tmp/restore.log || true
+          if [ -s /tmp/restore.log ]; then echo "::warning::pg_restore reported issues:"; cat /tmp/restore.log; fi
+          psql "$DST" -qc "analyze"
+          for db in SRC DST; do
+            eval url=\$$db
+            echo "$db row counts:"
+            psql "$url" -Atc "select relname, n_live_tup from pg_stat_user_tables order by relname" | head -40
+          done

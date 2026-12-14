@@ -1,0 +1,67 @@
+name: Deploy to Azure
+
+# Builds this repo's services in Azure Container Registry and deploys them to
+# Azure Container Apps, alongside the live Railway/Vercel deployment.
+#
+# Runs on demand (Actions → Deploy to Azure → Run workflow) and on every push to
+# main once Azure is set up, so the Azure copy keeps pace with production.
+# Until then it skips itself. Setup: azure/README.md.
+#
+# STAGING vs LIVE: while the GitHub environment variable AZURE_LIVE is not
+# "true", the safety switches below keep the Azure copy from doing anything
+# that would double up with production (sending emails, trading, ...). Set
+# AZURE_LIVE=true only when you switch the domain over and stop Railway.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: azure
+    env:
+      AZURE_RG: ${{ vars.AZURE_RG }}
+      AZURE_ACR: ${{ vars.AZURE_ACR }}
+      AZURE_ENV: ${{ vars.AZURE_ENV }}
+      AZURE_LIVE: ${{ vars.AZURE_LIVE }}
+      AZURE_DATABASE_URL: ${{ secrets.AZURE_DATABASE_URL }}
+      AZURE_REDIS_URL: ${{ secrets.AZURE_REDIS_URL }}
+    steps:
+      - name: Check Azure is set up
+        run: |
+          if [ -z "$AZURE_ACR" ] || [ -z "${{ vars.AZURE_CLIENT_ID }}" ]; then
+            echo "::notice::Azure isn't set up for this repo yet (see azure/README.md). Skipping."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+      - uses: azure/login@v2
+        if: env.SKIP != '1'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Azure CLI extension
+        if: env.SKIP != '1'
+        run: az extension add -n containerapp --upgrade -y --only-show-errors
+      - name: Deploy wayfinder (Findway)
+        if: env.SKIP != '1'
+        env:
+          APP: wayfinder
+          PORT: 3000
+          CPU: 1.0
+          MEMORY: 2.0Gi
+          DB_KEYS: DATABASE_URL DATABASE_PUBLIC_URL
+          APP_ENV: ${{ secrets.APP_ENV }}
+        run: |
+          bash azure/deploy.sh
