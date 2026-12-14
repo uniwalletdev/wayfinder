@@ -71,12 +71,12 @@ if ! az postgres flexible-server show -n "$PG" -g "$RG" -o none 2>/dev/null; the
 fi
 PG_PASSWORD="$(cat "$PG_PASSWORD_FILE" 2>/dev/null || true)"
 # Extensions the apps create (pg_trgm, pgcrypto) must be allow-listed on Azure.
-az postgres flexible-server parameter set -s "$PG" -g "$RG" -n azure.extensions \
+az postgres flexible-server parameter set --server-name "$PG" -g "$RG" -n azure.extensions \
   --value "PG_TRGM,PGCRYPTO,UUID-OSSP,CITEXT" -o none
 for repo in $REPOS; do
   db="${DB_FOR[$repo]:--}"; [ "$db" = "-" ] && continue
-  az postgres flexible-server db show -s "$PG" -g "$RG" -d "$db" -o none 2>/dev/null \
-    || az postgres flexible-server db create -s "$PG" -g "$RG" -d "$db" -o none
+  az postgres flexible-server db show --server-name "$PG" -g "$RG" --name "$db" -o none 2>/dev/null \
+    || az postgres flexible-server db create --server-name "$PG" -g "$RG" --name "$db" -o none
 done
 
 echo "▶ GitHub deploy identity (OIDC, no stored secret)"
