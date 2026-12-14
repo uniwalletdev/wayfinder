@@ -43,7 +43,7 @@ PG="${PG:-uni-pg-${SUFFIX}}"
 echo "Subscription: $(az account show --query name -o tsv) ($SUB_ID)"
 echo "Region: $LOCATION   Resource group: $RG"
 
-for ns in Microsoft.KeyVault Microsoft.App Microsoft.ContainerRegistry Microsoft.DBforPostgreSQL Microsoft.OperationalInsights; do
+for ns in Microsoft.ManagedIdentity Microsoft.KeyVault Microsoft.App Microsoft.ContainerRegistry Microsoft.DBforPostgreSQL Microsoft.OperationalInsights; do
   az provider register -n "$ns" --wait >/dev/null
 done
 az extension add -n containerapp --upgrade -y >/dev/null 2>&1 || true
@@ -79,23 +79,22 @@ for repo in $REPOS; do
     || az postgres flexible-server db create --server-name "$PG" -g "$RG" --name "$db" -o none
 done
 
-echo "▶ GitHub deploy identity (OIDC, no stored secret)"
-APP_ID=$(az ad app list --display-name github-uni-deploy --query "[0].appId" -o tsv)
-if [ -z "$APP_ID" ]; then
-  APP_ID=$(az ad app create --display-name github-uni-deploy --query appId -o tsv)
-  az ad sp create --id "$APP_ID" -o none
-  sleep 20  # let the service principal propagate before assigning a role
-fi
-az role assignment create --assignee "$APP_ID" --role Contributor \
-  --scope "/subscriptions/$SUB_ID/resourceGroups/$RG" -o none 2>/dev/null || true
+echo "▶ GitHub deploy identity (managed identity + OIDC, no stored secret)"
+# A user-assigned managed identity, not an app registration: it needs no
+# Microsoft Graph token, which Cloud Shell on a phone often fails to get.
+az identity show -n github-uni-deploy -g "$RG" -o none 2>/dev/null \
+  || az identity create -n github-uni-deploy -g "$RG" -l "$LOCATION" -o none
+APP_ID=$(az identity show -n github-uni-deploy -g "$RG" --query clientId -o tsv)
+SP_OBJ=$(az identity show -n github-uni-deploy -g "$RG" --query principalId -o tsv)
+az role assignment create --assignee-object-id "$SP_OBJ" --assignee-principal-type ServicePrincipal \
+  --role Contributor --scope "/subscriptions/$SUB_ID/resourceGroups/$RG" -o none 2>/dev/null || true
 for repo in $REPOS; do
   name="gh-$(echo "$repo" | tr -c 'a-zA-Z0-9-\n' '-')"
-  az ad app federated-credential show --id "$APP_ID" --federated-credential-id "$name" -o none 2>/dev/null \
-    || az ad app federated-credential create --id "$APP_ID" --parameters "{
-      \"name\": \"$name\",
-      \"issuer\": \"https://token.actions.githubusercontent.com\",
-      \"subject\": \"repo:$GH_OWNER/$repo:environment:azure\",
-      \"audiences\": [\"api://AzureADTokenExchange\"]}" -o none
+  az identity federated-credential show -n "$name" --identity-name github-uni-deploy -g "$RG" -o none 2>/dev/null \
+    || az identity federated-credential create -n "$name" --identity-name github-uni-deploy -g "$RG" \
+         --issuer https://token.actions.githubusercontent.com \
+         --subject "repo:$GH_OWNER/$repo:environment:azure" \
+         --audiences api://AzureADTokenExchange -o none
 done
 
 PG_HOST="$PG.postgres.database.azure.com"
@@ -103,8 +102,11 @@ PG_HOST="$PG.postgres.database.azure.com"
 echo "▶ Key Vault ($KV) with each app's database URL"
 az keyvault show -n "$KV" -g "$RG" -o none 2>/dev/null \
   || az keyvault create -n "$KV" -g "$RG" -l "$LOCATION" --enable-rbac-authorization false -o none
-ME=$(az ad signed-in-user show --query id -o tsv)
-SP_OBJ=$(az ad sp show --id "$APP_ID" --query id -o tsv)
+# Your own object ID, read from your Azure sign-in token (no Graph call needed).
+ME=$(az account get-access-token --query accessToken -o tsv | python3 -c "
+import sys, json, base64
+p = sys.stdin.read().strip().split('.')[1]; p += '=' * (-len(p) % 4)
+print(json.loads(base64.urlsafe_b64decode(p))['oid'])")
 az keyvault set-policy -n "$KV" --object-id "$ME" --secret-permissions get list set delete -o none
 az keyvault set-policy -n "$KV" --object-id "$SP_OBJ" --secret-permissions get list -o none
 if [ -z "$PG_PASSWORD" ]; then
