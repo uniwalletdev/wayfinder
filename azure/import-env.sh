@@ -122,7 +122,7 @@ if rt:
             if "REDIS_PUBLIC_URL" in vars_ and ("REDISHOST" in vars_ or "REDIS_PASSWORD" in vars_):
                 store(kv_name("redis", p["name"], s["name"]), vars_["REDIS_PUBLIC_URL"], 1)
                 continue
-            app = {k: v for k, v in vars_.items() if not k.startswith("RAILWAY_")}
+            app = {k: (v.strip() if isinstance(v, str) else v) for k, v in vars_.items() if not k.startswith("RAILWAY_")}
             if app:
                 store(kv_name("env-railway", p["name"], s["name"]), dotenv(app), len(app))
 
@@ -156,7 +156,7 @@ if vt:
                 if "production" not in (e.get("target") or []) or e.get("gitBranch"): continue
                 if e.get("type") == "sensitive" or e.get("value") in (None, ""):
                     missing.append(f"{p['name']}: {e['key']}"); continue
-                app[e["key"]] = e["value"]
+                app[e["key"]] = e["value"].strip()
             if app:
                 store(kv_name("env-vercel", p["name"]), dotenv(app), len(app))
 
