@@ -27,12 +27,13 @@ const point = (c: Coordinates) => `${c.lat.toFixed(6)},${c.lng.toFixed(6)}`
 
 // Directions from wherever the phone is to `destination`, in the travel mode
 // chosen in Findway where the provider has it.
-export function mapsDirectionsUrl(provider: MapsProvider, destination: Coordinates, mode: TravelMode): string {
+// With no mode, the maps app picks (its last-used mode: car, bus or on foot).
+export function mapsDirectionsUrl(provider: MapsProvider, destination: Coordinates, mode: TravelMode | null): string {
   if (provider === "apple") {
     // Apple's link has no cycling mode; Apple Maps then offers its own choice.
     const flag = mode === "walking" ? "w" : mode === "driving" ? "d" : null
     return `https://maps.apple.com/?daddr=${point(destination)}${flag ? `&dirflg=${flag}` : ""}`
   }
   const travel = mode === "cycling" ? "bicycling" : mode
-  return `https://www.google.com/maps/dir/?api=1&destination=${point(destination)}&travelmode=${travel}`
+  return `https://www.google.com/maps/dir/?api=1&destination=${point(destination)}${travel ? `&travelmode=${travel}` : ""}`
 }

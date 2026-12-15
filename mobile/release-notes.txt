@@ -1,3 +1,3 @@
-Siri understands Findway better: say "Hey Siri, Findway find a ward".
-Missing a ward or floor? Send a photo of the hospital's wall map, right from search.
-Search finds streets and places near the hospital, without far-away look-alikes.
+Picked a ward before leaving home? Findway remembers it: when you arrive, tap Continue for directions inside.
+Your maps app now takes you to the hospital entrance nearest your ward.
+Siri knows Findway better: "Hey Siri, Findway, find the pharmacy", or name your hospital: "Findway, Great Ormond Street".
