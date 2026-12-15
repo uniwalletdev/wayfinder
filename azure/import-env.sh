@@ -154,9 +154,20 @@ if vt:
             app = {}
             for e in envs:
                 if "production" not in (e.get("target") or []) or e.get("gitBranch"): continue
-                if e.get("type") == "sensitive" or e.get("value") in (None, ""):
+                if e.get("type") == "sensitive":
                     missing.append(f"{p['name']}: {e['key']}"); continue
-                app[e["key"]] = e["value"].strip()
+                val = e.get("value") or ""
+                # The list often returns the encrypted form even with decrypt=true
+                # ({"v":"v2",…} in base64); ask for each variable on its own.
+                if not val or val.startswith("eyJ2Ijoi") or e.get("decrypted") is False:
+                    try:
+                        one = http(f"{api}/v1/projects/{p['id']}/env/{e['id']}{q.replace('&', '?', 1)}", vt)
+                        val = one.get("value") or ""
+                    except Exception as ex:
+                        problems.append(f"Vercel {p['name']}/{e['key']}: {str(ex)[:100]}"); val = ""
+                if not val or val.startswith("eyJ2Ijoi"):
+                    missing.append(f"{p['name']}: {e['key']}"); continue
+                app[e["key"]] = val.strip()
             if app:
                 store(kv_name("env-vercel", p["name"]), dotenv(app), len(app))
 
