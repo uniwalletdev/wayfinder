@@ -46,14 +46,11 @@ export const ROUTE: Dict = {
   // Far from the venue
   "Clear destination": w("Usuń cel", "Ștergeți destinația", "ਟਿਕਾਣਾ ਹਟਾਓ", "منزل ہٹائیں", "গন্তব্য মুছুন", "مسح الوجهة"),
   "You’re {distance} from {venue}": w("Jesteś {distance} od: {venue}", "Sunteți la {distance} de {venue}", "ਤੁਸੀਂ {venue} ਤੋਂ {distance} ਦੂਰ ਹੋ", "آپ {venue} سے {distance} دور ہیں", "আপনি {venue} থেকে {distance} দূরে আছেন", "أنت على بُعد {distance} من {venue}"),
-  "Indoor directions start making sense once you arrive. Preview the route from the venue, or keep routing from where you are now.": w(
-    "Wskazówki w budynku przydadzą się, gdy już dotrzesz na miejsce. Zobacz trasę od budynku albo wyznaczaj ją dalej z miejsca, w którym jesteś teraz.",
-    "Indicațiile din interior vă sunt utile după ce ajungeți. Previzualizați traseul de la clădire sau continuați traseul de unde vă aflați acum.",
-    "ਇਮਾਰਤ ਦੇ ਅੰਦਰ ਦਾ ਰਾਹ ਤੁਹਾਡੇ ਪਹੁੰਚਣ ਤੋਂ ਬਾਅਦ ਕੰਮ ਆਉਂਦਾ ਹੈ। ਇਮਾਰਤ ਤੋਂ ਰਸਤਾ ਪਹਿਲਾਂ ਵੇਖੋ, ਜਾਂ ਜਿੱਥੇ ਤੁਸੀਂ ਹੁਣ ਹੋ ਉੱਥੋਂ ਰਸਤਾ ਜਾਰੀ ਰੱਖੋ।",
-    "عمارت کے اندر کی رہنمائی پہنچنے کے بعد کام آتی ہے۔ عمارت سے راستہ پہلے دیکھیں، یا جہاں آپ ابھی ہیں وہیں سے راستہ جاری رکھیں۔",
-    "ভবনের ভেতরের দিকনির্দেশনা পৌঁছানোর পরেই কাজে আসে। ভবন থেকে পথটি আগে দেখে নিন, অথবা এখন যেখানে আছেন সেখান থেকেই পথ দেখুন।",
-    "تصبح الإرشادات الداخلية مفيدة عند وصولك. اعرض المسار من المبنى، أو تابع المسار من مكانك الحالي.",
-  ),
+  "Get there with your maps app. Findway remembers {place} and takes you inside when you arrive.": w("Dojedź tam z aplikacją map. Findway zapamięta {place} i poprowadzi cię w środku, gdy dotrzesz.", "Ajungeți acolo cu aplicația de hărți. Findway reține {place} și vă ghidează înăuntru când ajungeți.", "ਆਪਣੀ ਨਕਸ਼ਾ ਐਪ ਨਾਲ ਉੱਥੇ ਪਹੁੰਚੋ। Findway {place} ਯਾਦ ਰੱਖਦਾ ਹੈ ਅਤੇ ਪਹੁੰਚਣ 'ਤੇ ਤੁਹਾਨੂੰ ਅੰਦਰ ਲੈ ਜਾਂਦਾ ਹੈ।", "اپنی نقشہ ایپ سے وہاں پہنچیں۔ Findway {place} یاد رکھتا ہے اور پہنچنے پر آپ کو اندر لے جاتا ہے۔", "আপনার ম্যাপ অ্যাপ দিয়ে সেখানে যান। Findway {place} মনে রাখে এবং পৌঁছালে আপনাকে ভেতরে নিয়ে যায়।", "اذهب إلى هناك بتطبيق الخرائط. يتذكر Findway {place} ويرشدك في الداخل عند وصولك."),
+  "Get there with {app}": w("Dojedź z {app}", "Ajungeți cu {app}", "{app} ਨਾਲ ਉੱਥੇ ਪਹੁੰਚੋ", "{app} کے ساتھ وہاں پہنچیں", "{app} দিয়ে সেখানে যান", "اذهب إلى هناك باستخدام {app}"),
+  "To {door}, the nearest way in": w("Do: {door}, najbliższe wejście", "Spre {door}, cea mai apropiată intrare", "{door} ਤੱਕ, ਸਭ ਤੋਂ ਨੇੜਲਾ ਦਾਖ਼ਲਾ", "{door} تک، قریب ترین داخلہ", "{door} পর্যন্ত, সবচেয়ে কাছের প্রবেশপথ", "إلى {door}، أقرب مدخل"),
+  "Continue to {place}": w("Kontynuuj do: {place}", "Continuați spre {place}", "{place} ਵੱਲ ਜਾਰੀ ਰੱਖੋ", "{place} کی طرف جاری رکھیں", "{place}-এর দিকে চালিয়ে যান", "تابع إلى {place}"),
+  "At {venue} · directions inside": w("{venue} · wskazówki w środku", "La {venue} · indicații înăuntru", "{venue} ਵਿਖੇ · ਅੰਦਰ ਦੇ ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼", "{venue} میں · اندر کی ہدایات", "{venue}-এ · ভেতরের দিকনির্দেশনা", "في {venue} · اتجاهات في الداخل"),
   "Preview from {venue}": w("Podgląd od: {venue}", "Previzualizați de la {venue}", "{venue} ਤੋਂ ਰਸਤਾ ਵੇਖੋ", "{venue} سے راستہ دیکھیں", "{venue} থেকে পথ দেখুন", "معاينة المسار من {venue}"),
   "Route from my location anyway": w("Mimo to prowadź z mojej lokalizacji", "Totuși, traseu de la locația mea", "ਫਿਰ ਵੀ ਮੇਰੀ ਥਾਂ ਤੋਂ ਰਸਤਾ ਦਿਖਾਓ", "پھر بھی میرے مقام سے راستہ دکھائیں", "তবুও আমার অবস্থান থেকে পথ দেখান", "المسار من موقعي على أي حال"),
 

@@ -6,7 +6,7 @@
 // conversation, an address or anything that could tell one person from
 // another (see the privacy page).
 
-export const ASSISTANTS = ["chatgpt", "claude", "perplexity", "gemini", "copilot", "grok", "other"] as const
+export const ASSISTANTS = ["chatgpt", "claude", "perplexity", "gemini", "copilot", "grok", "siri", "other"] as const
 export type Assistant = (typeof ASSISTANTS)[number]
 
 export const isAssistant = (s: unknown): s is Assistant => typeof s === "string" && (ASSISTANTS as readonly string[]).includes(s)
@@ -18,6 +18,7 @@ export const ASSISTANT_LABELS: Record<Assistant, string> = {
   gemini: "Gemini",
   copilot: "Copilot",
   grok: "Grok",
+  siri: "Siri",
   other: "Other AI apps",
 }
 
@@ -36,6 +37,7 @@ const BY_NAME: [RegExp, Assistant][] = [
   [/^gemini\.google\.com$|^gemini$|^bard\.google\.com$/, "gemini"],
   [/^copilot\.microsoft\.com$|^copilot$/, "copilot"],
   [/(^|\.)grok\.com$|(^|\.)x\.ai$|^grok$|^xai$/, "grok"],
+  [/^siri$/, "siri"],
 ]
 
 function byName(raw: string | null | undefined): Assistant | null {
@@ -72,6 +74,8 @@ export function assistantOfUserAgent(ua: string | null | undefined): Assistant {
   if (/gemini|google/.test(v)) return "gemini"
   if (/copilot|microsoft/.test(v)) return "copilot"
   if (/grok|xai|x\.ai/.test(v)) return "grok"
+  // The iPhone app's Siri actions ("Findway-iOS-Siri").
+  if (/siri/.test(v)) return "siri"
   return "other"
 }
 

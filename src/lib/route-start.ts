@@ -84,3 +84,28 @@ export function formatMinutes(route: { estimatedMinutes: number; approximate?: b
 export function startIsReal(start: Pick<RouteStart, "kind">, positionAccuracy: number): boolean {
   return start.kind === "chosen" || (start.kind === "live" && positionAccuracy > 0)
 }
+
+// The door to send the phone's maps app to for a place inside the hospital:
+// the main entrance, unless another public entrance is clearly nearer the
+// place (by ARRIVAL_SAVING_M or more), as on a big site where the ward is in
+// a building of its own. Never an ambulance, staff or goods door. Null when the
+// map has no entrances; the caller then uses the hospital's own location.
+export const ARRIVAL_SAVING_M = 120
+
+export function arrivalDoor(waypoints: Waypoint[], destination: Waypoint, openingFloor?: number): Waypoint | null {
+  if (destination.type === "exit" && !NOT_PUBLIC.test(destination.name)) return destination
+  const main = mainEntrance(waypoints, openingFloor)
+  const doors = waypoints.filter((w) => w.type === "exit" && !NOT_PUBLIC.test(w.name))
+  if (!doors.length) return main
+  const far = (w: Waypoint) => metres(w.coordinates, destination.coordinates)
+  const nearest = doors.reduce((a, b) => (far(b) < far(a) ? b : a))
+  if (!main || NOT_PUBLIC.test(main.name)) return nearest
+  return far(nearest) + ARRIVAL_SAVING_M <= far(main) ? nearest : main
+}
+
+function metres(a: Coordinates, b: Coordinates): number {
+  const k = Math.PI / 180
+  const x = (b.lng - a.lng) * k * Math.cos(((a.lat + b.lat) / 2) * k)
+  const y = (b.lat - a.lat) * k
+  return Math.hypot(x, y) * 6371000
+}

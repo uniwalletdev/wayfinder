@@ -3,8 +3,9 @@ import Capacitor
 import Foundation
 import UIKit
 
-// Siri and Shortcuts: "Hey Siri, Findway find a ward". Phrases lead with the
-// app name (Siri hands "Find a …" to web search first), and Info.plist's
+// Siri and Shortcuts: "Hey Siri, Findway find a ward". The phrases Siri
+// listens for, and the hospitals and places it knows by name, are generated
+// into FindwaySiriPhrases.swift (scripts/siri-phrases.mjs). Info.plist's
 // INAlternativeAppNames lets Siri take "Find Way" as Findway. Siri asks which
 // place and which hospital, Findway's own server answers (the same one ChatGPT
 // and Claude use, https://findway.ai/api/mcp), Siri says where it is, and the
@@ -16,7 +17,7 @@ import UIKit
 struct FindPlaceIntent: AppIntent {
     static var title: LocalizedStringResource = "Find a place in a hospital"
     static var description = IntentDescription(
-        "Finds where a ward, clinic, department or facility is inside a UK hospital and opens step-by-step directions in Findway."
+        "Finds where a ward, clinic, department or facility is inside a hospital and opens step-by-step directions in Findway."
     )
     static var openAppWhenRun: Bool = true
 
@@ -40,24 +41,59 @@ struct FindPlaceIntent: AppIntent {
     }
 }
 
+// "Findway, Great Ormond Street": the hospital is in the phrase (one of the
+// mapped hospitals in FindwaySiriPhrases.swift), so Siri asks only for the place.
 @available(iOS 16.0, *)
-struct FindwayShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: FindPlaceIntent(),
-            phrases: [
-                "\(.applicationName) find a ward",
-                "\(.applicationName) find a place",
-                "\(.applicationName) directions",
-                "\(.applicationName) where is a ward",
-                "Open \(.applicationName) directions",
-                "Ask \(.applicationName) where to go",
-                "Search \(.applicationName)",
-                "Find a place with \(.applicationName)",
-                "Find a ward with \(.applicationName)",
-                "\(.applicationName) directions in a hospital",
-            ]
-        )
+struct FindPlaceAtHospitalIntent: AppIntent {
+    static var title: LocalizedStringResource = "Find a place at a hospital"
+    static var description = IntentDescription("Finds a ward, clinic or department at a hospital Findway has mapped and opens directions to it.")
+    static var openAppWhenRun: Bool = true
+
+    @Parameter(title: "Hospital")
+    var hospital: SiriHospital
+
+    @Parameter(title: "Place", requestValueDialog: "Which ward, clinic or department?")
+    var place: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Find \(\.$place) at \(\.$hospital)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let answer = await FindwayServer.findPlace(hospital: hospital.query, place: place)
+        if let link = answer.link {
+            FindwayLinks.open(link)
+        }
+        return .result(dialog: IntentDialog(stringLiteral: answer.spoken))
+    }
+}
+
+// "Findway, find the pharmacy": the place is in the phrase, Siri asks only for
+// the hospital.
+@available(iOS 16.0, *)
+struct FindFacilityIntent: AppIntent {
+    static var title: LocalizedStringResource = "Find a facility in a hospital"
+    static var description = IntentDescription("Finds the pharmacy, emergency department, toilets, café or another facility in a hospital and opens directions to it.")
+    static var openAppWhenRun: Bool = true
+
+    @Parameter(title: "Place")
+    var facility: SiriFacility
+
+    @Parameter(title: "Hospital", requestValueDialog: "Which hospital?")
+    var hospital: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Find the \(\.$facility) at \(\.$hospital)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let answer = await FindwayServer.findPlace(hospital: hospital, place: facility.query)
+        if let link = answer.link {
+            FindwayLinks.open(link)
+        }
+        return .result(dialog: IntentDialog(stringLiteral: answer.spoken))
     }
 }
 

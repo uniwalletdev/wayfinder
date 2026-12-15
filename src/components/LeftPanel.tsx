@@ -98,8 +98,12 @@ interface Props {
   // Set when the user's live position is a long way from the venue and they've
   // picked an indoor destination — the panel offers alternatives instead of a
   // straight-faced multi-hour walking route.
-  farFromVenue: { distanceM: number } | null
+  // `door` is where the phone's maps app is sent: the entrance best for the
+  // place (src/lib/route-start.ts arrivalDoor), or null for the hospital itself.
+  farFromVenue: { distanceM: number; door: { name: string; coordinates: Waypoint["coordinates"] } | null } | null
   onPreviewFromVenue: () => void
+  // Tapped "Get there with Apple/Google Maps".
+  onHandOff?: () => void
   onRouteFromHereAnyway: () => void
   // Set for a manager of this hospital's Official listing: opens Edit place
   // for the chosen destination.
@@ -166,6 +170,7 @@ export default function LeftPanel({
   farFromVenue,
   onPreviewFromVenue,
   onRouteFromHereAnyway,
+  onHandOff,
   onEditPlace,
 }: Props) {
   const { tr, lang } = useT()
@@ -394,6 +399,8 @@ export default function LeftPanel({
             venue={venue}
             destination={destination}
             distanceM={farFromVenue.distanceM}
+            door={farFromVenue.door}
+            onHandOff={onHandOff}
             onPreviewFromVenue={onPreviewFromVenue}
             onRouteFromHereAnyway={onRouteFromHereAnyway}
             onStop={onStop}
@@ -545,6 +552,8 @@ function FarFromVenueCard({
   venue,
   destination,
   distanceM,
+  door,
+  onHandOff,
   onPreviewFromVenue,
   onRouteFromHereAnyway,
   onStop,
@@ -552,11 +561,16 @@ function FarFromVenueCard({
   venue: Venue
   destination: Waypoint
   distanceM: number
+  door: { name: string; coordinates: Waypoint["coordinates"] } | null
+  onHandOff?: () => void
   onPreviewFromVenue: () => void
   onRouteFromHereAnyway: () => void
   onStop: () => void
 }) {
   const { tr, lang } = useT()
+  const provider: MapsProvider = preferredMapsProvider(typeof navigator === "undefined" ? "" : navigator.userAgent)
+  const other: MapsProvider = provider === "apple" ? "google" : "apple"
+  const target = door?.coordinates ?? venue.center
   return (
     <div className="rounded-[18px] border border-wf-border p-[18px] shadow-[0_10px_30px_rgba(11,27,46,0.08)]">
       <div className="mb-3.5 flex items-start justify-between gap-2">
@@ -579,14 +593,31 @@ function FarFromVenueCard({
           <MapPin size={14} /> {tr("You’re {distance} from {venue}", { distance: fmtDistance(distanceM), venue: venue.name })}
         </p>
         <p className="mt-1 text-[12.5px] leading-snug text-[#9C8137]" lang={lang} dir="auto">
-          {tr("Indoor directions start making sense once you arrive. Preview the route from the venue, or keep routing from where you are now.")}
+          {tr("Get there with your maps app. Findway remembers {place} and takes you inside when you arrive.", { place: destination.name })}
         </p>
       </div>
 
       <div className="flex flex-col gap-2.5">
+        <a
+          href={mapsDirectionsUrl(provider, target, null)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onHandOff}
+          className="flex w-full flex-col items-center justify-center rounded-xl bg-wf-primary py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
+        >
+          <span className="flex items-center gap-2">
+            <Navigation size={16} aria-hidden="true" />
+            {tr("Get there with {app}", { app: MAPS_PROVIDER_NAMES[provider] })}
+          </span>
+          {door && (
+            <span className="mt-0.5 text-[11.5px] font-medium text-white/85" lang={lang} dir="auto">
+              {tr("To {door}, the nearest way in", { door: door.name })}
+            </span>
+          )}
+        </a>
         <button
           onClick={onPreviewFromVenue}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-wf-border py-3 text-sm font-semibold text-wf-ink"
         >
           <Building size={16} />
           {tr("Preview from {venue}", { venue: venue.name })}
@@ -598,6 +629,15 @@ function FarFromVenueCard({
           <Navigation size={16} />
           {tr("Route from my location anyway")}
         </button>
+        <a
+          href={mapsDirectionsUrl(other, target, null)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onHandOff}
+          className="flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-wf-muted hover:text-wf-primary"
+        >
+          {tr("Or open in {app}", { app: MAPS_PROVIDER_NAMES[other] })} <ExternalLink size={12} aria-hidden="true" />
+        </a>
       </div>
     </div>
   )

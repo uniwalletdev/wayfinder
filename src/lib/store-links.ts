@@ -9,6 +9,12 @@ export const APP_STORE_URL: string | null = `https://apps.apple.com/app/id${APP_
 // "Use in ChatGPT" on the home page and /ai open it.
 export const CHATGPT_APP_URL: string | null = "https://chatgpt.com/plugins/plugin_asdk_app_6aee611262f481918a5c48a9f2ba24d0"
 
+// "Add Findway to Siri" without the app: a shortcut for Apple's built-in
+// Shortcuts app, shared from an iPhone as an iCloud link
+// (https://www.icloud.com/shortcuts/…). Null until it is made; docs/siri.md
+// has the steps. /ai shows the button once it is set.
+export const SIRI_SHORTCUT_URL: string | null = null
+
 // Findway's MCP server, for AI apps that connect to one by address.
 export const MCP_PATH = "/api/mcp"
 
