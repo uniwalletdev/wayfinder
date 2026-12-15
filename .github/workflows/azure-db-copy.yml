@@ -5,9 +5,9 @@ name: Copy database to Azure
 # the Azure database. Run it once now for testing, and again just before you
 # switch the domain to Azure (pause writes first so nothing is lost).
 #
-# Needs one secret, in Settings → Environments → azure (or repo secrets):
-#   SOURCE_DATABASE_URL  Railway → Postgres → Variables → DATABASE_PUBLIC_URL
-# The Azure side comes from azure/config.env and Key Vault.
+# The live database address comes from Key Vault (azure/env-map.env →
+# SOURCE_DATABASE_URL, written by azure/import-env.sh), or from a GitHub secret
+# SOURCE_DATABASE_URL if you set one. The Azure side comes from Key Vault too.
 
 on:
   workflow_dispatch:
@@ -44,7 +44,12 @@ jobs:
           SRC: ${{ secrets.SOURCE_DATABASE_URL }}
         run: |
           set -eu
-          [ -n "$SRC" ] || { echo "::error::Add the SOURCE_DATABASE_URL secret first"; exit 1; }
+          if [ -z "$SRC" ] && [ -f azure/env-map.env ]; then
+            name=$(sed -n 's/^SOURCE_DATABASE_URL=//p' azure/env-map.env | head -1)
+            [ -n "$name" ] && SRC=$(az keyvault secret show --vault-name "$AZURE_KV" -n "$name" --query value -o tsv)
+          fi
+          [ -n "$SRC" ] || { echo "::error::No source database: run azure/import-env.sh, or add the SOURCE_DATABASE_URL secret"; exit 1; }
+          echo "::add-mask::$SRC"
           case "$SRC" in *.azure.com*) echo "::error::SOURCE_DATABASE_URL points at Azure, refusing"; exit 1;; esac
           DST=$(az keyvault secret show --vault-name "$AZURE_KV" -n "db-url-wayfinder" --query value -o tsv)
           echo "::add-mask::$DST"

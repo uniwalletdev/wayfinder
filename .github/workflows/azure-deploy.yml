@@ -33,7 +33,7 @@ jobs:
       DB_NAME: "wayfinder"
       AZURE_LIVE: ${{ vars.AZURE_LIVE }}
       AZURE_DATABASE_URL_SECRET: ${{ secrets.AZURE_DATABASE_URL }}
-      AZURE_REDIS_URL: ${{ secrets.AZURE_REDIS_URL }}
+      AZURE_REDIS_URL_SECRET: ${{ secrets.AZURE_REDIS_URL }}
     steps:
       - uses: actions/checkout@v4
       - name: Load Azure config (azure/config.env)
@@ -61,6 +61,30 @@ jobs:
             url=$(az keyvault secret show --vault-name "$AZURE_KV" -n "db-url-$DB_NAME" --query value -o tsv)
           fi
           if [ -n "$url" ]; then echo "::add-mask::$url"; echo "AZURE_DATABASE_URL=$url" >> "$GITHUB_ENV"; fi
+          # App variables from Key Vault, as azure/env-map.env names them (put
+          # there by azure/import-env.sh). A GitHub secret of the same name wins.
+          redis="$AZURE_REDIS_URL_SECRET"
+          if [ -f azure/env-map.env ]; then
+            while IFS='=' read -r key spec; do
+              [[ "$key" =~ ^[A-Z_]+$ ]] && [ -n "$spec" ] || continue
+              name="${spec%%#*}"; idx=""
+              [[ "$spec" == *#* ]] && idx="${spec##*#}"
+              val=$(az keyvault secret show --vault-name "$AZURE_KV" -n "$name" --query value -o json | jq -r .)
+              [ -n "$idx" ] && val="$(printf '%s' "$val" | sed -E 's#/[0-9]+$##')/$idx"
+              while IFS= read -r line; do
+                v="${line#*=}"; v="${v#\"}"; v="${v%\"}"
+                [ ${#v} -ge 6 ] && echo "::add-mask::$v"
+              done <<< "$val"
+              if [ "$key" = "AZURE_REDIS_URL" ]; then
+                [ -n "$redis" ] || redis="$val"
+              else
+                d="EOF_$RANDOM$RANDOM"
+                { echo "KV_$key<<$d"; printf '%s\n' "$val"; echo "$d"; } >> "$GITHUB_ENV"
+              fi
+              echo "Loaded $key from Key Vault ($name)"
+            done < <(grep -vE '^[[:space:]]*(#|$)' azure/env-map.env)
+          fi
+          if [ -n "$redis" ]; then echo "::add-mask::$redis"; echo "AZURE_REDIS_URL=$redis" >> "$GITHUB_ENV"; fi
       - name: Deploy wayfinder (Findway)
         if: env.SKIP != '1'
         env:
@@ -69,6 +93,6 @@ jobs:
           CPU: 1.0
           MEMORY: 2.0Gi
           DB_KEYS: DATABASE_URL DATABASE_PUBLIC_URL
-          APP_ENV: ${{ secrets.APP_ENV }}
+          APP_ENV: ${{ secrets.APP_ENV || env.KV_APP_ENV }}
         run: |
           bash azure/deploy.sh
