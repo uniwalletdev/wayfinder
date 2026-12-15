@@ -65,23 +65,20 @@ jobs:
           # there by azure/import-env.sh). A GitHub secret of the same name wins.
           redis="$AZURE_REDIS_URL_SECRET"
           if [ -f azure/env-map.env ]; then
+            . azure/kv-env.sh
             while IFS='=' read -r key spec; do
               [[ "$key" =~ ^[A-Z_]+$ ]] && [ -n "$spec" ] || continue
-              name="${spec%%#*}"; idx=""
-              [[ "$spec" == *#* ]] && idx="${spec##*#}"
-              val=$(az keyvault secret show --vault-name "$AZURE_KV" -n "$name" --query value -o json | jq -r .)
-              [ -n "$idx" ] && val="$(printf '%s' "$val" | sed -E 's#/[0-9]+$##')/$idx"
-              while IFS= read -r line; do
-                v="${line#*=}"; v="${v#\"}"; v="${v%\"}"
-                [ ${#v} -ge 6 ] && echo "::add-mask::$v"
-              done <<< "$val"
+              [ "$key" = "SOURCE_DATABASE_URL" ] && continue
+              val=$(kv_get "$spec")
+              if [ -z "$val" ]; then echo "::warning::$key: nothing found in Key Vault for $spec"; continue; fi
+              kv_mask "$val"
               if [ "$key" = "AZURE_REDIS_URL" ]; then
                 [ -n "$redis" ] || redis="$val"
               else
                 d="EOF_$RANDOM$RANDOM"
                 { echo "KV_$key<<$d"; printf '%s\n' "$val"; echo "$d"; } >> "$GITHUB_ENV"
               fi
-              echo "Loaded $key from Key Vault ($name)"
+              echo "Loaded $key from Key Vault ($spec)"
             done < <(grep -vE '^[[:space:]]*(#|$)' azure/env-map.env)
           fi
           if [ -n "$redis" ]; then echo "::add-mask::$redis"; echo "AZURE_REDIS_URL=$redis" >> "$GITHUB_ENV"; fi

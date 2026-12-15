@@ -45,8 +45,10 @@ jobs:
         run: |
           set -eu
           if [ -z "$SRC" ] && [ -f azure/env-map.env ]; then
-            name=$(sed -n 's/^SOURCE_DATABASE_URL=//p' azure/env-map.env | head -1)
-            [ -n "$name" ] && SRC=$(az keyvault secret show --vault-name "$AZURE_KV" -n "$name" --query value -o tsv)
+            . azure/kv-env.sh
+            spec=$(sed -n 's/^SOURCE_DATABASE_URL=//p' azure/env-map.env | head -1)
+            [ -n "$spec" ] && SRC=$(kv_get "$spec")
+            [ -n "$SRC" ] || echo "::error::No public address for the live database. In Railway, open the Postgres service → Settings → Networking → enable TCP Proxy, then run azure/import-env.sh again."
           fi
           [ -n "$SRC" ] || { echo "::error::No source database: run azure/import-env.sh, or add the SOURCE_DATABASE_URL secret"; exit 1; }
           echo "::add-mask::$SRC"

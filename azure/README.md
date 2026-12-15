@@ -23,14 +23,22 @@ move. They keep running where they are, and the Azure copy uses the same keys.
 3. Put those values in `azure/config.env` in each repo (Claude can commit
    them from a screenshot). They aren't secrets.
 
-## This repo (Settings → Environments → azure → secrets)
+## This repo's variables
+
+They come from **Azure Key Vault**. `azure/import-env.sh` copies each app's
+variables from Railway and Vercel into Key Vault (no values are shown), and
+`azure/env-map.env` says which Key Vault entry is which. To change a variable,
+change it in Key Vault (portal → Key Vault → Secrets) and redeploy.
+
+A GitHub secret of the same name (Settings → Environments → azure) overrides
+the Key Vault value, if you ever want that:
 
 | Secret | What |
 |---|---|
 | `APP_ENV` | Variables from Railway |
 | `SOURCE_DATABASE_URL` | Railway Postgres public URL |
 
-**Getting APP_ENV:** paste the service's whole variable list as `.env` text.
+**Getting APP_ENV by hand (only if needed):** paste the service's whole variable list as `.env` text.
 In Railway: service → Variables → **Raw Editor** → copy. In Vercel:
 Project → Settings → Environment Variables → `…` → **Copy .env**, or run
 `vercel env pull`. Leave `DATABASE_URL` as it is: the deploy swaps in the
