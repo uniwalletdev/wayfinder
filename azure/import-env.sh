@@ -24,9 +24,11 @@ read -r -s -p "Vercel token (Enter to skip): " VERCEL_TOKEN; echo
 export RAILWAY_TOKEN VERCEL_TOKEN KV
 
 python3 - <<'PY'
-import json, os, re, subprocess, sys, tempfile, urllib.request, urllib.error
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.request, urllib.error
 
 KV = os.environ["KV"]
+# On Windows the CLI is az.cmd, which Python only finds by its full path.
+AZ = shutil.which("az.cmd") or shutil.which("az") or "az"
 written, missing, problems = [], [], []
 
 def kv_name(*parts):
@@ -39,13 +41,16 @@ def store(name, value, count):
         f.write(value)
         path = f.name
     try:
-        r = subprocess.run(["az", "keyvault", "secret", "set", "--vault-name", KV, "-n", name,
+      try:
+        r = subprocess.run([AZ, "keyvault", "secret", "set", "--vault-name", KV, "-n", name,
                             "--file", path, "-o", "none", "--only-show-errors"],
                            capture_output=True, text=True)
         if r.returncode:
             problems.append(f"{name}: {r.stderr.strip()[:200]}")
         else:
             written.append((name, count))
+      except Exception as e:
+        problems.append(f"{name}: could not run az ({e})")
     finally:
         os.unlink(path)
 
@@ -96,6 +101,7 @@ if rt:
             errs.append(f"HTTP {e.code}")
         except Exception as e:
             errs.append(str(e)[:120])
+    print(f"  found {len(projects)} Railway project(s)")
     if not projects:
         problems.append("Railway: no projects found (" + "; ".join(sorted(set(errs)))[:300] + "). Check the token has no workspace restriction.")
     vq = "query($p:String!,$e:String!,$s:String){ variables(projectId:$p, environmentId:$e, serviceId:$s) }"
@@ -135,6 +141,7 @@ if vt:
         q = f"&teamId={team}" if team else ""
         try:
             projs = http(f"{api}/v9/projects?limit=100{q}", vt).get("projects", [])
+            print(f"  found {len(projs)} Vercel project(s) in {'personal account' if not team else 'team ' + team}")
         except Exception as e:
             problems.append(f"Vercel projects ({team or 'personal'}): {str(e)[:120]}"); continue
         for p in projs:
