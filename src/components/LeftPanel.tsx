@@ -20,6 +20,7 @@ import type { BlockReason } from "@/lib/nav-signals"
 import { formatMinutes, startIsReal, UNKNOWN, type RouteStart } from "@/lib/route-start"
 import { MAPS_PROVIDER_NAMES, mapsDirectionsUrl, preferredMapsProvider, type MapsProvider } from "@/lib/maps-handoff"
 import Toggle from "@/components/Toggle"
+import SiriTip from "@/components/SiriTip"
 import AuthButton from "@/components/AuthButton"
 import { hospitalSignupUrl, officialLogoUrl, showHospitalSignup, useOfficialListings } from "@/lib/official"
 
@@ -445,6 +446,7 @@ export default function LeftPanel({
           </>
         ) : (
           <>
+            {!isNavigating && <SiriTip />}
             <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
             {/* The asks come after what a visitor came for: one quiet line
                 each, under the list. */}

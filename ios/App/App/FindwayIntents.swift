@@ -137,7 +137,7 @@ enum FindwayServer {
             let found = result["structuredContent"] as? [String: Any],
             let status = found["status"] as? String
         else {
-            return Answer(spoken: "I couldn't reach Findway just now. Please follow the hospital's signs, or ask at reception.", link: nil)
+            return Answer(spoken: NSLocalizedString("I couldn't reach Findway just now. Please follow the hospital's signs, or ask at reception.", comment: "Siri: no answer"), link: nil)
         }
 
         let hospitalInfo = found["hospital"] as? [String: Any]
@@ -150,21 +150,21 @@ enum FindwayServer {
             let name = first?["name"] as? String ?? place
             let link = (first?["directionsUrl"] as? String).flatMap(URL.init(string:))
             if let where_ = first?["where"] as? String, !where_.isEmpty {
-                return Answer(spoken: "\(name), \(hospitalName): \(where_). Opening directions in Findway.", link: link)
+                return Answer(spoken: String(format: NSLocalizedString("%1$@, %2$@: %3$@. Opening directions in Findway.", comment: "Siri: found"), name, hospitalName, where_), link: link)
             }
-            return Answer(spoken: "Here are directions to \(name) at \(hospitalName).", link: link)
+            return Answer(spoken: String(format: NSLocalizedString("Here are directions to %1$@ at %2$@.", comment: "Siri: found"), name, hospitalName), link: link)
         case "no_match":
             return Answer(
-                spoken: "Findway's map of \(hospitalName) has nothing called \(place). I'll open the hospital so you can look.",
+                spoken: String(format: NSLocalizedString("Findway's map of %1$@ has nothing called %2$@. I'll open the hospital so you can look.", comment: "Siri: no match"), hospitalName, place),
                 link: hospitalLink
             )
         case "no_map":
             return Answer(
-                spoken: "Findway doesn't have an inside map of \(hospitalName) yet. I'll open directions to the hospital; once there, follow the signs or ask at reception.",
+                spoken: String(format: NSLocalizedString("Findway doesn't have an inside map of %@ yet. I'll open directions to the hospital; once there, follow the signs or ask at reception.", comment: "Siri: no map"), hospitalName),
                 link: hospitalLink
             )
         default:
-            return Answer(spoken: "Findway couldn't find a hospital called \(hospital).", link: nil)
+            return Answer(spoken: String(format: NSLocalizedString("Findway couldn't find a hospital called %@.", comment: "Siri: no hospital"), hospital), link: nil)
         }
     }
 }

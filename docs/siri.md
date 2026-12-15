@@ -10,6 +10,16 @@ The app ships Siri actions (`ios/App/App/FindwayIntents.swift`). The phrases Sir
 
 Siri says where it is and the app opens the directions. Phrases start with "Findway" because Siri treats "Find a…" as a web search, and `INAlternativeAppNames` in `Info.plist` lets Siri take "Find Way" as Findway. Siri learns the phrases once the app has been opened after installing or updating it.
 
+### In other languages
+
+Siri only matches phrases in the language Siri is set to. `src/lib/siri-locales.ts` holds Siri's phrases, questions, answers and place names in Spanish, French, German, Italian, Portuguese, Dutch, Arabic, Japanese and Chinese (Simplified); `scripts/siri-phrases.mjs` writes them into `ios/App/App/<lang>.lproj/AppShortcuts.strings` and `Localizable.strings`. Hospital names stay as they are. Findway's other screen languages (Polish, Romanian, Punjabi, Urdu, Bengali) are not Siri languages.
+
+Because the app now carries these language folders, the App Store lists those languages for Findway; the screens themselves follow Findway's own language picker.
+
+### The Siri tip
+
+In the iPhone app, a hospital's screen shows once: "Try it with Siri: 'Hey Siri, Findway find a ward'", in the phone's language when Siri has Findway phrases in it (`src/components/SiriTip.tsx`).
+
 ## Without the app: the "Findway directions" shortcut
 
 A shortcut in Apple's built-in Shortcuts app, shared as an iCloud link. It asks `https://findway.ai/api/siri?place=…&hospital=…`, which answers `{ status, spoken, url }` (`src/app/api/siri/route.ts`), says `spoken` and opens `url` in Safari. Once made, put its link in `SIRI_SHORTCUT_URL` (`src/lib/store-links.ts`) and `/ai` shows "Add Findway to Siri".
