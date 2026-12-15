@@ -16,6 +16,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: ["azure/copy-db.request"]
 
 permissions:
   id-token: write
