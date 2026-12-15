@@ -96,6 +96,20 @@ for repo in $REPOS; do
          --subject "repo:$GH_OWNER/$repo:environment:azure" \
          --audiences api://AzureADTokenExchange -o none
 done
+# Some repos present a newer subject that includes numeric IDs
+# (repo:owner@ownerId/name@repoId:...), so trust that form too.
+GH_OWNER_ID="${GH_OWNER_ID:-214054299}"
+declare -A REPO_ID=([barber]=1350700192 [wayfinder]=1250201695 [unisocial_communication]=1487650485
+  [unidriver]=1297043772 [PORNBLOCK]=1191260042 [unitrader]=1168279585 [uniwallet]=992977230 [unihire.ai]=1140541246)
+for repo in $REPOS; do
+  rid="${REPO_ID[$repo]:-}"; [ -n "$rid" ] || continue
+  name="ghid-$(echo "$repo" | tr -c 'a-zA-Z0-9-\n' '-')"
+  az identity federated-credential show -n "$name" --identity-name github-uni-deploy -g "$RG" -o none 2>/dev/null \
+    || az identity federated-credential create -n "$name" --identity-name github-uni-deploy -g "$RG" \
+         --issuer https://token.actions.githubusercontent.com \
+         --subject "repo:$GH_OWNER@$GH_OWNER_ID/$repo@$rid:environment:azure" \
+         --audiences api://AzureADTokenExchange -o none
+done
 
 PG_HOST="$PG.postgres.database.azure.com"
 
