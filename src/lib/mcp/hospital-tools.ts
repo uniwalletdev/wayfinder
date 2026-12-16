@@ -62,32 +62,6 @@ const clean = (s: string) =>
 // counts as no match, and typos are offered as suggestions instead.
 const isLetterOrderMatch = (score: number) => score >= 300 && score < 305
 
-// Words people use for a place that its sign may not: A&E is the Emergency
-// Department, an X-ray is Radiology or Imaging. Asking for one also searches
-// for the others (terms of three letters or more; "ED" alone matches too much).
-const SYNONYMS: string[][] = [
-  ["a&e", "a and e", "accident and emergency", "emergency department", "emergency", "casualty"],
-  ["x-ray", "xray", "x ray", "radiology", "imaging"],
-  ["ent", "ear nose and throat"],
-  ["maternity", "labour ward", "delivery suite", "birth centre", "antenatal"],
-  ["blood test", "blood tests", "phlebotomy"],
-  ["eye clinic", "eyes", "ophthalmology"],
-  ["childrens", "children", "paediatrics", "paediatric", "pediatrics"],
-  ["cafe", "coffee", "food", "restaurant", "canteen"],
-  ["toilet", "toilets", "loo", "wc", "bathroom"],
-  ["chemist", "pharmacy"],
-  ["heart", "cardiology", "cardiac"],
-  ["cancer", "oncology"],
-  ["minor injuries", "urgent treatment centre"],
-  ["way in", "main entrance"],
-]
-
-function variants(query: string): string[] {
-  const q = clean(query).toLowerCase()
-  const group = SYNONYMS.find((g) => g.includes(q))
-  return [q, ...(group ?? []).filter((t) => t !== q && t.length >= 3)]
-}
-
 const label = (w: Waypoint) => WAYPOINT_TYPE_LABELS[w.type] ?? "Place"
 
 // Every hospital anyone can look up: public, and a hospital. Directory pins
@@ -234,18 +208,16 @@ export function findPlace(venues: Venue[], hospitalQuery: string, placeQuery: st
   if (!hasHospitalPage(v)) return { status: "no_map", hospital }
 
   const asked = placeQuery.trim().slice(0, MAX_QUERY_CHARS)
-  const qs = clean(asked).length >= 2 ? variants(asked) : []
+  const q = clean(asked).length >= 2 ? clean(asked).toLowerCase() : ""
   const multiFloor = hasFloors(v)
-  // The best of the words asked and their synonyms, a synonym's match a little
-  // behind the same match on the words themselves.
-  const scoreOf = (w: Waypoint) =>
-    Math.max(
-      0,
-      ...qs.map((q, i) => {
-        const s = scoreWaypoint(q, clean(w.name), w.description ? clean(w.description) : undefined, label(w))
-        return isLetterOrderMatch(s) ? 0 : s * (i === 0 ? 1 : 0.95)
-      }),
-    )
+  // The words asked, their synonyms (A&E is the Emergency Department), typos
+  // and the hospital's own name allowed for (src/lib/search.ts); letters that
+  // merely appear in order do not count.
+  const scoreOf = (w: Waypoint) => {
+    if (!q) return 0
+    const s = scoreWaypoint(q, clean(w.name), w.description ? clean(w.description) : undefined, label(w), { places: true, venueName: v.name })
+    return isLetterOrderMatch(s) ? 0 : s
+  }
   const ranked = v.waypoints
     .map((w) => ({ w, score: scoreOf(w) }))
     .filter((x) => x.score > 0)

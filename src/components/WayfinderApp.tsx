@@ -2232,6 +2232,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       {(overlay === "search" || overlay === "search-origin") && (
         <SearchModal
           venueId={activeVenueId}
+          venueName={venue.name}
           waypoints={allWaypoints}
           quickAccess={venue.quickAccess}
           floorNaming={venue.floorNaming}

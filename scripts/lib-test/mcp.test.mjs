@@ -91,8 +91,9 @@ group("finding a place")
   const coffee = T.findPlace(SEED_VENUES, "Great Ormond Street", "coffee", BASE).places ?? []
   check("a café by any name", coffee.some((p) => p.name === "The Lagoon") && coffee.every((p) => /caf|restaurant|lagoon|refreshment/i.test(`${p.name} ${p.type ?? ""}`)), JSON.stringify(coffee.map((p) => [p.name, p.type])))
   const typo = T.findPlace(SEED_VENUES, "Great Ormond Street", "Kangeroo Wrd", BASE)
-  check("a typo is suggested, not guessed", typo.status === "no_match" && typo.suggestions.includes("Kangaroo Ward"))
-  check("no match says where to see everything", call("find_place", { hospital: "Great Ormond Street", place: "Kangeroo Wrd" }).content[0].text.includes("https://findway.ai/hospitals/great-ormond-street-hospital"))
+  // A slip of the finger in a telling word is read through (src/lib/search.ts).
+  check("a typo is read through", typo.status === "found" && typo.places[0].name === "Kangaroo Ward", JSON.stringify(typo.places?.map((p) => p.name)))
+  check("no match says where to see everything", call("find_place", { hospital: "Great Ormond Street", place: "Zzyzx Qwv" }).content[0].text.includes("https://findway.ai/hospitals/great-ormond-street-hospital"))
   const pin = SEED_VENUES.find((v) => v.visibility === "public" && v.category === "hospital" && v.waypoints.length === 0 && v.floorPlans.length === 0)
   const nm = T.findPlace(SEED_VENUES, pin.name, "x-ray", BASE)
   check("a hospital with no inside map says so, with directions there", nm.status === "no_map" && call("find_place", { hospital: pin.name, place: "x-ray" }).content[0].text.includes("has no map of its inside yet"))

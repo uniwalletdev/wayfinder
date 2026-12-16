@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Waypoint, Coordinates, FloorNaming, VenueSummary } from "@/lib/types"
 import { WAYPOINT_TYPE_ICONS, WAYPOINT_TYPE_LABELS, waypointDetail } from "@/lib/waypoint-meta"
 import { rankWaypoints, rankNearMisses, scoreWaypoint } from "@/lib/search"
@@ -16,6 +16,8 @@ interface Props {
   // Which venue the search ran against — recorded with unmatched queries so
   // the venue's mappers can see what visitors looked for and didn't find.
   venueId: string
+  // The hospital's name: in a search it says nothing ("MRI Stratford").
+  venueName?: string
   waypoints: Waypoint[]
   // Waypoint names to surface as shortcuts, supplied by the active venue.
   quickAccess?: string[]
@@ -124,7 +126,27 @@ interface Item {
   render: (active: boolean, id: string) => React.ReactNode
 }
 
-export default function SearchModal({ venueId, waypoints, quickAccess = [], floorNaming, proximity, purpose = "destination", liveLocationAvailable = false, onUseLiveLocation, otherVenues = [], country, onSwitchVenue, onSelectRemote, onSnapMap, onSelect, onClose }: Props) {
+export default function SearchModal({ venueId, venueName, waypoints, quickAccess = [], floorNaming, proximity, purpose = "destination", liveLocationAvailable = false, onUseLiveLocation: onUseLiveLocationProp, otherVenues = [], country, onSwitchVenue: onSwitchVenueProp, onSelectRemote: onSelectRemoteProp, onSnapMap, onSelect: onSelectProp, onClose }: Props) {
+  // Whether anything was picked from this search: a place here, a street, a
+  // ward at another hospital, another hospital. Searches that end with a pick
+  // are finds, whatever the map had.
+  const pickedRef = useRef(false)
+  const onSelect = useCallback((w: Waypoint) => {
+    pickedRef.current = true
+    onSelectProp(w)
+  }, [onSelectProp])
+  const onSelectRemote = useCallback((venue: string, waypoint: string) => {
+    pickedRef.current = true
+    onSelectRemoteProp?.(venue, waypoint)
+  }, [onSelectRemoteProp])
+  const onSwitchVenue = useCallback((id: string) => {
+    pickedRef.current = true
+    onSwitchVenueProp?.(id)
+  }, [onSwitchVenueProp])
+  const onUseLiveLocation = useCallback(() => {
+    pickedRef.current = true
+    onUseLiveLocationProp?.()
+  }, [onUseLiveLocationProp])
   const { tr, lang } = useT()
   const isOrigin = purpose === "origin"
   const searchPlaceholder = isOrigin ? tr("Where are you starting from?") : tr("Search a room, place or address…")
@@ -153,8 +175,8 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
 
   // Ranked best-match-first, so the closest name wins among similar ones.
   const filtered = useMemo(
-    () => (trimmed ? rankWaypoints(trimmed, waypoints, (w) => WAYPOINT_TYPE_LABELS[w.type]) : []),
-    [trimmed, waypoints]
+    () => (trimmed ? rankWaypoints(trimmed, waypoints, (w) => WAYPOINT_TYPE_LABELS[w.type], venueName) : []),
+    [trimmed, waypoints, venueName]
   )
 
   const quickWaypoints = useMemo(() => waypoints.filter((w) => quickAccess.includes(w.name)), [waypoints, quickAccess])
@@ -172,7 +194,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   // Other hospitals whose name matches: someone at the wrong hospital, or
   // planning from home, types the hospital's name and used to get nothing.
   const venueHits = useMemo(() => {
-    if (trimmed.length < 2 || !onSwitchVenue) return []
+    if (trimmed.length < 2 || !onSwitchVenueProp) return []
     return otherVenues
       .filter((v) => v.id !== venueId && v.visibility === "public" && (!country || !v.country || v.country === country))
       .map((v) => ({ v, score: scoreWaypoint(trimmed, v.name, v.subtitle, "") }))
@@ -181,7 +203,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
       .sort((a, b) => Number(b.v.mapped) - Number(a.v.mapped) || b.score - a.score || a.v.name.localeCompare(b.v.name))
       .slice(0, MAX_VENUE_HITS)
       .map((x) => x.v)
-  }, [trimmed, otherVenues, venueId, country, onSwitchVenue])
+  }, [trimmed, otherVenues, venueId, country, onSwitchVenueProp])
 
   // The full directory, grouped by floor and alphabetical within each: a
   // visitor who cannot spell the ward can still find it by browsing the floor
@@ -239,7 +261,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   // the geocoder, abandoned when the query moves on, and never shown as an
   // error: with no server the section simply does not appear.
   useEffect(() => {
-    if (!onSelectRemote || trimmed.length < 3) return
+    if (!onSelectRemoteProp || trimmed.length < 3) return
     const controller = new AbortController()
     const handle = setTimeout(async () => {
       setRemoteLoading(true)
@@ -259,7 +281,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
       controller.abort()
       clearTimeout(handle)
     }
-  }, [trimmed, venueId, country, onSelectRemote])
+  }, [trimmed, venueId, country, onSelectRemoteProp])
 
   // Only surface geocoding state once the query is long enough to have been
   // searched; below that the stored results belong to an earlier, longer query.
@@ -267,7 +289,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   // Hide geocoded hits that just duplicate an indoor result by name.
   const indoorNames = new Set(filtered.map((w) => w.name.toLowerCase()))
   const extraResults = geoActive ? geoResults.filter((r) => !indoorNames.has(r.name.toLowerCase())) : []
-  const remoteActive = !!onSelectRemote && trimmed.length >= 3
+  const remoteActive = !!onSelectRemoteProp && trimmed.length >= 3
   const remoteHits = remoteActive ? remoteResults : []
   const showLoading = (geoActive && geoLoading) || (remoteActive && remoteLoading)
 
@@ -276,24 +298,36 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   // Close near-misses to offer as "Did you mean …?" when nothing matched.
   const nearMisses = showEmpty ? rankNearMisses(trimmed, waypoints) : []
 
-  // Record settled searches that nothing on this hospital's map matched
-  // (debounced so half-typed words don't count). Street results and other
-  // hospitals' wards do not make it a find: they come back for almost any
-  // word, and the miss is what tells the hospital's mappers which places
-  // people expect to find here.
-  const missedHere = trimmed.length >= 3 && filtered.length === 0
-  useEffect(() => {
-    if (!missedHere) return
-    const key = `${venueId}:${trimmed.toLowerCase()}`
-    if (loggedMisses.has(key)) return
-    const handle = setTimeout(() => {
-      loggedMisses.add(key)
-      reportSearchMiss(venueId, trimmed, false)
-    }, 1500)
-    return () => clearTimeout(handle)
-  }, [missedHere, trimmed, venueId])
-
   const suggestSent = suggestedQuery !== null && suggestedQuery === trimmed
+
+  // A missed search is recorded once, when search closes (or the app is put
+  // away): the last thing typed, when nothing on this hospital's map matched,
+  // nothing at all was picked, it was not a hospital's name, and it was not
+  // already sent with "Suggest this place". So "diabetes", "diabetes and e" and
+  // "diabetes and endocrinology" typed on the way are one miss, not three.
+  const missRef = useRef<string | null>(null)
+  const missNow = purpose === "destination" && trimmed.length >= 3 && filtered.length === 0 && venueHits.length === 0 && !suggestSent ? trimmed : null
+  useEffect(() => {
+    missRef.current = missNow
+  }, [missNow])
+  useEffect(() => {
+    const flush = () => {
+      const q = missRef.current
+      if (!q || pickedRef.current) return
+      const key = `${venueId}:${q.toLowerCase()}`
+      if (loggedMisses.has(key)) return
+      loggedMisses.add(key)
+      reportSearchMiss(venueId, q, false)
+    }
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush()
+    }
+    document.addEventListener("visibilitychange", onHide)
+    return () => {
+      document.removeEventListener("visibilitychange", onHide)
+      flush()
+    }
+  }, [venueId])
 
   // ── Keyboard navigation ──────────────────────────────────────────────────
   // Every selectable row, in visual order, so Up/Down/Enter work from the
@@ -308,11 +342,13 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
   if (trimmed === "") {
     if (isOrigin) {
       const items: Item[] = []
-      if (onUseLiveLocation) {
+      if (onUseLiveLocationProp) {
+        // The row's handler notes the pick (pickedRef) when tapped, not while rendering.
+        // eslint-disable-next-line react-hooks/refs
         items.push({
           id: "start-live",
           select: () => { if (liveLocationAvailable) onUseLiveLocation() },
-          render: (active, id) => <LiveLocationRow id={id} active={active} available={liveLocationAvailable} onSelect={onUseLiveLocation} />,
+          render: (active, id) => <LiveLocationRow id={id} active={active} available={liveLocationAvailable} onSelect={() => onUseLiveLocation()} />,
         })
       }
       items.push(...entrances.map((w) => wpItem(w, "door")))
@@ -331,7 +367,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
         tone: "primary",
       })
     }
-    if (remoteHits.length > 0 && onSelectRemote) {
+    if (remoteHits.length > 0 && onSelectRemoteProp) {
       sections.push({
         label: tr("At other hospitals"),
         items: remoteHits.map((h) => ({
@@ -351,7 +387,7 @@ export default function SearchModal({ venueId, waypoints, quickAccess = [], floo
         })),
       })
     }
-    if (venueHits.length > 0 && onSwitchVenue) {
+    if (venueHits.length > 0 && onSwitchVenueProp) {
       sections.push({
         label: tr("Other hospitals"),
         items: venueHits.map((v) => ({
