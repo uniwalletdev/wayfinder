@@ -1,0 +1,19 @@
+node_modules
+.next
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+.vercel
+android
+ios
+mobile
+design_handoff_wayfinder_redesign
+map- GOSH
+chatgpt-plugin
+copilot-agent
+docs
+*.cmd
+*.log
