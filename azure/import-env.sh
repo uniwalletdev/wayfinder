@@ -116,10 +116,29 @@ if rt:
             except Exception as e:
                 problems.append(f"Railway {p['name']}/{s['name']}: {str(e)[:120]}"); continue
             if not vars_: continue
-            if "DATABASE_PUBLIC_URL" in vars_ and ("PGHOST" in vars_ or "POSTGRES_DB" in vars_ or "PGUSER" in vars_):
+            is_pg = "PGHOST" in vars_ or "POSTGRES_DB" in vars_ or "PGUSER" in vars_
+            is_redis = "REDISHOST" in vars_ or "REDIS_PASSWORD" in vars_
+            proxy = vars_.get("RAILWAY_TCP_PROXY_DOMAIN"), vars_.get("RAILWAY_TCP_PROXY_PORT")
+            # Older Railway databases have no DATABASE_PUBLIC_URL: build it from
+            # the TCP proxy (exists only once TCP Proxy is switched on).
+            if is_pg and all(proxy) and "proxy.rlwy.net" not in str(vars_.get("DATABASE_PUBLIC_URL", "")):
+                u, pw = vars_.get("PGUSER") or vars_.get("POSTGRES_USER"), vars_.get("PGPASSWORD") or vars_.get("POSTGRES_PASSWORD")
+                db = vars_.get("PGDATABASE") or vars_.get("POSTGRES_DB") or "railway"
+                if u and pw:
+                    from urllib.parse import quote
+                    vars_["DATABASE_PUBLIC_URL"] = f"postgresql://{quote(u)}:{quote(pw)}@{proxy[0]}:{proxy[1]}/{db}"
+            if is_redis and all(proxy) and "REDIS_PUBLIC_URL" not in vars_:
+                pw = vars_.get("REDIS_PASSWORD") or vars_.get("REDISPASSWORD")
+                if pw:
+                    from urllib.parse import quote
+                    vars_["REDIS_PUBLIC_URL"] = f"redis://default:{quote(pw)}@{proxy[0]}:{proxy[1]}"
+            if is_pg and "proxy.rlwy.net" not in str(vars_.get("DATABASE_PUBLIC_URL", "")):
+                problems.append(f"Railway {p['name']}/{s['name']}: no public address. Switch on TCP Proxy (Settings → Networking)")
+                vars_.pop("DATABASE_PUBLIC_URL", None)
+            if "DATABASE_PUBLIC_URL" in vars_ and is_pg:
                 store(kv_name("src-db", p["name"], s["name"]), vars_["DATABASE_PUBLIC_URL"], 1)
                 continue
-            if "REDIS_PUBLIC_URL" in vars_ and ("REDISHOST" in vars_ or "REDIS_PASSWORD" in vars_):
+            if "REDIS_PUBLIC_URL" in vars_ and is_redis:
                 store(kv_name("redis", p["name"], s["name"]), vars_["REDIS_PUBLIC_URL"], 1)
                 continue
             app = {k: (v.strip() if isinstance(v, str) else v) for k, v in vars_.items() if not k.startswith("RAILWAY_")}
