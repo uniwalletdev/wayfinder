@@ -119,6 +119,19 @@ if rt:
             is_pg = "PGHOST" in vars_ or "POSTGRES_DB" in vars_ or "PGUSER" in vars_
             is_redis = "REDISHOST" in vars_ or "REDIS_PASSWORD" in vars_
             proxy = vars_.get("RAILWAY_TCP_PROXY_DOMAIN"), vars_.get("RAILWAY_TCP_PROXY_PORT")
+            if (is_pg or is_redis) and not all(proxy):
+                # The proxy address only shows in variables after a redeploy, so
+                # ask Railway for the service's TCP proxies directly.
+                tq = "query($s:String!,$e:String!){ tcpProxies(serviceId:$s, environmentId:$e){ domain proxyPort applicationPort } }"
+                try:
+                    tres = http(gql, rt, {"query": tq, "variables": {"s": s["id"], "e": env["id"]}})
+                    tps = (tres.get("data") or {}).get("tcpProxies") or []
+                    want = 5432 if is_pg else 6379
+                    tp = next((t for t in tps if t.get("applicationPort") == want), tps[0] if tps else None)
+                    if tp: proxy = (tp["domain"], str(tp["proxyPort"]))
+                    elif tres.get("errors"): problems.append(f"Railway {p['name']}/{s['name']} proxy lookup: {tres['errors'][0].get('message','')[:120]}")
+                except Exception as ex:
+                    problems.append(f"Railway {p['name']}/{s['name']} proxy lookup: {str(ex)[:120]}")
             # Older Railway databases have no DATABASE_PUBLIC_URL: build it from
             # the TCP proxy (exists only once TCP Proxy is switched on).
             if is_pg and all(proxy) and "proxy.rlwy.net" not in str(vars_.get("DATABASE_PUBLIC_URL", "")):
