@@ -43,12 +43,13 @@ mkdirSync(OUT, { recursive: true })
 // code. Territories with their own code (Jersey, Puerto Rico…) are included,
 // because a visitor there expects that territory's hospitals. A few carry
 // their code one level down, inside the country they belong to (Hong Kong and
-// Macau are admin_level 3 within China), so level 3 is asked for too; a code
+// Macau are admin_level 3 within China, Puerto Rico 4 within the US), so levels 3
+// and 4 are asked for too; a code
 // found at both levels uses the national one.
 const levelOf = {}
 async function countries() {
   const els = await overpass(`[out:json][timeout:180];
-relation["boundary"="administrative"]["admin_level"~"^[23]$"]["ISO3166-1"~"^[A-Z]{2}$"];
+relation["boundary"="administrative"]["admin_level"~"^[234]$"]["ISO3166-1"~"^[A-Z]{2}$"];
 out tags;`)
   const byCode = {}
   for (const el of els.sort((a, b) => Number(a.tags.admin_level) - Number(b.tags.admin_level))) {

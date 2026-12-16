@@ -8,6 +8,8 @@
 # Portuguese (Latin America). Biggest likely yield first.
 # A country that finishes is written to world-done.txt and skipped next time;
 # stopping and starting again carries on where it stopped (every stage resumes).
+# One marked done without a hospital list (Puerto Rico, before the list knew
+# where to find it) is done again.
 # Start it with world.cmd.
 $ErrorActionPreference = "Continue"
 Set-Location (Join-Path $PSScriptRoot "..\..")
@@ -19,7 +21,7 @@ $Countries = @(
 )
 $doneFile = "world-done.txt"
 $done = if (Test-Path $doneFile) { @(Get-Content $doneFile | ForEach-Object { $_.Trim() }) } else { @() }
-$todo = @($Countries | Where-Object { $done -notcontains $_ })
+$todo = @($Countries | Where-Object { ($done -notcontains $_) -or -not (Test-Path "data/world/hospitals/$_.json") })
 Write-Host "World batch: $($todo.Count) countries to do ($($done.Count) done already): $($todo -join ', ')"
 foreach ($cc in $todo) {
   Write-Host ""
