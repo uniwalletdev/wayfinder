@@ -59,7 +59,7 @@ export function searchAcrossVenues(
   for (const e of index.entries) {
     if (opts.exclude && e.venueId === opts.exclude) continue
     if (opts.country && e.country && e.country !== opts.country) continue
-    const score = scoreWaypoint(q, e.w.name, e.w.description, WAYPOINT_TYPE_LABELS[e.w.type])
+    const score = scoreWaypoint(q, e.w.name, e.w.description, WAYPOINT_TYPE_LABELS[e.w.type], { places: true, venueName: e.venueName })
     if (score > 0) scored.push({ e, score })
   }
   scored.sort((a, b) => b.score - a.score || a.e.w.name.localeCompare(b.e.w.name) || a.e.venueName.localeCompare(b.e.venueName))

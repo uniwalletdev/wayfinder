@@ -2,6 +2,7 @@ import { aiSummary, type AiSummary } from "../ai-counts"
 import "server-only"
 import { isDatabaseConfigured, query } from "../db"
 import { MAPPED_VENUE_SUMMARIES } from "../venues/catalog-data"
+import { foldTypedOnTheWay, nameFromKey } from "../search-misses"
 import type { Role, RoleOrNone } from "./roles"
 
 // The back office's reads and writes against the shared Postgres. Every caller
@@ -211,7 +212,14 @@ export interface MissGroup {
   firstSeen: string
   lastSeen: string
   resolvedAt: string | null
+  // Has an inside map: a miss at a hospital without one says what to map
+  // next, not what is missing from a map.
+  mapped: boolean
+  // Shorter searches the same person typed on the way, folded into this one.
+  alsoTyped: string[]
 }
+
+const MAPPED_IDS = new Set(MAPPED_VENUE_SUMMARIES.map((v) => v.id))
 
 export async function listMisses(opts: { status: "open" | "resolved"; days: number; q?: string; limit: number }): Promise<MissGroup[]> {
   const { rows } = await query<{ venue_key: string; query: string; count: number; suggested: number; first_seen: string; last_seen: string; resolved_at: string | null }>(
@@ -227,10 +235,14 @@ export async function listMisses(opts: { status: "open" | "resolved"; days: numb
     [opts.days, opts.status, opts.q ? like(opts.q) : null, opts.limit]
   )
   const names = await venueNames(rows.map((r) => r.venue_key))
-  return rows.map((r) => ({
-    venueKey: r.venue_key, venue: names[r.venue_key] ?? r.venue_key, query: r.query, count: r.count, suggested: r.suggested,
-    firstSeen: r.first_seen, lastSeen: r.last_seen, resolvedAt: r.resolved_at,
-  }))
+  return foldTypedOnTheWay(
+    rows.map((r) => ({
+      venueKey: r.venue_key, venue: names[r.venue_key] ?? nameFromKey(r.venue_key), query: r.query, count: r.count, suggested: r.suggested,
+      firstSeen: new Date(r.first_seen).toISOString(), lastSeen: new Date(r.last_seen).toISOString(), resolvedAt: r.resolved_at,
+      // Hospitals with a map, and places people mapped themselves (uuid ids).
+      mapped: MAPPED_IDS.has(r.venue_key) || isUuid(r.venue_key),
+    }))
+  )
 }
 
 export async function setMissesResolved(venueKey: string, q: string, resolved: boolean, actorId: string): Promise<number> {
