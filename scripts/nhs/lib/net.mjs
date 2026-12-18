@@ -89,6 +89,8 @@ export async function fetchRetry(url, options = {}, { retries = 4, baseMs = 1000
     } catch (err) {
       if (err?.res) lastErr = err
       else if (err?.name === "AbortError") lastErr = new Error(`timeout after ${timeoutMs}ms: ${url}`)
+      // "fetch failed" alone says nothing: say why (refused, reset, no DNS).
+      else if (err?.cause?.code && !String(err.message).includes(err.cause.code)) lastErr = new Error(`${err.message} (${err.cause.code})`)
       else lastErr = err
       // A non-retryable HTTP status was thrown above; don't spend the budget on it.
       if (!lastErr?.res && /-> HTTP \d/.test(lastErr?.message ?? "")) throw lastErr

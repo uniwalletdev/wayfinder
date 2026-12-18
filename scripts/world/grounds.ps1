@@ -68,6 +68,14 @@ for ($pass = 1; $pass -le 3; $pass++) {
     }
     if ($code -eq 0) { Add-Content $doneFile $cc }
     elseif ($code -eq 4) { $partial++; Log "$($cc): site maps added from the grounds fetched so far; the rest next pass" }
+    # The servers refused this computer even after waiting: asking at once for
+    # the next country only prolongs it. Rest an hour first.
+    $down = $false
+    try { $down = [bool](Get-Content "data/world/campus-raw/status.json" -Raw | ConvertFrom-Json).serversDown } catch { }
+    if ($down) {
+      Log "OpenStreetMap's servers are refusing this computer; resting 60 minutes before the next country (check https://overpass-api.de/api/status)"
+      Start-Sleep -Seconds 3600
+    }
   }
   if (-not $partial) { break }
 }

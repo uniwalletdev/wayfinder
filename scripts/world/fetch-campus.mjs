@@ -104,6 +104,24 @@ ${WHAT("(area.ha)")}`, { timeoutMs: perTry(ms, 360_000), retries: 0, endpoints: 
   return splitCounts(answer).elements
 }
 
+// A country's list of states, kept from the last time a server gave it, so a
+// run while the servers refuse can still piece the country together from the
+// areas already fetched.
+const SUBDIVISIONS = `${OUT}/subdivisions`
+mkdirSync(SUBDIVISIONS, { recursive: true })
+function keptSubdivisions(code) {
+  const path = `${SUBDIVISIONS}/${code}.json`
+  if (existsSync(path)) {
+    try {
+      return JSON.parse(readFileSync(path, "utf8")).areas
+    } catch {}
+  }
+  // From before the list was kept: the area files on disk name the states,
+  // without their bounds (enough to reuse what they hold, not to fetch more).
+  const names = readdirSync(AREAS).filter((f) => f.startsWith(`${code}-`) && f.endsWith(".json")).map((f) => f.slice(0, -5))
+  return names.length ? names.sort().map((name) => ({ name, filter: `area["ISO3166-2"="${name}"]->.c;`, bbox: null })) : null
+}
+
 async function subdivisions(code) {
   const els = await overpass(`[out:json][timeout:180];
 relation["boundary"="administrative"]["admin_level"="4"]["ISO3166-2"~"^${code}-"];
@@ -115,7 +133,9 @@ out tags bb;`)
     const b = e.bounds
     seen.set(iso, { name: iso, filter: `area["ISO3166-2"="${iso}"]->.c;`, bbox: b ? [b.minlat, b.minlon, b.maxlat, b.maxlon] : null })
   }
-  return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name))
+  const areas = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name))
+  if (areas.length) writeFileSync(`${SUBDIVISIONS}/${code}.json`, JSON.stringify({ country: code, fetchedAt: new Date().toISOString(), areas }))
+  return areas
 }
 
 // When the server cannot answer for a whole state or country at once (504s
@@ -141,10 +161,25 @@ const TOO_BIG = /HTTP 504\b|timeout after|timed out|runtime error|out of memory/
 // Overpass words "too many requests from you" and "no slot free" as runtime
 // errors too: those are busy, whatever else the message says.
 const RATE_LIMITED = /rate_limited|Dispatcher_Client|too many requests/i
-const COOL_MS = [60_000, 180_000, 300_000]
+// GROUNDS_WAIT_SCALE shortens the waits, for a test against a stand-in server.
+const WAIT_SCALE = Number(process.env.GROUNDS_WAIT_SCALE ?? 1)
+const COOL_MS = [60_000, 180_000, 300_000].map((ms) => ms * WAIT_SCALE)
 const REST_AFTER = 6
-const REST_MS = 15 * 60_000
+const REST_MS = 15 * 60_000 * WAIT_SCALE
 let busyStreak = 0
+// Cells that failed for a busy server even after all the waiting, one after
+// another: past DOWN_AFTER_CELLS the servers are taken to be refusing this
+// computer, and the run asks for nothing more. Every area and cell already
+// fetched is still used, the rest is left for a later run, and status.json
+// says so (serversDown), for grounds.ps1 to rest before the next country.
+const DOWN_AFTER_CELLS = 3
+let downStreak = 0
+let serversDown = false
+const noteDown = (why) => {
+  if (serversDown) return
+  serversDown = true
+  console.warn(`\n  The OpenStreetMap servers are refusing this computer (${why}): asking for nothing more this run; what is already fetched is used.\n`)
+}
 
 // `c` is the area's state for this run: `cells` its cache (key → {fetchedAt,
 // elements}), `touched` the keys reused or fetched this run, `out` and `seen`
@@ -184,6 +219,7 @@ async function fetchCell(name, bbox, depth, c) {
   if (parts && parts.some((q) => c.cells[cellKey(q)])) return split()
   const [s, w, n, e] = bbox
   for (let attempt = 0; ; attempt++) {
+    if (serversDown) return { failed: 0, left: 1 }
     const left = Math.min(c.deadline, deadline) - Date.now()
     if (left < MIN_QUERY_MS) return { failed: 0, left: 1 }
     try {
@@ -193,6 +229,7 @@ ${HOSPITALS(`(${s},${w},${n},${e})`)}
 ${WHAT("(area.ha)")}`, { timeoutMs: perTry(left, 200_000), retries: 0, endpoints: 2, gapMs: 4000, validate: areaDataCheck() })
       const els = splitCounts(answer).elements
       busyStreak = 0
+      downStreak = 0
       console.log(`  ${name}: ${els.length} elements in ${Math.round((Date.now() - t0) / 1000)}s via ${lastHost}`)
       c.cells[key] = { fetchedAt: new Date().toISOString(), elements: els }
       c.touched.add(key)
@@ -202,7 +239,7 @@ ${WHAT("(area.ha)")}`, { timeoutMs: perTry(left, 200_000), retries: 0, endpoints
       return { failed: 0, left: 0 }
     } catch (err) {
       const msg = String(err.message ?? err)
-      const why = msg.slice(0, 60)
+      const why = msg.replace(/^giving up on \S+ after \d+ attempts: /, "").slice(0, 90)
       // Busy only when no instance said the question was too big for it.
       const reasons = err.reasons ?? [msg]
       const tooBig = reasons.some((r) => TOO_BIG.test(r) && !RATE_LIMITED.test(r))
@@ -214,6 +251,13 @@ ${WHAT("(area.ha)")}`, { timeoutMs: perTry(left, 200_000), retries: 0, endpoints
         await sleep(wait)
         c.deadline += wait
         continue
+      }
+      // Still busy after all the waiting: smaller pieces would only be
+      // refused too. Left for a later run, when the server may have room.
+      if (!tooBig && reasons.some((r) => BUSY.test(r))) {
+        if (++downStreak >= DOWN_AFTER_CELLS) noteDown(`${downStreak} squares in a row refused after waiting`)
+        console.warn(`  ${name}: still refused after waiting; left for a later run`)
+        return { failed: 0, left: 1 }
       }
       if (!parts) {
         console.warn(`  ${name}: failed (${why})`)
@@ -234,8 +278,23 @@ function writePartial(path, a, cells) {
 // time, and how many were reused, fetched and kept this run.
 async function fetchGrounds(a) {
   const path = `${AREAS}/${a.name}.json`
-  const cells = a.bbox ? cachedCells(a.name) : {}
+  const cells = cachedCells(a.name)
   const had = Object.keys(cells).length
+  if (!a.bbox || serversDown) {
+    // Nothing is asked for: the cells already in are used, the rest left.
+    const els = []
+    const seen = new Set()
+    for (const cell of Object.values(cells))
+      for (const el of cell.elements) {
+        const k = `${el.type}${el.id}`
+        if (!seen.has(k)) {
+          seen.add(k)
+          els.push(el)
+        }
+      }
+    console.log(`  ${a.name}: ${had} cells kept from an earlier run (${els.length} elements); the rest left for a later run`)
+    return { elements: els, failed: 0, left: 1, reused: had, fetched: 0, kept: had }
+  }
   if (had) {
     // The whole area failed in an earlier run and some of its cells are in:
     // straight to the rest.
@@ -245,6 +304,8 @@ async function fetchGrounds(a) {
       return { elements: await fetchArea(a.filter, msLeft(), a.minHospitals), failed: 0, left: 0, reused: 0, fetched: 0, kept: 0 }
     } catch (err) {
       if (!a.bbox) throw err
+      const reasons = err.reasons ?? [String(err.message ?? err)]
+      if (reasons.every((r) => BUSY.test(r) && !(TOO_BIG.test(r) && !RATE_LIMITED.test(r))) && ++downStreak >= DOWN_AFTER_CELLS) noteDown("no answer for whole areas")
       console.warn(`  ${a.name}: whole area failed (${String(err.message ?? err).slice(0, 80)}); trying ${GRID}×${GRID} cells`)
     }
   }
@@ -352,7 +413,7 @@ function finish(code, { areas, failed, left, byHospital, elements = 0, reused = 
   totalHospitals += byHospital?.size ?? 0
   const notes = [reused ? `${reused} reused` : "", failed ? `${failed} failed` : "", left ? `${left} left for the next run` : "", note ?? ""].filter(Boolean)
   console.log(
-    `${code}: ${elements} elements on the grounds of ${byHospital?.size ?? 0} hospitals, ${areas} ${areas === 1 ? "area" : "areas"}${notes.length ? ` (${notes.join("; ")})` : ""}${complete ? "" : " — incomplete, held back from publishing"}`
+    `${code}: ${elements} elements on the grounds of ${byHospital?.size ?? 0} hospitals, ${areas} ${areas === 1 ? "area" : "areas"}${notes.length ? ` (${notes.join("; ")})` : ""}${complete ? "" : " — incomplete: a later run asks for the rest"}`
   )
 }
 
@@ -372,10 +433,16 @@ for (const code of countries) {
       continue
     }
     try {
+      if (serversDown) throw new Error("servers refusing this computer")
       areas = await subdivisions(code)
     } catch (err) {
-      finish(code, { areas: 0, failed: 1, left: 0, note: `could not list subdivisions (${String(err.message ?? err).slice(0, 100)})` })
-      continue
+      const why = String(err.message ?? err).slice(0, 100)
+      areas = keptSubdivisions(code)
+      if (!areas) {
+        finish(code, { areas: 0, failed: 1, left: 0, note: `could not list subdivisions (${why})` })
+        continue
+      }
+      console.warn(`  ${code}: could not list its states (${why}); using the ${areas.length} kept from before`)
     }
     // --areas narrows only the countries it names: a list of US states must
     // not empty Germany's Länder.
@@ -421,20 +488,21 @@ for (const code of countries) {
         console.warn(`  ${a.name}: failed (${String(err.message ?? err).slice(0, 100)})`)
         continue
       }
+      els = r.elements
       if (r.left || r.failed) {
-        // Progress all the same: the cells that came in are kept, and count
-        // towards carrying on.
+        // Progress all the same: the cells that came in are kept, count
+        // towards carrying on, and their hospitals get site maps now; a
+        // later run adds the rest of the area.
         fetchedNew += r.fetched
         if (r.left) left++
         else failed++
-        const what = r.left ? `${r.left} cells out of time` : `${r.failed} cells failed`
-        console.warn(`  ${a.name}: ${what}; ${r.kept} cells kept, the rest asked for again next run`)
-        continue
+        const what = r.left ? `${r.left} cells left` : `${r.failed} cells failed`
+        console.warn(`  ${a.name}: ${what}; ${r.kept} cells kept (${els.length} elements, used now), the rest asked for again next run`)
+      } else {
+        writeFileSync(`${AREAS}/${a.name}.json`, JSON.stringify({ name: a.name, country: code, checked: CHECKED, fetchedAt: new Date().toISOString(), elements: els }))
+        fetchedNew++
+        console.log(`  ${a.name}: ${els.length} elements in ${Math.round((Date.now() - t0) / 1000)}s via ${lastHost}`)
       }
-      els = r.elements
-      writeFileSync(`${AREAS}/${a.name}.json`, JSON.stringify({ name: a.name, country: code, checked: CHECKED, fetchedAt: new Date().toISOString(), elements: els }))
-      fetchedNew++
-      console.log(`  ${a.name}: ${els.length} elements in ${Math.round((Date.now() - t0) / 1000)}s via ${lastHost}`)
     }
     for (const el of els) {
       const p = pointOf(el)
@@ -451,6 +519,8 @@ for (const code of countries) {
 const incomplete = Object.entries(status.countries).filter(([, c]) => !c.complete).map(([k]) => k)
 status.complete = incomplete.length === 0
 status.fetchedNew = fetchedNew
+status.serversDown = serversDown
 writeFileSync(`${OUT}/status.json`, JSON.stringify(status, null, 1) + "\n")
-if (incomplete.length) console.warn(`\nGrounds incomplete for ${incomplete.join(", ")}: held back from publishing until a run completes them`)
+if (incomplete.length) console.warn(`\nGrounds incomplete for ${incomplete.join(", ")}: a later run asks for the rest (the GitHub publisher holds such a country back)`)
+if (serversDown) console.warn(`The OpenStreetMap servers refused this computer; nothing more was asked for. Check: https://overpass-api.de/api/status`)
 console.log(`\nGrounds fetched for ${totalHospitals} hospitals`)

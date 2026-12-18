@@ -32,10 +32,50 @@ const MIN_GAP_MS = Number(process.env.OVERPASS_GAP_MS ?? 2500)
 // The instance that gave the last answer, for the log.
 export let lastHost = ""
 
+// An instance that does not answer at all — no connection, or a dropped one,
+// several times running — is left out for a while, so that the next ones are
+// asked instead of waiting on it for every query. That is what a client gets
+// from overpass-api.de once it has asked too much: its connections refused,
+// for hours.
+const NO_ANSWER = /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|UND_ERR|socket|terminated/i
+const DOWN_AFTER = 3
+const DOWN_MS = Number(process.env.OVERPASS_DOWN_MS ?? 30 * 60_000)
+const health = new Map()
+function liveEndpoints() {
+  const now = Date.now()
+  const live = ENDPOINTS.filter((e) => !(health.get(e)?.downUntil > now))
+  return live.length ? live : ENDPOINTS
+}
+function noted(endpoint, err) {
+  const h = health.get(endpoint) ?? { fails: 0, downUntil: 0 }
+  if (err && NO_ANSWER.test(String(err.message ?? err))) {
+    h.fails++
+    if (h.fails >= DOWN_AFTER && !(h.downUntil > Date.now())) {
+      h.downUntil = Date.now() + DOWN_MS
+      console.warn(`  ${new URL(endpoint).host} is not answering this computer at all; left out for ${Math.round(DOWN_MS / 60_000)} min`)
+    }
+  } else if (!err) {
+    h.fails = 0
+    h.downUntil = 0
+  }
+  health.set(endpoint, h)
+}
+
+// The words of an Overpass error page: its remark, or the "Error: ..." line of
+// the HTML page it sends (titled "OSM3S Response"), rather than its title.
+export function errorPageText(text) {
+  const remark = text.match(/<remark>([\s\S]*?)<\/remark>/i)?.[1]
+  const error = text.match(/<strong[^>]*>\s*Error\s*<\/strong>\s*:?([\s\S]*?)<\/p>/i)?.[1]
+  const body = text.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1]
+  const title = text.match(/<title>([\s\S]*?)<\/title>/i)?.[1]
+  const said = [remark, error, body, title, text].find((t) => t && t.replace(/<[^>]*>/g, " ").trim())
+  return (said ?? "").replace(/<[^>]*>/g, " ").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/open64: \d+ \w+ \/osm3s_\w+ /g, "").replace(/Dispatcher_Client::request_read_and_idx::/g, "").replace(/\s+/g, " ").trim().slice(0, 160)
+}
+
 export async function overpass(query, { timeoutMs = 600_000, retries = 3, endpoints = ENDPOINTS.length, gapMs = MIN_GAP_MS, validate } = {}) {
   let lastErr
   const reasons = []
-  for (const endpoint of ENDPOINTS.slice(0, endpoints)) {
+  for (const endpoint of liveEndpoints().slice(0, endpoints)) {
     const wait = lastRequestAt + gapMs - Date.now()
     if (wait > 0) await sleep(wait)
     lastRequestAt = Date.now()
@@ -56,9 +96,7 @@ export async function overpass(query, { timeoutMs = 600_000, retries = 3, endpoi
       } catch {
         // A busy or refusing server answers with an XML or HTML error page,
         // even to a JSON query: say what it says, not that "<" is not JSON.
-        const said = (text.match(/<remark>([\s\S]*?)<\/remark>/i)?.[1] ?? text.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? text.replace(/<[^>]*>/g, " "))
-          .replace(/\s+/g, " ").trim().slice(0, 120)
-        throw new Error(`not JSON: server error page (${said || "empty"})`)
+        throw new Error(`not JSON: server error page (${errorPageText(text) || "empty"})`)
       }
       // Overpass reports a query that ran out of time or memory as a 200 with a
       // remark, not an error status. Treat it as a failure so the caller knows
@@ -72,8 +110,10 @@ export async function overpass(query, { timeoutMs = 600_000, retries = 3, endpoi
       // nothing and no error — so that the next instance is asked instead.
       if (validate) validate(elements, new URL(endpoint).host)
       lastHost = new URL(endpoint).host
+      noted(endpoint, null)
       return elements
     } catch (err) {
+      noted(endpoint, err)
       lastErr = err
       reasons.push(String(err.message ?? err))
       console.warn(`  ${new URL(endpoint).host} failed: ${String(err.message ?? err).slice(0, 160)}`)
