@@ -59,6 +59,10 @@
     ],
     "royal-london-hospital-for-integrated-medicine": [
       { "name": "Homeopathic Hospital", "trustCode": "RRV" }
+    ],
+    "salford-royal-hospital": [
+      "Greater Manchester Major Trauma Hospital",
+      "Hope Hospital"
     ]
   }
 }
