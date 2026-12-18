@@ -27,10 +27,13 @@ export async function PATCH(request: Request) {
   const b = await body(request)
   const venueKey = typeof b?.venueKey === "string" ? b.venueKey.slice(0, 80) : ""
   const query = typeof b?.query === "string" ? b.query.slice(0, 160) : ""
+  // The shorter searches typed on the way, folded into this one in the list.
+  const also = Array.isArray(b?.alsoTyped) ? b.alsoTyped.filter((x: unknown): x is string => typeof x === "string").slice(0, 50).map((x: string) => x.slice(0, 160)) : []
   if (!venueKey || !query || typeof b?.resolved !== "boolean") return fail(400, "bad_request")
   try {
-    const changed = await setMissesResolved(venueKey, query, b.resolved, staff.userId)
-    await audit(staff, b.resolved ? "search.resolve" : "search.reopen", venueKey, { query, rows: changed })
+    let changed = 0
+    for (const q of [query, ...also]) changed += await setMissesResolved(venueKey, q, b.resolved, staff.userId)
+    await audit(staff, b.resolved ? "search.resolve" : "search.reopen", venueKey, { query, alsoTyped: also, rows: changed })
     return ok({ ok: true, changed })
   } catch (err) {
     return failed("update search misses", err)

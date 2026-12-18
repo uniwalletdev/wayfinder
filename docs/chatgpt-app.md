@@ -110,7 +110,7 @@ Grok (grok.com, paid plans) takes custom connectors: grok.com/connectors → New
 
 ## Siri
 
-The iPhone app has a Siri and Shortcuts action (`ios/App/App/FindwayIntents.swift`, iOS 16+): "Find a place with Findway" asks which place and hospital, calls `find_place` on the MCP server, says where it is and opens the directions in the app.
+The iPhone app has Siri actions (iOS 16+) that call `find_place` on the MCP server, say where the place is and open the directions in the app; iPhones without the app can add the "Findway directions" shortcut, which asks `/api/siri`. Phrases, hospitals Siri knows by name, and the shortcut steps: `docs/siri.md`.
 
 ## Test cases
 

@@ -4,6 +4,19 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Find Way</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>find way</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Find Way app</string>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>

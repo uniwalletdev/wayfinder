@@ -14,6 +14,8 @@ interface MissGroup {
   firstSeen: string
   lastSeen: string
   resolvedAt: string | null
+  mapped: boolean
+  alsoTyped: string[]
 }
 
 export default function SearchesView() {
@@ -32,7 +34,7 @@ export default function SearchesView() {
     const key = `${g.venueKey}|${g.query}`
     setBusy(key)
     try {
-      await adminSend("PATCH", "/api/admin/searches", { venueKey: g.venueKey, query: g.query, resolved })
+      await adminSend("PATCH", "/api/admin/searches", { venueKey: g.venueKey, query: g.query, alsoTyped: g.alsoTyped, resolved })
       toast.success(resolved ? `“${g.query}” marked resolved` : `“${g.query}” reopened`)
       reload()
     } catch (err) {
@@ -46,14 +48,14 @@ export default function SearchesView() {
     <>
       <PageHeader
         title="Missed searches"
-        description="What people searched for inside a hospital and did not find. A place searched for often is worth adding to the map; mark it resolved once it is. “Suggested” counts the people who pressed Suggest this place."
+        description="What people searched for inside a hospital and did not find. A place searched for often is worth adding to the map; mark it resolved once it is. “Suggested” counts the people who pressed Suggest this place. Searches typed on the way (“diabet…”) are folded into the full one, and searches at hospitals with no inside map yet are listed apart, by hospital: those say which hospital to map next."
         actions={
           <Button
             disabled={!data?.groups.length}
             onClick={() =>
               downloadCsv(`findway-missed-searches-${status}-${days}d.csv`, [
-                ["Search", "Venue", "Venue id", "Times", "Suggested", "First seen", "Last seen"],
-                ...(data?.groups ?? []).map((g) => [g.query, g.venue, g.venueKey, g.count, g.suggested, g.firstSeen, g.lastSeen]),
+                ["Search", "Venue", "Venue id", "Has inside map", "Times", "Suggested", "First seen", "Last seen", "Also typed"],
+                ...(data?.groups ?? []).map((g) => [g.query, g.venue, g.venueKey, g.mapped ? "yes" : "no", g.count, g.suggested, g.firstSeen, g.lastSeen, g.alsoTyped.join(" | ")]),
               ])
             }
           >
@@ -77,16 +79,22 @@ export default function SearchesView() {
       ) : !data ? (
         <Loading />
       ) : (
+        <>
         <Table
           head={["Search", "Venue", "Times", "Suggested", "Last seen", ""]}
-          empty={data.groups.length === 0 ? <Empty title={status === "open" ? "Nothing to review" : "Nothing resolved in this period"}>{status === "open" ? "Every missed search in this period has been dealt with." : undefined}</Empty> : null}
+          empty={mapped(data.groups).length === 0 ? <Empty title={status === "open" ? "Nothing to review" : "Nothing resolved in this period"}>{status === "open" ? "Every missed search in this period has been dealt with." : undefined}</Empty> : null}
         >
-          {data.groups.map((g) => {
+          {mapped(data.groups).map((g) => {
             const key = `${g.venueKey}|${g.query}`
             return (
               <tr key={key} className={busy === key || loading ? "opacity-60" : ""}>
                 <Td>
                   <span className="font-semibold text-wf-ink">“{g.query}”</span>
+                  {g.alsoTyped.length > 0 && (
+                    <span className="mt-0.5 block max-w-[320px] truncate text-[11.5px] text-wf-faint" title={g.alsoTyped.join(", ")}>
+                      typed on the way: {g.alsoTyped.join(", ")}
+                    </span>
+                  )}
                 </Td>
                 <Td className="max-w-[260px]">
                   <span className="block truncate text-wf-body" title={g.venueKey}>
@@ -117,7 +125,50 @@ export default function SearchesView() {
             )
           })}
         </Table>
+        <UnmappedHospitals groups={data.groups.filter((g) => !g.mapped)} />
+        </>
       )}
     </>
+  )
+}
+
+const mapped = (groups: MissGroup[]) => groups.filter((g) => g.mapped)
+
+// Searches at hospitals with no inside map yet, by hospital, most searched
+// first: not places missing from a map, but which hospital to map next.
+function UnmappedHospitals({ groups }: { groups: MissGroup[] }) {
+  if (!groups.length) return null
+  const byVenue = new Map<string, { venue: string; venueKey: string; count: number; queries: string[]; lastSeen: string }>()
+  for (const g of groups) {
+    const v = byVenue.get(g.venueKey) ?? { venue: g.venue, venueKey: g.venueKey, count: 0, queries: [], lastSeen: g.lastSeen }
+    v.count += g.count
+    v.queries.push(g.query)
+    if (g.lastSeen > v.lastSeen) v.lastSeen = g.lastSeen
+    byVenue.set(g.venueKey, v)
+  }
+  const rows = [...byVenue.values()].sort((a, b) => b.count - a.count)
+  return (
+    <div className="mt-8">
+      <h2 className="mb-1 text-[15px] font-semibold text-wf-ink">Searched at hospitals with no inside map yet</h2>
+      <p className="mb-3 text-[13px] text-wf-muted">
+        Visitors looked for these at hospitals Findway has not mapped inside. Map the busiest first: upload the hospital&apos;s site map, or approve a visitor&apos;s photo in Map photos.
+      </p>
+      <Table head={["Hospital", "Searches", "What they looked for", "Last seen"]}>
+        {rows.map((v) => (
+          <tr key={v.venueKey}>
+            <Td className="max-w-[240px]">
+              <span className="block truncate font-semibold text-wf-ink" title={v.venueKey}>{v.venue}</span>
+            </Td>
+            <Td>
+              <Badge tone={v.count >= 5 ? "amber" : "neutral"}>{v.count}×</Badge>
+            </Td>
+            <Td className="max-w-[360px]">
+              <span className="block truncate text-wf-body" title={v.queries.join(", ")}>{v.queries.map((q) => `“${q}”`).join(", ")}</span>
+            </Td>
+            <Td className="whitespace-nowrap text-wf-muted">{fmtAgo(v.lastSeen)}</Td>
+          </tr>
+        ))}
+      </Table>
+    </div>
   )
 }

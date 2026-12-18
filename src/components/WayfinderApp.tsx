@@ -11,7 +11,9 @@ import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/
 import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf, prefetchLiveMaps } from "@/lib/venues/catalog"
 import { track } from "@/lib/usage-client"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
-import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
+import { arrivalDoor, mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
+import { clearTrip, readTrip, saveTrip, type SavedTrip } from "@/lib/trip-memory"
+import { Navigation, X } from "lucide-react"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
 import { movedDirectoryVenue } from "@/lib/venues/directory-moved"
@@ -689,8 +691,27 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // Accuracy 0 means the demo/QR anchor — the user is (virtually) on site.
     if (!navState.currentPosition || navState.positionAccuracy === 0) return null
     const d = distanceMeters(navState.currentPosition, venue.center)
-    return d > FAR_FROM_VENUE_M ? { distanceM: d } : null
-  }, [navState.destination, navState.origin, navState.currentPosition, navState.positionAccuracy, venue.center, farRouteOverride])
+    if (d <= FAR_FROM_VENUE_M) return null
+    // The phone's maps app is sent to the door best for the place, not the
+    // middle of the site (src/lib/route-start.ts arrivalDoor).
+    const door = arrivalDoor(allWaypoints, dest, openingFloor(venue))
+    return { distanceM: d, door: door ? { name: door.name, coordinates: door.coordinates } : null }
+  }, [navState.destination, navState.origin, navState.currentPosition, navState.positionAccuracy, venue, allWaypoints, farRouteOverride])
+
+  // "Continue to Kangaroo Ward" (src/lib/trip-memory.ts): a place picked from
+  // far away is remembered on this device, so that after Apple or Google Maps
+  // has brought the visitor to the hospital, Findway offers it straight away.
+  const [savedTrip, setSavedTrip] = useState<SavedTrip | null>(null)
+  useEffect(() => {
+    // Read once on opening: device storage is outside React.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSavedTrip(readTrip())
+  }, [])
+  const farDest = farFromVenue ? navState.destination : null
+  useEffect(() => {
+    if (!farDest || venue.illustrative) return
+    saveTrip({ venueId: activeVenueId, venueName: venue.name, placeId: farDest.id, placeName: farDest.name })
+  }, [farDest, activeVenueId, venue.name, venue.illustrative])
 
   // Put a venue on screen: its own data plus whatever this device has mapped
   // inside it. `floor` overrides the opening floor (a poster's anchor).
@@ -1092,6 +1113,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
   const handleStartNavigation = useCallback(() => {
     track("route_start")
+    clearTrip()
+    setSavedTrip(null)
     enableSensors()
     setNavState((s) => (s.route ? { ...s, isNavigating: true } : s))
   }, [enableSensors])
@@ -1217,6 +1240,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   }, [navState.isNavigating, navState.route, navState.destination, navState.currentPosition, navState.currentFloor, navState.travelMode, audience, activeVenueId, venue.id, venue.floorNaming, routeAccess, allWaypoints, allTrails, routePreference])
 
   const handleStopNavigation = useCallback(() => {
+    // Cleared on purpose: not a trip to offer again.
+    clearTrip()
+    setSavedTrip(null)
     dirAbortRef.current?.abort()
     setRouteLoading(false)
     setNavState((s) => ({
@@ -1969,6 +1995,19 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         {announcement}
       </div>
       <ToastHost />
+      {savedTrip && !navState.destination && !navState.isNavigating && overlay === "none" && (
+        <ContinueTripCard
+          trip={savedTrip}
+          onContinue={() => {
+            setSavedTrip(null)
+            handleSelectRemote(savedTrip.venueId, savedTrip.placeId)
+          }}
+          onDismiss={() => {
+            clearTrip()
+            setSavedTrip(null)
+          }}
+        />
+      )}
       {exploring ? (
         <ExploreSheet
           country={country}
@@ -2193,6 +2232,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       {(overlay === "search" || overlay === "search-origin") && (
         <SearchModal
           venueId={activeVenueId}
+          venueName={venue.name}
           waypoints={allWaypoints}
           quickAccess={venue.quickAccess}
           floorNaming={venue.floorNaming}
@@ -2339,6 +2379,30 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           onClose={() => setHelpOpen(false)}
         />
       )}
+    </div>
+  )
+}
+
+// "Continue to Kangaroo Ward at Great Ormond Street Hospital": the trip
+// planned before leaving (src/lib/trip-memory.ts), offered on the next visit.
+function ContinueTripCard({ trip, onContinue, onDismiss }: { trip: SavedTrip; onContinue: () => void; onDismiss: () => void }) {
+  const { tr, lang } = useT()
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-3 z-[46] flex justify-center px-4 pt-[env(safe-area-inset-top)]">
+      <div role="status" className="pointer-events-auto flex w-full max-w-[440px] items-center gap-2 rounded-2xl border border-wf-border bg-white p-2 pl-3.5 shadow-[0_10px_30px_rgba(11,27,46,0.16)]">
+        <button onClick={onContinue} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-wf-primary text-white">
+            <Navigation size={16} aria-hidden="true" />
+          </span>
+          <span className="min-w-0" lang={lang} dir="auto">
+            <span className="block truncate text-[14px] font-semibold text-wf-ink">{tr("Continue to {place}", { place: trip.placeName })}</span>
+            <span className="block truncate text-[12px] text-wf-muted">{tr("At {venue} · directions inside", { venue: trip.venueName })}</span>
+          </span>
+        </button>
+        <button onClick={onDismiss} aria-label={tr("Not now")} className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-wf-muted hover:bg-wf-surface">
+          <X size={15} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )
 }

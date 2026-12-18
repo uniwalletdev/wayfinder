@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import InfoPage from "@/components/InfoPage"
-import { CHATGPT_APP_URL, DEMO_POSTER_PATH, DEMO_VIDEO_PATH, MCP_PATH } from "@/lib/store-links"
+import { APP_STORE_URL, CHATGPT_APP_URL, DEMO_POSTER_PATH, DEMO_VIDEO_PATH, MCP_PATH, SIRI_SHORTCUT_URL } from "@/lib/store-links"
 import { siteUrl } from "@/lib/site-url"
 
 export const metadata: Metadata = {
@@ -78,6 +78,26 @@ export default function AiPage() {
       <p>
         On a Team or Enterprise plan, an Owner adds Findway for the organisation first. You can also add it by hand: <strong>Add custom
         connector</strong>, named Findway, with the address <code>{mcp}</code>.
+      </p>
+
+      <h2 id="siri">Findway with Siri</h2>
+      <p>
+        With the Findway app on an iPhone (iOS 16 or later), say &ldquo;Hey Siri, Findway find a ward&rdquo;. Siri asks which ward, clinic
+        or department and which hospital, says where it is, and opens the step-by-step directions. Siri also knows every hospital Findway
+        has mapped and the places people look for, so these work too:
+      </p>
+      <ul>
+        <li>&ldquo;Findway, Great Ormond Street&rdquo; (Siri asks which ward)</li>
+        <li>&ldquo;Findway, find the pharmacy&rdquo; (Siri asks which hospital)</li>
+        <li>&ldquo;Findway, I&apos;m lost&rdquo;, &ldquo;Findway, where is my appointment&rdquo;, &ldquo;Directions with Findway&rdquo;</li>
+      </ul>
+      <p>
+        {APP_STORE_URL ? <><a href={APP_STORE_URL}>Get the Findway app</a>, open it once, and Siri knows it. </> : null}
+        {SIRI_SHORTCUT_URL ? (
+          <>
+            No app? <a href={SIRI_SHORTCUT_URL}>Add Findway to Siri</a> as a shortcut, then say &ldquo;Hey Siri, Findway&rdquo;.
+          </>
+        ) : null}
       </p>
 
       <h2 id="grok">Findway in Grok</h2>

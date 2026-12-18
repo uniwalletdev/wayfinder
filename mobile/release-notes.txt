@@ -1,3 +1,2 @@
-Missing a ward or floor? Send a photo of the hospital's wall map, right from search.
-We'll let you know when your photo is on the map. Thank you for helping people find their way.
-Search finds streets and places near the hospital, without far-away look-alikes.
+Search understands you better: typos, everyday words like "A&E", "blood test" or "loo", and extra words are all understood.
+Search for "echocardiogram" and find Echo / ECG; "Endoscopy department" finds Endoscopy.
