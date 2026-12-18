@@ -1,7 +1,7 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-12T21:31:20.411Z",
+ "generatedAt": "2026-12-18T21:00:57.608Z",
  "summary": {
   "ok": 11,
   "pins-off": 56,
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T20:57:01.738Z"
+   "checkedAt": "2026-12-18T20:45:52.361Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:08:36.074Z"
+   "checkedAt": "2026-12-18T20:57:47.718Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -308,7 +308,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T13:03:39.769Z"
+   "checkedAt": "2026-12-18T20:31:44.457Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:06:15.449Z"
+   "checkedAt": "2026-12-18T20:54:36.836Z"
   },
   {
    "slug": "bwh",
@@ -409,7 +409,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:56:42.571Z"
+   "checkedAt": "2026-12-18T20:25:44.576Z"
   },
   {
    "slug": "cedars-sinai-medical-center",
@@ -602,7 +602,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:04:46.992Z"
+   "checkedAt": "2026-12-18T20:52:43.490Z"
   },
   {
    "slug": "cgh-colour-map-1126-v1-model-1",
@@ -1700,6 +1700,33 @@
      "flagged": true
     },
     {
+     "waypoint": "maggies-centre-f0",
+     "name": "Maggie’s Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      51.751662,
+      -1.217227
+     ],
+     "osm": {
+      "id": "w353928038",
+      "name": "Maggie's Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 133.2,
+     "bearing": 149,
+     "nearest": [
+      51.750633,
+      -1.216242
+     ],
+     "target": [
+      51.750522,
+      -1.216262
+     ],
+     "flagged": true
+    },
+    {
      "waypoint": "estates-f0",
      "name": "Estates",
      "type": "other",
@@ -1998,21 +2025,22 @@
     }
    ],
    "fit": {
-    "n": 14,
+    "n": 15,
     "onAsPlaced": 0,
-    "onAfterFit": 5,
-    "shiftM": 160.9,
-    "shiftBearing": 143,
-    "turnDeg": 3.8,
-    "scale": 1.22,
-    "rmsBeforeM": 163.5,
-    "rmsAfterM": 11.9,
+    "onAfterFit": 6,
+    "shiftM": 154.4,
+    "shiftBearing": 148,
+    "turnDeg": -2.1,
+    "scale": 1.098,
+    "rmsBeforeM": 155.7,
+    "rmsAfterM": 13.4,
     "agreeing": [
-     "laboratory-medicine-f0",
+     "dermatology-f0",
+     "maggies-centre-f0",
      "radiobiology-research-institute-f0",
-     "cric-f0",
      "renal-outpatients-f0",
-     "sobell-house-f0"
+     "sobell-house-f0",
+     "sobell-outpatients-lymphoedema-f0"
     ]
    },
    "verdict": "pins-off",
@@ -2222,6 +2250,61 @@
        [
         51.751008,
         -1.214283
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w353928038",
+     "tags": {
+      "name": "Maggie's Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        51.750633,
+        -1.216242
+       ],
+       [
+        51.750636,
+        -1.216128
+       ],
+       [
+        51.750559,
+        -1.216146
+       ],
+       [
+        51.750462,
+        -1.216128
+       ],
+       [
+        51.750414,
+        -1.216187
+       ],
+       [
+        51.750462,
+        -1.216274
+       ],
+       [
+        51.750465,
+        -1.2163
+       ],
+       [
+        51.750479,
+        -1.216401
+       ],
+       [
+        51.750549,
+        -1.2165
+       ],
+       [
+        51.750565,
+        -1.216319
+       ],
+       [
+        51.750633,
+        -1.216242
        ]
       ]
      ]
@@ -3047,7 +3130,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:58:37.484Z"
+   "checkedAt": "2026-12-18T20:27:46.820Z"
   },
   {
    "slug": "charing-cross",
@@ -3896,7 +3979,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:09:50.831Z"
+   "checkedAt": "2026-12-18T20:38:25.730Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -4492,7 +4575,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:06:31.695Z"
+   "checkedAt": "2026-12-18T20:54:56.987Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -7170,7 +7253,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:57:41.435Z"
+   "checkedAt": "2026-12-18T20:46:27.752Z"
   },
   {
    "slug": "cuh",
@@ -7181,7 +7264,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T13:12:54.758Z"
+   "checkedAt": "2026-12-18T20:41:05.698Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9135,7 +9218,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:58:44.897Z"
+   "checkedAt": "2026-12-18T20:47:43.251Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -9152,7 +9235,7 @@
    "slug": "download-cfm-3",
    "name": "St Helier Hospital and Queen Mary's Hospital for Children",
    "considered": 129,
-   "features": 18,
+   "features": 17,
    "matches": [
     {
      "waypoint": "emergency-f0",
@@ -9285,7 +9368,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:02:03.774Z"
+   "checkedAt": "2026-12-18T20:49:55.812Z"
   },
   {
    "slug": "download-cfm-5",
@@ -9645,6 +9728,33 @@
      "flagged": true
     },
     {
+     "waypoint": "maggies-centre-f0",
+     "name": "Maggie’s Centre",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      52.98942,
+      -1.157583
+     ],
+     "osm": {
+      "id": "w208973432",
+      "name": "Maggie's Centre",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 109.9,
+     "bearing": 248,
+     "nearest": [
+      52.989054,
+      -1.159106
+     ],
+     "target": [
+      52.988995,
+      -1.159183
+     ],
+     "flagged": true
+    },
+    {
      "waypoint": "day-surgery-f0",
      "name": "Day Surgery",
      "type": "department",
@@ -9781,7 +9891,7 @@
     }
    ],
    "fit": {
-    "n": 18,
+    "n": 19,
     "onAsPlaced": 0,
     "onAfterFit": 3,
     "shiftM": 240.7,
@@ -11135,6 +11245,41 @@
      ]
     },
     {
+     "id": "w208973432",
+     "tags": {
+      "name": "Maggie's Centre"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        52.989027,
+        -1.159286
+       ],
+       [
+        52.988916,
+        -1.159242
+       ],
+       [
+        52.988942,
+        -1.159061
+       ],
+       [
+        52.989054,
+        -1.159106
+       ],
+       [
+        52.989037,
+        -1.159222
+       ],
+       [
+        52.989027,
+        -1.159286
+       ]
+      ]
+     ]
+    },
+    {
      "id": "n502378623",
      "tags": {
       "name": "Day Surgery Unit"
@@ -11632,7 +11777,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:21:41.166Z"
+   "checkedAt": "2026-12-18T20:21:56.442Z"
   },
   {
    "slug": "download-cfm-9",
@@ -13146,7 +13291,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:05:16.017Z"
+   "checkedAt": "2026-12-18T20:53:23.070Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13157,7 +13302,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T20:59:13.088Z"
+   "checkedAt": "2026-12-18T20:48:12.880Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13168,7 +13313,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T20:55:15.152Z"
+   "checkedAt": "2026-12-18T20:44:34.963Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13179,7 +13324,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:06:47.447Z"
+   "checkedAt": "2026-12-18T20:55:36.085Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -14410,7 +14555,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:04:13.028Z"
+   "checkedAt": "2026-12-18T20:52:01.441Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -14900,7 +15045,7 @@
    "slug": "guys-hospital",
    "name": "Guy's Hospital",
    "considered": 38,
-   "features": 386,
+   "features": 388,
    "matches": [
     {
      "waypoint": "borough-wing",
@@ -16585,7 +16730,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:51:37.594Z"
+   "checkedAt": "2026-12-18T20:41:45.885Z"
   },
   {
    "slug": "hammersmith",
@@ -18553,7 +18698,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:09:17.395Z"
+   "checkedAt": "2026-12-18T20:37:46.423Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -18625,7 +18770,7 @@
    "slug": "houston-methodist-hospital",
    "name": "Houston Methodist Hospital",
    "considered": 30,
-   "features": 75,
+   "features": 77,
    "matches": [
     {
      "waypoint": "walter-tower",
@@ -19566,7 +19711,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:02:54.697Z"
+   "checkedAt": "2026-12-18T20:51:30.673Z"
   },
   {
    "slug": "hull-royal-infirmary-site-map",
@@ -20018,7 +20163,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:59:51.771Z"
+   "checkedAt": "2026-12-18T20:48:59.256Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -20029,13 +20174,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T20:53:00.787Z"
+   "checkedAt": "2026-12-18T20:42:27.815Z"
   },
   {
    "slug": "james-cook-campus-map-jul25",
    "name": "The James Cook University Hospital",
    "considered": 141,
-   "features": 27,
+   "features": 28,
    "matches": [
     {
      "waypoint": "bridge-entrance-f0",
@@ -20192,7 +20337,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:04:08.640Z"
+   "checkedAt": "2026-12-18T20:32:30.969Z"
   },
   {
    "slug": "johns-hopkins-hospital",
@@ -22853,7 +22998,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:04:49.219Z"
+   "checkedAt": "2026-12-18T20:33:14.612Z"
   },
   {
    "slug": "jr-hospital-sitemap",
@@ -23769,7 +23914,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:37:11.366Z"
+   "checkedAt": "2026-12-18T20:23:29.472Z"
   },
   {
    "slug": "king-george-hospital",
@@ -23780,7 +23925,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:12:13.275Z"
+   "checkedAt": "2026-12-18T21:00:16.604Z"
   },
   {
    "slug": "kings-college-hospital",
@@ -30221,7 +30366,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:06:44.773Z"
+   "checkedAt": "2026-12-18T20:35:12.902Z"
   },
   {
    "slug": "lister-map-2026",
@@ -30232,7 +30377,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:07:36.213Z"
+   "checkedAt": "2026-12-18T20:57:02.844Z"
   },
   {
    "slug": "louth-hospital-site-you-are-here-v2",
@@ -31012,7 +31157,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:09:25.493Z"
+   "checkedAt": "2026-12-18T20:58:21.130Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -31023,7 +31168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:00:26.570Z"
+   "checkedAt": "2026-12-18T20:49:36.569Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -31034,7 +31179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T20:55:56.403Z"
+   "checkedAt": "2026-12-18T20:45:07.925Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -35316,7 +35461,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:10:49.979Z"
+   "checkedAt": "2026-12-18T20:59:14.102Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -36437,7 +36582,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:10:23.036Z"
+   "checkedAt": "2026-12-18T20:39:00.630Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -37060,7 +37205,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:05:16.078Z"
+   "checkedAt": "2026-12-18T20:33:57.084Z"
   },
   {
    "slug": "mile-end-hospital",
@@ -40813,7 +40958,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:05:56.063Z"
+   "checkedAt": "2026-12-18T20:53:56.811Z"
   },
   {
    "slug": "noc-site-map",
@@ -41847,7 +41992,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:07:13.406Z"
+   "checkedAt": "2026-12-18T20:36:08.988Z"
   },
   {
    "slug": "north-devon-2d-map",
@@ -42013,7 +42158,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:23:37.136Z"
+   "checkedAt": "2026-12-18T20:22:35.056Z"
   },
   {
    "slug": "northwick-park-hospital-site-map",
@@ -42068,7 +42213,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:58:08.009Z"
+   "checkedAt": "2026-12-18T20:27:10.577Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -42286,7 +42431,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T20:54:07.485Z"
+   "checkedAt": "2026-12-18T20:44:12.630Z"
   },
   {
    "slug": "oxford-road",
@@ -44562,7 +44707,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:07:49.187Z"
+   "checkedAt": "2026-12-18T20:36:55.346Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -44584,7 +44729,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T13:08:35.556Z"
+   "checkedAt": "2026-12-18T20:37:12.305Z"
   },
   {
    "slug": "princess-royal-university-hospital",
@@ -49862,7 +50007,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:57:34.053Z"
+   "checkedAt": "2026-12-18T20:26:12.901Z"
   },
   {
    "slug": "queen-elizabeth-hospital-woolwich",
@@ -51184,7 +51329,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:01:27.894Z"
+   "checkedAt": "2026-12-18T20:31:01.576Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -54093,7 +54238,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:01:08.736Z"
+   "checkedAt": "2026-12-18T20:30:13.862Z"
   },
   {
    "slug": "site-6458-west-park-rehabilitation-hospital",
@@ -54978,7 +55123,7 @@
    "slug": "st-bartholomews",
    "name": "St Bartholomew's Hospital",
    "considered": 39,
-   "features": 508,
+   "features": 509,
    "matches": [
     {
      "waypoint": "robin-brook-centre-f0",
@@ -55595,31 +55740,43 @@
        ],
        [
         51.51829,
-        -0.103658
+        -0.103657
        ],
        [
-        51.518306,
-        -0.103602
+        51.518292,
+        -0.103659
        ],
        [
-        51.51881,
-        -0.103999
+        51.518316,
+        -0.103679
        ],
        [
-        51.51879,
+        51.518333,
+        -0.103624
+       ],
+       [
+        51.518781,
+        -0.103978
+       ],
+       [
+        51.518761,
+        -0.104041
+       ],
+       [
+        51.518784,
+        -0.104061
+       ],
+       [
+        51.518787,
         -0.104063
        ],
        [
-        51.518809,
-        -0.104078
+        51.518823,
+        -0.104092
        ],
        [
-        51.518825,
-        -0.104091
-       ],
-       [
-        51.518855,
-        -0.104115
+        51.518854,
+        -0.104117
        ],
        [
         51.518869,
@@ -55637,36 +55794,64 @@
      "geometry": [
       [
        [
-        51.518809,
-        -0.104078
-       ],
-       [
-        51.51879,
+        51.518787,
         -0.104063
        ],
        [
-        51.51881,
-        -0.103999
+        51.518784,
+        -0.104061
        ],
        [
-        51.518306,
-        -0.103602
+        51.518761,
+        -0.104041
+       ],
+       [
+        51.518781,
+        -0.103978
+       ],
+       [
+        51.518333,
+        -0.103624
+       ],
+       [
+        51.518316,
+        -0.103679
+       ],
+       [
+        51.518292,
+        -0.103659
        ],
        [
         51.51829,
-        -0.103658
+        -0.103657
        ],
        [
-        51.518269,
-        -0.103641
+        51.51827,
+        -0.103721
+       ],
+       [
+        51.518268,
+        -0.103725
+       ],
+       [
+        51.518258,
+        -0.103756
+       ],
+       [
+        51.518253,
+        -0.103774
        ],
        [
         51.518235,
-        -0.103759
+        -0.103832
        ],
        [
-        51.518197,
-        -0.103886
+        51.518234,
+        -0.103836
+       ],
+       [
+        51.518214,
+        -0.1039
        ],
        [
         51.518173,
@@ -55677,12 +55862,32 @@
         -0.103872
        ],
        [
-        51.518115,
-        -0.104009
+        51.51802,
+        -0.104311
        ],
        [
-        51.518056,
+        51.517874,
         -0.104193
+       ],
+       [
+        51.517687,
+        -0.104039
+       ],
+       [
+        51.517533,
+        -0.104005
+       ],
+       [
+        51.517694,
+        -0.104483
+       ],
+       [
+        51.517766,
+        -0.104544
+       ],
+       [
+        51.517907,
+        -0.104666
        ],
        [
         51.517901,
@@ -55753,16 +55958,32 @@
         -0.105111
        ],
        [
-        51.51846,
-        -0.105146
+        51.518432,
+        -0.10514
        ],
        [
-        51.518492,
-        -0.105123
+        51.518451,
+        -0.105145
        ],
        [
-        51.518527,
-        -0.105099
+        51.518473,
+        -0.10513
+       ],
+       [
+        51.518488,
+        -0.105119
+       ],
+       [
+        51.518506,
+        -0.105105
+       ],
+       [
+        51.518528,
+        -0.105089
+       ],
+       [
+        51.518537,
+        -0.105061
        ],
        [
         51.518756,
@@ -55773,16 +55994,36 @@
         -0.104342
        ],
        [
-        51.518731,
-        -0.104326
+        51.518709,
+        -0.104309
        ],
        [
-        51.518772,
-        -0.104194
+        51.518729,
+        -0.104244
        ],
        [
-        51.518809,
-        -0.104078
+        51.51873,
+        -0.10424
+       ],
+       [
+        51.51875,
+        -0.104178
+       ],
+       [
+        51.518755,
+        -0.104164
+       ],
+       [
+        51.518765,
+        -0.104131
+       ],
+       [
+        51.518766,
+        -0.104127
+       ],
+       [
+        51.518787,
+        -0.104063
        ]
       ]
      ]
@@ -56230,7 +56471,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:57:51.872Z"
+   "checkedAt": "2026-12-18T20:26:29.641Z"
   },
   {
    "slug": "st-georges",
@@ -62384,7 +62625,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:59:52.818Z"
+   "checkedAt": "2026-12-18T20:29:08.300Z"
   },
   {
    "slug": "the-whittington-hospital",
@@ -62546,7 +62787,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:54:17.146Z"
+   "checkedAt": "2026-12-18T20:24:23.849Z"
   },
   {
    "slug": "torbay-hospital-map",
@@ -62744,7 +62985,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:02:50.237Z"
+   "checkedAt": "2026-12-18T20:50:47.997Z"
   },
   {
    "slug": "trust-map-june-2026",
@@ -63291,7 +63532,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:11:45.070Z"
+   "checkedAt": "2026-12-18T20:40:06.088Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -63302,13 +63543,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T13:12:16.344Z"
+   "checkedAt": "2026-12-18T20:40:47.437Z"
   },
   {
    "slug": "university-college-hospital",
    "name": "University College Hospital",
    "considered": 38,
-   "features": 798,
+   "features": 799,
    "matches": [
     {
      "waypoint": "main-entrance-euston-road",
@@ -66013,7 +66254,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:05:53.664Z"
+   "checkedAt": "2026-12-18T20:34:37.606Z"
   },
   {
    "slug": "university-hospital-lewisham",
@@ -66873,7 +67114,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T11:28:54.412Z"
+   "checkedAt": "2026-12-18T20:21:04.571Z"
   },
   {
    "slug": "washington-dc-va-medical-center",
@@ -66884,7 +67125,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:54:44.944Z"
+   "checkedAt": "2026-12-18T20:25:04.011Z"
   },
   {
    "slug": "west-middlesex-university-hospital-site-map",
@@ -67073,7 +67314,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:07:01.479Z"
+   "checkedAt": "2026-12-18T20:56:11.263Z"
   },
   {
    "slug": "western-eye",
@@ -70704,7 +70945,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:58:12.263Z"
+   "checkedAt": "2026-12-18T20:47:05.873Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -71381,7 +71622,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T12:59:14.048Z"
+   "checkedAt": "2026-12-18T20:28:27.686Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -71623,7 +71864,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:00:36.133Z"
+   "checkedAt": "2026-12-18T20:29:34.728Z"
   },
   {
    "slug": "wythenshawe",
@@ -71722,7 +71963,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:11:06.470Z"
+   "checkedAt": "2026-12-18T20:39:17.677Z"
   }
  ]
 }
