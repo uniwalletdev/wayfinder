@@ -34,6 +34,7 @@ export let lastHost = ""
 
 export async function overpass(query, { timeoutMs = 600_000, retries = 3, endpoints = ENDPOINTS.length, gapMs = MIN_GAP_MS, validate } = {}) {
   let lastErr
+  const reasons = []
   for (const endpoint of ENDPOINTS.slice(0, endpoints)) {
     const wait = lastRequestAt + gapMs - Date.now()
     if (wait > 0) await sleep(wait)
@@ -49,7 +50,16 @@ export async function overpass(query, { timeoutMs = 600_000, retries = 3, endpoi
         { retries, baseMs: 5000, timeoutMs }
       )
       const text = await res.text()
-      const json = JSON.parse(text)
+      let json
+      try {
+        json = JSON.parse(text)
+      } catch {
+        // A busy or refusing server answers with an XML or HTML error page,
+        // even to a JSON query: say what it says, not that "<" is not JSON.
+        const said = (text.match(/<remark>([\s\S]*?)<\/remark>/i)?.[1] ?? text.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? text.replace(/<[^>]*>/g, " "))
+          .replace(/\s+/g, " ").trim().slice(0, 120)
+        throw new Error(`not JSON: server error page (${said || "empty"})`)
+      }
       // Overpass reports a query that ran out of time or memory as a 200 with a
       // remark, not an error status. Treat it as a failure so the caller knows
       // the result is incomplete.
@@ -65,9 +75,12 @@ export async function overpass(query, { timeoutMs = 600_000, retries = 3, endpoi
       return elements
     } catch (err) {
       lastErr = err
+      reasons.push(String(err.message ?? err))
       console.warn(`  ${new URL(endpoint).host} failed: ${String(err.message ?? err).slice(0, 160)}`)
     }
   }
+  // Every instance's reason, so a caller can tell "busy" from "too big".
+  if (lastErr && typeof lastErr === "object") lastErr.reasons = reasons
   throw lastErr
 }
 

@@ -7,7 +7,8 @@
 # Every map it adds is listed in published-grounds.txt; to take them all out:
 #   node scripts/world/grounds-local.mjs --undo --apply
 # A country whose grounds all came in is written to grounds-done.txt and
-# skipped next time; one cut off part-way carries on where it stopped.
+# skipped next time; one with squares missing gets its maps from the rest and
+# carries on where it stopped, in a later pass or the next run.
 # Start it with grounds.cmd. Not at the same time as another run.
 $ErrorActionPreference = "Continue"
 Set-Location (Join-Path $PSScriptRoot "..\..")
@@ -43,14 +44,32 @@ $order = @(($order | Where-Object { $last -notcontains $_ }) + $last)
 
 $doneFile = "grounds-done.txt"
 $done = if (Test-Path $doneFile) { @(Get-Content $doneFile | ForEach-Object { $_.Trim() }) } else { @() }
-$todo = @($order | Where-Object { $done -notcontains $_ })
-Log "=== grounds: $($todo.Count) countries to do ($($done.Count) done already) ==="
-foreach ($cc in $todo) {
-  Log "=============================== $cc ==============================="
-  Run "hospital list" 3 @("scripts/world/fetch-hospitals.mjs", "--countries", $cc, "--reuse-days", "30") | Out-Null
-  if (-not (Test-Path "data/world/hospitals/$cc.json")) { Log "$($cc): no hospital list; skipped"; continue }
-  Run "grounds" 5 @("scripts/world/fetch-campus.mjs", "--countries", $cc, "--reuse-days", "30") | Out-Null
-  if (Run "site maps" 2 @("scripts/world/grounds-local.mjs", "--countries", $cc, "--apply")) { Add-Content $doneFile $cc }
+# A country whose grounds came in only in part gets its site maps from what
+# came in, and comes round again in the next pass (up to three), which asks
+# only for the missing squares: the servers are often less busy by then.
+for ($pass = 1; $pass -le 3; $pass++) {
+  $done = if (Test-Path $doneFile) { @(Get-Content $doneFile | ForEach-Object { $_.Trim() }) } else { @() }
+  $todo = @($order | Where-Object { $done -notcontains $_ })
+  if (-not $todo.Count) { break }
+  Log "=== grounds, pass $($pass): $($todo.Count) countries to do ($($done.Count) done already) ==="
+  $partial = 0
+  foreach ($cc in $todo) {
+    Log "=============================== $cc (pass $pass) ==============================="
+    Run "hospital list" 3 @("scripts/world/fetch-hospitals.mjs", "--countries", $cc, "--reuse-days", "30") | Out-Null
+    if (-not (Test-Path "data/world/hospitals/$cc.json")) { Log "$($cc): no hospital list; skipped"; continue }
+    Run "grounds" 2 @("scripts/world/fetch-campus.mjs", "--countries", $cc, "--reuse-days", "30") | Out-Null
+    # Exit 0: built from all its grounds. Exit 4: built from part of them.
+    for ($i = 1; $i -le 2; $i++) {
+      & node scripts/world/grounds-local.mjs --countries $cc --apply 2>&1 | Tee-Object -FilePath $log -Append | Write-Host
+      $code = $LASTEXITCODE
+      if ($code -eq 0 -or $code -eq 4) { break }
+      Log "[site maps] stopped (exit $code), attempt $i of 2"
+      if ($i -lt 2) { Start-Sleep -Seconds 120 }
+    }
+    if ($code -eq 0) { Add-Content $doneFile $cc }
+    elseif ($code -eq 4) { $partial++; Log "$($cc): site maps added from the grounds fetched so far; the rest next pass" }
+  }
+  if (-not $partial) { break }
 }
 $n = if (Test-Path "published-grounds.txt") { @(Get-Content "published-grounds.txt" | Where-Object { $_ -and -not $_.StartsWith("#") }).Count } else { 0 }
 Log "=== grounds done. Site maps added to the app by this computer so far: $n (list: published-grounds.txt) ==="

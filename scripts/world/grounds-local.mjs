@@ -79,7 +79,11 @@ export function buildCountry(country, { generatedAt = new Date().toISOString() }
   if (!existsSync(rawPath)) return { country, note: "no grounds fetched" }
   const list = JSON.parse(readFileSync(listPath, "utf8"))
   const raw = JSON.parse(readFileSync(rawPath, "utf8"))
-  if (raw.complete === false) return { country, note: "grounds incomplete (run again to finish fetching them)" }
+  // Part of a country's grounds missing (some map squares the server did not
+  // answer) is no reason to hold back the rest: this only ever adds maps, so
+  // the hospitals whose grounds are in get theirs now and the others on a
+  // later run, which asks only for the missing squares.
+  const partial = raw.complete === false
   const rows = new Map(list.hospitals.map((h) => [h.id, h]))
   const built = []
   const refused = {}
@@ -102,7 +106,7 @@ export function buildCountry(country, { generatedAt = new Date().toISOString() }
     }
     built.push({ row, venue: b.venue, plan: b.plan })
   }
-  return { country, name: list.name, list: list.hospitals, built, refused, hasOwnMap, withGrounds: Object.keys(raw.hospitals ?? {}).length }
+  return { country, name: list.name, list: list.hospitals, built, refused, hasOwnMap, partial, withGrounds: Object.keys(raw.hospitals ?? {}).length }
 }
 
 function rowOf(h) {
@@ -214,7 +218,8 @@ async function main() {
       const r = buildCountry(country)
       if (!r.built) {
         console.log(`${country}: ${r.note}; nothing built`)
-        // grounds.ps1 marks a country done only when it built (exit 0).
+        // grounds.ps1 marks a country done only when it built from all its
+        // grounds (exit 0).
         if (r.note !== "no hospital list") process.exitCode = 3
         continue
       }
@@ -231,6 +236,11 @@ async function main() {
       if (client) {
         const p = await publishCountry(client, r)
         console.log(`${country}: in the app now: ${p.added} added, ${p.refreshed} refreshed${p.keptOther ? `, ${p.keptOther} left alone (the app has another map for them)` : ""}`)
+      }
+      if (r.partial) {
+        console.log(`${country}: some of its grounds are still to fetch; a later run adds the rest`)
+        // grounds.ps1: built, but not done (exit 4), so the country comes round again.
+        if (!process.exitCode) process.exitCode = 4
       }
     }
   } finally {

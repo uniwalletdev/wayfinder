@@ -24,6 +24,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "fs"
 import { AREA_PROBE, areaDataCheck, lastHost, overpass, pointOf, splitCounts } from "./lib/overpass.mjs"
 import { cellKey, freshCells, gridCells, orderCountries, quarters } from "./lib/grounds-cells.mjs"
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const arg = (name) => {
   const i = process.argv.indexOf(name)
@@ -130,11 +131,26 @@ const GRID = 3
 const SPLIT_DEPTH = 2
 const AREA_BUDGET_MS = 20 * 60_000
 
+// A busy server, not a cell too big: 502, 503 or 429, a refused or dropped
+// connection, an error page for an answer. Splitting the cell then only asks
+// four times as often and gets the client banned; instead wait and ask for
+// the same cell again, longer each time. The wait does not count against the
+// area's twenty minutes. After many busy answers in a row, the whole run rests.
+const BUSY = /rate_limited|Dispatcher_Client|too many requests|HTTP (429|502|503)\b|fetch failed|not JSON|ECONNRESET|ETIMEDOUT|socket|terminated/i
+const TOO_BIG = /HTTP 504\b|timeout after|timed out|runtime error|out of memory/i
+// Overpass words "too many requests from you" and "no slot free" as runtime
+// errors too: those are busy, whatever else the message says.
+const RATE_LIMITED = /rate_limited|Dispatcher_Client|too many requests/i
+const COOL_MS = [60_000, 180_000, 300_000]
+const REST_AFTER = 6
+const REST_MS = 15 * 60_000
+let busyStreak = 0
+
 // `c` is the area's state for this run: `cells` its cache (key → {fetchedAt,
 // elements}), `touched` the keys reused or fetched this run, `out` and `seen`
 // the elements gathered, and `save` writes the file after every cell that
 // comes in, so a run cancelled mid-area loses one cell at most.
-async function fetchCell(name, bbox, depth, areaDeadline, c) {
+async function fetchCell(name, bbox, depth, c) {
   const key = cellKey(bbox)
   const take = (els) => {
     for (const el of els) {
@@ -157,7 +173,7 @@ async function fetchCell(name, bbox, depth, areaDeadline, c) {
   const split = async () => {
     const r = { failed: 0, left: 0 }
     for (let q = 0; q < parts.length; q++) {
-      const sub = await fetchCell(`${name}.${q}`, parts[q], depth + 1, areaDeadline, c)
+      const sub = await fetchCell(`${name}.${q}`, parts[q], depth + 1, c)
       r.failed += sub.failed
       r.left += sub.left
     }
@@ -166,30 +182,46 @@ async function fetchCell(name, bbox, depth, areaDeadline, c) {
   // A cell an earlier run already split, with quarters in: straight to the
   // quarters, rather than failing on the whole cell again first.
   if (parts && parts.some((q) => c.cells[cellKey(q)])) return split()
-  const left = areaDeadline - Date.now()
-  if (left < MIN_QUERY_MS) return { failed: 0, left: 1 }
   const [s, w, n, e] = bbox
-  try {
-    const t0 = Date.now()
-    const answer = await overpass(`[out:json][timeout:${serverSeconds(left, 180)}];
+  for (let attempt = 0; ; attempt++) {
+    const left = Math.min(c.deadline, deadline) - Date.now()
+    if (left < MIN_QUERY_MS) return { failed: 0, left: 1 }
+    try {
+      const t0 = Date.now()
+      const answer = await overpass(`[out:json][timeout:${serverSeconds(left, 180)}];
 ${HOSPITALS(`(${s},${w},${n},${e})`)}
 ${WHAT("(area.ha)")}`, { timeoutMs: perTry(left, 200_000), retries: 0, endpoints: 2, gapMs: 4000, validate: areaDataCheck() })
-    const els = splitCounts(answer).elements
-    console.log(`  ${name}: ${els.length} elements in ${Math.round((Date.now() - t0) / 1000)}s via ${lastHost}`)
-    c.cells[key] = { fetchedAt: new Date().toISOString(), elements: els }
-    c.touched.add(key)
-    c.fetched++
-    c.save()
-    take(els)
-    return { failed: 0, left: 0 }
-  } catch (err) {
-    const why = String(err.message ?? err).slice(0, 60)
-    if (!parts) {
-      console.warn(`  ${name}: failed (${why})`)
-      return { failed: 1, left: 0 }
+      const els = splitCounts(answer).elements
+      busyStreak = 0
+      console.log(`  ${name}: ${els.length} elements in ${Math.round((Date.now() - t0) / 1000)}s via ${lastHost}`)
+      c.cells[key] = { fetchedAt: new Date().toISOString(), elements: els }
+      c.touched.add(key)
+      c.fetched++
+      c.save()
+      take(els)
+      return { failed: 0, left: 0 }
+    } catch (err) {
+      const msg = String(err.message ?? err)
+      const why = msg.slice(0, 60)
+      // Busy only when no instance said the question was too big for it.
+      const reasons = err.reasons ?? [msg]
+      const tooBig = reasons.some((r) => TOO_BIG.test(r) && !RATE_LIMITED.test(r))
+      if (!tooBig && reasons.some((r) => BUSY.test(r)) && attempt < COOL_MS.length) {
+        busyStreak++
+        const wait = busyStreak >= REST_AFTER ? REST_MS : COOL_MS[attempt]
+        if (busyStreak >= REST_AFTER) busyStreak = 0
+        console.warn(`  ${name}: server busy (${why}); waiting ${Math.round(wait / 60_000)} min, then asking again`)
+        await sleep(wait)
+        c.deadline += wait
+        continue
+      }
+      if (!parts) {
+        console.warn(`  ${name}: failed (${why})`)
+        return { failed: 1, left: 0 }
+      }
+      console.warn(`  ${name}: failed (${why}); splitting in four`)
+      return split()
     }
-    console.warn(`  ${name}: failed (${why}); splitting in four`)
-    return split()
   }
 }
 
@@ -217,10 +249,10 @@ async function fetchGrounds(a) {
     }
   }
   const c = { out: [], seen: new Set(), cells, touched: new Set(), reused: 0, fetched: 0, save: () => writePartial(path, a, c.cells) }
-  const areaDeadline = Math.min(Date.now() + AREA_BUDGET_MS, deadline)
+  c.deadline = Date.now() + AREA_BUDGET_MS
   const r = { failed: 0, left: 0 }
   for (const { i, j, bbox } of gridCells(a.bbox, GRID)) {
-    const sub = await fetchCell(`${a.name} cell ${i},${j}`, bbox, 0, areaDeadline, c)
+    const sub = await fetchCell(`${a.name} cell ${i},${j}`, bbox, 0, c)
     r.failed += sub.failed
     r.left += sub.left
   }
