@@ -93,7 +93,7 @@ check("the run exits cleanly", r1.code === 0, `exit ${r1.code}\n${r1.log.slice(-
 check("XX is taken before YY, though YY is smaller", r1.log.indexOf("XX") < r1.log.indexOf("YY"))
 check("XX is incomplete, with cells left for the next run", r1.status.countries.XX?.complete === false && r1.status.countries.XX.left === 1)
 check("a partial file holds the cells that came in", f1?.partial === true && f1.checked === 2 && kept1 >= 3 && kept1 <= 9, `kept ${kept1}`)
-check("the log says how many were kept", new RegExp(`cells out of time; ${kept1} cells kept`).test(r1.log))
+check("the log says how many were kept", new RegExp(`(cells out of time|cells left|cells failed); ${kept1} cells kept\\b`).test(r1.log))
 check("the centre cell was split and a quarter kept", Object.keys(f1?.cells ?? {}).some((k) => Math.abs(Number(k.split(",")[2]) - Number(k.split(",")[0]) - areaHeight / 2) < 1e-4), r1.requests.join("; "))
 check("the kept cells count as progress", r1.status.fetchedNew === kept1, `fetchedNew ${r1.status.fetchedNew}`)
 check("YY was out of time", r1.status.countries.YY?.complete === false)

@@ -37,9 +37,15 @@ export let lastHost = ""
 // asked instead of waiting on it for every query. That is what a client gets
 // from overpass-api.de once it has asked too much: its connections refused,
 // for hours.
-const NO_ANSWER = /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|UND_ERR|socket|terminated/i
+const NO_ANSWER = /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|UND_ERR|socket hang up|terminated/i
 const DOWN_AFTER = 3
 const DOWN_MS = Number(process.env.OVERPASS_DOWN_MS ?? 30 * 60_000)
+// An instance whose own database is gone ("open64: 2 No such file or
+// directory /opt/osm/db//osm3s_osm_base"): a fault at its end that lasts
+// hours, and such an instance also answers some queries with nothing at all,
+// quickly, as if nothing were there. Left out for the rest of the run.
+const BROKEN = /No such file or directory|osm3s_osm_base/i
+const BROKEN_MS = Number(process.env.OVERPASS_BROKEN_MS ?? 6 * 60 * 60_000)
 const health = new Map()
 function liveEndpoints() {
   const now = Date.now()
@@ -48,7 +54,11 @@ function liveEndpoints() {
 }
 function noted(endpoint, err) {
   const h = health.get(endpoint) ?? { fails: 0, downUntil: 0 }
-  if (err && NO_ANSWER.test(String(err.message ?? err))) {
+  const msg = err ? String(err.message ?? err) : ""
+  if (err && BROKEN.test(msg)) {
+    if (!(h.downUntil > Date.now())) console.warn(`  ${new URL(endpoint).host}'s database is not working (a fault at its end, not this computer's); left out for ${Math.round(BROKEN_MS / 3_600_000)} hours`)
+    h.downUntil = Date.now() + BROKEN_MS
+  } else if (err && !msg.startsWith("not JSON") && NO_ANSWER.test(msg)) {
     h.fails++
     if (h.fails >= DOWN_AFTER && !(h.downUntil > Date.now())) {
       h.downUntil = Date.now() + DOWN_MS

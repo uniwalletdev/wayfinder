@@ -140,15 +140,18 @@ out tags bb;`)
 
 // When the server cannot answer for a whole state or country at once (504s
 // under load are common), the same question is asked for each cell of a 3×3
-// grid over its bounding box; a cell that still fails is split in four, twice
-// over, before it counts as failed. One area gets twenty minutes of a run, or
+// grid over its bounding box; a cell that still fails is split in four once
+// before it counts as failed. One area gets twenty minutes of a run, or
 // what is left of the stage's limit if that is less. The cells that came in
 // are kept in the area's file (`partial`, cells by their bounds), so the next
 // run asks only for the ones still missing — a county the servers answer at
 // three cells a run still comes in, over a few runs — and the area counts as
 // fetched, and is reused whole, only once every cell is in.
 const GRID = 3
-const SPLIT_DEPTH = 2
+// Once, not twice: under load a 504 comes back for squares with nothing in
+// them as much as for full ones, and every split asks four times as often.
+// A square still failing is left for a later run.
+const SPLIT_DEPTH = 1
 const AREA_BUDGET_MS = 20 * 60_000
 
 // A busy server, not a cell too big: 502, 503 or 429, a refused or dropped
@@ -160,7 +163,9 @@ const BUSY = /rate_limited|Dispatcher_Client|too many requests|HTTP (429|502|503
 const TOO_BIG = /HTTP 504\b|timeout after|timed out|runtime error|out of memory/i
 // Overpass words "too many requests from you" and "no slot free" as runtime
 // errors too: those are busy, whatever else the message says.
-const RATE_LIMITED = /rate_limited|Dispatcher_Client|too many requests/i
+// A server whose database is gone says "runtime error: open64: 2 No such file
+// or directory": its fault, not the question's size, so busy too.
+const RATE_LIMITED = /rate_limited|Dispatcher_Client|too many requests|No such file or directory|osm3s_osm_base/i
 // GROUNDS_WAIT_SCALE shortens the waits, for a test against a stand-in server.
 const WAIT_SCALE = Number(process.env.GROUNDS_WAIT_SCALE ?? 1)
 const COOL_MS = [60_000, 180_000, 300_000].map((ms) => ms * WAIT_SCALE)

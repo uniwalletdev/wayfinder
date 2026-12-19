@@ -15,7 +15,7 @@
 // --reuse-days keeps a country's file when it was fetched within N days, so a
 // run that only changes a later stage does not spend half an hour here.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "fs"
-import { overpass, pointOf, osmId } from "./lib/overpass.mjs"
+import { overpass, pointOf, osmId, AREA_PROBE, splitCounts } from "./lib/overpass.mjs"
 
 const OUT = "data/world/hospitals"
 const arg = (name) => {
@@ -31,7 +31,9 @@ const fresh = (file) => {
   try {
     const doc = JSON.parse(readFileSync(file, "utf8"))
     // A list from before the Wikidata ids were kept is fetched again.
-    return !!doc.generatedAt && (doc.listVersion ?? 1) >= LIST_VERSION && Date.now() - Date.parse(doc.generatedAt) < reuseDays * 86_400_000
+    // An empty list is asked for again: it is more often a server that had
+    // no data than a country with no hospitals.
+    return !!doc.generatedAt && (doc.hospitals?.length ?? 0) > 0 && (doc.listVersion ?? 1) >= LIST_VERSION && Date.now() - Date.parse(doc.generatedAt) < reuseDays * 86_400_000
   } catch {
     return false
   }
@@ -109,14 +111,37 @@ for (const code of codes) {
     total += JSON.parse(readFileSync(`${OUT}/${code}.json`, "utf8")).hospitals.length
     continue
   }
+  // The hospitals of the last list, if any: a server that finds none where
+  // there were some has lost its data, not the country its hospitals.
+  let before = 0
   try {
-    const els = await overpass(`[out:json][timeout:600];
+    before = JSON.parse(readFileSync(`${OUT}/${code}.json`, "utf8")).hospitals.length
+  } catch {}
+  try {
+    // A server with no area data, or none for this country, answers with an
+    // empty list and no error (Japan, "0 hospitals", from a mirror whose
+    // database was broken). The probe and the country's own area are counted
+    // in the same request, and such an answer is refused so the next server
+    // is asked.
+    const answer = await overpass(`[out:json][timeout:600];
+${AREA_PROBE}
 area["ISO3166-1"="${code}"]["admin_level"="${levelOf[code] ?? "2"}"]->.c;
+.c out count;
 (
   nwr(area.c)["amenity"="hospital"]["name"];
   nwr(area.c)["healthcare"="hospital"]["name"];
 );
-out tags center bb qt;`)
+out tags center bb qt;`, {
+      validate: (elements, host) => {
+        const { counts, elements: found } = splitCounts(elements)
+        const [probe, area] = counts
+        if (!probe || !area) throw new Error(`${host}: the answer carries no counts`)
+        if (!((probe.areas || probe.total) > 0)) throw new Error(`${host} has no area data: it does not know Luxembourg`)
+        if (!((area.areas || area.total) > 0)) throw new Error(`${host} has no area for ${code}`)
+        if (before >= 10 && found.length === 0) throw new Error(`${host} found no hospitals in ${code}, where ${before} were before`)
+      },
+    })
+    const els = splitCounts(answer).elements
     const seen = new Set()
     const rows = []
     for (const el of els) {

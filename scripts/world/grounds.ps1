@@ -43,12 +43,24 @@ $order = @($first + ($all | Sort-Object) + $last | Where-Object { $_ -match '^[A
 $order = @(($order | Where-Object { $last -notcontains $_ }) + $last)
 
 $doneFile = "grounds-done.txt"
-$done = if (Test-Path $doneFile) { @(Get-Content $doneFile | ForEach-Object { $_.Trim() }) } else { @() }
+# A country is not done if its hospital list is empty: that is usually a
+# server that had no data that day (Japan once came back with none), so it is
+# asked for again.
+function EmptyList($cc) {
+  $f = "data/world/hospitals/$cc.json"
+  if (-not (Test-Path $f)) { return $false }
+  return [bool](Select-String -Path $f -Pattern '"hospitals":\[\]' -Quiet)
+}
+function LoadDone {
+  if (-not (Test-Path $doneFile)) { return @() }
+  return @(Get-Content $doneFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not (EmptyList $_) })
+}
+$done = LoadDone
 # A country whose grounds came in only in part gets its site maps from what
 # came in, and comes round again in the next pass (up to three), which asks
 # only for the missing squares: the servers are often less busy by then.
 for ($pass = 1; $pass -le 3; $pass++) {
-  $done = if (Test-Path $doneFile) { @(Get-Content $doneFile | ForEach-Object { $_.Trim() }) } else { @() }
+  $done = LoadDone
   $todo = @($order | Where-Object { $done -notcontains $_ })
   if (-not $todo.Count) { break }
   Log "=== grounds, pass $($pass): $($todo.Count) countries to do ($($done.Count) done already) ==="
@@ -66,7 +78,7 @@ for ($pass = 1; $pass -le 3; $pass++) {
       Log "[site maps] stopped (exit $code), attempt $i of 2"
       if ($i -lt 2) { Start-Sleep -Seconds 120 }
     }
-    if ($code -eq 0) { Add-Content $doneFile $cc }
+    if ($code -eq 0 -and -not (EmptyList $cc)) { Add-Content $doneFile $cc }
     elseif ($code -eq 4) { $partial++; Log "$($cc): site maps added from the grounds fetched so far; the rest next pass" }
     # The servers refused this computer even after waiting: asking at once for
     # the next country only prolongs it. Rest an hour first.
