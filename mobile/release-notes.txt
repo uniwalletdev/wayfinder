@@ -1,2 +1,4 @@
+Inside a hospital, Findway now works out where you are: from the entrance you came in by, a place you tap, or a photo of the nearest sign.
+Directions name what you walk past, like "Head to Kangaroo Ward, past The Disney Reef".
+The whole route fits on screen, and the map is calmer to read.
 A simpler screen when you plan a hospital visit from far away.
-Small fixes and improvements.

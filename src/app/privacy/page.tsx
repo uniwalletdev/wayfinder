@@ -45,6 +45,10 @@ export default function PrivacyPage() {
           it, or clear your browser&apos;s data.
         </li>
         <li>
+          A place you picked while away from the hospital, for 12 hours, so Findway can offer &ldquo;Continue to&rdquo; it when you arrive. The
+          cross on that card forgets it.
+        </li>
+        <li>
           A random identifier for this browser, used so that several people walking the same corridor can be counted as several people, and
           so that someone who publishes abusive places can be stopped from publishing more.
         </li>
@@ -108,6 +112,10 @@ export default function PrivacyPage() {
           approved (the map made from it stays), and after 180 days if nobody has decided.
         </li>
         <li>
+          <strong>Snap a sign.</strong> If you photograph the sign nearest to you to tell Findway where you are, the photo is sent to the server
+          and read by an AI model, which returns the place names on it. The photo is not kept, and nothing that identifies you is sent with it.
+        </li>
+        <li>
           <strong>Voice search.</strong> Where your browser offers it, the microphone in the search box uses your browser&apos;s own speech
           recognition. Chrome sends what you say to Google, and Safari may send it to Apple, to turn it into text; Findway only receives the text.
           The apps don&apos;t offer it.
@@ -164,7 +172,7 @@ export default function PrivacyPage() {
         <li>No health information: the app knows the name of a ward, not why you are going there.</li>
         <li>
           No camera footage is stored on the server, and the camera is only used while a camera feature is open. The one photo kept is a hospital
-          map you choose to send with Snap the hospital map, as described above.
+          map you choose to send with Snap the hospital map, as described above; a sign you photograph is read and not kept.
         </li>
       </ul>
 

@@ -158,4 +158,19 @@ group("the lift chosen is one you can walk to")
   check("the whole route follows corridors and paths", !r.approximate)
 }
 
+group("directions name places, not compass points")
+{
+  const { stepIn } = await import(fileURLToPath(new URL("i18n/directions.ts", SRC)))
+  const door = wps.find((w) => w.name === "Main Entrance")
+  const to = (name) => buildRoute(door.coordinates, door.floor, wps.find((w) => w.name === name), wps, "walking", GOSH_VENUE.trails ?? [], "stepfree", GOSH_VENUE.floorNaming)
+  const all = ["Kangaroo Ward", "Pharmacy", "The Lagoon", "Echo / ECG"].flatMap((n) => to(n).steps.map((s) => stepIn(s.say, "en")))
+  check("no 'north-east' indoors", !all.some((t) => /\bHead (north|south|east|west)/i.test(t)), all)
+  const k = stepIn(to("Kangaroo Ward").steps[0].say, "en")
+  check("a place walked past is named", /^Head to Kangaroo Ward, past /.test(k), k)
+  const pl = stepIn(to("Kangaroo Ward").steps[0].say, "pl")
+  check("and in other languages", /obok:/.test(pl), pl)
+  const short = to("The Lagoon").steps[0].say
+  check("the landmark is not the destination itself", short.past !== "The Lagoon")
+}
+
 report()

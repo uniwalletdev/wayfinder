@@ -10,9 +10,10 @@ import { fileURLToPath } from "node:url"
 register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
 
 const SRC = new URL("../../src/lib/", import.meta.url)
-const { mainEntrance, resolveRouteStart, formatMinutes, startIsReal, UNKNOWN } = await import(fileURLToPath(new URL("route-start.ts", SRC)))
+const { mainEntrance, arrivalEntrance, nearbyStarts, resolveRouteStart, formatMinutes, startIsReal, UNKNOWN } = await import(fileURLToPath(new URL("route-start.ts", SRC)))
 const { GOSH_VENUE } = await import(fileURLToPath(new URL("venues/gosh.ts", SRC)))
 const { parseTrip, TRIP_TTL_MS } = await import(fileURLToPath(new URL("trip-memory.ts", SRC)))
+const { matchSign } = await import(fileURLToPath(new URL("sign-reader-client.ts", SRC)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
 
 const wp = (id, name, type, floor = 0, lat = 51.5, lng = -0.12) => ({ id, name, type, floor, coordinates: { lat, lng } })
@@ -74,6 +75,58 @@ group("startIsReal (journeys out of the building)")
   check("the demo position on site is not", !startIsReal({ kind: "live" }, 0))
   check("the entrance standing in for an unknown position is not", !startIsReal({ kind: "entrance" }, 5))
   check("the centre of the site is not", !startIsReal({ kind: "centre" }, 5))
+}
+
+group("guessing where someone is inside")
+{
+  const main = wp("m", "Main Entrance", "exit", 0, 51.5231, -0.1203)
+  const east = wp("e", "East Entrance", "exit", 0, 51.5231, -0.1193)
+  const amb = wp("a", "Ambulance Entrance", "exit", 0, 51.5236, -0.1203)
+  const rec = wp("r", "Main Reception", "reception", 0, 51.5232, -0.1203)
+  const lift = wp("l", "Lift Lobby", "lift", 0, 51.5232, -0.1202)
+  const ward = wp("w", "Kangaroo Ward", "ward", 2, 51.5233, -0.1200)
+  const all = [main, east, amb, rec, lift, ward]
+  const base = { ...venue, origin: null, location: "active", waypoints: all }
+  const onSite = { lat: 51.5232, lng: -0.1201 }
+
+  const rough = resolveRouteStart({ ...base, position: onSite, positionAccuracy: 40 })
+  check("rough GPS at the hospital is not 'Your location'", rough.kind === "entrance" && rough.uncertain === true && rough.note === "location is rough indoors", rough.kind)
+  const good = resolveRouteStart({ ...base, position: onSite, positionAccuracy: 8 })
+  check("good GPS is", good.kind === "live" && !good.uncertain)
+  const far = resolveRouteStart({ ...base, position: { lat: 53.48, lng: -2.24 }, positionAccuracy: 40 })
+  check("rough GPS far away still counts (planning from home)", far.kind === "live")
+  const qr = resolveRouteStart({ ...base, position: onSite, positionAccuracy: 1 })
+  check("a scanned poster is exact", qr.kind === "live")
+  const came = resolveRouteStart({ ...base, position: onSite, positionAccuracy: 40, arrivedBy: east })
+  check("the door they came in by is the guess", came.kind === "arrived" && came.waypoint?.id === "e" && came.uncertain === true)
+
+  const t = 1_800_000_000_000
+  const fix = (lat, lng, accuracy, at = t) => ({ lat, lng, accuracy, at })
+  check("the door nearest the last good fix", arrivalEntrance(fix(51.5231, -0.11935, 6, t - 60_000), fix(51.5232, -0.1199, 45), all, t)?.id === "e")
+  check("not while GPS is still good (still outside)", arrivalEntrance(fix(51.5231, -0.11935, 6), fix(51.5231, -0.1194, 8), all, t) === null)
+  check("not from a fix far from any door", arrivalEntrance(fix(51.5250, -0.1250, 6), fix(51.5232, -0.1199, 45), all, t) === null)
+  check("not from an old fix", arrivalEntrance(fix(51.5231, -0.11935, 6, t - 2 * 3600_000), fix(51.5232, -0.1199, 45), all, t) === null)
+  check("never the ambulance door", arrivalEntrance(fix(51.5236, -0.1203, 5), fix(51.5232, -0.1199, 45), all, t)?.id !== "a")
+
+  const near = nearbyStarts({ lat: 51.5232, lng: -0.1203 }, 0, all)
+  check("places to tap: nearest first", near[0]?.id === "r", near.map((w) => w.name))
+  check("no lifts or ambulance doors to tap", !near.some((w) => w.type === "lift" || /ambulance/i.test(w.name)))
+  const backRoom = nearbyStarts({ lat: 51.5232, lng: -0.1203 }, 0, [rec, wp("lb", "Loading Bay", "other", 0, 51.5232, -0.1203), wp("pl", "Patient Laundry", "other", 0, 51.5232, -0.1203)])
+  check("no loading bays or laundries to tap", backRoom.length === 1 && backRoom[0].id === "r", backRoom.map((w) => w.name))
+  const up = wp("u", "Clinic Upstairs", "department", 3, 51.5232, -0.1203)
+  const down = wp("d", "Clinic Here", "department", 0, 51.52321, -0.1203)
+  const twoFloors = nearbyStarts({ lat: 51.5232, lng: -0.1203 }, 0, [up, down])
+  check("the same floor comes first", twoFloors[0]?.id === "d", twoFloors.map((w) => w.id))
+}
+
+group("a photo of a sign says where you are")
+{
+  const g = GOSH_VENUE.waypoints
+  const at = (names) => matchSign(names, g, "Great Ormond Street Hospital")?.name ?? null
+  check("a ward sign", at(["Kangaroo Ward"]) === "Kangaroo Ward", at(["Kangaroo Ward"]))
+  check("as printed, in capitals", at(["KANGAROO WARD", "Premier Inn Clinical Building"]) === "Kangaroo Ward")
+  check("a sign the map does not know is no match", at(["Zzyzx Suite"]) === null)
+  check("nothing read is no match", at([]) === null)
 }
 
 group("trip memory")

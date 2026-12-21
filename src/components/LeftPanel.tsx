@@ -102,6 +102,11 @@ interface Props {
   farFromVenue: { distanceM: number } | null
   onPreviewFromVenue: () => void
   onRouteFromHereAnyway: () => void
+  // "Where are you now?": places to tap when the start is a guess
+  // (src/lib/route-start.ts nearbyStarts), and reading a sign by photo.
+  nearStarts?: Waypoint[]
+  onPickStart?: (w: Waypoint) => void
+  onSnapSign?: () => void
   // Set for a manager of this hospital's Official listing: opens Edit place
   // for the chosen destination.
   onEditPlace?: () => void
@@ -167,6 +172,9 @@ export default function LeftPanel({
   farFromVenue,
   onPreviewFromVenue,
   onRouteFromHereAnyway,
+  nearStarts = [],
+  onPickStart,
+  onSnapSign,
   onEditPlace,
 }: Props) {
   const { tr, lang } = useT()
@@ -413,6 +421,10 @@ export default function LeftPanel({
             </button>
           )}
           <RoutePreviewCard
+            nearStarts={nearStarts}
+            onPickStart={onPickStart}
+            onSnapSign={onSnapSign}
+            onScanQR={onScanQR}
             start={start}
             onEditOrigin={onEditOrigin}
             onResetOrigin={onResetOrigin}
@@ -612,6 +624,10 @@ const TRAVEL_MODES: { mode: TravelMode; Icon: typeof PersonStanding }[] = [
 ]
 
 function RoutePreviewCard({
+  nearStarts,
+  onPickStart,
+  onSnapSign,
+  onScanQR,
   start,
   onEditOrigin,
   onResetOrigin,
@@ -635,6 +651,10 @@ function RoutePreviewCard({
   onStop,
   onShare,
 }: {
+  nearStarts: Waypoint[]
+  onPickStart?: (w: Waypoint) => void
+  onSnapSign?: () => void
+  onScanQR: () => void
   start: RouteStart
   onEditOrigin: () => void
   onResetOrigin: () => void
@@ -727,6 +747,10 @@ function RoutePreviewCard({
           </span>
           <Pencil size={12} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
         </button>
+      )}
+
+      {!outdoor && start.uncertain && onPickStart && (
+        <WhereAreYou start={start} places={nearStarts.filter((w) => w.id !== destination.id && w.id !== start.waypoint?.id)} onPick={onPickStart} onSnapSign={onSnapSign} onScanQR={onScanQR} />
       )}
 
       <div className={detail}>
@@ -881,6 +905,52 @@ function RoutePreviewCard({
   )
 }
 
+// "Where are you now?": shown when the start is a guess (location rough or off
+// indoors, or the entrance they came in by). One tap on a place they can see,
+// a photo of the nearest sign, or a poster's code makes it exact.
+function WhereAreYou({
+  start,
+  places,
+  onPick,
+  onSnapSign,
+  onScanQR,
+}: {
+  start: RouteStart
+  places: Waypoint[]
+  onPick: (w: Waypoint) => void
+  onSnapSign?: () => void
+  onScanQR: () => void
+}) {
+  const { tr, lang } = useT()
+  const chip = "flex flex-shrink-0 items-center gap-1.5 rounded-full border border-wf-border bg-white px-3 py-1.5 text-[12.5px] font-medium text-wf-ink hover:border-wf-primary"
+  return (
+    <div className="mb-3.5 rounded-xl border border-[#D6E6FA] bg-[#F4F8FD] px-3 py-2.5">
+      <p className="text-[13px] font-semibold text-wf-ink" lang={lang} dir="auto">
+        {start.kind === "arrived" ? tr("Still near {place}?", { place: start.label }) : tr("Where are you now?")}
+      </p>
+      <p className="mb-2 text-[11.5px] text-wf-muted" lang={lang} dir="auto">
+        {start.kind === "arrived" ? tr("If not, tap where you are, or photograph the nearest sign.") : tr("Tap a place you can see, or photograph the nearest sign.")}
+      </p>
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+        {onSnapSign && (
+          <button onClick={onSnapSign} className={`${chip} border-wf-primary text-wf-primary`}>
+            <Camera size={13} aria-hidden="true" /> {tr("Snap a sign")}
+          </button>
+        )}
+        {places.map((w) => (
+          <button key={w.id} onClick={() => onPick(w)} className={chip} dir="auto">
+            <span aria-hidden="true">{WAYPOINT_TYPE_ICONS[w.type]}</span>
+            <span className="max-w-[150px] truncate">{w.name}</span>
+          </button>
+        ))}
+        <button onClick={onScanQR} className={chip}>
+          <QrCode size={13} aria-hidden="true" /> {tr("Scan a code")}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-wf-surface px-2.5 py-2.5 text-center">
@@ -927,7 +997,7 @@ function RouteEndpoints({
               <span className={`block truncate text-[13.5px] ${start.kind === "live" ? "text-wf-body" : "font-medium text-wf-ink"}`}>{start.label}</span>
               {(start.note || start.waypoint) && (
                 <span className="block truncate text-[11.5px] text-wf-muted">
-                  {start.note ? tr("{note} · tap to change", { note: start.note }) : floorLabel(start.waypoint!.floor, floorNaming)}
+                  {start.note ? tr("{note} · tap to change", { note: tr(start.note) }) : floorLabel(start.waypoint!.floor, floorNaming)}
                 </span>
               )}
             </span>

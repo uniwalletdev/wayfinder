@@ -11,8 +11,9 @@ import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/
 import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf, prefetchLiveMaps } from "@/lib/venues/catalog"
 import { track } from "@/lib/usage-client"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
-import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
+import { GOOD_FIX_M, INDOOR_TRUST_M, arrivalEntrance, mainEntrance, nearbyStarts, resolveRouteStart, startIsReal, type TimedFix } from "@/lib/route-start"
 import { clearTrip, readTrip, saveTrip, type SavedTrip } from "@/lib/trip-memory"
+import { readSignPhoto } from "@/lib/sign-reader-client"
 import { Navigation, X } from "lucide-react"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
@@ -161,6 +162,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // "Send us a photo of the hospital's map": a visitor picks or takes photos
   // and they go to Findway's staff as they are (src/lib/photo-map-client.ts).
   const mapPhotoInputRef = useRef<HTMLInputElement>(null)
+  // "Snap a sign": a photo of the sign nearest the visitor says where they are.
+  const signInputRef = useRef<HTMLInputElement>(null)
+  const [readingSign, setReadingSign] = useState(false)
   useEffect(() => {
     trRef.current = tr
   }, [tr])
@@ -168,6 +172,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   const gpsActiveRef = useRef(false)
   // The latest GPS fix, sent with a wall-map photo as where it was taken.
   const lastFixRef = useRef<{ lat: number; lng: number; accuracy: number; at: number } | null>(null)
+  // The last GPS fix good enough to say where someone was outside, and the
+  // entrance it says they came in by once GPS went rough (they are inside).
+  const lastGoodFixRef = useRef<TimedFix | null>(null)
+  const [arrivedBy, setArrivedBy] = useState<Waypoint | null>(null)
+  const arrivedByRef = useRef<Waypoint | null>(null)
+  const allWaypointsRef = useRef<Waypoint[]>([])
 
   // Which map rendering the user is looking at: the flat Leaflet plan or the
   // rotatable three.js building model. Both read the same navigation state.
@@ -587,10 +597,23 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         venueCenter: venue.center,
         venueName: venue.name,
         openingFloor: openingFloor(venue),
+        positionAccuracy: navState.positionAccuracy,
+        // Only a door of the hospital on screen.
+        arrivedBy: arrivedBy && allWaypoints.some((w) => w.id === arrivedBy.id) ? arrivedBy : null,
       }),
-    [navState.currentPosition, navState.currentFloor, gpsStatus, allWaypoints, venue]
+    [navState.currentPosition, navState.currentFloor, navState.positionAccuracy, gpsStatus, allWaypoints, venue, arrivedBy]
   )
   const start = useMemo(() => resolveStart(navState.origin), [resolveStart, navState.origin])
+  useEffect(() => {
+    allWaypointsRef.current = allWaypoints
+  }, [allWaypoints])
+  // "Where are you now?": places around where the walker roughly is (their
+  // rough fix on site, else the guessed start) to tap when the start is a guess.
+  const nearStarts = useMemo(() => {
+    if (!start.uncertain) return []
+    const here = navState.currentPosition && distanceMeters(navState.currentPosition, venue.center) < 400 ? navState.currentPosition : start.coordinates
+    return nearbyStarts(here, start.floor, allWaypoints)
+  }, [start, navState.currentPosition, venue.center, allWaypoints])
   const availableFloors = useMemo(() => getAvailableFloors(allFloorPlans, allWaypoints), [allFloorPlans, allWaypoints])
   // Which building you are in decides which floors the rail offers first.
   const buildings = useMemo(() => venueBuildings(allWaypoints), [allWaypoints])
@@ -612,7 +635,26 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           const firstFix = !gpsActiveRef.current
           gpsActiveRef.current = true
           setGpsStatus("active")
-          lastFixRef.current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, at: Date.now() }
+          const now = Date.now()
+          lastFixRef.current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, at: now }
+          if (fix.accuracy <= GOOD_FIX_M) {
+            lastGoodFixRef.current = lastFixRef.current
+            // Outside again: whichever door they used is behind them.
+            if (arrivedByRef.current) {
+              arrivedByRef.current = null
+              setArrivedBy(null)
+            }
+          } else if (fix.accuracy > INDOOR_TRUST_M) {
+            // GPS has gone rough: inside. The last good fix says which door.
+            const door = arrivalEntrance(lastGoodFixRef.current, lastFixRef.current, allWaypointsRef.current, now)
+            if (door && arrivedByRef.current?.id !== door.id) {
+              arrivedByRef.current = door
+              setArrivedBy(door)
+              // Steps are counted from the door, not from the rough fix. Its
+              // accuracy stays above INDOOR_TRUST_M: still a guess to confirm.
+              setAnchor({ position: door.coordinates, accuracy: INDOOR_TRUST_M + 5, source: "entrance" })
+            }
+          }
           // Feed GPS in as an anchor; indoors it's ignored in favour of
           // dead-reckoning, outdoors it (re-)anchors the estimate.
           setAnchor({ position: { lat: fix.lat, lng: fix.lng }, accuracy: fix.accuracy, source: "gps" })
@@ -1030,6 +1072,51 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       }
     },
     [venue, navState.destination, navState.travelMode, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, routePreference]
+  )
+
+  // "I'm here": a place tapped in "Where are you now?" (or read off a sign).
+  // It becomes the start, and steps are counted on from it.
+  const handlePickStart = useCallback(
+    (w: Waypoint) => {
+      setAnchor({ position: w.coordinates, accuracy: 5, source: "picked" })
+      setNavState((s) => ({ ...s, currentFloor: w.floor }))
+      handleOriginSelect(w)
+    },
+    [setAnchor, handleOriginSelect]
+  )
+
+  // A photo of the nearest sign: its place names, read on the server, matched
+  // to this hospital's map (src/lib/sign-reader-client.ts).
+  const handleSignPhoto = useCallback(
+    async (file: File) => {
+      const tr = trRef.current
+      setReadingSign(true)
+      toast.info(tr("Reading the sign…"))
+      try {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader()
+          r.onload = () => resolve(String(r.result))
+          r.onerror = () => reject(r.error)
+          r.readAsDataURL(file)
+        })
+        const result = await readSignPhoto(dataUrl, venue.name, allWaypoints)
+        if (result.ok) {
+          handlePickStart(result.place)
+          toast.success(tr("You're at {place}", { place: result.place.name }))
+        } else if (result.error === "not_on_map") {
+          toast.warning(tr("“{text}” isn't on this map yet", { text: result.read ?? "" }), tr("Tap the place nearest to you instead."))
+        } else if (result.error === "unreadable") {
+          toast.warning(tr("Couldn't read the sign"), tr("Try again closer, or tap the place nearest to you."))
+        } else {
+          toast.warning(tr("Couldn't read the sign just now"), tr("Tap the place nearest to you instead."))
+        }
+      } catch {
+        toast.warning(tr("Couldn't read the sign just now"), tr("Tap the place nearest to you instead."))
+      } finally {
+        setReadingSign(false)
+      }
+    },
+    [venue.name, allWaypoints, handlePickStart]
   )
 
   // Back to the default: the walker's live position again, or the entrance
@@ -2030,6 +2117,18 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       ) : (
         <>
         <input
+          ref={signInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ""
+            if (file) void handleSignPhoto(file)
+          }}
+        />
+        <input
           ref={mapPhotoInputRef}
           type="file"
           accept="image/*"
@@ -2091,6 +2190,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           farFromVenue={navState.isNavigating ? null : farFromVenue}
           onPreviewFromVenue={handlePreviewFromVenue}
           onRouteFromHereAnyway={() => setFarRouteOverride(true)}
+          nearStarts={nearStarts}
+          onPickStart={handlePickStart}
+          onSnapSign={readingSign ? undefined : () => signInputRef.current?.click()}
           onEditPlace={editingOfficial && navState.destination && !navState.isNavigating ? () => setEditingPlace(navState.destination) : undefined}
           onScanQR={() => { enableSensors(); setOverlay("qr") }}
           onStepChange={handleStepChange}
@@ -2111,7 +2213,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             currentFloor={navState.currentFloor}
             currentPosition={navState.currentPosition}
             heading={heading}
-            origin={navState.origin}
+            origin={navState.origin ?? (start.kind !== "live" ? start.waypoint : null)}
             destination={navState.destination}
             route={navState.route}
             isNavigating={navState.isNavigating}
@@ -2137,7 +2239,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             currentFloor={navState.currentFloor}
             currentPosition={navState.currentPosition}
             heading={heading}
-            origin={navState.origin}
+            origin={navState.origin ?? (start.kind !== "live" ? start.waypoint : null)}
             destination={navState.destination}
             route={navState.route}
             isNavigating={navState.isNavigating}

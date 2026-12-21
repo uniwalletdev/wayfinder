@@ -593,6 +593,48 @@ function coreOnFloor(core: Waypoint, floor: number, allWaypoints: Waypoint[]): W
     .sort((a, b) => distanceMeters(core.coordinates, a.coordinates) - distanceMeters(core.coordinates, b.coordinates))[0]
 }
 
+// A place a walk goes by, to name in its directions ("Head to X, past Main
+// Reception"): something the walker can see on the way, beside the mapped
+// corridor (within LANDMARK_NEAR_M of it), well after the start and before the
+// end. Only on a mapped way: a straight line through unmapped space passes
+// places on the other side of walls. Short walks need none.
+const LANDMARK_NEAR_M = 10
+const LANDMARK_MIN_WALK_M = 25
+const LANDMARK_TYPES: Waypoint["type"][] = ["reception", "canteen", "pharmacy", "department", "ward", "toilet", "exit", "other"]
+
+export function landmarkPast(leg: { points: Coordinates[]; distance: number; mapped: boolean }, floor: number, all: Waypoint[], skip: Waypoint[]): string | undefined {
+  if (!leg.mapped || leg.points.length < 2 || leg.distance < LANDMARK_MIN_WALK_M) return undefined
+  const pts = leg.points
+  const ends = [pts[0], pts[pts.length - 1]]
+  const skipIds = new Set(skip.map((w) => w.id))
+  const skipNames = new Set(skip.map((w) => w.name.toLowerCase()))
+  // Length along the path to each vertex, to say how far along a place is.
+  const along = [0]
+  for (let i = 1; i < pts.length; i++) along.push(along[i - 1] + distanceMeters(pts[i - 1], pts[i]))
+  const total = along[along.length - 1] || 1
+  let best: { name: string; d: number } | null = null
+  for (const w of all) {
+    if (w.floor !== floor || !LANDMARK_TYPES.includes(w.type) || skipIds.has(w.id) || skipNames.has(w.name.toLowerCase())) continue
+    if (w.id.startsWith("geo-") || /staff|private|plant|store|ambulance/i.test(w.name)) continue
+    if (ends.some((e) => distanceMeters(e, w.coordinates) < 8)) continue
+    // Nearest point of the path, and how far along it lies.
+    let near = Infinity
+    let at = 0
+    for (let i = 1; i < pts.length; i++) {
+      const d = distanceToSegment(w.coordinates, pts[i - 1], pts[i])
+      if (d < near) {
+        near = d
+        const seg = distanceMeters(pts[i - 1], pts[i]) || 1
+        const fromStart = Math.min(seg, Math.sqrt(Math.max(0, distanceMeters(pts[i - 1], w.coordinates) ** 2 - d * d)))
+        at = (along[i - 1] + fromStart) / total
+      }
+    }
+    if (near > LANDMARK_NEAR_M || at < 0.15 || at > 0.85) continue
+    if (!best || near < best.d) best = { name: w.name, d: near }
+  }
+  return best?.name
+}
+
 export function buildRoute(
   from: Coordinates,
   fromFloor: number,
@@ -734,9 +776,10 @@ export function buildRoute(
       approximate = approximate || !leg1.mapped
       totalDistance += leg1.distance
       geometry = leg1.points
+      const past1 = landmarkPast(leg1, fromFloor, allWaypoints, [nearest, destination])
       steps.push({
-        instruction: `Head to ${nearest.name}${accessNote(leg1)}`,
-        say: { k: "headTo", place: nearest.name, access: accessSay(leg1) },
+        instruction: `Head to ${nearest.name}${past1 ? `, past ${past1}` : ""}${accessNote(leg1)}`,
+        say: { k: "headTo", place: nearest.name, access: accessSay(leg1), ...(past1 ? { past: past1 } : {}) },
         distance: Math.round(leg1.distance),
         heading: bearing(from, nearest.coordinates),
         waypoint: nearest,
@@ -766,9 +809,10 @@ export function buildRoute(
         approximate = approximate || !leg2.mapped
         totalDistance += leg2.distance
         geometry = geometry.concat(leg2.points)
+        const past2 = landmarkPast(leg2, destination.floor, allWaypoints, [matchOnDestFloor, destination])
         steps.push({
-          instruction: `Exit and head to ${placeName(destination)}${accessNote(leg2)}`,
-          say: { k: "exitTo", place: placeName(destination), access: accessSay(leg2) },
+          instruction: `Exit and head to ${placeName(destination)}${past2 ? `, past ${past2}` : ""}${accessNote(leg2)}`,
+          say: { k: "exitTo", place: placeName(destination), access: accessSay(leg2), ...(past2 ? { past: past2 } : {}) },
           distance: Math.round(leg2.distance),
           heading: bearing(matchOnDestFloor.coordinates, destination.coordinates),
           waypoint: destination,
@@ -792,9 +836,12 @@ export function buildRoute(
     totalDistance += leg.distance
     geometry = leg.points
     const note = accessNote(leg)
+    // Inside, a compass point ("Head north-east") tells nobody anything; the
+    // place, and one they will walk past, does.
+    const past = landmarkPast(leg, fromFloor, allWaypoints, [destination])
     steps.push({
-      instruction: `${headingToInstruction(bearing(from, destination.coordinates))} toward ${placeName(destination)}${note || (approximate ? " — follow the corridor signs" : "")}`,
-      say: { k: "toward", dir: compassOf(bearing(from, destination.coordinates)), place: placeName(destination), approx: approximate, access: accessSay(leg) },
+      instruction: `Head to ${placeName(destination)}${past ? `, past ${past}` : ""}${note || (approximate ? " — follow the corridor signs" : "")}`,
+      say: { k: "headTo", place: placeName(destination), approx: approximate, access: accessSay(leg), ...(past ? { past } : {}) },
       distance: Math.round(leg.distance),
       heading: bearing(from, destination.coordinates),
     })
