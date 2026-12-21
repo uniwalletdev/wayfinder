@@ -1,2 +1,2 @@
-Search understands you better: typos, everyday words like "A&E", "blood test" or "loo", and extra words are all understood.
-Search for "echocardiogram" and find Echo / ECG; "Endoscopy department" finds Endoscopy.
+A simpler screen when you plan a hospital visit from far away.
+Small fixes and improvements.
