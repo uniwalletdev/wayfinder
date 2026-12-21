@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
 
 const SRC = new URL("../../src/lib/", import.meta.url)
-const { mainEntrance, arrivalDoor, resolveRouteStart, formatMinutes, startIsReal, UNKNOWN } = await import(fileURLToPath(new URL("route-start.ts", SRC)))
+const { mainEntrance, resolveRouteStart, formatMinutes, startIsReal, UNKNOWN } = await import(fileURLToPath(new URL("route-start.ts", SRC)))
 const { GOSH_VENUE } = await import(fileURLToPath(new URL("venues/gosh.ts", SRC)))
 const { parseTrip, TRIP_TTL_MS } = await import(fileURLToPath(new URL("trip-memory.ts", SRC)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
@@ -74,26 +74,6 @@ group("startIsReal (journeys out of the building)")
   check("the demo position on site is not", !startIsReal({ kind: "live" }, 0))
   check("the entrance standing in for an unknown position is not", !startIsReal({ kind: "entrance" }, 5))
   check("the centre of the site is not", !startIsReal({ kind: "centre" }, 5))
-}
-
-group("arrivalDoor (where the phone's maps app is sent)")
-{
-  // ~0.001 deg lat is ~111 m.
-  const main = wp("m", "Main Entrance", "exit", 0, 51.5, -0.12)
-  const east = wp("e", "East Entrance", "exit", 0, 51.5, -0.115)
-  const amb = wp("a", "Ambulance Entrance", "exit", 0, 51.5049, -0.12)
-  const nearMain = wp("w1", "Ward 1", "ward", 2, 51.5002, -0.1201)
-  const nearEast = wp("w2", "Ward 2", "ward", 1, 51.5, -0.1151)
-  const nearAmb = wp("w3", "Ward 3", "ward", 0, 51.505, -0.12)
-  check("the main entrance for a ward beside it", arrivalDoor([main, east, amb, nearMain], nearMain, 0)?.id === "m")
-  check("another public door when it is clearly nearer", arrivalDoor([main, east, amb, nearEast], nearEast, 0)?.id === "e")
-  check("never the ambulance door, however near", arrivalDoor([main, east, amb, nearAmb], nearAmb, 0)?.id !== "a")
-  const close = wp("c", "Side Entrance", "exit", 0, 51.5003, -0.12)
-  const w = wp("w4", "Ward 4", "ward", 0, 51.5005, -0.12)
-  check("the main entrance when the other door saves little", arrivalDoor([main, close, w], w, 0)?.id === "m")
-  check("a public entrance chosen as the place is itself", arrivalDoor([main, east], east, 0)?.id === "e")
-  check("no entrances gives null", arrivalDoor([nearMain], nearMain, 0) === null)
-  check("GOSH: a GOSH ward gets a public GOSH door", (() => { const d = arrivalDoor(GOSH_VENUE.waypoints, GOSH_VENUE.waypoints.find((x) => x.type === "ward"), 0); return !!d && d.type === "exit" && !/ambulance|staff|goods/i.test(d.name) })())
 }
 
 group("trip memory")

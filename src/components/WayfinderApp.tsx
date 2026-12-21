@@ -11,7 +11,7 @@ import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/
 import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf, prefetchLiveMaps } from "@/lib/venues/catalog"
 import { track } from "@/lib/usage-client"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
-import { arrivalDoor, mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
+import { mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
 import { clearTrip, readTrip, saveTrip, type SavedTrip } from "@/lib/trip-memory"
 import { Navigation, X } from "lucide-react"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
@@ -691,12 +691,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // Accuracy 0 means the demo/QR anchor — the user is (virtually) on site.
     if (!navState.currentPosition || navState.positionAccuracy === 0) return null
     const d = distanceMeters(navState.currentPosition, venue.center)
-    if (d <= FAR_FROM_VENUE_M) return null
-    // The phone's maps app is sent to the door best for the place, not the
-    // middle of the site (src/lib/route-start.ts arrivalDoor).
-    const door = arrivalDoor(allWaypoints, dest, openingFloor(venue))
-    return { distanceM: d, door: door ? { name: door.name, coordinates: door.coordinates } : null }
-  }, [navState.destination, navState.origin, navState.currentPosition, navState.positionAccuracy, venue, allWaypoints, farRouteOverride])
+    return d > FAR_FROM_VENUE_M ? { distanceM: d } : null
+  }, [navState.destination, navState.origin, navState.currentPosition, navState.positionAccuracy, venue.center, farRouteOverride])
 
   // "Continue to Kangaroo Ward" (src/lib/trip-memory.ts): a place picked from
   // far away is remembered on this device, so that after Apple or Google Maps
