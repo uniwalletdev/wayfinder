@@ -11,6 +11,7 @@ const { isStaffOnlyPlace, placesFor, quickPlacesFor } = await import(fileURLToPa
 const E = await import(fileURLToPath(new URL("official-edits.ts", SRC)))
 const { GOSH_VENUE } = await import(fileURLToPath(new URL("venues/gosh.ts", SRC)))
 const { ST_THOMAS_HOSPITAL_VENUE } = await import(fileURLToPath(new URL("venues/st-thomas-hospital.ts", SRC)))
+const { listPublicVenues } = await import(fileURLToPath(new URL("venues/index.ts", SRC)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
 
 const wp = (name, type = "other", extra = {}) => ({ id: name, name, type, floor: 0, coordinates: { lat: 51.5, lng: -0.1 }, ...extra })
@@ -45,6 +46,42 @@ group("a hospital's Staff only setting is kept")
   check("and is stored with the place", after.staffOnly === true)
   const kept = E.changedPlace({ ...after }, { name: "Seminar Room 2" })
   check("a later rename keeps it", kept.staffOnly === true)
+}
+
+group("never hidden from families (found across every mapped hospital)")
+{
+  for (const n of [
+    "Delivery Suite", "Delivery Suite (Labour)", "Baby Changing Room", "Mortuary & Bereavement Services", "Mortuary and Chapel of Rest",
+    "Book Store", "Retail Store", "Staff & Visitors Car Park", "Cityside Restaurant (Staff and Public)", "Yellow Car Park (Staff and Patients)",
+    "Covid Medicine Delivery Unit", "GP On Call Centre", "Prayer Room Restaurant Shop Mortuary", "Security Office", "Family Accommodation",
+  ]) check(`${n} is for everyone`, !isStaffOnlyPlace(wp(n)))
+  for (const n of ["Staff Car Park", "Loading Bay", "Central Stores", "Estates Department", "On Call Accommodation", "Energy Centre", "Residences 1 to 5 (Accommodation)"])
+    check(`${n} is staff only`, isStaffOnlyPlace(wp(n)))
+}
+
+group("quick buttons point at places, the right ones")
+{
+  const at = (role, places) => quickPlacesFor(role, places.map((n) => wp(n.name ?? n, n.type ?? "other")), [], 8, "Test Hospital").map((w) => w.name)
+  const staff = at("working", ["Visitor / Patient / A&E / AMU Car Park D", "A&E drop-off area", "Emergency Department", "Lecture Theatre", "Main Theatres", "Baby Change Facilities", "MRI Entrance 1", "MRI Scanner"])
+  check("A&E is the department, not a car park or drop-off", staff.includes("Emergency Department") && !staff.some((n) => /car park|drop-off/i.test(n)), staff)
+  check("a lecture theatre is not an operating theatre", staff.includes("Main Theatres") && !staff.includes("Lecture Theatre"))
+  check("baby change is not estates", !staff.includes("Baby Change Facilities"))
+  check("an entrance is not the MRI scanner", !staff.includes("MRI Entrance 1"))
+  const visit = at("visiting", ["Main Entrance", "Cycle parking — Main entrance (12 spaces)", "Visitors Car Park", "Key to Main Symbols", "Solihull Hospital Site map", "G 1 Gg 1 1 G 1 G 1 Gg", "Test Hospital"])
+  check("visitors' car park, not the cycle stand", visit.includes("Visitors Car Park") && !visit.some((n) => /cycle/i.test(n)), visit)
+  check("no map keys, site-map titles, garbled labels or the hospital's own name", !visit.some((n) => /key to|site map|Gg|^Test Hospital$/.test(n)), visit)
+}
+
+group("every mapped hospital")
+{
+  const hospitals = listPublicVenues().filter((v) => v.category === "hospital" && (v.waypoints?.length ?? 0) > 0)
+  const places = hospitals.flatMap((v) => v.waypoints)
+  const hidden = places.filter((w) => isStaffOnlyPlace(w)).length
+  check(`${hospitals.length} hospitals: under 3% of places hidden from visitors`, hidden / places.length < 0.03, `${hidden} of ${places.length}`)
+  const bad = hospitals.flatMap((v) => quickPlacesFor("visiting", v.waypoints, v.quickAccess ?? [], 8, v.name).filter((w) => isStaffOnlyPlace(w)).map((w) => `${v.name}: ${w.name}`))
+  check("no staff-only place among any hospital's visitor buttons", bad.length === 0, bad)
+  const empty = hospitals.filter((v) => v.waypoints.length >= 30 && quickPlacesFor("working", v.waypoints, v.quickAccess ?? [], 8, v.name).length === 0).map((v) => v.name)
+  check("every well-mapped hospital has staff buttons", empty.length === 0, empty)
 }
 
 report()

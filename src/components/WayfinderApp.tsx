@@ -2030,9 +2030,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       site
         ? [site]
         : venue.category === "hospital"
-          ? quickPlacesFor(role, allWaypoints, venue.quickAccess ?? [])
+          ? quickPlacesFor(role, allWaypoints, venue.quickAccess ?? [], 8, venue.name)
           : (venue.quickAccess ?? []).map((name) => allWaypoints.find((w) => w.name === name)).filter((w): w is Waypoint => !!w),
-    [venue.quickAccess, venue.category, allWaypoints, site, role]
+    [venue.quickAccess, venue.category, venue.name, allWaypoints, site, role]
   )
 
   const nearby = useMemo(() => {
