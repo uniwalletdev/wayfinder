@@ -15,9 +15,11 @@ export type AccessSay = { blocked: "closed" | "staff"; label?: string } | { staf
 
 export type StepSay =
   | { k: "toward"; dir: Compass; place: string; approx?: boolean; access?: AccessSay }
-  | { k: "headTo"; place: string; access?: AccessSay }
+  // past: a named place the walk goes by ("past Main Reception"), when the
+  // way follows mapped corridors; approx: the way is a direction guide.
+  | { k: "headTo"; place: string; access?: AccessSay; past?: string; approx?: boolean }
   | { k: "lift" | "stairs"; floor: number; naming?: FloorNaming; storey?: string }
-  | { k: "exitTo"; place: string; access?: AccessSay }
+  | { k: "exitTo"; place: string; access?: AccessSay; past?: string }
   | { k: "arrive"; place: string }
 
 export function compassOf(deg: number): Compass {
@@ -40,6 +42,7 @@ interface Phrases {
   exitTo: string
   arrive: string
   approx: string
+  past: string // {past}: a landmark the walk goes by
   blocked: string // {named}
   closedArea: string
   staffArea: string
@@ -67,6 +70,7 @@ const EN: Phrases = {
   exitTo: "Exit and head to {place}",
   arrive: "You have arrived at {place}",
   approx: " — follow the corridor signs",
+  past: ", past {past}",
   blocked: " — the mapped way runs through {named}, so ask at reception or follow the signs",
   closedArea: "a closed area",
   staffArea: "a staff-only area",
@@ -96,6 +100,7 @@ const PHRASES: Record<Lang, Phrases> = {
     exitTo: "Wyjdź i idź do: {place}",
     arrive: "Jesteś na miejscu: {place}",
     approx: " — kieruj się oznakowaniem na korytarzu",
+    past: ", obok: {past}",
     blocked: " — wyznaczona trasa prowadzi przez: {named}, więc zapytaj w recepcji lub kieruj się oznakowaniem",
     closedArea: "zamknięty obszar",
     staffArea: "obszar tylko dla personelu",
@@ -122,6 +127,7 @@ const PHRASES: Record<Lang, Phrases> = {
     exitTo: "Ieșiți și mergeți la: {place}",
     arrive: "Ați ajuns la: {place}",
     approx: " — urmați indicatoarele de pe coridor",
+    past: ", pe lângă {past}",
     blocked: " — traseul trece prin: {named}, așa că întrebați la recepție sau urmați indicatoarele",
     closedArea: "o zonă închisă",
     staffArea: "o zonă rezervată personalului",
@@ -148,6 +154,7 @@ const PHRASES: Record<Lang, Phrases> = {
     exitTo: "ਬਾਹਰ ਨਿਕਲੋ ਅਤੇ {place} ਵੱਲ ਜਾਓ",
     arrive: "ਤੁਸੀਂ {place} ਪਹੁੰਚ ਗਏ ਹੋ",
     approx: " — ਗਲਿਆਰੇ ਵਿੱਚ ਲੱਗੇ ਨਿਸ਼ਾਨਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ",
+    past: ", {past} ਦੇ ਕੋਲੋਂ ਲੰਘ ਕੇ",
     blocked: " — ਨਕਸ਼ੇ ਵਾਲਾ ਰਸਤਾ {named} ਵਿੱਚੋਂ ਲੰਘਦਾ ਹੈ, ਇਸ ਲਈ ਰਿਸੈਪਸ਼ਨ 'ਤੇ ਪੁੱਛੋ ਜਾਂ ਨਿਸ਼ਾਨਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ",
     closedArea: "ਇੱਕ ਬੰਦ ਹਿੱਸੇ",
     staffArea: "ਸਿਰਫ਼ ਸਟਾਫ਼ ਵਾਲੇ ਹਿੱਸੇ",
@@ -174,6 +181,7 @@ const PHRASES: Record<Lang, Phrases> = {
     exitTo: "باہر نکلیں اور {place} کی طرف جائیں",
     arrive: "آپ {place} پہنچ گئے ہیں",
     approx: " — راہداری میں لگے نشانات پر عمل کریں",
+    past: "، {past} کے پاس سے گزرتے ہوئے",
     blocked: " — نقشے والا راستہ {named} سے گزرتا ہے، اس لیے استقبالیہ پر پوچھیں یا نشانات پر عمل کریں",
     closedArea: "ایک بند حصے",
     staffArea: "صرف عملے کے لیے مخصوص حصے",
@@ -200,6 +208,7 @@ const PHRASES: Record<Lang, Phrases> = {
     exitTo: "বেরিয়ে {place} এর দিকে যান",
     arrive: "আপনি {place} এ পৌঁছে গেছেন",
     approx: " — করিডোরের চিহ্ন অনুসরণ করুন",
+    past: ", {past}-এর পাশ দিয়ে",
     blocked: " — মানচিত্রের পথটি {named} এর মধ্য দিয়ে যায়, তাই রিসেপশনে জিজ্ঞাসা করুন বা চিহ্ন অনুসরণ করুন",
     closedArea: "একটি বন্ধ এলাকা",
     staffArea: "শুধু কর্মীদের এলাকা",
@@ -226,6 +235,7 @@ const PHRASES: Record<Lang, Phrases> = {
     exitTo: "اخرج وتوجّه إلى {place}",
     arrive: "لقد وصلت إلى {place}",
     approx: " — اتبع اللافتات في الممر",
+    past: "، مرورًا بـ {past}",
     blocked: " — يمر المسار المرسوم عبر {named}، لذا اسأل في الاستقبال أو اتبع اللافتات",
     closedArea: "منطقة مغلقة",
     staffArea: "منطقة مخصصة للموظفين",
@@ -289,7 +299,11 @@ export function stepIn(say: StepSay, lang: Lang): string {
         fill(p.toward, { dir: p.head[say.dir], place: placeIn(say.place, lang) }) + (accessIn(say.access, lang) || (say.approx ? p.approx : ""))
       )
     case "headTo":
-      return fill(p.headTo, { place: placeIn(say.place, lang) }) + accessIn(say.access, lang)
+      return (
+        fill(p.headTo, { place: placeIn(say.place, lang) }) +
+        (say.past ? fill(p.past, { past: placeIn(say.past, lang) }) : "") +
+        (accessIn(say.access, lang) || (say.approx ? p.approx : ""))
+      )
     case "lift":
     case "stairs": {
       const floor = floorIn(say.floor, say.naming, lang)
@@ -297,7 +311,7 @@ export function stepIn(say: StepSay, lang: Lang): string {
       return fill(say.k === "lift" ? p.lift : p.stairs, { floor: signed })
     }
     case "exitTo":
-      return fill(p.exitTo, { place: placeIn(say.place, lang) }) + accessIn(say.access, lang)
+      return fill(p.exitTo, { place: placeIn(say.place, lang) }) + (say.past ? fill(p.past, { past: placeIn(say.past, lang) }) : "") + accessIn(say.access, lang)
     case "arrive":
       return fill(p.arrive, { place: placeIn(say.place, lang) })
   }

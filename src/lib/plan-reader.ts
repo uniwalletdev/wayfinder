@@ -293,6 +293,34 @@ export async function readMapPhoto(imageDataUrl: string, venueName: string): Pro
   return { ok: true, rooms: parseRooms(data.rooms), directory, youAreHere }
 }
 
+// A visitor's photo of a sign near them ("Where are you now?"): the place
+// names on it, as printed, for matching against the hospital's map. Quick:
+// someone is standing in a corridor waiting.
+export type SignRead = { ok: true; names: string[] } | ReaderError
+
+export async function readSign(imageDataUrl: string, venueName: string): Promise<SignRead> {
+  const schema = {
+    type: "object",
+    additionalProperties: false,
+    properties: { names: { type: "array", items: { type: "string" } } },
+    required: ["names"],
+  }
+  const prompt =
+    `A visitor inside ${venueName} photographed the sign nearest to them to find out where they are. ` +
+    "List the names of places printed on the sign that say where this spot is: a ward, department, clinic, " +
+    "room name or number, lift or stair name, entrance, building, wing or floor (for example 'Kangaroo Ward', " +
+    "'Lift Lobby C', 'Outpatients 2', 'Level 3'). Put the most specific name first. For a direction sign with " +
+    "arrows, list the place the visitor is at if the sign says so, then the places it points to. Copy names " +
+    "exactly as printed. Leave out opening hours, phone numbers, rules and other text. Empty if no place name is legible."
+  const asked = await ask(imageDataUrl, prompt, schema, { effort: "low", maxTokens: 4000 })
+  if (!asked.ok) return asked
+  const data = asked.data as { names?: unknown[] } | null
+  const names = (Array.isArray(data?.names) ? data!.names : [])
+    .flatMap((n) => (typeof n === "string" && n.trim() ? [n.trim().slice(0, 120)] : []))
+    .slice(0, 12)
+  return { ok: true, names }
+}
+
 function parseRooms(v: unknown): DetectedRoom[] {
   return (Array.isArray(v) ? (v as DetectedRoom[]) : [])
     .filter((r) => typeof r?.name === "string" && r.name.trim())
@@ -307,7 +335,13 @@ function parseRooms(v: unknown): DetectedRoom[] {
 
 // One reading: the image and the instructions to the AI service, its answer
 // as the schema's JSON (null when it gave none).
-async function ask(imageDataUrl: string, prompt: string, schema: Record<string, unknown>): Promise<{ ok: true; data: unknown } | ReaderError> {
+// effort and maxTokens: a quick reading (a sign) asks for less than a plan.
+async function ask(
+  imageDataUrl: string,
+  prompt: string,
+  schema: Record<string, unknown>,
+  opts: { effort?: "low" | "medium"; maxTokens?: number } = {}
+): Promise<{ ok: true; data: unknown } | ReaderError> {
   // Claude reads the plan when ANTHROPIC_API_KEY is set; otherwise ChatGPT,
   // with the OPENAI_API_KEY the back office's funding tools already use.
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
@@ -329,7 +363,7 @@ async function ask(imageDataUrl: string, prompt: string, schema: Record<string, 
         thinking: { type: "adaptive" },
         // Medium: reads a wall map as well as more effort does on the older
         // model, for far less.
-        output_config: { effort: "medium", format: { type: "json_schema", schema } },
+        output_config: { effort: opts.effort ?? "medium", format: { type: "json_schema", schema } },
         messages: [
           {
             role: "user",

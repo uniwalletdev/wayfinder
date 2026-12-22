@@ -7,6 +7,7 @@ import { StepText } from "./StepText"
 import { useSheetDrag } from "@/lib/use-sheet-drag"
 import { LanguageButton } from "./LanguagePicker"
 import { useState } from "react"
+import type { HospitalRole } from "@/lib/audience"
 import {
   Building, ChevronsUpDown, Search, BadgeCheck, X, Navigation, Share2, ChevronRight,
   Loader2, PersonStanding, Bike, Car, ClipboardList, UploadCloud, QrCode, Camera,
@@ -102,6 +103,14 @@ interface Props {
   farFromVenue: { distanceM: number } | null
   onPreviewFromVenue: () => void
   onRouteFromHereAnyway: () => void
+  // "Where are you now?": places to tap when the start is a guess
+  // (src/lib/route-start.ts nearbyStarts), and reading a sign by photo.
+  nearStarts?: Waypoint[]
+  onPickStart?: (w: Waypoint) => void
+  onSnapSign?: () => void
+  // Visiting or working here (src/lib/audience.ts): null where it does not
+  // apply (not a mapped hospital). `asked` is false until the person has chosen.
+  role?: { value: HospitalRole; asked: boolean; onChange: (r: HospitalRole) => void } | null
   // Set for a manager of this hospital's Official listing: opens Edit place
   // for the chosen destination.
   onEditPlace?: () => void
@@ -167,10 +176,17 @@ export default function LeftPanel({
   farFromVenue,
   onPreviewFromVenue,
   onRouteFromHereAnyway,
+  nearStarts = [],
+  onPickStart,
+  onSnapSign,
+  role = null,
   onEditPlace,
 }: Props) {
   const { tr, lang } = useT()
   const [expanded, setExpanded] = useState(false)
+  // At a hospital, the first thing is Visiting or Working here: until then
+  // there is no search, no quick buttons and no route to start.
+  const roleGate = !!role && !role.asked
   // The grab bar follows the finger to any height and stays there; a tap
   // opens or closes the panel; let go near the bottom and it tucks away.
   const { sheetRef, height: dragHeight, setHeight: setDragHeight, dragging, handleProps } = useSheetDrag({
@@ -289,7 +305,11 @@ export default function LeftPanel({
           </div>
         )}
 
-        {!isNavigating && (
+        {role && !role.asked && !destination && !isNavigating && (
+          <RoleWelcome venueName={venue.name} onChoose={role.onChange} />
+        )}
+
+        {!isNavigating && !roleGate && (
           <>
             {/* Search field, with the poster scanner at its end: a QR code
                 at an entrance or lift lobby says where you are standing. Live
@@ -315,6 +335,8 @@ export default function LeftPanel({
                 <QrCode size={18} aria-hidden="true" />
               </button>
             </div>
+
+            {role && role.asked && !destination && <RoleSwitch value={role.value} onChange={role.onChange} />}
 
             {/* Quick chips: one scrollable row in the peek sheet, wrapping on lg */}
             {quickAccess.length > 0 && (
@@ -413,6 +435,12 @@ export default function LeftPanel({
             </button>
           )}
           <RoutePreviewCard
+            roleGate={roleGate && role ? role.onChange : undefined}
+            forStaff={role?.value === "working"}
+            nearStarts={nearStarts}
+            onPickStart={onPickStart}
+            onSnapSign={onSnapSign}
+            onScanQR={onScanQR}
             start={start}
             onEditOrigin={onEditOrigin}
             onResetOrigin={onResetOrigin}
@@ -440,7 +468,7 @@ export default function LeftPanel({
         ) : (
           <>
             {!isNavigating && <SiriTip />}
-            <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
+            {!roleGate && <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />}
             {/* The asks come after what a visitor came for: one quiet line
                 each, under the list. */}
             {(!isNavigating && onSnapMap && !snapMapUnmapped && !snapMapPartial) || inviteHospital ? (
@@ -612,6 +640,12 @@ const TRAVEL_MODES: { mode: TravelMode; Icon: typeof PersonStanding }[] = [
 ]
 
 function RoutePreviewCard({
+  roleGate,
+  forStaff = false,
+  nearStarts,
+  onPickStart,
+  onSnapSign,
+  onScanQR,
   start,
   onEditOrigin,
   onResetOrigin,
@@ -635,6 +669,15 @@ function RoutePreviewCard({
   onStop,
   onShare,
 }: {
+  // Set while the person has not said Visiting or Working here (a shared
+  // link opened straight to a place): they say so here before starting.
+  roleGate?: (r: HospitalRole) => void
+  // Working here: sending a family the directions is one tap.
+  forStaff?: boolean
+  nearStarts: Waypoint[]
+  onPickStart?: (w: Waypoint) => void
+  onSnapSign?: () => void
+  onScanQR: () => void
   start: RouteStart
   onEditOrigin: () => void
   onResetOrigin: () => void
@@ -727,6 +770,11 @@ function RoutePreviewCard({
           </span>
           <Pencil size={12} className="flex-shrink-0 text-wf-faint" aria-hidden="true" />
         </button>
+      )}
+
+      {/* One question at a time: who they are first, then where. */}
+      {!outdoor && !roleGate && start.uncertain && onPickStart && (
+        <WhereAreYou start={start} places={nearStarts.filter((w) => w.id !== destination.id && w.id !== start.waypoint?.id)} onPick={onPickStart} onSnapSign={onSnapSign} onScanQR={onScanQR} />
       )}
 
       <div className={detail}>
@@ -839,6 +887,8 @@ function RoutePreviewCard({
       )}
       </div>
 
+      {roleGate && !outdoor && <RoleAsk onChoose={roleGate} />}
+
       <div className="flex gap-2.5">
         {outdoor ? (
           <a
@@ -853,7 +903,8 @@ function RoutePreviewCard({
         ) : (
           <button
             onClick={onStart}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
+            disabled={!!roleGate}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] disabled:bg-[#9DB9DD] disabled:shadow-none"
           >
             {routeLoading ? <Loader2 size={16} className="animate-spin" /> : <Navigation size={16} />}
             {routeLoading ? tr("Finding route…") : routeOptions ? (routePreference === "fastest" ? tr("Start fastest route") : tr("Start step-free route")) : tr("Start")}
@@ -867,6 +918,15 @@ function RoutePreviewCard({
           <Share2 size={17} />
         </button>
       </div>
+      {forStaff && !outdoor && (
+        <button
+          onClick={onShare}
+          className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-wf-border py-2.5 text-[13px] font-semibold text-wf-ink hover:border-wf-primary hover:text-wf-primary"
+        >
+          <Share2 size={14} aria-hidden="true" />
+          <span lang={lang} dir="auto">{tr("Send these directions to a patient or family")}</span>
+        </button>
+      )}
       {outdoor && (
         <a
           href={mapsDirectionsUrl(other, destination.coordinates, travelMode)}
@@ -877,6 +937,145 @@ function RoutePreviewCard({
           {tr("Or open in {app}", { app: MAPS_PROVIDER_NAMES[other] })} <ExternalLink size={12} aria-hidden="true" />
         </a>
       )}
+    </div>
+  )
+}
+
+// The first thing at a hospital: who the map is for. Two clear cards, no
+// wrong answer, and a word that it can be changed later. Search, the quick
+// buttons and starting a route wait for it (src/lib/audience.ts).
+function RoleWelcome({ venueName, onChoose }: { venueName: string; onChoose: (r: HospitalRole) => void }) {
+  const { tr, lang } = useT()
+  return (
+    <section aria-labelledby="role-welcome-title" className="rounded-[18px] border border-[#DCE8F6] bg-gradient-to-b from-[#F4F8FD] to-white p-4">
+      <p id="role-welcome-title" className="text-[16px] font-semibold leading-snug text-wf-ink" lang={lang} dir="auto">
+        {tr("Welcome to {venue}", { venue: venueName })}
+      </p>
+      <p className="mt-1 text-[13px] leading-snug text-wf-muted" lang={lang} dir="auto">
+        {tr("Who are you here as? Findway will show you the right places and the right ways.")}
+      </p>
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <RoleCard
+          emoji="👨‍👩‍👧"
+          tint="bg-[#E3F7F5]"
+          title={tr("Visiting")}
+          detail={tr("Patients, family and friends")}
+          onClick={() => onChoose("visiting")}
+        />
+        <RoleCard
+          emoji="🩺"
+          tint="bg-[#E7F0FC]"
+          title={tr("Working here")}
+          detail={tr("Staff, students and volunteers")}
+          onClick={() => onChoose("working")}
+        />
+      </div>
+      <p className="mt-3 text-center text-[11.5px] text-wf-faint" lang={lang} dir="auto">
+        {tr("You can change this at any time.")}
+      </p>
+    </section>
+  )
+}
+
+function RoleCard({ emoji, tint, title, detail, onClick }: { emoji: string; tint: string; title: string; detail: string; onClick: () => void }) {
+  const { lang } = useT()
+  return (
+    <button
+      onClick={onClick}
+      className="group flex min-h-[132px] flex-col items-start rounded-[16px] border border-wf-border bg-white p-3.5 text-left shadow-[0_2px_10px_rgba(11,27,46,0.05)] transition hover:-translate-y-0.5 hover:border-wf-primary hover:shadow-[0_8px_22px_rgba(10,93,194,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-primary active:translate-y-0"
+    >
+      <span className={`flex h-11 w-11 items-center justify-center rounded-[13px] text-[22px] ${tint}`} aria-hidden="true">
+        {emoji}
+      </span>
+      <span className="mt-2.5 text-[15px] font-semibold text-wf-ink" lang={lang} dir="auto">{title}</span>
+      <span className="mt-0.5 text-[12px] leading-snug text-wf-muted" lang={lang} dir="auto">{detail}</span>
+    </button>
+  )
+}
+
+// A link opened straight to a place, before the choice: asked in the route
+// card, and Start waits for it.
+function RoleAsk({ onChoose }: { onChoose: (r: HospitalRole) => void }) {
+  const { tr, lang } = useT()
+  const btn = "flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border bg-white py-2.5 text-[13px] font-semibold text-wf-ink hover:border-wf-primary"
+  return (
+    <div className="mb-3 rounded-xl border border-[#DCE8F6] bg-[#F4F8FD] px-3 py-2.5">
+      <p className="mb-2 text-[13px] font-semibold text-wf-ink" lang={lang} dir="auto">{tr("Who are you here as?")}</p>
+      <div className="flex gap-2">
+        <button onClick={() => onChoose("visiting")} className={btn}>
+          <span aria-hidden="true">👨‍👩‍👧</span>
+          <span lang={lang} dir="auto">{tr("Visiting")}</span>
+        </button>
+        <button onClick={() => onChoose("working")} className={btn}>
+          <span aria-hidden="true">🩺</span>
+          <span lang={lang} dir="auto">{tr("Working here")}</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// Once chosen: a small switch, so it can be changed in one tap.
+function RoleSwitch({ value, onChange }: { value: HospitalRole; onChange: (r: HospitalRole) => void }) {
+  const { tr, lang } = useT()
+  const seg = (on: boolean) =>
+    `flex-1 rounded-[9px] px-2.5 py-1 text-[12.5px] font-semibold transition-colors ${on ? "bg-white text-wf-ink shadow-[0_1px_4px_rgba(11,27,46,0.12)]" : "text-wf-muted hover:text-wf-ink"}`
+  return (
+    <div role="radiogroup" aria-label={tr("Who is the map for?")} className="flex rounded-[11px] bg-wf-surface p-0.5" lang={lang}>
+      <button role="radio" aria-checked={value === "visiting"} onClick={() => onChange("visiting")} className={seg(value === "visiting")} dir="auto">
+        <span aria-hidden="true">👨‍👩‍👧 </span>
+        {tr("Visiting")}
+      </button>
+      <button role="radio" aria-checked={value === "working"} onClick={() => onChange("working")} className={seg(value === "working")} dir="auto">
+        <span aria-hidden="true">🩺 </span>
+        {tr("Working here")}
+      </button>
+    </div>
+  )
+}
+
+// "Where are you now?": shown when the start is a guess (location rough or off
+// indoors, or the entrance they came in by). One tap on a place they can see,
+// a photo of the nearest sign, or a poster's code makes it exact.
+function WhereAreYou({
+  start,
+  places,
+  onPick,
+  onSnapSign,
+  onScanQR,
+}: {
+  start: RouteStart
+  places: Waypoint[]
+  onPick: (w: Waypoint) => void
+  onSnapSign?: () => void
+  onScanQR: () => void
+}) {
+  const { tr, lang } = useT()
+  const chip = "flex flex-shrink-0 items-center gap-1.5 rounded-full border border-wf-border bg-white px-3 py-1.5 text-[12.5px] font-medium text-wf-ink hover:border-wf-primary"
+  return (
+    <div className="mb-3.5 rounded-xl border border-[#D6E6FA] bg-[#F4F8FD] px-3 py-2.5">
+      <p className="text-[13px] font-semibold text-wf-ink" lang={lang} dir="auto">
+        {start.kind === "arrived" ? tr("Still near {place}?", { place: start.label }) : tr("Where are you now?")}
+      </p>
+      <p className="mb-2 text-[11.5px] text-wf-muted" lang={lang} dir="auto">
+        {start.kind === "arrived" ? tr("If not, tap where you are, or photograph the nearest sign.") : tr("Tap a place you can see, or photograph the nearest sign.")}
+      </p>
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+        {onSnapSign && (
+          <button onClick={onSnapSign} className={`${chip} border-wf-primary text-wf-primary`}>
+            <Camera size={13} aria-hidden="true" /> {tr("Snap a sign")}
+          </button>
+        )}
+        {places.map((w) => (
+          <button key={w.id} onClick={() => onPick(w)} className={chip} dir="auto">
+            <span aria-hidden="true">{WAYPOINT_TYPE_ICONS[w.type]}</span>
+            <span className="max-w-[150px] truncate">{w.name}</span>
+          </button>
+        ))}
+        <button onClick={onScanQR} className={chip}>
+          <QrCode size={13} aria-hidden="true" /> {tr("Scan a code")}
+        </button>
+      </div>
     </div>
   )
 }
@@ -927,7 +1126,7 @@ function RouteEndpoints({
               <span className={`block truncate text-[13.5px] ${start.kind === "live" ? "text-wf-body" : "font-medium text-wf-ink"}`}>{start.label}</span>
               {(start.note || start.waypoint) && (
                 <span className="block truncate text-[11.5px] text-wf-muted">
-                  {start.note ? tr("{note} · tap to change", { note: start.note }) : floorLabel(start.waypoint!.floor, floorNaming)}
+                  {start.note ? tr("{note} · tap to change", { note: tr(start.note) }) : floorLabel(start.waypoint!.floor, floorNaming)}
                 </span>
               )}
             </span>

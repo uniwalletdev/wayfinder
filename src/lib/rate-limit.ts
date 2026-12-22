@@ -91,6 +91,7 @@ export const LIMITS = {
   // A visitor's map from a photo of a hospital's wall map, for staff to
   // approve (src/lib/photo-maps.ts): a few a day is plenty for one person.
   photoMap: { limit: 6, windowMs: 24 * 60 * 60 * 1000 }, // 6/day
+  readSign: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
   // A phone asking whether the map photos it sent are on the map yet: once
   // when the app opens or comes back, so a few an hour is plenty.
   photoMapStatus: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
@@ -234,6 +235,7 @@ export const BODY_LIMITS = {
   officialPlan: 7 * 1024 * 1024,
   // Up to four plan images (each up to 5 MB as stored) and their places.
   photoMap: 12 * 1024 * 1024,
+  readSign: 4 * 1024 * 1024,
   // A JSON-RPC message, or a small batch: a tool name and two short strings.
   mcp: 64 * 1024,
 } as const
