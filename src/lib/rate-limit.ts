@@ -136,6 +136,7 @@ export const LIMITS = {
   // recorder posts once per floor and once at the end; a search miss posts
   // once per settled query. Anything past this is a script.
   signals: { limit: 60, windowMs: 60 * 1000 }, // 60/min
+  picks: { limit: 40, windowMs: 60 * 60 * 1000 }, // 40/hour
   searchMiss: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // Reports and support messages land in a person's inbox: a handful an hour
   // is plenty for someone with something to say, and keeps a script from

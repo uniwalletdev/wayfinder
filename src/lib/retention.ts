@@ -31,6 +31,7 @@ export function sweepExpiredData(): void {
     try {
       await query(`delete from public.nav_signals where created_at < now() - ($1 || ' days')::interval`, [String(SIGNAL_RETENTION_DAYS)])
       await query(`delete from public.search_misses where created_at < now() - ($1 || ' days')::interval`, [String(SEARCH_MISS_RETENTION_DAYS)])
+      await query(`delete from public.wf_place_picks where day < current_date - 120`)
       await query(
         `delete from public.feedback
           where resolved_at < now() - ($1 || ' days')::interval or created_at < now() - ($2 || ' days')::interval`,

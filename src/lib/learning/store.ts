@@ -6,6 +6,7 @@ import { getEdits, addAreas, undoEdit } from "../billing/map-edits"
 import type { Coordinates, RestrictedArea, SurveyTrail } from "../types"
 import { aggregate, publicLayer, type LearnedLayer, type SignalRow, type Suggestion, type VenueContext } from "./aggregate"
 import { notesKey } from "./notes"
+import { pickTotals, rankPicks, type PickRow, type Popular } from "./picks"
 import { recentNotes, suggestFromNotes } from "./ai-notes"
 
 // Where what the map learns is kept and served (src/lib/learning/aggregate.ts
@@ -53,10 +54,15 @@ async function contextFor(venueId: string, decided: Decision[]): Promise<VenueCo
     const v = await loader()
     trails.push(...(v.trails ?? []))
     areas.push(...(v.restrictedAreas ?? []))
-    waypoints = v.waypoints.map((w) => ({ id: w.id, name: w.name, coordinates: w.coordinates, floor: w.floor }))
+    waypoints = v.waypoints.map((w) => ({ id: w.id, name: w.name, coordinates: w.coordinates, floor: w.floor, type: (w as { type?: string }).type, staffOnly: (w as { staffOnly?: boolean }).staffOnly }))
   }
   const edits = await getEdits(venueId).catch(() => null)
   if (edits) {
+    // The hospital's own word on who a place is for.
+    for (const p of edits.places) {
+      const w = p.baseId ? waypoints.find((x) => x.id === p.baseId) : undefined
+      if (w && p.staffOnly != null) w.staffOnly = p.staffOnly
+    }
     trails.push(...edits.trails)
     areas.push(...(edits.areas ?? []).map((a) => ({ id: a.id, floor: a.floor, polygon: a.polygon, kind: a.kind, ...(a.label ? { label: a.label } : {}) })))
   }
@@ -76,7 +82,29 @@ async function contextFor(venueId: string, decided: Decision[]): Promise<VenueCo
     waypoints,
     misses: misses.rows.map((m) => ({ query: m.query, count: m.n, lastSeen: Date.parse(m.last) })),
     decided: new Set(decided.map((d) => d.suggestionId)),
+    picks: pickTotals(await picksFor(venueId, 60)),
   }
+}
+
+// Route starts to each place here, by audience, for the last `days` days.
+async function picksFor(venueId: string, days: number): Promise<PickRow[]> {
+  const { rows } = await query<{ waypoint_id: string; audience: "visitor" | "staff"; age: number; n: number }>(
+    `select waypoint_id, audience, (current_date - day)::int as age, n from public.wf_place_picks
+      where venue_key = $1 and day > current_date - $2::int`,
+    [venueId, days]
+  ).catch(() => ({ rows: [] as { waypoint_id: string; audience: "visitor" | "staff"; age: number; n: number }[] }))
+  return rows.map((r) => ({ waypointId: r.waypoint_id, audience: r.audience, age: r.age, n: r.n }))
+}
+
+// Who a place is for, as confirmed in Map learning: "open-place:<id>" approved
+// opens it to visitors, "staff-place:<id>" makes it staff only.
+function placeAudience(confirmed: Decision[]): Record<string, boolean> {
+  const out: Record<string, boolean> = {}
+  for (const d of confirmed) {
+    const m = d.suggestionId.match(/^(open-place|staff-place):(.+)$/)
+    if (m) out[m[2]] = m[1] === "staff-place"
+  }
+  return out
 }
 
 // Rebuild every venue that has had signals, missed searches or notes about its
@@ -85,6 +113,7 @@ export async function rebuildLearning(now: number = Date.now()): Promise<{ venue
   const venues = await query<{ venue_key: string }>(
     `select venue_key from public.nav_signals where created_at > now() - ($1 || ' days')::interval
      union select venue_key from public.search_misses where created_at > now() - interval '30 days'
+     union select venue_key from public.wf_place_picks where day > current_date - 60
      union select venue_id from public.feedback where venue_id is not null and resolved_at is null and created_at > now() - interval '30 days'
        and ((kind = 'support' and topic in ('route', 'map')) or (kind = 'report' and topic = 'misleading'))`,
     [String(SIGNAL_RETENTION_DAYS)]
@@ -147,14 +176,25 @@ async function storedLayer(venueId: string): Promise<LearnedLayer | null> {
 
 // What a phone routes with: preferences, closures in force, and what people
 // confirmed. No suggestions, no counts.
-export async function layerForRouting(venueId: string): Promise<{ zones: ReturnType<typeof publicLayer>["zones"]; areas: RestrictedArea[]; trails: SurveyTrail[]; generatedAt: string | null }> {
-  const [layer, decided] = await Promise.all([storedLayer(venueId), decisions(venueId)])
+export async function layerForRouting(venueId: string): Promise<{
+  zones: ReturnType<typeof publicLayer>["zones"]
+  areas: RestrictedArea[]
+  trails: SurveyTrail[]
+  generatedAt: string | null
+  // The places each audience goes to most (quick buttons), and who places are
+  // for as confirmed here (waypoint id → staff only).
+  popular: Popular
+  staffOnly: Record<string, boolean>
+}> {
+  const [layer, decided, picks] = await Promise.all([storedLayer(venueId), decisions(venueId), picksFor(venueId, 90)])
   const confirmed = decided.filter((d) => d.decision === "approved")
   const areas = confirmed.flatMap((d) => (d.area ? [d.area] : []))
   const trails = confirmed.flatMap((d) => (d.trail ? [d.trail] : []))
-  if (!layer) return { zones: [], areas, trails, generatedAt: null }
+  const popular = rankPicks(picks)
+  const staffOnly = placeAudience(confirmed)
+  if (!layer) return { zones: [], areas, trails, generatedAt: null, popular, staffOnly }
   const pub = publicLayer(layer, areas)
-  return { zones: pub.zones, areas: pub.areas, trails, generatedAt: pub.generatedAt }
+  return { zones: pub.zones, areas: pub.areas, trails, generatedAt: pub.generatedAt, popular, staffOnly }
 }
 
 export interface QueueItem extends Suggestion {
@@ -206,6 +246,10 @@ export async function decide(venueId: string, suggestionId: string, decision: "a
       } else {
         done = "Recorded. The area comes from the hospital’s published map: change it in the map’s data."
       }
+    } else if (s.kind === "open-place") {
+      done = "Opened to visitors: they can find it in search now."
+    } else if (s.kind === "staff-place") {
+      done = "Marked staff only: visitors are not shown it now."
     } else if (s.kind === "move-pin" || s.kind === "missing-place" || s.kind === "ai-note") {
       done = "Recorded. Fix it in the map’s data, or the hospital can in its Official map."
     }
