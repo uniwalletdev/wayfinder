@@ -394,6 +394,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // "Feedback": the note the button springs open with, and its form.
   const [helpNudge, setHelpNudge] = useState<string | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  // True while a hospital is waiting for Visiting / Working here (below).
+  const roleGateRef = useRef(false)
 
   // "/" focuses the search field (desktop convention), unless the user is
   // already typing somewhere or another overlay is open.
@@ -403,6 +405,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       const target = e.target as HTMLElement | null
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
       if (typing) return
+      // At a hospital, nothing is searched for until the person has said
+      // whether they are visiting or working here.
+      if (!exploringRef.current && roleGateRef.current) return
       if (exploringRef.current) {
         const field = document.querySelector<HTMLInputElement>('input[aria-label="Search hospitals and places"]')
         if (field) {
@@ -588,6 +593,11 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     () => (venue.category === "hospital" && venue.waypoints.length > 0 ? { value: role, asked: roleAsked, onChange: handleChangeRole } : null),
     [venue.category, venue.waypoints.length, role, roleAsked, handleChangeRole]
   )
+  // Nothing is searched for, and no route started, until the choice is made.
+  const roleGate = !!roleControl && !roleControl.asked
+  useEffect(() => {
+    roleGateRef.current = roleGate
+  }, [roleGate])
   const staffRoutesControl = useMemo(
     () => (hasStaffWays ? { on: staffRoutesOn, onChange: handleChangeStaffRoutes } : null),
     [hasStaffWays, staffRoutesOn, handleChangeStaffRoutes]
@@ -2163,7 +2173,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           onOpenVenues={openExplore}
           sharedBy={isServerVenueId(venue.id) ? (isOwnPlace(venue.id) ? "you" : "someone") : null}
           onReportPlace={() => handleReportPlace({ id: venue.id, name: venue.name })}
-          onOpenSearch={() => setOverlay("search")}
+          onOpenSearch={() => {
+            if (!roleGate) setOverlay("search")
+          }}
           quickAccess={quickAccessWaypoints}
           onSelectDestination={handleDestinationSelect}
           nearby={nearby}
@@ -2417,7 +2429,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
                   stepIndex: navState.currentStepIndex,
                   destination: navState.destination,
                   floorNaming: venue.floorNaming,
-                  onPickDestination: () => setOverlay("search"),
+                  onPickDestination: () => {
+                    if (!roleGateRef.current) setOverlay("search")
+                  },
                   onScanQR: () => { enableSensors(); setOverlay("qr") },
                   // Offer the floor-anchored view only when the device can run it
                   // and there's a route to anchor.

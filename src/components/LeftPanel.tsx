@@ -184,6 +184,9 @@ export default function LeftPanel({
 }: Props) {
   const { tr, lang } = useT()
   const [expanded, setExpanded] = useState(false)
+  // At a hospital, the first thing is Visiting or Working here: until then
+  // there is no search, no quick buttons and no route to start.
+  const roleGate = !!role && !role.asked
   // The grab bar follows the finger to any height and stays there; a tap
   // opens or closes the panel; let go near the bottom and it tucks away.
   const { sheetRef, height: dragHeight, setHeight: setDragHeight, dragging, handleProps } = useSheetDrag({
@@ -306,7 +309,7 @@ export default function LeftPanel({
           <RoleWelcome venueName={venue.name} onChoose={role.onChange} />
         )}
 
-        {!isNavigating && (
+        {!isNavigating && !roleGate && (
           <>
             {/* Search field, with the poster scanner at its end: a QR code
                 at an entrance or lift lobby says where you are standing. Live
@@ -432,6 +435,7 @@ export default function LeftPanel({
             </button>
           )}
           <RoutePreviewCard
+            roleGate={roleGate && role ? role.onChange : undefined}
             forStaff={role?.value === "working"}
             nearStarts={nearStarts}
             onPickStart={onPickStart}
@@ -464,7 +468,7 @@ export default function LeftPanel({
         ) : (
           <>
             {!isNavigating && <SiriTip />}
-            <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />
+            {!roleGate && <NearbyList nearby={nearby} currentFloor={currentFloor} floorNaming={venue.floorNaming} onSelect={onSelectDestination} />}
             {/* The asks come after what a visitor came for: one quiet line
                 each, under the list. */}
             {(!isNavigating && onSnapMap && !snapMapUnmapped && !snapMapPartial) || inviteHospital ? (
@@ -636,6 +640,7 @@ const TRAVEL_MODES: { mode: TravelMode; Icon: typeof PersonStanding }[] = [
 ]
 
 function RoutePreviewCard({
+  roleGate,
   forStaff = false,
   nearStarts,
   onPickStart,
@@ -664,6 +669,9 @@ function RoutePreviewCard({
   onStop,
   onShare,
 }: {
+  // Set while the person has not said Visiting or Working here (a shared
+  // link opened straight to a place): they say so here before starting.
+  roleGate?: (r: HospitalRole) => void
   // Working here: sending a family the directions is one tap.
   forStaff?: boolean
   nearStarts: Waypoint[]
@@ -764,7 +772,8 @@ function RoutePreviewCard({
         </button>
       )}
 
-      {!outdoor && start.uncertain && onPickStart && (
+      {/* One question at a time: who they are first, then where. */}
+      {!outdoor && !roleGate && start.uncertain && onPickStart && (
         <WhereAreYou start={start} places={nearStarts.filter((w) => w.id !== destination.id && w.id !== start.waypoint?.id)} onPick={onPickStart} onSnapSign={onSnapSign} onScanQR={onScanQR} />
       )}
 
@@ -878,6 +887,8 @@ function RoutePreviewCard({
       )}
       </div>
 
+      {roleGate && !outdoor && <RoleAsk onChoose={roleGate} />}
+
       <div className="flex gap-2.5">
         {outdoor ? (
           <a
@@ -892,7 +903,8 @@ function RoutePreviewCard({
         ) : (
           <button
             onClick={onStart}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)]"
+            disabled={!!roleGate}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-wf-primary py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(10,93,194,0.3)] disabled:bg-[#9DB9DD] disabled:shadow-none"
           >
             {routeLoading ? <Loader2 size={16} className="animate-spin" /> : <Navigation size={16} />}
             {routeLoading ? tr("Finding route…") : routeOptions ? (routePreference === "fastest" ? tr("Start fastest route") : tr("Start step-free route")) : tr("Start")}
@@ -929,34 +941,77 @@ function RoutePreviewCard({
   )
 }
 
-// The first time a hospital is opened: who the map is for. Two calm cards,
-// no wrong answer, changed any time from the switch under the search field.
+// The first thing at a hospital: who the map is for. Two clear cards, no
+// wrong answer, and a word that it can be changed later. Search, the quick
+// buttons and starting a route wait for it (src/lib/audience.ts).
 function RoleWelcome({ venueName, onChoose }: { venueName: string; onChoose: (r: HospitalRole) => void }) {
   const { tr, lang } = useT()
-  const card =
-    "flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-[14px] border border-wf-border bg-white px-3 py-2.5 text-left transition-colors hover:border-wf-primary hover:bg-[#F7FAFD]"
   return (
-    <section aria-label={tr("Who is the map for?")} className="rounded-[16px] bg-[#F4F8FD] p-3">
-      <p className="mb-2 px-0.5 text-[13.5px] font-semibold text-wf-ink" lang={lang} dir="auto">
+    <section aria-labelledby="role-welcome-title" className="rounded-[18px] border border-[#DCE8F6] bg-gradient-to-b from-[#F4F8FD] to-white p-4">
+      <p id="role-welcome-title" className="text-[16px] font-semibold leading-snug text-wf-ink" lang={lang} dir="auto">
         {tr("Welcome to {venue}", { venue: venueName })}
       </p>
+      <p className="mt-1 text-[13px] leading-snug text-wf-muted" lang={lang} dir="auto">
+        {tr("Who are you here as? Findway will show you the right places and the right ways.")}
+      </p>
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <RoleCard
+          emoji="👨‍👩‍👧"
+          tint="bg-[#E3F7F5]"
+          title={tr("Visiting")}
+          detail={tr("Patients, family and friends")}
+          onClick={() => onChoose("visiting")}
+        />
+        <RoleCard
+          emoji="🩺"
+          tint="bg-[#E7F0FC]"
+          title={tr("Working here")}
+          detail={tr("Staff, students and volunteers")}
+          onClick={() => onChoose("working")}
+        />
+      </div>
+      <p className="mt-3 text-center text-[11.5px] text-wf-faint" lang={lang} dir="auto">
+        {tr("You can change this at any time.")}
+      </p>
+    </section>
+  )
+}
+
+function RoleCard({ emoji, tint, title, detail, onClick }: { emoji: string; tint: string; title: string; detail: string; onClick: () => void }) {
+  const { lang } = useT()
+  return (
+    <button
+      onClick={onClick}
+      className="group flex min-h-[132px] flex-col items-start rounded-[16px] border border-wf-border bg-white p-3.5 text-left shadow-[0_2px_10px_rgba(11,27,46,0.05)] transition hover:-translate-y-0.5 hover:border-wf-primary hover:shadow-[0_8px_22px_rgba(10,93,194,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-primary active:translate-y-0"
+    >
+      <span className={`flex h-11 w-11 items-center justify-center rounded-[13px] text-[22px] ${tint}`} aria-hidden="true">
+        {emoji}
+      </span>
+      <span className="mt-2.5 text-[15px] font-semibold text-wf-ink" lang={lang} dir="auto">{title}</span>
+      <span className="mt-0.5 text-[12px] leading-snug text-wf-muted" lang={lang} dir="auto">{detail}</span>
+    </button>
+  )
+}
+
+// A link opened straight to a place, before the choice: asked in the route
+// card, and Start waits for it.
+function RoleAsk({ onChoose }: { onChoose: (r: HospitalRole) => void }) {
+  const { tr, lang } = useT()
+  const btn = "flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-wf-border bg-white py-2.5 text-[13px] font-semibold text-wf-ink hover:border-wf-primary"
+  return (
+    <div className="mb-3 rounded-xl border border-[#DCE8F6] bg-[#F4F8FD] px-3 py-2.5">
+      <p className="mb-2 text-[13px] font-semibold text-wf-ink" lang={lang} dir="auto">{tr("Who are you here as?")}</p>
       <div className="flex gap-2">
-        <button onClick={() => onChoose("visiting")} className={card}>
-          <span className="text-[14px] font-semibold text-wf-ink" lang={lang} dir="auto">
-            <span aria-hidden="true">👨‍👩‍👧 </span>
-            {tr("Visiting")}
-          </span>
-          <span className="text-[11.5px] leading-snug text-wf-muted" lang={lang} dir="auto">{tr("Patients, family and friends")}</span>
+        <button onClick={() => onChoose("visiting")} className={btn}>
+          <span aria-hidden="true">👨‍👩‍👧</span>
+          <span lang={lang} dir="auto">{tr("Visiting")}</span>
         </button>
-        <button onClick={() => onChoose("working")} className={card}>
-          <span className="text-[14px] font-semibold text-wf-ink" lang={lang} dir="auto">
-            <span aria-hidden="true">🩺 </span>
-            {tr("Working here")}
-          </span>
-          <span className="text-[11.5px] leading-snug text-wf-muted" lang={lang} dir="auto">{tr("Staff, students and volunteers")}</span>
+        <button onClick={() => onChoose("working")} className={btn}>
+          <span aria-hidden="true">🩺</span>
+          <span lang={lang} dir="auto">{tr("Working here")}</span>
         </button>
       </div>
-    </section>
+    </div>
   )
 }
 
