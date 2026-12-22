@@ -7,6 +7,7 @@ import { StepText } from "./StepText"
 import { useSheetDrag } from "@/lib/use-sheet-drag"
 import { LanguageButton } from "./LanguagePicker"
 import { useState } from "react"
+import type { HospitalRole } from "@/lib/audience"
 import {
   Building, ChevronsUpDown, Search, BadgeCheck, X, Navigation, Share2, ChevronRight,
   Loader2, PersonStanding, Bike, Car, ClipboardList, UploadCloud, QrCode, Camera,
@@ -107,6 +108,9 @@ interface Props {
   nearStarts?: Waypoint[]
   onPickStart?: (w: Waypoint) => void
   onSnapSign?: () => void
+  // Visiting or working here (src/lib/audience.ts): null where it does not
+  // apply (not a mapped hospital). `asked` is false until the person has chosen.
+  role?: { value: HospitalRole; asked: boolean; onChange: (r: HospitalRole) => void } | null
   // Set for a manager of this hospital's Official listing: opens Edit place
   // for the chosen destination.
   onEditPlace?: () => void
@@ -175,6 +179,7 @@ export default function LeftPanel({
   nearStarts = [],
   onPickStart,
   onSnapSign,
+  role = null,
   onEditPlace,
 }: Props) {
   const { tr, lang } = useT()
@@ -297,6 +302,10 @@ export default function LeftPanel({
           </div>
         )}
 
+        {role && !role.asked && !destination && !isNavigating && (
+          <RoleWelcome venueName={venue.name} onChoose={role.onChange} />
+        )}
+
         {!isNavigating && (
           <>
             {/* Search field, with the poster scanner at its end: a QR code
@@ -323,6 +332,8 @@ export default function LeftPanel({
                 <QrCode size={18} aria-hidden="true" />
               </button>
             </div>
+
+            {role && role.asked && !destination && <RoleSwitch value={role.value} onChange={role.onChange} />}
 
             {/* Quick chips: one scrollable row in the peek sheet, wrapping on lg */}
             {quickAccess.length > 0 && (
@@ -421,6 +432,7 @@ export default function LeftPanel({
             </button>
           )}
           <RoutePreviewCard
+            forStaff={role?.value === "working"}
             nearStarts={nearStarts}
             onPickStart={onPickStart}
             onSnapSign={onSnapSign}
@@ -624,6 +636,7 @@ const TRAVEL_MODES: { mode: TravelMode; Icon: typeof PersonStanding }[] = [
 ]
 
 function RoutePreviewCard({
+  forStaff = false,
   nearStarts,
   onPickStart,
   onSnapSign,
@@ -651,6 +664,8 @@ function RoutePreviewCard({
   onStop,
   onShare,
 }: {
+  // Working here: sending a family the directions is one tap.
+  forStaff?: boolean
   nearStarts: Waypoint[]
   onPickStart?: (w: Waypoint) => void
   onSnapSign?: () => void
@@ -891,6 +906,15 @@ function RoutePreviewCard({
           <Share2 size={17} />
         </button>
       </div>
+      {forStaff && !outdoor && (
+        <button
+          onClick={onShare}
+          className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-wf-border py-2.5 text-[13px] font-semibold text-wf-ink hover:border-wf-primary hover:text-wf-primary"
+        >
+          <Share2 size={14} aria-hidden="true" />
+          <span lang={lang} dir="auto">{tr("Send these directions to a patient or family")}</span>
+        </button>
+      )}
       {outdoor && (
         <a
           href={mapsDirectionsUrl(other, destination.coordinates, travelMode)}
@@ -901,6 +925,56 @@ function RoutePreviewCard({
           {tr("Or open in {app}", { app: MAPS_PROVIDER_NAMES[other] })} <ExternalLink size={12} aria-hidden="true" />
         </a>
       )}
+    </div>
+  )
+}
+
+// The first time a hospital is opened: who the map is for. Two calm cards,
+// no wrong answer, changed any time from the switch under the search field.
+function RoleWelcome({ venueName, onChoose }: { venueName: string; onChoose: (r: HospitalRole) => void }) {
+  const { tr, lang } = useT()
+  const card =
+    "flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-[14px] border border-wf-border bg-white px-3 py-2.5 text-left transition-colors hover:border-wf-primary hover:bg-[#F7FAFD]"
+  return (
+    <section aria-label={tr("Who is the map for?")} className="rounded-[16px] bg-[#F4F8FD] p-3">
+      <p className="mb-2 px-0.5 text-[13.5px] font-semibold text-wf-ink" lang={lang} dir="auto">
+        {tr("Welcome to {venue}", { venue: venueName })}
+      </p>
+      <div className="flex gap-2">
+        <button onClick={() => onChoose("visiting")} className={card}>
+          <span className="text-[14px] font-semibold text-wf-ink" lang={lang} dir="auto">
+            <span aria-hidden="true">👨‍👩‍👧 </span>
+            {tr("Visiting")}
+          </span>
+          <span className="text-[11.5px] leading-snug text-wf-muted" lang={lang} dir="auto">{tr("Patients, family and friends")}</span>
+        </button>
+        <button onClick={() => onChoose("working")} className={card}>
+          <span className="text-[14px] font-semibold text-wf-ink" lang={lang} dir="auto">
+            <span aria-hidden="true">🩺 </span>
+            {tr("Working here")}
+          </span>
+          <span className="text-[11.5px] leading-snug text-wf-muted" lang={lang} dir="auto">{tr("Staff, students and volunteers")}</span>
+        </button>
+      </div>
+    </section>
+  )
+}
+
+// Once chosen: a small switch, so it can be changed in one tap.
+function RoleSwitch({ value, onChange }: { value: HospitalRole; onChange: (r: HospitalRole) => void }) {
+  const { tr, lang } = useT()
+  const seg = (on: boolean) =>
+    `flex-1 rounded-[9px] px-2.5 py-1 text-[12.5px] font-semibold transition-colors ${on ? "bg-white text-wf-ink shadow-[0_1px_4px_rgba(11,27,46,0.12)]" : "text-wf-muted hover:text-wf-ink"}`
+  return (
+    <div role="radiogroup" aria-label={tr("Who is the map for?")} className="flex rounded-[11px] bg-wf-surface p-0.5" lang={lang}>
+      <button role="radio" aria-checked={value === "visiting"} onClick={() => onChange("visiting")} className={seg(value === "visiting")} dir="auto">
+        <span aria-hidden="true">👨‍👩‍👧 </span>
+        {tr("Visiting")}
+      </button>
+      <button role="radio" aria-checked={value === "working"} onClick={() => onChange("working")} className={seg(value === "working")} dir="auto">
+        <span aria-hidden="true">🩺 </span>
+        {tr("Working here")}
+      </button>
     </div>
   )
 }

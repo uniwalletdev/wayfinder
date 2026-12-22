@@ -9,7 +9,7 @@ import type { Coordinates, WaypointType } from "../types"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-type PlaceRow = { id: string; base_id: string | null; hidden: boolean; name: string; type: WaypointType; lat: number; lng: number; floor: number; description: string | null; updated_at: string }
+type PlaceRow = { id: string; base_id: string | null; hidden: boolean; name: string; type: WaypointType; lat: number; lng: number; floor: number; description: string | null; staff_only: boolean | null; updated_at: string }
 
 // `photosOnly`: just what was approved from visitors' photos of the hospital's
 // wall map (src/lib/photo-maps.ts), for a hospital that is not Official.
@@ -17,7 +17,7 @@ export async function getEdits(venueId: string, photosOnly = false): Promise<Off
   const by = (col: string) => (photosOnly ? ` and ${col} like 'photo:%'` : "")
   const [places, plans, trails, areas] = await Promise.all([
     query<PlaceRow>(
-      `select id::text, base_id, hidden, name, type, lat, lng, floor, description, updated_at::text
+      `select id::text, base_id, hidden, name, type, lat, lng, floor, description, staff_only, updated_at::text
          from public.wf_official_places where venue_id = $1 and removed_at is null${by("updated_by")} order by created_at`,
       [venueId]
     ),
@@ -48,6 +48,7 @@ export async function getEdits(venueId: string, photosOnly = false): Promise<Off
       coordinates: { lat: r.lat, lng: r.lng },
       floor: r.floor,
       description: r.description,
+      staffOnly: r.staff_only,
     })),
     plans: plans.rows.map((r) => ({ id: r.id, floor: r.floor, label: r.label, imageUrl: `/api/official/plans/${r.id}`, bounds: r.bounds })),
     trails: trails.rows.map((r) => ({ id: r.id, floor: r.floor, points: r.points })),
@@ -64,9 +65,9 @@ export async function addPlaces(venueId: string, places: PlaceInput[], by: strin
   const ids: string[] = []
   for (const p of places) {
     const r = await query<{ id: string }>(
-      `insert into public.wf_official_places (venue_id, name, type, lat, lng, floor, description, updated_by)
-       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id::text`,
-      [venueId, p.name, p.type, p.coordinates.lat, p.coordinates.lng, p.floor, p.description, by]
+      `insert into public.wf_official_places (venue_id, name, type, lat, lng, floor, description, staff_only, updated_by)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id::text`,
+      [venueId, p.name, p.type, p.coordinates.lat, p.coordinates.lng, p.floor, p.description, p.staffOnly ?? null, by]
     )
     ids.push(r.rows[0].id)
   }
@@ -77,7 +78,7 @@ export async function addPlaces(venueId: string, places: PlaceInput[], by: strin
 // made to a shipped one.
 async function liveRow(venueId: string, placeId: string): Promise<PlaceRow | null> {
   const { rows } = await query<PlaceRow>(
-    `select id::text, base_id, hidden, name, type, lat, lng, floor, description, updated_at::text
+    `select id::text, base_id, hidden, name, type, lat, lng, floor, description, staff_only, updated_at::text
        from public.wf_official_places
       where venue_id = $1 and removed_at is null and (base_id = $2 or ($3::boolean and id = $2::uuid))
       limit 1`,
@@ -86,7 +87,7 @@ async function liveRow(venueId: string, placeId: string): Promise<PlaceRow | nul
   return rows[0] ?? null
 }
 
-const inputOf = (r: PlaceRow): PlaceInput => ({ name: r.name, type: r.type, coordinates: { lat: r.lat, lng: r.lng }, floor: r.floor, description: r.description })
+const inputOf = (r: PlaceRow): PlaceInput => ({ name: r.name, type: r.type, coordinates: { lat: r.lat, lng: r.lng }, floor: r.floor, description: r.description, staffOnly: r.staff_only })
 
 // Changes a place. `shipped` is the place as the shipped map has it, when the
 // id is one of the shipped map's; null otherwise. Returns what it was before
@@ -107,8 +108,8 @@ export async function changePlace(
       await query("update public.wf_official_places set removed_at = now(), updated_by = $2 where id = $1", [row.id, by])
     } else {
       await query(
-        `update public.wf_official_places set name = $2, type = $3, lat = $4, lng = $5, floor = $6, description = $7, hidden = $8, updated_by = $9, updated_at = now() where id = $1`,
-        [row.id, after.name, after.type, after.coordinates.lat, after.coordinates.lng, after.floor, after.description, after.hidden, by]
+        `update public.wf_official_places set name = $2, type = $3, lat = $4, lng = $5, floor = $6, description = $7, hidden = $8, updated_by = $9, staff_only = $10, updated_at = now() where id = $1`,
+        [row.id, after.name, after.type, after.coordinates.lat, after.coordinates.lng, after.floor, after.description, after.hidden, by, after.staffOnly ?? null]
       )
     }
     return { before, after }
@@ -116,9 +117,9 @@ export async function changePlace(
   if (!shipped) return null
   const after = changedPlace(shipped, change)
   await query(
-    `insert into public.wf_official_places (venue_id, base_id, hidden, name, type, lat, lng, floor, description, updated_by)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-    [venueId, placeId, after.hidden, after.name, after.type, after.coordinates.lat, after.coordinates.lng, after.floor, after.description, by]
+    `insert into public.wf_official_places (venue_id, base_id, hidden, name, type, lat, lng, floor, description, staff_only, updated_by)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [venueId, placeId, after.hidden, after.name, after.type, after.coordinates.lat, after.coordinates.lng, after.floor, after.description, after.staffOnly ?? null, by]
   )
   return { before: shipped, after }
 }

@@ -360,6 +360,10 @@ create index if not exists wf_photo_maps_pending_idx on public.wf_photo_maps (cr
 -- Mirrored in db/migrations/0015_photo_map_reading.sql.
 alter table public.wf_photo_maps add column if not exists reading jsonb not null default '[]';
 alter table public.wf_photo_maps add column if not exists added_places int;
+-- Staff only (true) or open to everyone (false), as the hospital says; null:
+-- read from the name (src/lib/audience.ts). Mirrored in
+-- db/migrations/0016_place_audience.sql.
+alter table public.wf_official_places add column if not exists staff_only boolean;
 create table if not exists public.wf_official_trails (
   id          uuid primary key default gen_random_uuid(),
   venue_id    text not null,

@@ -32,7 +32,7 @@ async function apply(request: Request, ctx: Ctx, change: PlaceChange | "from-bod
   try {
     const venue = await shippedVenue(venueId)
     const w = venue?.waypoints.find((x) => x.id === placeId)
-    const shipped: PlaceInput | null = w ? { name: w.name, type: w.type, coordinates: w.coordinates, floor: w.floor, description: w.description ?? null } : null
+    const shipped: PlaceInput | null = w ? { name: w.name, type: w.type, coordinates: w.coordinates, floor: w.floor, description: w.description ?? null, staffOnly: w.staffOnly ?? null } : null
     const r = await changePlace(venueId, placeId, c, shipped, editor.user.primaryEmail)
     if (!r) return fail(404, "no_such_place")
     await recordEdit(editor, r.after.hidden ? "map.edit.remove" : "map.edit.change", {
