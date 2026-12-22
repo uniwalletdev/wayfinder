@@ -364,6 +364,19 @@ alter table public.wf_photo_maps add column if not exists added_places int;
 -- read from the name (src/lib/audience.ts). Mirrored in
 -- db/migrations/0016_place_audience.sql.
 alter table public.wf_official_places add column if not exists staff_only boolean;
+-- Which places people start a route to, by Visiting / Working here and day:
+-- counts only, no device or person. Each phone counts once a place a day.
+-- Orders a hospital's quick buttons (src/lib/learning/picks.ts). Mirrored in
+-- db/migrations/0017_place_picks.sql.
+create table if not exists public.wf_place_picks (
+  venue_key   text not null,
+  waypoint_id text not null,
+  audience    text not null,
+  day         date not null default current_date,
+  n           int not null default 0,
+  primary key (venue_key, waypoint_id, audience, day),
+  constraint wf_place_picks_audience_chk check (audience in ('visitor','staff'))
+);
 create table if not exists public.wf_official_trails (
   id          uuid primary key default gen_random_uuid(),
   venue_id    text not null,

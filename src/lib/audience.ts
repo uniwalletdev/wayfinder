@@ -90,12 +90,19 @@ function isPlaceName(name: string, venueName?: string): boolean {
   return true
 }
 
-export function quickPlacesFor(role: HospitalRole, waypoints: Waypoint[], hospitalList: string[] = [], limit = 8, venueName?: string): Waypoint[] {
+// `learned`: the places this hospital's visitors (or staff) actually go to,
+// most first (src/lib/learning/picks.ts): they lead, the rules fill the rest.
+export function quickPlacesFor(role: HospitalRole, waypoints: Waypoint[], hospitalList: string[] = [], limit = 8, venueName?: string, learned: string[] = []): Waypoint[] {
   const out: Waypoint[] = []
   const add = (w: Waypoint | undefined) => {
     if (w && !out.some((o) => o.id === w.id || o.name === w.name)) out.push(w)
   }
   const shown = placesFor(role, waypoints).filter((w) => isPlaceName(w.name, venueName))
+  // What people here really go to: up to five of those first.
+  for (const id of learned) {
+    if (out.length >= 5) break
+    add(shown.find((w) => w.id === id))
+  }
   if (role === "visiting") for (const name of hospitalList) add(shown.find((w) => w.name === name))
   for (const want of role === "visiting" ? VISITING : WORKING) {
     if (out.length >= limit) break

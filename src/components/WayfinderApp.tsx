@@ -15,6 +15,7 @@ import { GOOD_FIX_M, INDOOR_TRUST_M, arrivalEntrance, mainEntrance, nearbyStarts
 import { clearTrip, readTrip, saveTrip, type SavedTrip } from "@/lib/trip-memory"
 import { readSignPhoto } from "@/lib/sign-reader-client"
 import { placesFor, quickPlacesFor, type HospitalRole } from "@/lib/audience"
+import { recordPick } from "@/lib/pick-client"
 import { Navigation, X } from "lucide-react"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
@@ -523,15 +524,34 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // What this hospital's map has learned from being used (src/lib/learning):
   // preferences, closures in force, and areas and corridors people confirmed.
   // Fetched when the hospital opens; without it, routes are as shipped.
-  const [learned, setLearned] = useState<{ venueId: string; zones: CostZone[]; areas: RestrictedArea[]; trails: SurveyTrail[] } | null>(null)
+  const [learned, setLearned] = useState<{
+    venueId: string
+    zones: CostZone[]
+    areas: RestrictedArea[]
+    trails: SurveyTrail[]
+    // What each audience goes to most, and who places are for as confirmed in
+    // Map learning (src/lib/learning/store.ts layerForRouting).
+    popular: { visitor: string[]; staff: string[] }
+    staffOnly: Record<string, boolean>
+  } | null>(null)
   useEffect(() => {
     const venueId = venue.id
     let live = true
     fetch(apiUrl(`/api/learning/${encodeURIComponent(venueId)}`))
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { zones?: CostZone[]; areas?: RestrictedArea[]; trails?: SurveyTrail[] } | null) => {
+      .then((d: { zones?: CostZone[]; areas?: RestrictedArea[]; trails?: SurveyTrail[]; popular?: unknown; staffOnly?: unknown } | null) => {
         if (!live || !d) return
-        setLearned({ venueId, zones: Array.isArray(d.zones) ? d.zones : [], areas: Array.isArray(d.areas) ? d.areas : [], trails: Array.isArray(d.trails) ? d.trails : [] })
+        const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [])
+        const pop = (d.popular ?? {}) as { visitor?: unknown; staff?: unknown }
+        const so = d.staffOnly && typeof d.staffOnly === "object" ? (d.staffOnly as Record<string, unknown>) : {}
+        setLearned({
+          venueId,
+          zones: Array.isArray(d.zones) ? d.zones : [],
+          areas: Array.isArray(d.areas) ? d.areas : [],
+          trails: Array.isArray(d.trails) ? d.trails : [],
+          popular: { visitor: ids(pop.visitor), staff: ids(pop.staff) },
+          staffOnly: Object.fromEntries(Object.entries(so).filter(([, v]) => typeof v === "boolean")) as Record<string, boolean>,
+        })
       })
       .catch(() => {})
     return () => {
@@ -627,7 +647,13 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   const start = useMemo(() => resolveStart(navState.origin), [resolveStart, navState.origin])
   // What this person is offered to search and tap: visitors are not shown
   // staff-only places (src/lib/audience.ts). Routes still use every place.
-  const shownWaypoints = useMemo(() => placesFor(role, allWaypoints), [role, allWaypoints])
+  // Who a place is for: the hospital's word first, then what Map learning
+  // confirmed, then its name (src/lib/audience.ts).
+  const audienceWaypoints = useMemo(() => {
+    const confirmed = learnedHere?.staffOnly ?? {}
+    return allWaypoints.map((w) => (w.staffOnly === undefined && confirmed[w.id] !== undefined ? { ...w, staffOnly: confirmed[w.id] } : w))
+  }, [allWaypoints, learnedHere])
+  const shownWaypoints = useMemo(() => placesFor(role, audienceWaypoints), [role, audienceWaypoints])
   useEffect(() => {
     allWaypointsRef.current = allWaypoints
   }, [allWaypoints])
@@ -1222,11 +1248,15 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
   const handleStartNavigation = useCallback(() => {
     track("route_start")
+    // Counted for this hospital's quick buttons: the place and Visiting /
+    // Working here, once a day on this phone, nothing about who.
+    const dest = navState.destination
+    if (dest && !isOutdoorDestination(dest) && venue.category === "hospital") recordPick(activeVenueId, dest.id, audience)
     clearTrip()
     setSavedTrip(null)
     enableSensors()
     setNavState((s) => (s.route ? { ...s, isNavigating: true } : s))
-  }, [enableSensors])
+  }, [enableSensors, navState.destination, venue.category, activeVenueId, audience])
 
   // Advance through the route as the user moves. A step is "done" once they are
   // within a few metres of its target waypoint (or, for a lift step, once they
@@ -2040,9 +2070,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       site
         ? [site]
         : venue.category === "hospital"
-          ? quickPlacesFor(role, allWaypoints, venue.quickAccess ?? [], 8, venue.name)
+          ? quickPlacesFor(role, audienceWaypoints, venue.quickAccess ?? [], 8, venue.name, role === "working" ? learnedHere?.popular.staff : learnedHere?.popular.visitor)
           : (venue.quickAccess ?? []).map((name) => allWaypoints.find((w) => w.name === name)).filter((w): w is Waypoint => !!w),
-    [venue.quickAccess, venue.category, venue.name, allWaypoints, site, role]
+    [venue.quickAccess, venue.category, venue.name, allWaypoints, audienceWaypoints, site, role, learnedHere]
   )
 
   const nearby = useMemo(() => {

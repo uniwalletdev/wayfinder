@@ -79,9 +79,17 @@ export default function PrivacyPage() {
         and which way it was going, so a corridor people keep turning away from can be found. If you tap <strong>Can’t go this way</strong>,
         it sends the same with the reason you chose. If you arrive at a public place (an entrance, a reception, a toilet, a café, a lift or
         stairs), it sends where you stopped next to that place’s pin, so a pin in the wrong spot can be moved. It never sends an arrival at a
-        ward, clinic or department, and never anything within 25 metres of where you are going. Each of these says whether you turned on{" "}
-        <strong>I work here</strong>, so the map learns what works for visitors apart from what works for staff. Nothing about you changes
-        the map on its own: a change needs several different phones to agree, and a person to confirm anything more than a preference.
+        ward, clinic or department, and never anything within 25 metres of where you are going. Each of these says whether you chose{" "}
+        <strong>Visiting</strong> or <strong>Working here</strong>, so the map learns what works for visitors apart from what works for
+        staff. Nothing about you changes the map on its own: a change needs several different phones to agree, and a person to confirm
+        anything more than a preference.
+      </p>
+      <p>
+        When you start a route at a hospital, one is added to a count for that place, for visitors or for people working there, on that
+        day. Nothing else is sent with it: no identifier, no position and no time of day, so the count cannot be linked to you or to your
+        other journeys. Your phone counts a place once a day. The counts put the places people go to most at the front of the hospital&apos;s
+        buttons, and can suggest to Findway&apos;s staff that a place is for staff only, or that visitors are looking for one hidden from
+        them. They are kept for 120 days.
       </p>
 
       <h2 id="your-data">Your data on this device</h2>
