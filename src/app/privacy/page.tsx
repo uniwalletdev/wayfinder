@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy"
       title="What Findway does with your data"
       lead="A plain description of what stays on your phone, what leaves it and why."
-      updated="November 2026"
+      updated="December 2026"
     >
       <h2>Who we are</h2>
       <p>
@@ -173,6 +173,43 @@ export default function PrivacyPage() {
           counted. The counts are deleted after 400 days. The assistant&apos;s own privacy policy covers what it does with your conversation.
         </li>
       </ul>
+
+      <h2 id="youtube">YouTube</h2>
+      <p>
+        Findway uses YouTube API Services for one thing: to upload Findway&apos;s own videos to Findway&apos;s own YouTube channel. Only Findway&apos;s staff
+        can connect a YouTube channel, in the staff back office. Nobody using Findway to find their way is asked to sign in to Google or YouTube for
+        this, and nothing about them is sent to YouTube by it.
+      </p>
+      <p>When a member of staff connects the channel, Findway:</p>
+      <ul>
+        <li>asks Google for permission to upload videos to the channel and to see which channel it is;</li>
+        <li>
+          keeps the channel&apos;s name and ID, and the access keys Google issues, which are stored encrypted. For each video it uploads, it also
+          keeps the video&apos;s ID, its link and when it was posted;
+        </li>
+        <li>uses these only to upload the videos and to show staff what was posted. It does not sell them or share them with anyone else;</li>
+        <li>sets one cookie in that member of staff&apos;s browser, for up to 10 minutes, to check that the sign-in is the one they started.</li>
+      </ul>
+      <p>
+        Pressing Disconnect in the back office deletes the channel&apos;s details and access keys from Findway at once. Access can also be withdrawn at
+        any time on{" "}
+        <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">
+          Google&apos;s security settings page
+        </a>
+        . To have anything else Findway holds from YouTube deleted, ask through the <Link href="/support#contact">Support</Link> page and we will
+        delete it within 7 days.
+      </p>
+      <p>
+        Google handles data under the{" "}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">
+          Google Privacy Policy
+        </a>
+        , and use of YouTube is covered by the{" "}
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">
+          YouTube Terms of Service
+        </a>
+        .
+      </p>
 
       <h2>Not collected</h2>
       <ul>
