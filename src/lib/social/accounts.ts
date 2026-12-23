@@ -69,6 +69,10 @@ export function linkedinVersion(now = new Date()): string {
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}`
 }
 
+// Google's answer to cancelling a connection: done, or already cancelled or
+// expired, which comes to the same thing.
+export const revoked = (status: number, body: string) => status === 200 || (status === 400 && /invalid_token/.test(body))
+
 // ---- connecting ------------------------------------------------------------
 
 export const redirectUri = (site: string, provider: Provider) => `${site.replace(/\/+$/, "")}/api/admin/social/connect/${provider}/callback`
