@@ -50,6 +50,22 @@ group("reading the tracker")
   check("a file under half the size of the list is refused", T.looksWrong(200, 99) && !T.looksWrong(200, 100) && !T.looksWrong(10, 1) && !T.looksWrong(0, 5))
 }
 
+group("reading the tracker from Google Sheets")
+{
+  const r = T.readSheet([["Fund", "Contact", "Email", "Channel", "Status", "Date", "Notes"], ["A Fund", "", "", "Email", "Sent", "2026-12-23"], [], ["B Fund", null, "", "", 5]])
+  check("short rows, empty rows and numbers are read", r.ok && r.rows.length === 2 && r.rows[0].notes === null && r.rows[0].appliedOn === "2026-12-23" && r.rows[1].status === "5")
+  const csv = T.readTracker("Fund,Contact,Email,Channel,Status,Date,Notes\nA Fund,,,Email,Sent,2026-12-23,\nB Fund,,,,5,,\n")
+  check("the sheet and its CSV file give the same list", csv.ok && T.sameList(r.rows, csv.rows))
+  check("any change is noticed", !T.sameList(r.rows, [r.rows[0], { ...r.rows[1], status: "Passed" }]) && !T.sameList(r.rows, [r.rows[0]]) && !T.sameList(r.rows, [r.rows[1], r.rows[0]]))
+  check("an empty sheet or another one is refused", !T.readSheet(undefined).ok && !T.readSheet([]).ok && !T.readSheet([["a", "b"], ["1", "2"]]).ok && !T.readSheet([["Fund", "Status"]]).ok)
+  check("a sheet that is too long is refused, not cut short", !T.readSheet([["Fund", "Status"], ...Array.from({ length: T.MAX_ROWS + 1 }, () => ["A", "Sent"])]).ok)
+  const id = "abcDEF123_-abcDEF123_-xyz"
+  check("the setting may be the sheet's id or its address", T.sheetIdFrom(id) === id && T.sheetIdFrom(` "https://docs.google.com/spreadsheets/d/${id}/edit#gid=0" `) === id)
+  check("anything else counts as not set", T.sheetIdFrom(undefined) === null && T.sheetIdFrom("my sheet") === null && T.sheetIdFrom("https://example.org/") === null)
+  const say = (m) => T.sheetProblem(m, "robot@example.org")
+  check("each problem says what to do", /switched off/.test(say("403: Google Sheets API has not been used in project 1 before or it is disabled")) && /robot@example\.org/.test(say("403: The caller does not have permission")) && /FUNDING_SHEET_ID/.test(say("404: Requested entity was not found")) && /tried again/.test(say("The operation timed out")))
+}
+
 group("what each status means")
 {
   const is = (g, ...list) => list.every((s) => T.groupOf(s) === g)

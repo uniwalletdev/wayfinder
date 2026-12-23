@@ -8,27 +8,43 @@ import { ok, fail, failed } from "@/lib/backoffice/http"
 import { readCappedJson } from "@/lib/rate-limit"
 import { cleanAnswers } from "@/lib/funding/profile"
 import { readTracker, looksWrong, MAX_CSV_BYTES } from "@/lib/funding/applications"
-import { getProfile, saveProfile, listApplications, countApplications, replaceApplications } from "@/lib/funding/data"
+import { getProfile, saveProfile, listApplications, countApplications, replaceApplications, syncState } from "@/lib/funding/data"
+import { sheetConnected, syncIfDue, syncTracker } from "@/lib/funding/sync"
 
 export async function GET(request: Request) {
   const { response } = await requireStaff(request, "funding.view")
   if (response) return response
   if (!isDatabaseConfigured()) return fail(503, "no_database")
   try {
-    const [profile, applications] = await Promise.all([getProfile(), listApplications()])
-    return ok({ profile, applications: applications.rows, loadedAt: applications.loadedAt })
+    await syncIfDue()
+    const [profile, applications, sync] = await Promise.all([getProfile(), listApplications(), syncState()])
+    return ok({ profile, applications: applications.rows, loadedAt: applications.loadedAt, sync: { connected: sheetConnected(), ...sync } })
   } catch (err) {
     return failed("load funding", err)
   }
 }
 
-// { csv }: the tracker sheet as a CSV file. It replaces the list.
+// { sync: true }: read the tracker sheet now.
+// { csv }: the tracker sheet as a CSV file, for when no sheet is connected.
+// Either replaces the list.
 export async function POST(request: Request) {
   const { staff, response } = await requireStaff(request, "funding.edit")
   if (response) return response
   if (!isDatabaseConfigured()) return fail(503, "no_database")
-  const read = await readCappedJson<{ csv?: unknown }>(request, MAX_CSV_BYTES * 2)
+  const read = await readCappedJson<{ csv?: unknown; sync?: unknown }>(request, MAX_CSV_BYTES * 2)
   if (!read.ok || !read.body || typeof read.body !== "object") return fail(400, "bad_request", { reason: "The file could not be read, or is too big." })
+  if (read.body.sync === true) {
+    try {
+      const done = await syncTracker(staff.userId)
+      if (!done.ok) return fail(502, "sync_failed", { reason: done.reason })
+      if (done.changed) await audit(staff, "funding.applications", null, { rows: done.rows, before: done.before })
+      return ok({ ok: true, rows: done.rows, changed: done.changed })
+    } catch (err) {
+      return failed("sync funding", err)
+    }
+  }
+  // The next check of the sheet would undo a file loaded over it.
+  if (sheetConnected()) return fail(409, "sheet_connected", { reason: "The list comes from your Google Sheet. Change the sheet instead." })
   const list = readTracker(read.body.csv)
   if (!list.ok) return fail(400, "bad_file", { reason: list.reason })
   try {
