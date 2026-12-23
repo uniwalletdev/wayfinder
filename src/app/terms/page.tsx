@@ -18,7 +18,7 @@ export default function TermsPage() {
       eyebrow="Terms"
       title="Terms of Use"
       lead="The terms for using Findway's website, apps and AI assistant tools. By using Findway you agree to them."
-      updated="November 2026"
+      updated="December 2026"
     >
       <h2>Who we are</h2>
       <p>
@@ -63,6 +63,16 @@ export default function TermsPage() {
           Open Database Licence
         </a>
         . Hospital maps published by hospitals and NHS trusts remain theirs. Street maps are provided by Mapbox under its terms.
+      </p>
+
+      <h2>YouTube</h2>
+      <p>
+        Findway&apos;s staff back office uses YouTube API Services to upload Findway&apos;s own videos to its YouTube channel. By using that feature
+        you agree to be bound by the{" "}
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">
+          YouTube Terms of Service
+        </a>
+        . What it does with YouTube data is described on the <Link href="/privacy#youtube">Privacy</Link> page.
       </p>
 
       <h2>Places you publish</h2>
