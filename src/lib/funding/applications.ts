@@ -1,9 +1,9 @@
 // Every investor, accelerator and grant Findway has applied to, emailed,
 // skipped or is waiting on (docs/funding.md). The list is kept in the
-// founder's tracker sheet and loaded here as a CSV file, so this module reads
-// that file and decides what each status means. Pure: no I/O, so the rules
-// are unit-tested (scripts/lib-test/funding.test.mjs), and the back office
-// page imports it too.
+// founder's tracker sheet, read from Google Sheets (sync.ts) or loaded as a CSV
+// file, so this module reads its rows and decides what each status means. Pure:
+// no I/O, so the rules are unit-tested (scripts/lib-test/funding.test.mjs), and
+// the back office page imports it too.
 
 export const GROUPS = ["needs_you", "submitted", "emailed", "replied", "later", "not_reached", "passed", "skipped", "other"] as const
 export type Group = (typeof GROUPS)[number]
@@ -98,11 +98,24 @@ export type ReadList = { ok: true; rows: Application[] } | { ok: false; reason: 
 // The tracker's columns, found by their headings so their order may change.
 export function readTracker(csv: unknown): ReadList {
   if (typeof csv !== "string" || !csv.trim()) return { ok: false, reason: "The file is empty." }
-  const [head, ...lines] = parseCsv(csv)
+  return readTable(parseCsv(csv))
+}
+
+// The rows Google Sheets gives: short rows, empty rows and cells that are not
+// text are all allowed.
+export function readSheet(values: unknown): ReadList {
+  if (!Array.isArray(values)) return { ok: false, reason: "The sheet is empty." }
+  const table = values.filter(Array.isArray).map((r: unknown[]) => r.map((c) => (c === null || c === undefined ? "" : String(c))))
+  return readTable(table.filter((r) => r.some((c) => c.trim() !== "")), "sheet")
+}
+
+function readTable(table: string[][], what: "file" | "sheet" = "file"): ReadList {
+  if (!table.length) return { ok: false, reason: `The ${what} is empty.` }
+  const [head, ...lines] = table
   const at = (name: string) => head.findIndex((h) => h.trim().toLowerCase() === name)
   const col = { name: at("fund"), contact: at("contact"), email: at("email"), channel: at("channel"), status: at("status"), date: at("date"), notes: at("notes") }
   if (col.name < 0 || col.status < 0) return { ok: false, reason: "This does not look like the tracker: it needs a Fund column and a Status column." }
-  if (lines.length > MAX_ROWS) return { ok: false, reason: `The file has more than ${MAX_ROWS} rows.` }
+  if (lines.length > MAX_ROWS) return { ok: false, reason: `The ${what} has more than ${MAX_ROWS} rows.` }
   const get = (r: string[], i: number, max: number) => (i < 0 ? "" : (r[i] ?? "").trim().slice(0, max)) || null
   const rows: Application[] = []
   for (const r of lines) {
@@ -118,13 +131,34 @@ export function readTracker(csv: unknown): ReadList {
       notes: get(r, col.notes, 2000),
     })
   }
-  return rows.length ? { ok: true, rows } : { ok: false, reason: "The file has no applications in it." }
+  return rows.length ? { ok: true, rows } : { ok: false, reason: `The ${what} has no applications in it.` }
 }
 
 // Loading replaces the whole list, so a file with under half of what is
 // already here is more likely the wrong file than the tracker.
 export function looksWrong(have: number, next: number): boolean {
   return have >= 20 && next < have / 2
+}
+
+// Whether two lists say the same, so an unchanged tracker writes nothing.
+export function sameList(a: Application[], b: Application[]): boolean {
+  const key = (r: Application) => JSON.stringify([r.name, r.contact, r.email, r.channel, r.status, r.appliedOn, r.notes])
+  return a.length === b.length && a.every((r, i) => key(r) === key(b[i]))
+}
+
+// The sheet's id, from the id itself or the sheet's whole web address.
+export function sheetIdFrom(v: string | undefined): string | null {
+  const s = (v ?? "").trim().replace(/^['"]+|['"]+$/g, "")
+  const id = s.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/)?.[1] ?? s
+  return /^[A-Za-z0-9_-]{20,}$/.test(id) ? id : null
+}
+
+// What to do about an error from Google, in words the founder can act on.
+export function sheetProblem(message: string, account: string): string {
+  if (/has not been used|is disabled|SERVICE_DISABLED/i.test(message)) return "The Google Sheets API is switched off. Enable it in the Google Cloud project the service account belongs to."
+  if (/^403/.test(message)) return `Google refused to open the tracker. Share the sheet with ${account} as a Viewer.`
+  if (/^404/.test(message)) return "Google could not find the tracker. Check FUNDING_SHEET_ID."
+  return "Google Sheets could not be reached. It will be tried again."
 }
 
 // The first web page named in the notes, to open from the row.

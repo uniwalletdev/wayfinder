@@ -1,9 +1,9 @@
 "use client"
 // Funding: every investor, accelerator and grant Findway has applied to,
-// emailed, skipped or is waiting on, loaded from the founder's tracker, and
+// emailed, skipped or is waiting on, kept in step with the founder's tracker, and
 // the facts used to answer funders. docs/funding.md.
-import { useRef, useState } from "react"
-import { ExternalLink, Save, Upload } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ExternalLink, RefreshCw, Save, Upload } from "lucide-react"
 import { useAdmin, adminSend, PageHeader, Card, Table, Td, Badge, Button, Select, SearchBox, Stat, Pager, Loading, ErrorState, Empty, Notice, fmtAgo, errorText } from "../ui"
 import { useStaff } from "../AdminShell"
 import { toast } from "@/components/Toast"
@@ -14,6 +14,8 @@ interface FundingData {
   profile: { answers: Record<string, string>; saved: string[]; updatedAt: string | null }
   applications: (Application & { id: string })[]
   loadedAt: string | null
+  // connected: the list comes from the Google Sheet, read as the page opens.
+  sync: { connected: boolean; checkedAt: string | null; problem: string | null }
 }
 
 const TONES: Record<Group, "neutral" | "primary" | "green" | "teal" | "amber" | "red"> = {
@@ -45,6 +47,29 @@ export default function FundingView() {
   const file = useRef<HTMLInputElement>(null)
   const [loading, setLoading] = useState(false)
 
+  // Keeps an open page current. The server reads the sheet only when it is due.
+  const connected = data?.sync.connected ?? false
+  useEffect(() => {
+    if (!connected) return
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") reload()
+    }, 5 * 60_000)
+    return () => clearInterval(t)
+  }, [connected, reload])
+
+  const checkNow = async () => {
+    setLoading(true)
+    try {
+      const { rows, changed } = await adminSend<{ rows: number; changed: boolean }>("POST", "/api/admin/funding", { sync: true })
+      toast.success(changed ? "Applications updated" : "Already up to date", `${rows} in your tracker.`)
+    } catch (err) {
+      toast.error("Could not read the tracker", errorText(err))
+    } finally {
+      reload()
+      setLoading(false)
+    }
+  }
+
   const load = async (f: File | undefined) => {
     if (!f) return
     setLoading(true)
@@ -67,14 +92,18 @@ export default function FundingView() {
         title="Funding"
         description="Every investor, accelerator and grant Findway has applied to, and what is waiting for you."
         actions={
-          canEdit ? (
+          !canEdit || !data ? undefined : connected ? (
+            <Button busy={loading} onClick={checkNow}>
+              <RefreshCw size={14} aria-hidden="true" /> Check tracker now
+            </Button>
+          ) : (
             <>
               <input ref={file} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Tracker file (CSV)" onChange={(e) => load(e.target.files?.[0])} />
               <Button busy={loading} onClick={() => file.current?.click()}>
                 <Upload size={14} aria-hidden="true" /> Update from tracker
               </Button>
             </>
-          ) : undefined
+          )
         }
       />
       <div className="mb-4 flex rounded-xl border border-wf-border bg-white p-0.5 sm:w-fit" role="tablist">
@@ -117,15 +146,24 @@ function Applications({ data, canEdit }: { data: FundingData; canEdit: boolean }
     setPage(1)
   }
 
+  const { connected, checkedAt, problem } = data.sync
+  const trouble = connected && problem && (
+    <Notice tone="warning" title="The tracker could not be read">
+      {problem} {all.length > 0 && "The list below is from the last time it was read."}
+    </Notice>
+  )
+
+  if (!all.length && trouble) return trouble
   if (!all.length)
     return (
       <Empty title="No applications here yet">
-        {canEdit ? "In the tracker sheet choose File, Download, Comma-separated values. Then press Update from tracker and pick that file." : "They appear here once an owner loads the tracker."}
+        {connected ? "They appear here once your tracker has some." : canEdit ? "In the tracker sheet choose File, Download, Comma-separated values. Then press Update from tracker and pick that file." : "They appear here once an owner loads the tracker."}
       </Empty>
     )
 
   return (
     <div className="flex flex-col gap-4">
+      {trouble}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {(["needs_you", "submitted", "emailed", "replied", "passed"] as const).map((g) => (
           <button key={g} onClick={() => pick(show === g ? "all" : g)} aria-pressed={show === g} className={`rounded-2xl text-left ${show === g ? "ring-2 ring-wf-primary" : ""}`}>
@@ -143,7 +181,11 @@ function Applications({ data, canEdit }: { data: FundingData; canEdit: boolean }
           placeholder="Search name, email or notes"
         />
         <Select label="Show" value={show} onChange={(v) => pick(v as Group | "all")} options={[{ value: "all", label: `Everything (${all.length})` }, ...GROUPS.filter((g) => count(g) > 0).map((g) => ({ value: g, label: `${GROUP_LABELS[g]} (${count(g)})` }))]} />
-        {data.loadedAt && <p className="text-[12.5px] text-wf-muted">Updated {fmtAgo(data.loadedAt)}</p>}
+        {connected ? (
+          <p className="text-[12.5px] text-wf-muted">Follows your Google Sheet. Last read {fmtAgo(checkedAt)}</p>
+        ) : (
+          data.loadedAt && <p className="text-[12.5px] text-wf-muted">Updated {fmtAgo(data.loadedAt)}</p>
+        )}
       </div>
       <Table head={["Who", "Status", "Date", "Notes"]} empty={rows.length === 0 ? <Empty title="Nothing matches">Try another word, or show everything.</Empty> : null}>
         {rows.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((a) => {

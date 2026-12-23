@@ -1,4 +1,4 @@
-import { Pool, type QueryResult, type QueryResultRow } from "pg"
+import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg"
 
 // Postgres access for the shared, cross-user data the app pools from usage
 // (navigation signals today; more later). This is the backend that makes "the
@@ -568,6 +568,14 @@ create table if not exists public.wf_funding_applications (
   loaded_by  text,
   loaded_at  timestamptz not null default now()
 );
+-- Funding: when the tracker sheet was last read. Mirrored in
+-- db/migrations/0019_funding_sync.sql.
+create table if not exists public.wf_funding_sync (
+  id         int primary key check (id = 1),
+  started_at timestamptz not null default now(),
+  checked_at timestamptz,
+  problem    text
+);
 `
 
 // Run the schema once per process. Cheap, and keeps setup zero-touch: a fresh
@@ -610,6 +618,27 @@ export async function query<T extends QueryResultRow = QueryResultRow>(
       await ensureSchema(p2)
       return await p2.query<T>(text, params)
     }
+    throw err
+  }
+}
+
+// Run several statements as one: all of them happen, or none do.
+export async function transaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  // Settles the schema, and whether the server takes SSL, before the pool is
+  // asked for a connection.
+  await query("select 1")
+  const p = getPool()
+  if (!p) throw new Error("DATABASE_URL is not configured")
+  const client = await p.connect()
+  try {
+    await client.query("begin")
+    const out = await fn(client)
+    await client.query("commit")
+    client.release()
+    return out
+  } catch (err) {
+    // A connection that cannot be rolled back is thrown away, not reused.
+    await client.query("rollback").then(() => client.release(), (e) => client.release(e instanceof Error ? e : true))
     throw err
   }
 }
