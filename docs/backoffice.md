@@ -12,7 +12,7 @@ too. It is web only: the Android and iOS apps leave it out.
 | Searches | What people searched for inside a hospital and did not find, grouped; mark each resolved; export CSV |
 | Activity | Navigation signals by day and by hospital, aggregated; delete signals past the 30-day retention |
 | Customers | Hospitals that pay for an Official listing: plans, renewals, PO numbers, and sign-ups waiting for review (docs/subscriptions.md) |
-| Funding | Grants, accelerators and investors the weekly funding finder found, with drafted applications to check and submit yourself, and the facts the drafts use (docs/funding.md) |
+| Funding | Every investor, accelerator and grant Findway has applied to, what needs the founder, and the facts used to answer funders (docs/funding.md) |
 | Users & roles | The back office team, and every account: give or take roles, ban, unban, delete |
 | Audit log | Every change made in the back office, who made it and when |
 | Social | Each week's posts for Instagram, TikTok, YouTube, Facebook and LinkedIn: review and approve them, post them by hand or automatically, see the visits each brought, and set how posts go out (docs/social.md) |

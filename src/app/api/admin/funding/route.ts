@@ -1,5 +1,5 @@
-// Funding: the facts the weekly funding finder may use, and what it found.
-// docs/funding.md.
+// Funding: every application Findway has sent or is waiting on, and the facts
+// used to answer funders. docs/funding.md.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 import { isDatabaseConfigured } from "@/lib/db"
@@ -7,46 +7,43 @@ import { requireStaff, audit } from "@/lib/backoffice/staff"
 import { ok, fail, failed } from "@/lib/backoffice/http"
 import { readCappedJson } from "@/lib/rate-limit"
 import { cleanAnswers } from "@/lib/funding/profile"
-import { isStatus, STATUS_LABELS } from "@/lib/funding/opportunities"
-import { canDispatch, workflowUrl } from "@/lib/backoffice/pipeline"
-import { RUN_NOT_SET_UP, stillRunning } from "@/lib/funding/run"
-import { ANSWERS_NOT_SET_UP } from "@/lib/funding/answers"
-import { getProfile, saveProfile, listOpportunities, setOpportunityStatus, lastFinderRun, lastManualRun } from "@/lib/funding/data"
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { readTracker, looksWrong, MAX_CSV_BYTES } from "@/lib/funding/applications"
+import { getProfile, saveProfile, listApplications, countApplications, replaceApplications } from "@/lib/funding/data"
 
 export async function GET(request: Request) {
   const { response } = await requireStaff(request, "funding.view")
   if (response) return response
   if (!isDatabaseConfigured()) return fail(503, "no_database")
   try {
-    const [profile, opportunities, lastRun, manual] = await Promise.all([getProfile(), listOpportunities(), lastFinderRun(), lastManualRun()])
-    const ready = canDispatch()
-    return ok({
-      profile,
-      opportunities,
-      finder: {
-        lastRun,
-        // Every run of the GitHub workflow, for the details of one.
-        runsUrl: workflowUrl("funding-finder.yml"),
-        // Run now: whether it is set up, and the last time it was pressed.
-        runNow: {
-          ready,
-          problem: ready ? null : RUN_NOT_SET_UP,
-          lastStarted: manual,
-          running: stillRunning(manual?.at ?? null, lastRun, Date.now()),
-        },
-      },
-      // The answer helper needs a ChatGPT key on the site itself.
-      answers: { ready: !!process.env.OPENAI_API_KEY?.trim(), problem: process.env.OPENAI_API_KEY?.trim() ? null : ANSWERS_NOT_SET_UP },
-    })
+    const [profile, applications] = await Promise.all([getProfile(), listApplications()])
+    return ok({ profile, applications: applications.rows, loadedAt: applications.loadedAt })
   } catch (err) {
     return failed("load funding", err)
   }
 }
 
-// Either { profile: { key: answer } } from the facts form, or
-// { id, status } to move an opportunity along.
+// { csv }: the tracker sheet as a CSV file. It replaces the list.
+export async function POST(request: Request) {
+  const { staff, response } = await requireStaff(request, "funding.edit")
+  if (response) return response
+  if (!isDatabaseConfigured()) return fail(503, "no_database")
+  const read = await readCappedJson<{ csv?: unknown }>(request, MAX_CSV_BYTES * 2)
+  if (!read.ok || !read.body || typeof read.body !== "object") return fail(400, "bad_request", { reason: "The file could not be read, or is too big." })
+  const list = readTracker(read.body.csv)
+  if (!list.ok) return fail(400, "bad_file", { reason: list.reason })
+  try {
+    const have = await countApplications()
+    if (looksWrong(have, list.rows.length))
+      return fail(409, "much_smaller", { reason: `This file has ${list.rows.length} applications and the list here has ${have}, so nothing was changed. Check it is the whole tracker.` })
+    await replaceApplications(list.rows, staff.userId)
+    await audit(staff, "funding.applications", null, { rows: list.rows.length, before: have })
+    return ok({ ok: true, rows: list.rows.length })
+  } catch (err) {
+    return failed("load applications", err)
+  }
+}
+
+// { profile: { key: answer } } from the facts form.
 export async function PATCH(request: Request) {
   const { staff, response } = await requireStaff(request, "funding.edit")
   if (response) return response
@@ -57,19 +54,11 @@ export async function PATCH(request: Request) {
   const b = read.ok && read.body && typeof read.body === "object" && !Array.isArray(read.body) ? read.body : null
   if (!b) return fail(400, "bad_request")
   try {
-    if ("profile" in b) {
-      const answers = cleanAnswers(b.profile)
-      if (!Object.keys(answers).length) return fail(400, "bad_request")
-      const changed = await saveProfile(answers, staff.userId)
-      if (changed.length) await audit(staff, "funding.profile", null, { fields: changed })
-      return ok({ ok: true, changed })
-    }
-    const id = typeof b.id === "string" && UUID.test(b.id) ? b.id : ""
-    if (!id || !isStatus(b.status)) return fail(400, "bad_request")
-    const row = await setOpportunityStatus(id, b.status, staff.userId)
-    if (!row) return fail(404, "not_found")
-    await audit(staff, "funding.status", id, { name: row.name, status: b.status, label: STATUS_LABELS[b.status] })
-    return ok({ ok: true })
+    const answers = cleanAnswers(b.profile)
+    if (!Object.keys(answers).length) return fail(400, "bad_request")
+    const changed = await saveProfile(answers, staff.userId)
+    if (changed.length) await audit(staff, "funding.profile", null, { fields: changed })
+    return ok({ ok: true, changed })
   } catch (err) {
     return failed("update funding", err)
   }
