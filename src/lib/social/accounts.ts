@@ -77,7 +77,9 @@ export const SCOPES: Record<Provider, string[]> = {
   meta: ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "business_management", "instagram_basic", "instagram_content_publish"],
   youtube: ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"],
   linkedin: ["openid", "profile", "w_member_social"],
-  tiktok: ["user.info.basic", "video.publish"],
+  // video.upload sends drafts to the TikTok inbox; video.publish posts
+  // directly, used only once TikTok has audited the app.
+  tiktok: ["user.info.basic", "video.upload", "video.publish"],
 }
 
 // What Meta must have granted before a platform can be posted to. A sign-in

@@ -52,11 +52,11 @@ const SETUP: Record<string, { steps: string[]; review: string | null }> = {
   },
   tiktok: {
     steps: [
-      "At developers.tiktok.com, create an app and add Login Kit and Content Posting API (with Direct Post).",
+      "At developers.tiktok.com, create an app and add Login Kit and Content Posting API (it asks for video.upload and video.publish).",
       "Add the redirect address below, and verify the site's domain under URL properties (TikTok fetches photo posts from it).",
       "Copy the client key and secret into TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET on the host, and redeploy.",
     ],
-    review: "Posts are visible only to you until TikTok audits the app. Apply for the audit, then set TIKTOK_AUDITED=1.",
+    review: "Each post arrives in the account's TikTok inbox as a draft: open it in the TikTok app, add the caption and tap Post. TikTok allows direct posting only once it has audited the app (then set TIKTOK_AUDITED=1). It holds five waiting drafts a day.",
   },
 }
 
