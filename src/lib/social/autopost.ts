@@ -48,6 +48,8 @@ export interface PlatformResult {
   // Posted, but with something to know (kept private until the app is
   // reviewed, still processing).
   note?: string
+  // Sent as a draft: a person finishes it in the platform's own app.
+  draft?: boolean
   at: string
 }
 
