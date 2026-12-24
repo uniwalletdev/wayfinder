@@ -24,8 +24,15 @@ on:
         description: "Video: a line under the headline (optional)"
         default: ""
       image:
-        description: "Image: the picture's path in the repository, e.g. scripts/social/assets/2026-11-20-never-lost.png"
-        default: ""
+        description: "Image: which banner to post (format image). Add a new one to scripts/social/assets/ and to this list."
+        type: choice
+        options:
+          - "none"
+          - "2026-12-features-portrait.jpg"
+          - "2026-12-features-square.jpg"
+          - "2026-12-features-landscape.jpg"
+          - "2026-11-20-never-lost.png"
+        default: "none"
       picture:
         description: "Video: inbox (a plain inbox that will not load) or none (the route)"
         type: choice
@@ -73,7 +80,7 @@ jobs:
           HEADLINE: ${{ inputs.headline }}
           SUB: ${{ inputs.sub }}
           PICTURE: ${{ inputs.picture }}
-          IMAGE: ${{ inputs.image }}
+          IMAGE: ${{ inputs.image != 'none' && inputs.image != '' && format('scripts/social/assets/{0}', inputs.image) || '' }}
           # AI video and music (Seedance 2.5, ElevenLabs Music) through fal.ai:
           # without FAL_KEY the videos use your own tracks, or go out silent.
           FAL_KEY: ${{ secrets.FAL_KEY }}
