@@ -28,7 +28,7 @@ const FORMAT_PLATFORMS = {
   "ai-video": ["tiktok", "instagram", "youtube", "facebook"],
   "map-next": ["instagram", "facebook", "linkedin"],
   "news-video": ["tiktok", "instagram", "youtube", "facebook"],
-  promo: ["instagram", "facebook", "linkedin"],
+  promo: ["instagram", "facebook", "tiktok", "linkedin"],
 }
 
 // How far a hospital's map can be trusted in public, read off the venue.
