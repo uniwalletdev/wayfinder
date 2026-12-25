@@ -56,6 +56,8 @@ export default function PrivacyPage() {
           In the iPhone and Android apps only: the day you first opened Findway and the day you last opened it, so the app can tell the server
           &ldquo;first open today&rdquo; without saying who you are (see &ldquo;Counting how Findway is used&rdquo; below).
         </li>
+        <li>Which message from Findway you have already seen, so a banner does not come back.</li>
+        <li>In the apps, if you turned notifications on: which kinds you chose, and the address described below.</li>
       </ul>
       <p>All of this is in your browser’s storage and goes when you clear it.</p>
 
@@ -174,6 +176,27 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2 id="messages">Messages from Findway</h2>
+      <ul>
+        <li>
+          <strong>Banners.</strong> Now and then Findway shows everyone a short message in the app or on the website, such as a greeting. It is the
+          same for everybody, and we do not record who saw it.
+        </li>
+        <li>
+          <strong>Notifications, in the apps.</strong> Off unless you turn them on under Help, then Notifications. If you do, the server keeps the
+          address Apple or Google gives your phone for notifications, whether it is an iPhone or an Android phone, and which kinds you chose:
+          not who you are, which hospitals you look at or where you are. Apple or Google delivers them. Turn them off in the same place and it
+          is deleted at once; it is also deleted if the app is not opened for 400 days.
+        </li>
+        <li>
+          <strong>Email to hospitals.</strong> People who manage a hospital&apos;s account may get occasional news and greetings at their work email
+          address, because their organisation is a customer (our legitimate interest in keeping in touch with customers). Every one has an
+          Unsubscribe link that takes effect at once. We use Resend, an email service, to send them. We keep who each was sent to and whether it
+          arrived for 400 days, and keep an address that unsubscribed so that we do not write to it again. An address given with a report or
+          support message is never used for this.
+        </li>
+      </ul>
+
       <h2 id="youtube">YouTube</h2>
       <p>
         Findway uses YouTube API Services for one thing: to upload Findway&apos;s own videos to Findway&apos;s own YouTube channel. Only Findway&apos;s staff
@@ -223,8 +246,8 @@ export default function PrivacyPage() {
 
       <h2 id="delete-your-data">Deleting your data</h2>
       <p>
-        Findway, from Universal Wallet Ltd, has no accounts, so nothing the server holds carries your name. To delete what it holds from your
-        phone:
+        You don&apos;t need an account to use the Findway map, and what the map sends does not carry your name. To delete what the server holds
+        from your phone:
       </p>
       <ol>
         <li>
@@ -237,8 +260,11 @@ export default function PrivacyPage() {
           points in it.
         </li>
         <li>
+          <strong>Notifications.</strong> In the app, open Help (the ? button) and turn both kinds off.
+        </li>
+        <li>
           <strong>Anything else</strong>, such as a report or support message you sent, or a place you published from a phone you no longer
-          have: use the form on the <Link href="/support#contact">Support</Link>
+          have, or an optional account you signed in with: use the form on the <Link href="/support#contact">Support</Link>
           {" page, choose \u201cPrivacy or my data\u201d, and say what to delete."} We delete it within 30 days, and reply if you leave an email address.
         </li>
       </ol>

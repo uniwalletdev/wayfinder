@@ -7,7 +7,7 @@ import { siteUrl } from "@/lib/site-url"
 // and the back office is behind sign-in.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/coverage"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/coverage", "/unsubscribe"] },
     // The main sitemap, and the hospital pages from OpenStreetMap, which change
     // without a deploy (src/app/hospitals/sitemap.ts).
     sitemap: [new URL("/sitemap.xml", siteUrl()).toString(), new URL("/hospitals/sitemap.xml", siteUrl()).toString()],

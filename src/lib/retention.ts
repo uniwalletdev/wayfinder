@@ -46,6 +46,11 @@ export function sweepExpiredData(): void {
              or (status = 'rejected' and decided_at < now() - interval '30 days')
              or (status = 'pending' and created_at < now() - interval '180 days')`
       )
+      // Who a message went to, and phones that have not opened Findway since
+      // (an open one renews its row). Addresses that opted out are kept, so
+      // the opt-out holds.
+      await query(`delete from public.wf_message_recipients where updated_at < now() - interval '400 days'`)
+      await query(`delete from public.wf_push_devices where updated_at < now() - interval '400 days'`)
     } catch (err) {
       // A failed sweep is retried next hour; it must never affect the request
       // that triggered it.

@@ -17,6 +17,10 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
     const done = action.slice(7).split("+").map((a) => what[a] ?? a).join(", ")
     return `Social post “${s("post")}” ${done}`
   }
+  if (action.startsWith("message.")) {
+    const what: Record<string, string> = { create: "drafted", update: "edited", delete: "deleted", test: "sent as a test", approve: "approved to go out", cancel: "stopped" }
+    return `${s("channel") === "push" ? "Notification" : s("channel") === "banner" ? "Banner" : "Email"} “${s("title")}” ${what[action.slice(8)] ?? action.slice(8)}`
+  }
   switch (action) {
     case "venue.update": {
       const parts = [] as string[]

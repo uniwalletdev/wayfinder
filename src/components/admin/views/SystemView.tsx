@@ -18,7 +18,7 @@ interface Run {
 }
 interface SystemData {
   database: { ok: boolean; latencyMs: number | null; tables: { name: string; rows: number }[]; error?: string }
-  integrations: { accounts: boolean; ownerEmails: number; outdoorRouting: boolean; signReading: boolean; siteUrl: string | null; dataRefreshFromHere: boolean; nightlyLearning?: boolean }
+  integrations: { accounts: boolean; ownerEmails: number; outdoorRouting: boolean; signReading: boolean; siteUrl: string | null; dataRefreshFromHere: boolean; nightlyLearning?: boolean; customerEmail: boolean; phoneNotifications: { ios: boolean; android: boolean } }
   appReach?: { url: string; ok: boolean; status: number | null; redirectsTo?: string; problem?: "redirect" | "no_cors" | "error" | "unreachable" }
   build: { commit: string | null; branch: string | null; environment: string | null; region: string | null; repository: string }
   workflows: { file: string; name: string; url: string; runs: Run[]; error?: string }[]
@@ -73,6 +73,9 @@ export default function SystemView() {
               <Row label="Street map, street routing and address search (Mapbox)"><On on={data.integrations.outdoorRouting} /></Row>
               <Row label="Sign reading in Survey Mode (Anthropic)"><On on={data.integrations.signReading} /></Row>
               <Row label="Data refresh from the back office"><On on={data.integrations.dataRefreshFromHere} /></Row>
+              <Row label="Email to customers (Resend)"><On on={data.integrations.customerEmail} /></Row>
+              <Row label="Notifications to iPhones (Apple)"><On on={data.integrations.phoneNotifications.ios} /></Row>
+              <Row label="Notifications to Android phones (Google)"><On on={data.integrations.phoneNotifications.android} /></Row>
               {data.integrations.nightlyLearning !== undefined && (
                 <Row label="Nightly map learning (LEARNING_SECRET)"><On on={data.integrations.nightlyLearning} /></Row>
               )}

@@ -68,6 +68,7 @@ import {
 import { loadHiddenPlaces, saveHiddenPlaces } from "@/lib/hidden-places"
 import { useDeviceHeading } from "@/lib/use-heading"
 import { usePedestrianPosition } from "@/lib/use-pedestrian-position"
+import { setGuiding } from "@/lib/guiding"
 import { useTrailRecorder } from "@/lib/use-trail-recorder"
 import { AHEAD_M, arrivalSignal, offRouteSignal, pointAlong, postSignal, type Audience, type BlockReason } from "@/lib/nav-signals"
 import { motionNeedsPermission, motionRefused } from "@/lib/motion-permission"
@@ -734,6 +735,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         : { ...s, currentPosition: fusedPosition, positionAccuracy: fusedAccuracy }
     )
   }, [fusedPosition, fusedAccuracy])
+
+  // Keeps Findway's banner off the screen during a walk.
+  useEffect(() => {
+    setGuiding(navState.isNavigating)
+    return () => setGuiding(false)
+  }, [navState.isNavigating])
 
   // Passively record the path walked while navigating and post it to the shared
   // backend as a corridor 'trail' — the map learning from being used. Purely a

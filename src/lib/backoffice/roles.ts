@@ -9,7 +9,8 @@
 //            and search misses, and approving social posts
 //   admin  — editor, plus accounts (ban, unban, give or take editor/viewer),
 //            the audit log, data retention, starting a data refresh, the
-//            hospitals that pay for a listing, and funding
+//            hospitals that pay for a listing, messages to customers and
+//            app users, and funding
 //   owner  — admin, plus granting and revoking admin and owner, and deleting
 //            accounts
 // Everyone else who signs in is an ordinary Findway user and sees no back
@@ -33,7 +34,7 @@ export const ROLE_LABELS: Record<RoleOrNone, string> = {
 
 export const ROLE_SUMMARIES: Record<Role, string> = {
   owner: "Everything, including who is an admin or owner, and deleting accounts",
-  admin: "Accounts, the audit log, data retention, data refreshes, paying hospitals and funding",
+  admin: "Accounts, the audit log, data retention, data refreshes, paying hospitals, messages and funding",
   editor: "Moderates shared venues, reports, messages and search misses, and approves social posts",
   viewer: "Reads the back office except the inbox and accounts; changes nothing",
 }
@@ -80,6 +81,10 @@ export const PERMISSIONS = {
   // prove they work there.
   "customers.view": "admin",
   "customers.edit": "admin",
+  // Messages to customers and app users: a send reaches everyone and cannot
+  // be taken back.
+  "messages.view": "admin",
+  "messages.send": "admin",
   // The company's own fundraising: its facts (traction, revenue, equity) and
   // the grants, accelerators and investors the weekly finder found.
   "funding.view": "admin",

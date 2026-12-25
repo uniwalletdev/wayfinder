@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Download, X } from "lucide-react"
 import { apiUrl, IS_APP_SHELL } from "@/lib/app-shell"
 import { updateNeed, type AppVersions, type UpdateNeed } from "@/lib/app-update"
+import AnnouncementBanner from "@/components/AnnouncementBanner"
 import { useT } from "@/lib/i18n/strings"
 
 // Inside the iPhone and Android apps: when the store has a newer version than
@@ -69,7 +70,8 @@ export default function UpdatePrompt() {
     return () => clearTimeout(t)
   }, [offer])
 
-  if (!offer) return null
+  // One card at a time: an update first, then a message from Findway if any.
+  if (!offer) return <AnnouncementBanner />
   const fallback = offer.url.startsWith("market:") ? offer.url.replace("market://", "https://play.google.com/store/apps/") : offer.url.replace("itms-apps://", "https://")
 
   if (offer.need === "required") {

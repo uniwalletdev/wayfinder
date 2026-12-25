@@ -112,6 +112,13 @@ export const LIMITS = {
   usage: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // The apps ask which version the stores have, once on opening.
   appVersion: { limit: 30, windowMs: 60 * 1000 }, // 30/min
+  // The current banner (src/app/api/announcement), once on opening.
+  announcement: { limit: 60, windowMs: 60 * 1000 }, // 60/min
+  // A phone turning notifications on, off, or renewing its token.
+  pushChoice: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
+  // Unsubscribing: generous, since a hospital shares one address and nobody
+  // should be refused; the codes are random and cannot be guessed.
+  unsubscribe: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   directions: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // Street map tiles through the server (src/lib/basemap.ts). A screen of map
   // is a few dozen tiles and panning loads more, so this is generous; the CDN
@@ -219,6 +226,10 @@ export const BODY_LIMITS = {
   searchMiss: 8 * 1024,
   // A report or support message: 2,000 characters of text and a few fields.
   feedback: 16 * 1024,
+  // A phone's notification token and two choices.
+  pushChoice: 8 * 1024,
+  // A delivery report from the email service.
+  messageWebhook: 64 * 1024,
   // One or a handful of CSP violation reports.
   cspReport: 16 * 1024,
   // Up to MAX_TRAIL_POINTS (400) trail points plus their keys.
