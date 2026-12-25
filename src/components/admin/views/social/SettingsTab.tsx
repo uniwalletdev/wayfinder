@@ -108,8 +108,9 @@ export default function SettingsTab({ data, workflow, onSaved }: { data: Setting
       confirmLabel: "Disconnect",
       danger: true,
       run: async () => {
-        await adminSend("DELETE", `/api/admin/social/connect/${a.provider}`)
-        toast.success(`${a.name} disconnected`)
+        const res = await adminSend<{ cancelled?: boolean }>("DELETE", `/api/admin/social/connect/${a.provider}`)
+        if (res?.cancelled === false) toast.error(`${a.name} disconnected, but Google did not confirm`, "Findway has forgotten the connection. Remove Findway's access yourself at myaccount.google.com/permissions.")
+        else toast.success(`${a.name} disconnected`)
         onSaved()
       },
     })

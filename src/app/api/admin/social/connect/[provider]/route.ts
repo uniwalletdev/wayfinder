@@ -50,9 +50,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ p
   const { provider } = await params
   if (!isProvider(provider)) return fail(404, "not_found")
   try {
-    await disconnect(provider)
-    await audit(staff, "social.disconnect", provider, { provider, name: PROVIDER_INFO[provider].name })
-    return ok({ ok: true })
+    const cancelled = await disconnect(provider)
+    await audit(staff, "social.disconnect", provider, { provider, name: PROVIDER_INFO[provider].name, cancelled })
+    return ok({ ok: true, cancelled })
   } catch (err) {
     return failed("disconnect the account", err)
   }

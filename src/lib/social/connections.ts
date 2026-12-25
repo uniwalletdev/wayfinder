@@ -1,7 +1,7 @@
 import "server-only"
 import { query } from "../db"
 import { siteUrl } from "../site-url"
-import { GRAPH_VERSION, PROVIDERS, PROVIDER_INFO, host, missingPermissions, redirectUri, seal, secretOk, unseal, type Provider } from "./accounts"
+import { GRAPH_VERSION, PROVIDERS, PROVIDER_INFO, host, missingPermissions, redirectUri, revoked, seal, secretOk, unseal, type Provider } from "./accounts"
 
 // The accounts Findway posts from, connected in the back office (Social,
 // Settings, Connect): the tokens each platform hands back, kept encrypted in
@@ -190,8 +190,27 @@ async function save<P extends Provider>(p: P, t: TokensOf[P], meta: { label: str
   )
 }
 
-export async function disconnect(p: Provider): Promise<void> {
+// Forget a connection. YouTube's rules ask for its access to be cancelled at
+// Google as well, not only forgotten here, so that is done first; the stored
+// connection goes whether or not Google could be reached. Returns false when
+// the access may still stand at Google.
+export async function disconnect(p: Provider): Promise<boolean> {
+  let cancelled = true
+  if (p === "youtube" && (await stored("youtube"))) {
+    const t = await tokens("youtube")
+    cancelled = t ? await revokeGoogle(t.refreshToken) : false
+  }
   await query("delete from public.social_settings where key = $1", [`account:${p}`])
+  return cancelled
+}
+
+async function revokeGoogle(token: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${host("googleToken")}/revoke`, form({ token }))
+    return revoked(res.status, await res.text())
+  } catch {
+    return false
+  }
 }
 
 // ---- HTTP helpers ----------------------------------------------------------
