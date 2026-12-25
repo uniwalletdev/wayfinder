@@ -34,7 +34,9 @@ until a person approves it.
 2. Create an API key with sending access only.
 3. Add a webhook to `https://<site>/api/messages/webhook` with the events
    `email.delivered`, `email.bounced` and `email.complained`. Use the address
-   that answers itself, not one that redirects.
+   that answers itself, not one that redirects. It reports on every domain in
+   the Resend account; anything not sent from the `MESSAGES_FROM` domain is
+   ignored.
 4. In the host's environment variables set `RESEND_API_KEY`, `MESSAGES_FROM`
    (`Findway <hello@news.findway.ai>`), `MESSAGES_REPLY_TO` (an inbox someone
    reads) and `RESEND_WEBHOOK_SECRET`, and redeploy.

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     return new Response("Bad signature", { status: 400 })
   }
   try {
-    const event = emailEvent(JSON.parse(payload))
+    const event = emailEvent(JSON.parse(payload), process.env.MESSAGES_FROM)
     if (event) await recordOutcome(event)
     return Response.json({ received: true })
   } catch (err) {

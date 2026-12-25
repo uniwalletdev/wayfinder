@@ -93,10 +93,15 @@ group("delivery reports")
   const ok = (over = {}, b = body) => W.verifyWebhook(b, { id: "id", timestamp: String(now), signature: sig(body), ...over }, secret, now)
   check("a signed report is taken", ok() && ok({ signature: `v1,AAAA ${sig(body)}` }))
   check("a changed, unsigned or old one is not", !ok({}, body + " ") && !ok({ signature: null }) && !ok({ signature: "v1,AAAA" }) && !ok({ timestamp: String(now - 600), signature: sig(body, now - 600) }))
-  const ev = (type, extra = {}) => W.emailEvent({ type, data: { email_id: "e1", to: ["A@b.org"], ...extra } })
+  const us = "Findway <hello@news.findway.ai>"
+  const ev = (type, extra = {}, sender = us) => W.emailEvent({ type, data: { email_id: "e1", from: us, to: ["A@b.org"], ...extra } }, sender)
   check("a dead address stops, a full mailbox does not", ev("email.bounced", { bounce: { type: "Permanent" } }).stop === "bounce" && ev("email.bounced", { bounce: { type: "Transient" } }).stop === null)
   check("a spam report stops", ev("email.complained").stop === "complaint" && ev("email.complained").to === "a@b.org")
-  check("anything else is ignored", ev("email.opened") === null && W.emailEvent(null) === null)
+  check("anything else is ignored", ev("email.opened") === null && W.emailEvent(null, us) === null)
+  const from = (f, sender) => ev("email.complained", { from: f }, sender)
+  check("our own sender is taken, however it is written", from("hello@NEWS.findway.ai") && from(us, "hello@news.findway.ai"))
+  check("another domain on the same Resend account is ignored", ["Uniwallet <hi@uniwallet.ai>", "hi@findway.ai", "hi@news.findway.ai.evil.com", "hello@news.findway.ai <hi@uniwallet.ai>", undefined].every((f) => W.emailEvent({ type: "email.complained", data: { email_id: "e1", to: ["a@b.org"], from: f } }, us) === null))
+  check("with no sender set, nothing is taken", W.emailEvent({ type: "email.complained", data: { email_id: "e1", from: us, to: ["a@b.org"] } }, undefined) === null)
 }
 
 group("the tables")

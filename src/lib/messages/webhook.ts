@@ -30,10 +30,18 @@ export interface EmailEvent {
   stop: "bounce" | "complaint" | null
 }
 
-export function emailEvent(event: unknown): EmailEvent | null {
-  const e = (event ?? {}) as { type?: unknown; data?: { email_id?: unknown; to?: unknown; bounce?: { type?: unknown } } }
+// The domain of "Findway <hello@news.findway.ai>" or a bare address.
+const senderDomain = (from: unknown): string | null =>
+  typeof from === "string" ? (/@([^\s@<>]+)>?\s*$/.exec(from)?.[1]?.toLowerCase() ?? null) : null
+
+// `ourSender` is MESSAGES_FROM. The webhook reports on every domain in the
+// Resend account, so anything not sent from ours is ignored, never stored.
+export function emailEvent(event: unknown, ourSender: string | undefined): EmailEvent | null {
+  const e = (event ?? {}) as { type?: unknown; data?: { email_id?: unknown; from?: unknown; to?: unknown; bounce?: { type?: unknown } } }
   const providerId = typeof e.data?.email_id === "string" ? e.data.email_id : null
   if (!providerId) return null
+  const ours = senderDomain(ourSender)
+  if (!ours || senderDomain(e.data?.from) !== ours) return null
   const first = Array.isArray(e.data?.to) ? e.data.to[0] : e.data?.to
   const to = typeof first === "string" ? first.trim().toLowerCase() : null
   if (e.type === "email.delivered") return { providerId, to, outcome: "delivered", stop: null }
