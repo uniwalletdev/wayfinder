@@ -69,8 +69,11 @@ export function placeName(tags, type) {
 const inBounds = (b) => (p) => p.lat >= b.s && p.lat <= b.n && p.lon >= b.w && p.lon <= b.e
 
 // raw: { hospital: { id, name, city, lat, lng, bbox? }, elements }
+// basic: also build a "getting there" map for grounds with no named building,
+// when a main or emergency door is mapped and there is something else to find
+// (parking, a bus stop, a pharmacy...). Off unless asked for.
 // Returns { venue, plan, stats } or { reason }.
-export function buildCampusVenue(raw, { id, country, generatedAt }) {
+export function buildCampusVenue(raw, { id, country, generatedAt, basic = false }) {
   const h = raw.hospital
   const els = raw.elements ?? []
   const hospitalName = (h.name ?? "").trim().toLowerCase()
@@ -113,8 +116,9 @@ export function buildCampusVenue(raw, { id, country, generatedAt }) {
 
   const namedBuildings = buildings.filter((b) => b.name)
   const score = 2 * new Set(namedBuildings.map((b) => b.name)).size + entrances.filter((e) => e.tags.entrance === "main" || e.tags.entrance === "emergency" || e.tags.emergency || e.tags.name).length + facilities.length
-  if (namedBuildings.length === 0) return { reason: "no named buildings" }
-  if (score < MIN_SCORE) return { reason: `score ${score}` }
+  const isBasic = basic && namedBuildings.length === 0
+  if (namedBuildings.length === 0 && !basic) return { reason: "no named buildings" }
+  if (!isBasic && score < MIN_SCORE) return { reason: `score ${score}` }
 
   // Extent: the hospital grounds, padded. Without a site outline, the
   // buildings and facilities set it.
@@ -185,6 +189,16 @@ export function buildCampusVenue(raw, { id, country, generatedAt }) {
     if (name) add(name, type, f.point, f.tags)
   }
 
+  // A basic map must have what it promises, on the grounds and as a pin: a
+  // door that is known to be the main, the emergency or a named one, and
+  // something else. Shelters and bicycle racks alone do not count.
+  if (isBasic) {
+    const doors = waypoints.filter((w) => w.type === "exit" && !/^Entrance$/.test(w.name) && !/staff|service|delivery/i.test(w.name) && /\p{L}{2,}/u.test(w.name))
+    const others = waypoints.filter((w) => w.type !== "exit" && !/^(Shelter|Bicycle parking|Drinking Water|Charging Station)\b/i.test(w.name))
+    if (!doors.length) return { reason: "basic: no main or emergency entrance on the grounds" }
+    if (!others.length) return { reason: "basic: nothing but the entrance on the grounds" }
+  }
+
   // Footpaths as corridors, trimmed to the grounds and simplified to a metre.
   const trails = []
   let pathM = 0
@@ -199,7 +213,7 @@ export function buildCampusVenue(raw, { id, country, generatedAt }) {
     trails.push({ id: `path-${trails.length + 1}`, floor: 0, points: simple.map(toLatLng) })
   }
 
-  const plan = renderSite({ W, H, px, sites, buildings, facilities, entrances, paths, hospital: h.name })
+  const plan = renderSite({ W, H, px, sites, buildings, facilities, entrances, paths, hospital: h.name, basic: isBasic })
   const STAFF = /staff|service|loading|delivery|plant|boiler|generator|maintenance/i
   const pick = (type, re, any = false) => {
     const pool = waypoints.filter((w) => w.type === type && !STAFF.test(w.name))
@@ -218,7 +232,7 @@ export function buildCampusVenue(raw, { id, country, generatedAt }) {
     id,
     slug: slug(h.name),
     name: h.name,
-    subtitle: [h.city, "Site map from OpenStreetMap"].filter(Boolean).join(" · "),
+    subtitle: [h.city, isBasic ? "Site map from OpenStreetMap: entrances and parking" : "Site map from OpenStreetMap"].filter(Boolean).join(" · "),
     category: "hospital",
     center: toLatLng([W / 2, H / 2]),
     defaultZoom: 17,
@@ -232,15 +246,17 @@ export function buildCampusVenue(raw, { id, country, generatedAt }) {
     dataSource: OSM_ATTRIBUTION,
     ...(generatedAt ? { updatedAt: generatedAt } : {}),
   }
-  const stats = { buildings: buildings.length, named: namedBuildings.length, entrances: entrances.length, facilities: facilities.length, waypoints: waypoints.length, trails: trails.length, pathM: Math.round(pathM), extentM: [Math.round(W), Math.round(H)], score }
+  const stats = { buildings: buildings.length, named: namedBuildings.length, entrances: entrances.length, facilities: facilities.length, waypoints: waypoints.length, trails: trails.length, pathM: Math.round(pathM), extentM: [Math.round(W), Math.round(H)], score, basic: isBasic }
   return { venue, plan, stats }
 }
 
-function renderSite({ W, H, px, sites, buildings, facilities, entrances, paths, hospital }) {
+function renderSite({ W, H, px, sites, buildings, facilities, entrances, paths, hospital, basic = false }) {
+  // With no buildings of its own to draw, a basic map leaves the street map
+  // under it readable: that is where the hospital building shows.
   const out = []
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(W)} ${f1(H)}" font-family="Arial, Helvetica, sans-serif">`)
   out.push(`<title>${esc(hospital)} — site map</title>`)
-  for (const s of sites) out.push(`<path d="${pathOf(s.polys, px)}" fill="#f8fafc" fill-opacity="0.85" stroke="#64748b" stroke-width="0.6" stroke-dasharray="3 2" fill-rule="evenodd"/>`)
+  for (const s of sites) out.push(`<path d="${pathOf(s.polys, px)}" fill="#f8fafc" fill-opacity="${basic ? 0.1 : 0.85}" stroke="#64748b" stroke-width="0.6" stroke-dasharray="3 2" fill-rule="evenodd"/>`)
   for (const f of facilities) {
     if (!f.polys) continue
     const parking = f.tags.amenity === "parking" || f.tags.amenity === "bicycle_parking"

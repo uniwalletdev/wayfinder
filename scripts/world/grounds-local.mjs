@@ -23,8 +23,11 @@
 //
 // Run: node scripts/world/grounds-local.mjs --countries IN,BR          (build and count)
 //      node scripts/world/grounds-local.mjs --countries IN,BR --apply  (and publish)
+//      node scripts/world/grounds-local.mjs --countries US,FR --basic  (or --countries ALL: only the
+//        basic entrances-and-parking maps, for hospitals with no named building
+//        but a main or emergency entrance; never replaces a fuller map)
 //      node scripts/world/grounds-local.mjs --undo --apply              (take back what it added)
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { buildCampusVenue } from "./lib/campus.mjs"
 import { createHash } from "node:crypto"
 
@@ -33,12 +36,13 @@ const flag = (n) => argv.includes(n)
 const opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d)
 const APPLY = flag("--apply")
 const UNDO = flag("--undo")
+const BASIC = flag("--basic")
 const COUNTRIES = (opt("--countries", "") ?? "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean)
 
 const HOSPITALS = "data/world/hospitals"
 const CAMPUS_RAW = "data/world/campus-raw"
 const SITE_PLAN_VENUES = "public/world/venues"
-const OUT = "data/world/grounds-out"
+const OUT = BASIC ? "data/world/grounds-out/basic" : "data/world/grounds-out"
 const LEDGER = "published-grounds.txt"
 // How a site map built from OpenStreetMap names itself (campus.mjs).
 const OSM_SITE_MAP = "%Site map from OpenStreetMap%"
@@ -144,7 +148,7 @@ function buildHash(b) {
 }
 
 // Build one country's site maps. Returns null when its grounds are not in.
-export function buildCountry(country, { generatedAt = new Date().toISOString() } = {}) {
+export function buildCountry(country, { generatedAt = new Date().toISOString(), basic = false } = {}) {
   const listPath = `${HOSPITALS}/${country}.json`
   const rawPath = `${CAMPUS_RAW}/${country}.json`
   if (!existsSync(listPath)) return { country, note: "no hospital list" }
@@ -167,10 +171,13 @@ export function buildCountry(country, { generatedAt = new Date().toISOString() }
     if (existsSync(`${SITE_PLAN_VENUES}/${id}.json`)) { hasOwnMap++; continue }
     let b
     try {
-      b = buildCampusVenue({ hospital: row, elements }, { id, country, generatedAt })
+      b = buildCampusVenue({ hospital: row, elements }, { id, country, generatedAt, basic })
     } catch (err) {
       b = { reason: `build error: ${err.message}` }
     }
+    // With --basic only the basic maps are built and sent; the full ones are
+    // already in the app, or go in with the ordinary run.
+    if (basic && b.venue && !b.stats.basic) continue
     if (!b.venue) {
       const why = String(b.reason).replace(/\d+/g, "n")
       refused[why] = (refused[why] ?? 0) + 1
@@ -228,6 +235,8 @@ async function publishCountry(db, r) {
         const had = existing.get(b.venue.id)
         const ours = had && had.kind === "campus" && /Site map from OpenStreetMap/.test(had.subtitle ?? "")
         if (had && !ours) { out.keptOther++; continue }
+        // A basic map never takes the place of a fuller one.
+        if (had && BASIC && !/entrances and parking/.test(had.subtitle ?? "")) { out.keptOther++; continue }
         const hash = buildHash(b)
         if (had && had.hash === hash) { out.unchanged++; continue }
         const w = await client.query(
@@ -305,11 +314,12 @@ async function undo() {
 async function main() {
   if (UNDO) return undo()
   if (!COUNTRIES.length) stop("say which countries, e.g. --countries IN,BR")
+  if (COUNTRIES[0] === "ALL") COUNTRIES.splice(0, COUNTRIES.length, ...readdirSync(CAMPUS_RAW).filter((f) => /^[A-Z]{2}\.json$/.test(f)).map((f) => f.slice(0, 2)).sort())
   const client = APPLY ? database() : null
   let total = 0
   try {
     for (const country of COUNTRIES) {
-      const r = buildCountry(country)
+      const r = buildCountry(country, { basic: BASIC })
       if (!r.built) {
         console.log(`${country}: ${r.note}; nothing built`)
         // grounds.ps1 marks a country done only when it built from all its
@@ -325,7 +335,7 @@ async function main() {
         writeFileSync(`${OUT}/${country}/${b.venue.id}.svg`, b.plan)
       }
       const refused = Object.entries(r.refused).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v} ${k}`).join("; ")
-      console.log(`${country}: ${r.list.length} hospitals, ${r.withGrounds} with grounds in OpenStreetMap, ${r.built.length} site maps built${r.hasOwnMap ? `, ${r.hasOwnMap} skipped (map from the hospital's own website)` : ""}${refused ? ` | not enough on the grounds: ${refused}` : ""}`)
+      console.log(`${country}: ${r.list.length} hospitals, ${r.withGrounds} with grounds in OpenStreetMap, ${r.built.length} site maps built${BASIC ? " (basic: entrances and parking)" : ""}${r.hasOwnMap ? `, ${r.hasOwnMap} skipped (map from the hospital's own website)` : ""}${refused ? ` | not enough on the grounds: ${refused}` : ""}`)
       total += r.built.length
       if (client) {
         const p = await publishCountry(client, r)

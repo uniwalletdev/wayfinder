@@ -84,4 +84,16 @@ group("too thin to ship")
   check("one building and nothing else → refused by score", !low.venue && /score/.test(low.reason), low.reason)
 }
 
+group("basic map: entrances and parking, no named building")
+{
+  const bare = elements.filter((e) => !(e.tags.building && e.tags.name && e.tags.name !== "Test Medical Center"))
+  const b = buildCampusVenue({ hospital: raw.hospital, elements: bare }, { id: "x", country: "US", basic: true })
+  check("built when asked for", !!b.venue && b.stats.basic, b.reason)
+  check("says what it is, and still reads as an OpenStreetMap site map", /Site map from OpenStreetMap: entrances and parking$/.test(b.venue?.subtitle ?? ""))
+  const noDoor = buildCampusVenue({ hospital: raw.hospital, elements: bare.filter((e) => !["main", "emergency"].includes(e.tags.entrance)) }, { id: "x", country: "US", basic: true })
+  check("no main or emergency entrance → refused", !noDoor.venue && /entrance/.test(noDoor.reason), noDoor.reason)
+  const full = buildCampusVenue(raw, { id: "x", country: "US", basic: true })
+  check("named buildings → the full map, not a basic one", !!full.venue && !full.stats.basic && !/parking$/.test(full.venue.subtitle))
+}
+
 report()
