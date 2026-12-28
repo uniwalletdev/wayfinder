@@ -106,10 +106,14 @@ What leaves the phone, from the code:
 | A support message | When they send one from the support page | 180 days after it is dealt with, a year at most | Nothing, unless they add an email for a reply |
 | A Feedback rating (a face) and optional note | When they tap Feedback | A year at most | Nothing, unless they add an email for a reply |
 | Usage counts: first open of the day, week or month; hospitals opened, routes planned, started and finished, QR scans, shares | On opening the app and at those moments (src/lib/usage.ts) | 400 days, as daily totals | Nothing: yes/no flags and counts, with the country the request came from; no identifier |
+| The phone's notification address and the kinds chosen (only in builds with notifications on, docs/messages.md) | When they turn notifications on | Until they turn them off, or 400 days without opening the app | The address itself, from Apple or Google |
 | Visits from an AI assistant | Opening a Findway link from ChatGPT, Claude and others | 400 days, as daily totals | The assistant's name only |
 
 No analytics, crash-reporting or advertising SDKs are in the app: the usage
-counts are Findway's own, with no identifier. Deletion:
+counts are Findway's own, with no identifier. Android carries Firebase Cloud
+Messaging for notifications only, idle until someone turns them on. Before the
+first release with notifications, add the purpose **Developer communications**
+(Play) and **Developer's Advertising or Marketing** (Apple) to Device ID. Deletion:
 *Help* (the ? button) → *Privacy* → **Delete my walks from the server**, which
 deletes the device's traces and forgets its identifier. A published place is
 deleted from the places list (the bin beside it).
@@ -123,7 +127,7 @@ deleted from the places list (the bin beside it).
 | Type | Linked to the user? | Why |
 | --- | --- | --- |
 | Location → Precise Location | Yes | Traces carry the device's random identifier, and Apple counts linkage to a device as linked. |
-| Identifiers → Device ID | Yes | The random identifier itself, and its hash on published places. |
+| Identifiers → Device ID | Yes | The random identifier itself, its hash on published places, and the notification address if notifications are on. |
 | Contact Info → Email Address | Yes | Optional, on a report or support message, so the team can reply. |
 | User Content → Customer Support | Yes | Support messages, with the email if given. |
 | Search History | No | Stored with no identifier. |

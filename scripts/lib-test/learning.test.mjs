@@ -13,6 +13,8 @@ register(new URL("./ts-hooks.mjs", import.meta.url), import.meta.url)
 const L = await import(fileURLToPath(new URL("../../src/lib/learning/aggregate.ts", import.meta.url)))
 const R = await import(fileURLToPath(new URL("../../src/lib/routing.ts", import.meta.url)))
 const N = await import(fileURLToPath(new URL("../../src/lib/learning/notes.ts", import.meta.url)))
+const P = await import(fileURLToPath(new URL("../../src/lib/learning/picks.ts", import.meta.url)))
+const A = await import(fileURLToPath(new URL("../../src/lib/audience.ts", import.meta.url)))
 const { group, check, report } = await import("../nhs/test/harness.mjs")
 
 const LAT0 = 51.5, LNG0 = -0.1
@@ -144,6 +146,37 @@ group("what visitors wrote, read by AI, stays a suggestion")
   check("an unknown change or a made-up note is dropped", !out.some((x) => /teleport|Somewhere/.test(x.why)))
   check("nothing usable in a broken answer", N.proposalsToSuggestions({ nope: 1 }, notes).length === 0 && N.proposalsToSuggestions(null, notes).length === 0)
   check("the schema forbids extra fields", N.PROPOSALS_SCHEMA.additionalProperties === false && N.PROPOSALS_SCHEMA.properties.proposals.items.additionalProperties === false)
+}
+
+group("what people go to (Visiting / Working here)")
+{
+  const row = (waypointId, audience, n, age = 0) => ({ waypointId, audience, n, age })
+  const pop = P.rankPicks([
+    row("kangaroo", "visitor", 6), row("lagoon", "visitor", 3, 1), row("pharmacy", "visitor", 2),
+    row("theatres", "staff", 9), row("kangaroo", "staff", 3), row("mess", "staff", 4, 80),
+  ])
+  check("visitors' places, most first", JSON.stringify(pop.visitor) === JSON.stringify(["kangaroo", "lagoon"]), pop.visitor)
+  check("fewer than three starts is not enough", !pop.visitor.includes("pharmacy"))
+  check("staff counted apart from visitors", pop.staff[0] === "theatres" && !pop.visitor.includes("theatres"))
+  check("old starts count less", pop.staff.indexOf("mess") > pop.staff.indexOf("kangaroo"), pop.staff)
+
+  const wp = (id, name, type = "other") => ({ id, name, type, floor: 0, coordinates: { lat: 51.5, lng: -0.1 } })
+  const quick = A.quickPlacesFor("visiting", [wp("m", "Main Entrance", "exit"), wp("k", "Kangaroo Ward", "ward"), wp("l", "The Lagoon", "canteen")], ["Main Entrance"], 8, "X", ["k", "l"]).map((w) => w.name)
+  check("the places people go to lead the quick buttons", quick[0] === "Kangaroo Ward" && quick[1] === "The Lagoon" && quick.includes("Main Entrance"), quick)
+
+  const ctx = {
+    waypoints: [wp("ds", "Delivery Stores"), wp("sem", "Seminar Room 4"), wp("ward", "Elephant Ward", "ward"), wp("rec", "Main Reception", "reception")],
+    misses: [{ query: "delivery stores", count: 4, lastSeen: Date.now() }],
+    picks: new Map([["sem", { visitor: 0, staff: 8 }], ["ward", { visitor: 0, staff: 12 }], ["rec", { visitor: 0, staff: 9 }]]),
+  }
+  const out = L.aggregate("v", [], ctx).suggestions
+  const open = out.find((x) => x.kind === "open-place")
+  check("visitors searching for a hidden place suggests opening it", open?.waypointId === "ds", out.map((x) => x.kind))
+  const staff = out.filter((x) => x.kind === "staff-place").map((x) => x.waypointId)
+  check("a place only staff go to suggests staff only", staff.includes("sem"), staff)
+  check("never for wards or reception", !staff.includes("ward") && !staff.includes("rec"))
+  const again = L.aggregate("v", [], { ...ctx, decided: new Set(["open-place:ds", "staff-place:sem"]) }).suggestions
+  check("not suggested again once decided", !again.some((x) => x.kind === "open-place" || x.kind === "staff-place"))
 }
 
 report()

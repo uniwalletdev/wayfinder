@@ -91,6 +91,7 @@ export const LIMITS = {
   // A visitor's map from a photo of a hospital's wall map, for staff to
   // approve (src/lib/photo-maps.ts): a few a day is plenty for one person.
   photoMap: { limit: 6, windowMs: 24 * 60 * 60 * 1000 }, // 6/day
+  readSign: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
   // A phone asking whether the map photos it sent are on the map yet: once
   // when the app opens or comes back, so a few an hour is plenty.
   photoMapStatus: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
@@ -111,6 +112,13 @@ export const LIMITS = {
   usage: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // The apps ask which version the stores have, once on opening.
   appVersion: { limit: 30, windowMs: 60 * 1000 }, // 30/min
+  // The current banner (src/app/api/announcement), once on opening.
+  announcement: { limit: 60, windowMs: 60 * 1000 }, // 60/min
+  // A phone turning notifications on, off, or renewing its token.
+  pushChoice: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
+  // Unsubscribing: generous, since a hospital shares one address and nobody
+  // should be refused; the codes are random and cannot be guessed.
+  unsubscribe: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   directions: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // Street map tiles through the server (src/lib/basemap.ts). A screen of map
   // is a few dozen tiles and panning loads more, so this is generous; the CDN
@@ -135,6 +143,7 @@ export const LIMITS = {
   // recorder posts once per floor and once at the end; a search miss posts
   // once per settled query. Anything past this is a script.
   signals: { limit: 60, windowMs: 60 * 1000 }, // 60/min
+  picks: { limit: 40, windowMs: 60 * 60 * 1000 }, // 40/hour
   searchMiss: { limit: 60, windowMs: 60 * 1000 }, // 60/min
   // Reports and support messages land in a person's inbox: a handful an hour
   // is plenty for someone with something to say, and keeps a script from
@@ -217,6 +226,10 @@ export const BODY_LIMITS = {
   searchMiss: 8 * 1024,
   // A report or support message: 2,000 characters of text and a few fields.
   feedback: 16 * 1024,
+  // A phone's notification token and two choices.
+  pushChoice: 8 * 1024,
+  // A delivery report from the email service.
+  messageWebhook: 64 * 1024,
   // One or a handful of CSP violation reports.
   cspReport: 16 * 1024,
   // Up to MAX_TRAIL_POINTS (400) trail points plus their keys.
@@ -234,6 +247,7 @@ export const BODY_LIMITS = {
   officialPlan: 7 * 1024 * 1024,
   // Up to four plan images (each up to 5 MB as stored) and their places.
   photoMap: 12 * 1024 * 1024,
+  readSign: 4 * 1024 * 1024,
   // A JSON-RPC message, or a small batch: a tool name and two short strings.
   mcp: 64 * 1024,
 } as const

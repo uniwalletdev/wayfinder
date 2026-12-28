@@ -16,7 +16,9 @@ import { Coordinates } from "./types"
 // When the motion sensor isn't enabled (or no heading is available) the estimate
 // simply stays at the last anchor — i.e. it degrades to the old GPS/QR behaviour.
 
-export type FixSource = "gps" | "qr" | "demo"
+// "entrance": the door the walker came in by (src/lib/route-start.ts
+// arrivalEntrance); "picked": a place they said they are at.
+export type FixSource = "gps" | "qr" | "demo" | "entrance" | "picked"
 
 interface Anchor {
   position: Coordinates

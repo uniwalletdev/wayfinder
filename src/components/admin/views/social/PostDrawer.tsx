@@ -346,7 +346,7 @@ function Body({
                   <span className="min-w-0 flex-1">
                     {r?.ok ? (
                       <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-wf-green-text">
-                        <CircleCheck size={14} aria-hidden="true" /> Posted {fmtAgo(r.at)}
+                        <CircleCheck size={14} aria-hidden="true" /> {r.draft ? "Draft sent" : "Posted"} {fmtAgo(r.at)}
                         {r.url && (
                           <a href={r.url} target="_blank" rel="noreferrer" className="font-semibold text-wf-primary hover:underline">
                             View

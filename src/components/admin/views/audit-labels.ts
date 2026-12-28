@@ -17,6 +17,10 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
     const done = action.slice(7).split("+").map((a) => what[a] ?? a).join(", ")
     return `Social post “${s("post")}” ${done}`
   }
+  if (action.startsWith("message.")) {
+    const what: Record<string, string> = { create: "drafted", update: "edited", delete: "deleted", test: "sent as a test", approve: "approved to go out", cancel: "stopped" }
+    return `${s("channel") === "push" ? "Notification" : s("channel") === "banner" ? "Banner" : "Email"} “${s("title")}” ${what[action.slice(8)] ?? action.slice(8)}`
+  }
   switch (action) {
     case "venue.update": {
       const parts = [] as string[]
@@ -56,6 +60,8 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Sign-up for “${s("name")}” turned down (${s("email")})`
     case "funding.profile":
       return `Funding facts updated (${Array.isArray(detail.fields) ? detail.fields.length : 0} answer(s))`
+    case "funding.applications":
+      return `Funding applications loaded: ${String(detail.rows ?? 0)} rows`
     case "funding.status":
       return `Funding: “${s("name")}” marked ${s("label") || s("status")}`
     case "funding.answers":

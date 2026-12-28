@@ -42,6 +42,14 @@ export function tiktokPrivacy(options: string[], audited: boolean): string {
 // A photo post's title (90 characters) is the caption's first line.
 export const tiktokPhotoTitle = (caption: string) => (caption.split("\n")[0] ?? "").slice(0, 90)
 
+// What to do with a draft sent to TikTok. TikTok takes no caption with a video
+// draft, and no AI label with any draft, so both are left to the person.
+export function tiktokDraftNote(kind: "video" | "photos", aiMade: boolean): string {
+  const caption = kind === "video" ? "paste in the caption from here, " : ""
+  const label = aiMade ? 'turn on the "AI-generated content" label, ' : ""
+  return `Not public yet. Open the TikTok app, tap the message from Findway in your inbox, ${caption}${label}then tap Post.`
+}
+
 // LinkedIn's posts are written in its "little text" format, where ( ) [ ] {
 // } < > @ | ~ _ * # and \ are markup: each is escaped, and a hashtag is
 // written as LinkedIn's hashtag template so it still links.
@@ -84,6 +92,12 @@ export function explainError(platform: string, message: string): string {
   }
   if (platform === "tiktok" && /unaudited_client_can_only_post_to_private_accounts|integration guidelines|private account/i.test(message)) {
     return `${message} — TikTok lets an app it has not audited post only to a private account. In the TikTok app: Profile, Menu, Settings and privacy, Privacy, turn on Private account; then press Retry. Once TikTok has audited the app, turn it off and set TIKTOK_AUDITED=1.`
+  }
+  if (platform === "tiktok" && /scope_not_authorized/i.test(message)) {
+    return `${message} — TikTok has not let Findway send drafts to this account yet. Press Reconnect for TikTok in Settings and allow everything it asks, then press Retry.`
+  }
+  if (platform === "tiktok" && /too_many_pending_share/i.test(message)) {
+    return `${message} — Five drafts are already waiting in TikTok. Post or delete some from the TikTok app's inbox, then press Retry.`
   }
   if (platform === "tiktok" && /spam_risk|too many/i.test(message)) {
     return `${message} — TikTok limits how often an account can post: try again later.`

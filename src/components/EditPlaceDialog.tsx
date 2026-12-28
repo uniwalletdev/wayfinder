@@ -9,11 +9,14 @@ import Overlay from "@/components/Overlay"
 import { PLACE_TYPES, NAME_MAX, DESCRIPTION_MAX } from "@/lib/official-edits"
 import { WAYPOINT_TYPE_LABELS } from "@/lib/waypoint-meta"
 import type { Waypoint, WaypointType } from "@/lib/types"
+import { isStaffOnlyPlace } from "@/lib/audience"
 
 export interface PlaceEdit {
   name: string
   type: WaypointType
   description: string | null
+  // Staff only: not shown to visitors in search (src/lib/audience.ts).
+  staffOnly: boolean
 }
 
 const input = "w-full rounded-xl border border-wf-border bg-white px-3.5 py-2.5 text-[15px] text-wf-ink outline-none focus:border-wf-primary focus:ring-2 focus:ring-wf-primary/20"
@@ -37,9 +40,12 @@ export default function EditPlaceDialog({
   const [name, setName] = useState(place.name)
   const [type, setType] = useState<WaypointType>(place.type)
   const [description, setDescription] = useState(place.description ?? "")
+  const wasStaffOnly = isStaffOnlyPlace(place)
+  const [staffOnly, setStaffOnly] = useState(wasStaffOnly)
   const [busy, setBusy] = useState<"save" | "remove" | null>(null)
   const [confirmRemove, setConfirmRemove] = useState(false)
-  const changed = name.trim() !== place.name || type !== place.type || description.trim() !== (place.description ?? "")
+  const changed =
+    name.trim() !== place.name || type !== place.type || description.trim() !== (place.description ?? "") || staffOnly !== wasStaffOnly
 
   return (
     <Overlay title="Edit place" onClose={onClose} dismissLabel="Close without saving">
@@ -48,7 +54,7 @@ export default function EditPlaceDialog({
         onSubmit={async (e) => {
           e.preventDefault()
           setBusy("save")
-          const ok = await onSave({ name: name.trim(), type, description: description.trim() || null })
+          const ok = await onSave({ name: name.trim(), type, description: description.trim() || null, staffOnly })
           if (!ok) setBusy(null)
         }}
       >
@@ -79,8 +85,15 @@ export default function EditPlaceDialog({
           maxLength={DESCRIPTION_MAX}
           rows={3}
           placeholder="Building, level, how to find it"
-          className={`${input} mb-5`}
+          className={`${input} mb-4`}
         />
+        <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border border-wf-border px-3.5 py-3">
+          <input type="checkbox" checked={staffOnly} onChange={(e) => setStaffOnly(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0A5DC2]" />
+          <span className="text-[13.5px] leading-snug text-wf-body">
+            <span className="block font-semibold text-wf-ink">Staff only</span>
+            Hidden from patients and visitors in search; still found by people who choose “Working here”.
+          </span>
+        </label>
         <button
           type="submit"
           disabled={!changed || !name.trim() || busy !== null}

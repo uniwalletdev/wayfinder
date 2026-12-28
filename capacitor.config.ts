@@ -22,6 +22,9 @@ const config: CapacitorConfig = {
     // search box and its results stay in view instead of the page being pushed
     // up and left there after the keyboard closes.
     Keyboard: { resize: "native", resizeOnFullScreen: true },
+    // A notification that arrives while Findway is open waits quietly in the
+    // phone's list rather than dropping over the map mid-walk.
+    PushNotifications: { presentationOptions: [] },
   },
   ios: {
     contentInset: "never",

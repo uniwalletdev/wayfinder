@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic"
 import { requireStaff, clerkConfigured, ownerEmails } from "@/lib/backoffice/staff"
 import { databaseHealth } from "@/lib/backoffice/data"
 import { recentRuns, WORKFLOWS, workflowUrl, canDispatch, REPOSITORY } from "@/lib/backoffice/pipeline"
+import { emailConfigured } from "@/lib/messages/email"
+import { pushConfigured } from "@/lib/messages/push"
 import { ok } from "@/lib/backoffice/http"
 import { checkAppReach } from "@/lib/backoffice/app-reach"
 
@@ -27,6 +29,8 @@ export async function GET(request: Request) {
       dataRefreshFromHere: canDispatch(),
       // The nightly Map learning job needs the same value here and in GitHub.
       nightlyLearning: (process.env.LEARNING_SECRET?.trim().length ?? 0) >= 32,
+      customerEmail: emailConfigured(),
+      phoneNotifications: pushConfigured(),
     },
     appReach,
     build: {

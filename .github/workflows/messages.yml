@@ -1,0 +1,35 @@
+# Sends the emails and notifications that are due, every quarter of an hour:
+# those scheduled in the back office (Messages), and whatever an interrupted
+# send left. Nothing goes out that a person has not approved there. The work
+# is done by the site (/api/messages/dispatch); this only knocks on its door.
+#
+# Needs the SOCIAL_SECRET repository secret, the same value as on the host.
+# Without it this does nothing. docs/messages.md.
+name: Messages
+
+on:
+  schedule:
+    - cron: "9,24,39,54 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: messages
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Send what is due
+        env:
+          SECRET: ${{ secrets.SOCIAL_SECRET }}
+          # Must answer itself, not redirect: see social-publish.yml.
+          SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "SOCIAL_SECRET is not set: scheduled messages are off"; exit 0; fi
+          code=$(curl -sS --max-time 320 -X POST -H "Authorization: Bearer $SECRET" -o result.json -w "%{http_code}" "$SITE_URL/api/messages/dispatch")
+          cat result.json; echo
+          if [ "$code" != "200" ]; then echo "::error::The site answered $code instead of 200."; exit 1; fi

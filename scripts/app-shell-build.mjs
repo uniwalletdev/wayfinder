@@ -51,6 +51,8 @@ const MOVES = [
   ["src/app/for-hospitals", `${HOLD}/for-hospitals`],
   ["src/app/hospitals", `${HOLD}/hospitals`],
   ["src/app/llms.txt", `${HOLD}/llms.txt`],
+  // Reached only from an email, which opens on the website.
+  ["src/app/unsubscribe", `${HOLD}/unsubscribe`],
   ["src/app/links", `${HOLD}/links`],
   ["src/app/.well-known", `${HOLD}/.well-known`],
   ["public/review", `${HOLD}/review`],

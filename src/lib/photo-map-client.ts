@@ -12,12 +12,12 @@ export type PhotoMapResult = { ok: true } | { ok: false; error: "offline" | "rat
 
 // A plan image small enough to send (the server takes up to 5 MB): a JPEG
 // at most 2400 px on its longer side. Unchanged when it cannot be redrawn.
-async function shrink(dataUrl: string): Promise<string> {
+export async function shrink(dataUrl: string, maxSide = 2400): Promise<string> {
   try {
     const img = new Image()
     img.src = dataUrl
     await img.decode()
-    const scale = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight))
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
     const canvas = document.createElement("canvas")
     canvas.width = Math.round(img.naturalWidth * scale)
     canvas.height = Math.round(img.naturalHeight * scale)

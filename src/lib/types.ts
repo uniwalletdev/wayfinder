@@ -34,6 +34,9 @@ export interface Waypoint {
   // instead ("Directions to the hospital" is the hospital): "Head north toward
   // St Nicholas Hospital", not "toward Directions to the hospital".
   placeName?: string
+  // Staff only (true) or open to everyone (false), as the hospital says.
+  // Unset: read from the name (src/lib/audience.ts isStaffOnlyPlace).
+  staffOnly?: boolean
 }
 
 export type WaypointType =

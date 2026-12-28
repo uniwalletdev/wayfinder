@@ -52,7 +52,7 @@ approved post at once, in any mode.
 | Facebook Page | Graph API: photos posted together, or a video | Yes |
 | YouTube | Data API upload, as a Short | Private until Google audits the app; publish each in YouTube Studio meanwhile |
 | LinkedIn | Posts API: images or video | Yes, as the person who connected; as the company Page once LinkedIn approves the app |
-| TikTok | Content Posting API: video uploaded, photos fetched | Only to the account itself until TikTok audits the app (then set `TIKTOK_AUDITED=1`) |
+| TikTok | Content Posting API: video uploaded, photos fetched | No: a draft in the account's TikTok inbox, posted from the TikTok app (five waiting at most). Direct once TikTok audits the app and `TIKTOK_AUDITED=1` is set |
 
 Instagram, Facebook and TikTok fetch the images and video from the site
 through links that are signed and expire after three days

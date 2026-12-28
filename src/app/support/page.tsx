@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import InfoPage from "@/components/InfoPage"
+import NotificationSettings from "@/components/NotificationSettings"
 import SupportForm from "@/components/SupportForm"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 
@@ -25,6 +26,8 @@ export default function SupportPage() {
       lead="Answers to the questions people ask most, the rules for places people share, and a way to reach the Findway team."
       updated="October 2026"
     >
+      <NotificationSettings />
+
       <h2>Common questions</h2>
 
       <h3>The blue dot is missing, or in the wrong place</h3>

@@ -90,6 +90,10 @@ jobs:
       # Secrets cannot appear in a step's `if`; a job-level flag can.
       HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      # Notifications need Firebase's google-services.json in the app; without
+      # it, asking the phone for them crashes the app. So the switches are
+      # built in only when the secret is set (docs/messages.md).
+      NEXT_PUBLIC_PUSH: ${{ secrets.GOOGLE_SERVICES_JSON != '' && '1' || '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -114,6 +118,13 @@ jobs:
         run: npm run mobile:build
       - name: Package them into the Android project
         run: npx cap sync android
+      - name: Add the notification settings
+        if: env.NEXT_PUBLIC_PUSH == '1'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          node -e 'const c=JSON.parse(require("fs").readFileSync("android/app/google-services.json","utf8")).client??[];if(!c.some(x=>x.client_info?.android_client_info?.package_name==="ai.findway.app")){console.log("::error::GOOGLE_SERVICES_JSON is not for ai.findway.app");process.exit(1)}'
 
       - name: Build debug APK
         working-directory: android
@@ -177,6 +188,10 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      # Set the IOS_PUSH repository variable to 1 only once Push Notifications
+      # is on for ai.findway.app at developer.apple.com: a build that asks for
+      # it before then cannot be signed (docs/messages.md).
+      NEXT_PUBLIC_PUSH: ${{ vars.IOS_PUSH == '1' && '1' || '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -192,6 +207,9 @@ jobs:
         run: npm run mobile:build
       - name: Package them into the iOS project
         run: npx cap sync ios
+      - name: Ask for notifications in the app's entitlements
+        if: env.NEXT_PUBLIC_PUSH == '1'
+        run: /usr/libexec/PlistBuddy -c "Add :aps-environment string production" ios/App/App/App.entitlements
 
       # App Store Connect only accepts apps built with a recent iOS SDK: the
       # iOS 26 SDK until April 2027, then the iOS 27 SDK (ITMS-90725). Pick

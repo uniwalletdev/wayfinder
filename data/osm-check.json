@@ -1,10 +1,10 @@
 {
  "description": "Each venue's named pins compared with the OpenStreetMap feature of the same name: how far each pin is from that feature's outline, and whether the plan as a whole is off. Written by scripts/maps/osm-check.mjs. Map data © OpenStreetMap contributors, ODbL 1.0.",
  "flagM": 25,
- "generatedAt": "2026-12-18T21:00:57.608Z",
+ "generatedAt": "2026-12-21T02:43:39.669Z",
  "summary": {
   "ok": 11,
-  "pins-off": 56,
+  "pins-off": 57,
   "plan-off": 12,
   "unchecked": 28
  },
@@ -29,7 +29,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:45:52.361Z"
+   "checkedAt": "2026-12-21T02:29:10.839Z"
   },
   {
    "slug": "baptist-medical-center-san-antonio",
@@ -242,7 +242,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:01:19.690Z"
+   "checkedAt": "2026-12-21T02:33:40.987Z"
   },
   {
    "slug": "basildon-hospital",
@@ -297,7 +297,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:57:47.718Z"
+   "checkedAt": "2026-12-21T02:41:12.656Z"
   },
   {
    "slug": "bishop-auckland-floor-plan-2023",
@@ -308,7 +308,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:31:44.457Z"
+   "checkedAt": "2026-12-21T02:15:12.409Z"
   },
   {
    "slug": "broomfield-hospital",
@@ -319,7 +319,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:54:36.836Z"
+   "checkedAt": "2026-12-21T02:37:45.636Z"
   },
   {
    "slug": "bwh",
@@ -409,7 +409,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:25:44.576Z"
+   "checkedAt": "2026-12-21T02:07:44.223Z"
   },
   {
    "slug": "cedars-sinai-medical-center",
@@ -602,7 +602,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:52:43.490Z"
+   "checkedAt": "2026-12-12T21:04:46.992Z"
   },
   {
    "slug": "cgh-colour-map-1126-v1-model-1",
@@ -3130,7 +3130,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:27:46.820Z"
+   "checkedAt": "2026-12-21T02:10:31.535Z"
   },
   {
    "slug": "charing-cross",
@@ -3979,7 +3979,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:38:25.730Z"
+   "checkedAt": "2026-12-21T02:22:01.619Z"
   },
   {
    "slug": "chelsea-and-westminster-hospital-site-map",
@@ -4575,7 +4575,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:54:56.987Z"
+   "checkedAt": "2026-12-12T21:06:31.695Z"
   },
   {
    "slug": "cleveland-clinic-main-campus",
@@ -6756,7 +6756,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:21:12.008Z"
+   "checkedAt": "2026-12-21T02:05:28.053Z"
   },
   {
    "slug": "community-diagnostic-centre-site-map",
@@ -7253,7 +7253,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:46:27.752Z"
+   "checkedAt": "2026-12-21T02:29:48.233Z"
   },
   {
    "slug": "cuh",
@@ -7264,7 +7264,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:41:05.698Z"
+   "checkedAt": "2026-12-21T02:24:45.657Z"
   },
   {
    "slug": "derriford-hospital-site-mappdf",
@@ -9218,7 +9218,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:47:43.251Z"
+   "checkedAt": "2026-12-21T02:30:44.391Z"
   },
   {
    "slug": "diana-princess-of-wales-hospital-internal-2d-2025",
@@ -9229,13 +9229,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-11T13:02:11.472Z"
+   "checkedAt": "2026-12-21T02:14:11.141Z"
   },
   {
    "slug": "download-cfm-3",
    "name": "St Helier Hospital and Queen Mary's Hospital for Children",
    "considered": 129,
-   "features": 17,
+   "features": 18,
    "matches": [
     {
      "waypoint": "emergency-f0",
@@ -9368,7 +9368,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:49:55.812Z"
+   "checkedAt": "2026-12-21T02:34:25.957Z"
   },
   {
    "slug": "download-cfm-5",
@@ -11777,7 +11777,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:21:56.442Z"
+   "checkedAt": "2026-12-21T02:05:42.352Z"
   },
   {
    "slug": "download-cfm-9",
@@ -13291,7 +13291,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:53:23.070Z"
+   "checkedAt": "2026-12-21T02:36:12.734Z"
   },
   {
    "slug": "ealing-hospital-site-map",
@@ -13302,7 +13302,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:48:12.880Z"
+   "checkedAt": "2026-12-12T20:59:13.088Z"
   },
   {
    "slug": "external-site-map-north-tees-2019",
@@ -13313,7 +13313,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:44:34.963Z"
+   "checkedAt": "2026-12-12T20:55:15.152Z"
   },
   {
    "slug": "fordcombe-hospital-mappdf",
@@ -13324,7 +13324,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:55:36.085Z"
+   "checkedAt": "2026-12-21T02:38:58.396Z"
   },
   {
    "slug": "friarage-site-map-july-2025",
@@ -13585,7 +13585,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:13:59.179Z"
+   "checkedAt": "2026-12-21T02:05:16.531Z"
   },
   {
    "slug": "gosh",
@@ -14555,7 +14555,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:52:01.441Z"
+   "checkedAt": "2026-12-21T02:36:01.222Z"
   },
   {
    "slug": "grh-colour-map-1126-v1",
@@ -15039,7 +15039,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:52:20.924Z"
+   "checkedAt": "2026-12-21T02:26:20.582Z"
   },
   {
    "slug": "guys-hospital",
@@ -16730,7 +16730,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:41:45.885Z"
+   "checkedAt": "2026-12-21T02:25:57.065Z"
   },
   {
    "slug": "hammersmith",
@@ -18698,7 +18698,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:37:46.423Z"
+   "checkedAt": "2026-12-21T02:21:14.479Z"
   },
   {
    "slug": "hgs-solihull-map",
@@ -19711,7 +19711,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:51:30.673Z"
+   "checkedAt": "2026-12-21T02:35:17.186Z"
   },
   {
    "slug": "hull-royal-infirmary-site-map",
@@ -19722,7 +19722,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:11:32.707Z"
+   "checkedAt": "2026-12-21T02:42:59.329Z"
   },
   {
    "slug": "internal-site-map-hartlepool-2018",
@@ -20163,7 +20163,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:48:59.256Z"
+   "checkedAt": "2026-12-21T02:31:10.243Z"
   },
   {
    "slug": "internal-site-map-north-tees-2019",
@@ -20174,13 +20174,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:42:27.815Z"
+   "checkedAt": "2026-12-21T02:26:31.530Z"
   },
   {
    "slug": "james-cook-campus-map-jul25",
    "name": "The James Cook University Hospital",
    "considered": 141,
-   "features": 28,
+   "features": 27,
    "matches": [
     {
      "waypoint": "bridge-entrance-f0",
@@ -20337,7 +20337,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:32:30.969Z"
+   "checkedAt": "2026-12-11T13:04:08.640Z"
   },
   {
    "slug": "johns-hopkins-hospital",
@@ -22998,7 +22998,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:33:14.612Z"
+   "checkedAt": "2026-12-21T02:15:58.960Z"
   },
   {
    "slug": "jr-hospital-sitemap",
@@ -23914,7 +23914,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:23:29.472Z"
+   "checkedAt": "2026-12-21T02:05:54.131Z"
   },
   {
    "slug": "king-george-hospital",
@@ -23925,7 +23925,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T21:00:16.604Z"
+   "checkedAt": "2026-12-21T02:43:37.603Z"
   },
   {
    "slug": "kings-college-hospital",
@@ -30366,7 +30366,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:35:12.902Z"
+   "checkedAt": "2026-12-21T02:18:36.952Z"
   },
   {
    "slug": "lister-map-2026",
@@ -30377,7 +30377,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:57:02.844Z"
+   "checkedAt": "2026-12-21T02:40:17.221Z"
   },
   {
    "slug": "louth-hospital-site-you-are-here-v2",
@@ -31157,7 +31157,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:58:21.130Z"
+   "checkedAt": "2026-12-21T02:41:50.826Z"
   },
   {
    "slug": "macclesfield-district-general-hospital",
@@ -31168,7 +31168,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:49:36.569Z"
+   "checkedAt": "2026-12-21T02:32:01.172Z"
   },
   {
    "slug": "maidstone-hospital-mappdf",
@@ -31179,7 +31179,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:45:07.925Z"
+   "checkedAt": "2026-12-21T02:28:37.491Z"
   },
   {
    "slug": "map-hgs-good-hope",
@@ -32731,7 +32731,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:10:01.383Z"
+   "checkedAt": "2026-12-21T02:42:27.345Z"
   },
   {
    "slug": "map-hgs-heartlands",
@@ -35461,7 +35461,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:59:14.102Z"
+   "checkedAt": "2026-12-21T02:42:45.428Z"
   },
   {
    "slug": "mayo-clinic-saint-marys-campus",
@@ -36582,7 +36582,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:39:00.630Z"
+   "checkedAt": "2026-12-11T13:10:23.036Z"
   },
   {
    "slug": "mayo-clinic-scottsdale-campus",
@@ -37205,7 +37205,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:33:57.084Z"
+   "checkedAt": "2026-12-21T02:16:40.189Z"
   },
   {
    "slug": "mile-end-hospital",
@@ -39857,7 +39857,7 @@
    "slug": "ngh-hospital-map",
    "name": "Northampton General Hospital",
    "considered": 91,
-   "features": 177,
+   "features": 157,
    "matches": [
     {
      "waypoint": "abington-ground-floor-f0",
@@ -39939,33 +39939,6 @@
       -0.880514
      ],
      "flagged": false
-    },
-    {
-     "waypoint": "boots-f0",
-     "name": "Boots",
-     "type": "other",
-     "floor": 0,
-     "at": [
-      52.236239,
-      -0.882953
-     ],
-     "osm": {
-      "id": "n14075584519",
-      "name": "Boots",
-      "kind": "point",
-      "exact": true
-     },
-     "distanceM": 69.2,
-     "bearing": 261,
-     "nearest": [
-      52.236139,
-      -0.883954
-     ],
-     "target": [
-      52.236139,
-      -0.883954
-     ],
-     "flagged": true
     },
     {
      "waypoint": "school-of-podiatry-f0",
@@ -40125,36 +40098,6 @@
      ]
     },
     {
-     "id": "n8952108892",
-     "tags": {
-      "name": "Northampton General Hospital (Cliftonville)"
-     },
-     "kind": "point",
-     "geometry": [
-      [
-       [
-        52.237842,
-        -0.883553
-       ]
-      ]
-     ]
-    },
-    {
-     "id": "n14228504262",
-     "tags": {
-      "name": "Northampton General Hospital (Cliftonville)"
-     },
-     "kind": "point",
-     "geometry": [
-      [
-       [
-        52.237984,
-        -0.882431
-       ]
-      ]
-     ]
-    },
-    {
      "id": "w31001114",
      "tags": {
       "name": "Cliftonville"
@@ -40165,10 +40108,6 @@
        [
         52.237906,
         -0.883078
-       ],
-       [
-        52.237874,
-        -0.883073
        ],
        [
         52.237587,
@@ -40219,10 +40158,6 @@
         -0.881358
        ],
        [
-        52.236858,
-        -0.880407
-       ],
-       [
         52.236892,
         -0.879783
        ]
@@ -40242,14 +40177,6 @@
         -0.880213
        ],
        [
-        52.237944,
-        -0.880174
-       ],
-       [
-        52.237909,
-        -0.880161
-       ],
-       [
         52.237436,
         -0.879985
        ],
@@ -40266,32 +40193,12 @@
         -0.879265
        ],
        [
-        52.23538,
-        -0.879139
-       ],
-       [
-        52.235337,
-        -0.879125
-       ],
-       [
-        52.235121,
-        -0.879026
-       ],
-       [
-        52.23507,
-        -0.879002
-       ],
-       [
-        52.235046,
-        -0.878991
+        52.235275,
+        -0.879099
        ],
        [
         52.234943,
         -0.878942
-       ],
-       [
-        52.234899,
-        -0.878923
        ],
        [
         52.233906,
@@ -40316,21 +40223,6 @@
        [
         52.232632,
         -0.877933
-       ]
-      ]
-     ]
-    },
-    {
-     "id": "n14075584519",
-     "tags": {
-      "name": "Boots"
-     },
-     "kind": "point",
-     "geometry": [
-      [
-       [
-        52.236139,
-        -0.883954
        ]
       ]
      ]
@@ -40887,7 +40779,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:57:12.336Z"
+   "checkedAt": "2026-12-21T02:07:48.676Z"
   },
   {
    "slug": "nmgh",
@@ -40958,7 +40850,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:53:56.811Z"
+   "checkedAt": "2026-12-21T02:37:05.763Z"
   },
   {
    "slug": "noc-site-map",
@@ -41992,7 +41884,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:36:08.988Z"
+   "checkedAt": "2026-12-21T02:19:20.943Z"
   },
   {
    "slug": "north-devon-2d-map",
@@ -42158,7 +42050,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:22:35.056Z"
+   "checkedAt": "2026-12-11T12:23:37.136Z"
   },
   {
    "slug": "northwick-park-hospital-site-map",
@@ -42213,7 +42105,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:27:10.577Z"
+   "checkedAt": "2026-12-21T02:09:52.341Z"
   },
   {
    "slug": "ormskirk-site-map-a3",
@@ -42420,7 +42312,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:53:38.088Z"
+   "checkedAt": "2026-12-21T02:27:17.736Z"
   },
   {
    "slug": "orpington-hospital",
@@ -42431,7 +42323,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:44:12.630Z"
+   "checkedAt": "2026-12-21T02:28:04.932Z"
   },
   {
    "slug": "oxford-road",
@@ -44707,7 +44599,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:36:55.346Z"
+   "checkedAt": "2026-12-21T02:19:52.848Z"
   },
   {
    "slug": "princess-anne-hospital",
@@ -44729,7 +44621,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:37:12.305Z"
+   "checkedAt": "2026-12-21T02:20:36.574Z"
   },
   {
    "slug": "princess-royal-university-hospital",
@@ -50007,7 +49899,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:26:12.901Z"
+   "checkedAt": "2026-12-21T02:08:28.690Z"
   },
   {
    "slug": "queen-elizabeth-hospital-woolwich",
@@ -50147,7 +50039,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-12T21:00:58.966Z"
+   "checkedAt": "2026-12-21T02:32:56.894Z"
   },
   {
    "slug": "queens-hospital-romford",
@@ -51329,7 +51221,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:31:01.576Z"
+   "checkedAt": "2026-12-21T02:13:32.914Z"
   },
   {
    "slug": "ruh-directory-map",
@@ -51735,6 +51627,1224 @@
     }
    ],
    "checkedAt": "2026-12-12T21:30:10.671Z"
+  },
+  {
+   "slug": "salford-royal-hospital",
+   "name": "Salford Royal Hospital",
+   "considered": 117,
+   "features": 73,
+   "matches": [
+    {
+     "waypoint": "hope-building-north-entrance",
+     "name": "Hope Building north entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.488939,
+      -2.32417
+     ],
+     "osm": {
+      "id": "n10696465867",
+      "name": "Hope",
+      "kind": "point",
+      "exact": false
+     },
+     "distanceM": 136.1,
+     "bearing": 266,
+     "nearest": [
+      53.488847,
+      -2.326219
+     ],
+     "target": [
+      53.488847,
+      -2.326219
+     ],
+     "flagged": true
+    },
+    {
+     "waypoint": "clinical-sciences-building-entrance",
+     "name": "Clinical Sciences Building entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.488686,
+      -2.322404
+     ],
+     "osm": {
+      "id": "w256754999",
+      "name": "Clinical Sciences Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      53.488686,
+      -2.322404
+     ],
+     "target": [
+      53.488686,
+      -2.322404
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "clinical-sciences-building-south-entrance",
+     "name": "Clinical Sciences Building south entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.488325,
+      -2.322259
+     ],
+     "osm": {
+      "id": "w256754999",
+      "name": "Clinical Sciences Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 87,
+     "nearest": [
+      53.488325,
+      -2.322258
+     ],
+     "target": [
+      53.488325,
+      -2.322258
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "turnberg-building-entrance-level-1",
+     "name": "Turnberg Building entrance (Level 1)",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.487179,
+      -2.323741
+     ],
+     "osm": {
+      "id": "w1388998374",
+      "name": "Turnberg Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 104,
+     "nearest": [
+      53.487179,
+      -2.323741
+     ],
+     "target": [
+      53.487179,
+      -2.323741
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "turnberg-building-north-east-entrance",
+     "name": "Turnberg Building north-east entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.487774,
+      -2.322572
+     ],
+     "osm": {
+      "id": "w1388998374",
+      "name": "Turnberg Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 263,
+     "nearest": [
+      53.487774,
+      -2.322572
+     ],
+     "target": [
+      53.487774,
+      -2.322572
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mayo-building-entrance",
+     "name": "Mayo Building entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.486763,
+      -2.323861
+     ],
+     "osm": {
+      "id": "w185462368",
+      "name": "Mayo Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      53.486763,
+      -2.323861
+     ],
+     "target": [
+      53.486763,
+      -2.323861
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "mayo-building-east-entrance",
+     "name": "Mayo Building east entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.486459,
+      -2.323715
+     ],
+     "osm": {
+      "id": "w185462368",
+      "name": "Mayo Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 266,
+     "nearest": [
+      53.486459,
+      -2.323715
+     ],
+     "target": [
+      53.486459,
+      -2.323715
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "brooke-building-entrance",
+     "name": "Brooke Building entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.48667,
+      -2.325611
+     ],
+     "osm": {
+      "id": "w1388999123",
+      "name": "Brooke Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 264,
+     "nearest": [
+      53.48667,
+      -2.325612
+     ],
+     "target": [
+      53.48667,
+      -2.325612
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "barnes-building-east-entrance",
+     "name": "Barnes Building east entrance",
+     "type": "exit",
+     "floor": 0,
+     "at": [
+      53.486227,
+      -2.322515
+     ],
+     "osm": {
+      "id": "w1388998376",
+      "name": "Barnes Building",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": 265,
+     "nearest": [
+      53.486227,
+      -2.322515
+     ],
+     "target": [
+      53.486316,
+      -2.323116
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "emergency-department-a-and-e",
+     "name": "Emergency Department (A&E)",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.488176,
+      -2.322823
+     ],
+     "osm": {
+      "id": "w161461643",
+      "name": "Emergency Department Village (A&E)",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      53.488176,
+      -2.322823
+     ],
+     "target": [
+      53.488119,
+      -2.322774
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "the-christie-at-salford-royal",
+     "name": "The Christie at Salford Royal",
+     "type": "department",
+     "floor": 0,
+     "at": [
+      53.486266,
+      -2.325821
+     ],
+     "osm": {
+      "id": "w976071927",
+      "name": "The Christie at Salford Royal",
+      "kind": "area",
+      "exact": true
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      53.486266,
+      -2.325821
+     ],
+     "target": [
+      53.486283,
+      -2.32582
+     ],
+     "flagged": false
+    },
+    {
+     "waypoint": "bevan-unit",
+     "name": "Bevan Unit",
+     "type": "ward",
+     "floor": 0,
+     "at": [
+      53.486682,
+      -2.320487
+     ],
+     "osm": {
+      "id": "w1389101235",
+      "name": "Bevan Intermediate Care Unit",
+      "kind": "area",
+      "exact": false
+     },
+     "distanceM": 0,
+     "bearing": null,
+     "nearest": [
+      53.486682,
+      -2.320487
+     ],
+     "target": [
+      53.486542,
+      -2.320466
+     ],
+     "flagged": false
+    }
+   ],
+   "fit": {
+    "n": 12,
+    "onAsPlaced": 11,
+    "onAfterFit": 10,
+    "shiftM": 2.1,
+    "shiftBearing": 167,
+    "turnDeg": 1.1,
+    "scale": 1.003,
+    "rmsBeforeM": 5.5,
+    "rmsAfterM": 4.3,
+    "agreeing": [
+     "clinical-sciences-building-entrance",
+     "clinical-sciences-building-south-entrance",
+     "turnberg-building-entrance-level-1",
+     "turnberg-building-north-east-entrance",
+     "mayo-building-entrance",
+     "mayo-building-east-entrance",
+     "brooke-building-entrance",
+     "emergency-department-a-and-e",
+     "the-christie-at-salford-royal",
+     "bevan-unit"
+    ]
+   },
+   "verdict": "pins-off",
+   "candidates": [
+    {
+     "id": "n10696465867",
+     "tags": {
+      "name": "Hope"
+     },
+     "kind": "point",
+     "geometry": [
+      [
+       [
+        53.488847,
+        -2.326219
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w256754999",
+     "tags": {
+      "name": "Clinical Sciences Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.48868,
+        -2.322617
+       ],
+       [
+        53.48871,
+        -2.321648
+       ],
+       [
+        53.488382,
+        -2.321619
+       ],
+       [
+        53.488383,
+        -2.321568
+       ],
+       [
+        53.488438,
+        -2.321573
+       ],
+       [
+        53.488443,
+        -2.32142
+       ],
+       [
+        53.488316,
+        -2.321408
+       ],
+       [
+        53.488314,
+        -2.321473
+       ],
+       [
+        53.488155,
+        -2.321459
+       ],
+       [
+        53.488151,
+        -2.321567
+       ],
+       [
+        53.488308,
+        -2.321582
+       ],
+       [
+        53.488308,
+        -2.321596
+       ],
+       [
+        53.488173,
+        -2.321583
+       ],
+       [
+        53.488169,
+        -2.321695
+       ],
+       [
+        53.488609,
+        -2.321739
+       ],
+       [
+        53.488602,
+        -2.321933
+       ],
+       [
+        53.488251,
+        -2.321898
+       ],
+       [
+        53.488253,
+        -2.32183
+       ],
+       [
+        53.488195,
+        -2.321824
+       ],
+       [
+        53.488183,
+        -2.322154
+       ],
+       [
+        53.488244,
+        -2.32216
+       ],
+       [
+        53.488248,
+        -2.322044
+       ],
+       [
+        53.488311,
+        -2.32205
+       ],
+       [
+        53.488304,
+        -2.322256
+       ],
+       [
+        53.488352,
+        -2.322261
+       ],
+       [
+        53.48835,
+        -2.322299
+       ],
+       [
+        53.488503,
+        -2.322313
+       ],
+       [
+        53.488504,
+        -2.322279
+       ],
+       [
+        53.488583,
+        -2.322286
+       ],
+       [
+        53.48858,
+        -2.322381
+       ],
+       [
+        53.488501,
+        -2.322367
+       ],
+       [
+        53.488496,
+        -2.32253
+       ],
+       [
+        53.488585,
+        -2.322534
+       ],
+       [
+        53.488584,
+        -2.322606
+       ],
+       [
+        53.488621,
+        -2.32261
+       ],
+       [
+        53.48868,
+        -2.322617
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1388998374",
+     "tags": {
+      "name": "Turnberg Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.487992,
+        -2.322615
+       ],
+       [
+        53.487556,
+        -2.322529
+       ],
+       [
+        53.487578,
+        -2.322187
+       ],
+       [
+        53.487728,
+        -2.322208
+       ],
+       [
+        53.487759,
+        -2.321607
+       ],
+       [
+        53.48775,
+        -2.321581
+       ],
+       [
+        53.48773,
+        -2.321551
+       ],
+       [
+        53.487705,
+        -2.321521
+       ],
+       [
+        53.48767,
+        -2.32151
+       ],
+       [
+        53.487635,
+        -2.321507
+       ],
+       [
+        53.487603,
+        -2.321521
+       ],
+       [
+        53.487576,
+        -2.321546
+       ],
+       [
+        53.487554,
+        -2.321577
+       ],
+       [
+        53.487537,
+        -2.321614
+       ],
+       [
+        53.48753,
+        -2.321646
+       ],
+       [
+        53.487518,
+        -2.32192
+       ],
+       [
+        53.487411,
+        -2.321906
+       ],
+       [
+        53.487414,
+        -2.321863
+       ],
+       [
+        53.487497,
+        -2.321874
+       ],
+       [
+        53.487508,
+        -2.321691
+       ],
+       [
+        53.487469,
+        -2.321682
+       ],
+       [
+        53.487481,
+        -2.321486
+       ],
+       [
+        53.487326,
+        -2.321461
+       ],
+       [
+        53.487318,
+        -2.321596
+       ],
+       [
+        53.487294,
+        -2.32159
+       ],
+       [
+        53.48729,
+        -2.321649
+       ],
+       [
+        53.487316,
+        -2.321655
+       ],
+       [
+        53.487307,
+        -2.321837
+       ],
+       [
+        53.487386,
+        -2.321851
+       ],
+       [
+        53.487385,
+        -2.321903
+       ],
+       [
+        53.487303,
+        -2.321891
+       ],
+       [
+        53.487295,
+        -2.322009
+       ],
+       [
+        53.487164,
+        -2.321989
+       ],
+       [
+        53.487135,
+        -2.322494
+       ],
+       [
+        53.487107,
+        -2.322486
+       ],
+       [
+        53.487102,
+        -2.322559
+       ],
+       [
+        53.487097,
+        -2.322626
+       ],
+       [
+        53.487094,
+        -2.32267
+       ],
+       [
+        53.487152,
+        -2.322682
+       ],
+       [
+        53.487125,
+        -2.323224
+       ],
+       [
+        53.487064,
+        -2.323212
+       ],
+       [
+        53.48706,
+        -2.323276
+       ],
+       [
+        53.487057,
+        -2.323336
+       ],
+       [
+        53.487054,
+        -2.323395
+       ],
+       [
+        53.487114,
+        -2.323414
+       ],
+       [
+        53.487111,
+        -2.323461
+       ],
+       [
+        53.487089,
+        -2.323461
+       ],
+       [
+        53.487085,
+        -2.323516
+       ],
+       [
+        53.487124,
+        -2.323523
+       ],
+       [
+        53.487119,
+        -2.323591
+       ],
+       [
+        53.487109,
+        -2.323606
+       ],
+       [
+        53.487099,
+        -2.323634
+       ],
+       [
+        53.487098,
+        -2.323662
+       ],
+       [
+        53.487106,
+        -2.323694
+       ],
+       [
+        53.487128,
+        -2.323733
+       ],
+       [
+        53.487146,
+        -2.323747
+       ],
+       [
+        53.487163,
+        -2.323747
+       ],
+       [
+        53.487179,
+        -2.323741
+       ],
+       [
+        53.48719,
+        -2.323718
+       ],
+       [
+        53.487196,
+        -2.323704
+       ],
+       [
+        53.487287,
+        -2.323717
+       ],
+       [
+        53.487291,
+        -2.32365
+       ],
+       [
+        53.487236,
+        -2.32364
+       ],
+       [
+        53.48723,
+        -2.323609
+       ],
+       [
+        53.487221,
+        -2.323587
+       ],
+       [
+        53.487211,
+        -2.323561
+       ],
+       [
+        53.487196,
+        -2.323539
+       ],
+       [
+        53.487199,
+        -2.323464
+       ],
+       [
+        53.487699,
+        -2.323541
+       ],
+       [
+        53.487797,
+        -2.323553
+       ],
+       [
+        53.487863,
+        -2.323561
+       ],
+       [
+        53.487998,
+        -2.323749
+       ],
+       [
+        53.48803,
+        -2.3231
+       ],
+       [
+        53.487971,
+        -2.323089
+       ],
+       [
+        53.487986,
+        -2.322741
+       ],
+       [
+        53.487992,
+        -2.322615
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w185462368",
+     "tags": {
+      "name": "Mayo Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.486319,
+        -2.324089
+       ],
+       [
+        53.486258,
+        -2.32369
+       ],
+       [
+        53.486523,
+        -2.323723
+       ],
+       [
+        53.486526,
+        -2.323635
+       ],
+       [
+        53.486746,
+        -2.323661
+       ],
+       [
+        53.486742,
+        -2.323824
+       ],
+       [
+        53.486765,
+        -2.323834
+       ],
+       [
+        53.486762,
+        -2.323885
+       ],
+       [
+        53.486727,
+        -2.323881
+       ],
+       [
+        53.486684,
+        -2.324924
+       ],
+       [
+        53.486614,
+        -2.324916
+       ],
+       [
+        53.48661,
+        -2.325011
+       ],
+       [
+        53.486526,
+        -2.325001
+       ],
+       [
+        53.48653,
+        -2.324906
+       ],
+       [
+        53.486432,
+        -2.324894
+       ],
+       [
+        53.486466,
+        -2.324104
+       ],
+       [
+        53.486319,
+        -2.324089
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1388999123",
+     "tags": {
+      "name": "Brooke Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.486859,
+        -2.325643
+       ],
+       [
+        53.486849,
+        -2.325809
+       ],
+       [
+        53.48701,
+        -2.325836
+       ],
+       [
+        53.487002,
+        -2.325966
+       ],
+       [
+        53.486782,
+        -2.325929
+       ],
+       [
+        53.486746,
+        -2.326544
+       ],
+       [
+        53.486861,
+        -2.326563
+       ],
+       [
+        53.486852,
+        -2.32672
+       ],
+       [
+        53.486556,
+        -2.326671
+       ],
+       [
+        53.486538,
+        -2.326969
+       ],
+       [
+        53.486455,
+        -2.326955
+       ],
+       [
+        53.486536,
+        -2.325589
+       ],
+       [
+        53.486859,
+        -2.325643
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1388998376",
+     "tags": {
+      "name": "Barnes Building"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.486478,
+        -2.322552
+       ],
+       [
+        53.486456,
+        -2.322968
+       ],
+       [
+        53.486476,
+        -2.322971
+       ],
+       [
+        53.486462,
+        -2.323241
+       ],
+       [
+        53.48639,
+        -2.323231
+       ],
+       [
+        53.486388,
+        -2.323284
+       ],
+       [
+        53.486332,
+        -2.323276
+       ],
+       [
+        53.48633,
+        -2.323318
+       ],
+       [
+        53.486299,
+        -2.323314
+       ],
+       [
+        53.486294,
+        -2.323415
+       ],
+       [
+        53.486208,
+        -2.323403
+       ],
+       [
+        53.486213,
+        -2.323298
+       ],
+       [
+        53.486179,
+        -2.323293
+       ],
+       [
+        53.486185,
+        -2.323184
+       ],
+       [
+        53.486157,
+        -2.32318
+       ],
+       [
+        53.486192,
+        -2.32251
+       ],
+       [
+        53.486336,
+        -2.322531
+       ],
+       [
+        53.486478,
+        -2.322552
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w161461643",
+     "tags": {
+      "name": "Emergency Department Village (A&E)"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.488328,
+        -2.323068
+       ],
+       [
+        53.488102,
+        -2.322515
+       ],
+       [
+        53.488008,
+        -2.322507
+       ],
+       [
+        53.488,
+        -2.322615
+       ],
+       [
+        53.488049,
+        -2.322752
+       ],
+       [
+        53.488226,
+        -2.323186
+       ],
+       [
+        53.488328,
+        -2.323068
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w976071927",
+     "tags": {
+      "name": "The Christie at Salford Royal"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.486294,
+        -2.325386
+       ],
+       [
+        53.486332,
+        -2.325608
+       ],
+       [
+        53.486404,
+        -2.326028
+       ],
+       [
+        53.486399,
+        -2.326172
+       ],
+       [
+        53.486198,
+        -2.326254
+       ],
+       [
+        53.486071,
+        -2.325474
+       ],
+       [
+        53.486294,
+        -2.325386
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "w1389101235",
+     "tags": {
+      "name": "Bevan Intermediate Care Unit"
+     },
+     "kind": "area",
+     "geometry": [
+      [
+       [
+        53.486341,
+        -2.320642
+       ],
+       [
+        53.486353,
+        -2.32044
+       ],
+       [
+        53.48638,
+        -2.320445
+       ],
+       [
+        53.486383,
+        -2.320398
+       ],
+       [
+        53.48637,
+        -2.320396
+       ],
+       [
+        53.486377,
+        -2.320269
+       ],
+       [
+        53.486486,
+        -2.320288
+       ],
+       [
+        53.486485,
+        -2.320317
+       ],
+       [
+        53.486886,
+        -2.320385
+       ],
+       [
+        53.486878,
+        -2.320523
+       ],
+       [
+        53.486889,
+        -2.320524
+       ],
+       [
+        53.486881,
+        -2.320658
+       ],
+       [
+        53.486443,
+        -2.320584
+       ],
+       [
+        53.486439,
+        -2.320659
+       ],
+       [
+        53.486341,
+        -2.320642
+       ]
+      ]
+     ]
+    }
+   ],
+   "checkedAt": "2026-12-21T02:03:50.275Z"
   },
   {
    "slug": "sgh-site-map",
@@ -53713,7 +54823,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T20:56:36.890Z"
+   "checkedAt": "2026-12-21T02:28:42.372Z"
   },
   {
    "slug": "site-1253769-hull-teaching-castle-hill-map",
@@ -54238,7 +55348,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:30:13.862Z"
+   "checkedAt": "2026-12-21T02:12:58.418Z"
   },
   {
    "slug": "site-6458-west-park-rehabilitation-hospital",
@@ -54309,7 +55419,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-12T21:08:07.059Z"
+   "checkedAt": "2026-12-21T02:40:32.806Z"
   },
   {
    "slug": "southport-hospital-site-map-a3-sept-2024",
@@ -55117,7 +56227,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T13:02:53.421Z"
+   "checkedAt": "2026-12-21T02:14:53.940Z"
   },
   {
    "slug": "st-bartholomews",
@@ -56471,7 +57581,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:26:29.641Z"
+   "checkedAt": "2026-12-21T02:09:17.229Z"
   },
   {
    "slug": "st-georges",
@@ -58079,7 +59189,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-11T12:46:44.486Z"
+   "checkedAt": "2026-12-21T02:05:59.437Z"
   },
   {
    "slug": "st-marys-paddington",
@@ -62625,7 +63735,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:29:08.300Z"
+   "checkedAt": "2026-12-21T02:12:17.604Z"
   },
   {
    "slug": "the-whittington-hospital",
@@ -62787,7 +63897,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:24:23.849Z"
+   "checkedAt": "2026-12-21T02:06:50.457Z"
   },
   {
    "slug": "torbay-hospital-map",
@@ -62985,7 +64095,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:50:47.997Z"
+   "checkedAt": "2026-12-21T02:34:29.937Z"
   },
   {
    "slug": "trust-map-june-2026",
@@ -63532,7 +64642,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:40:06.088Z"
+   "checkedAt": "2026-12-21T02:23:18.991Z"
   },
   {
    "slug": "tunbridge-wells-hospital-mappdf",
@@ -63543,13 +64653,13 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:40:47.437Z"
+   "checkedAt": "2026-12-21T02:24:00.199Z"
   },
   {
    "slug": "university-college-hospital",
    "name": "University College Hospital",
    "considered": 38,
-   "features": 799,
+   "features": 798,
    "matches": [
     {
      "waypoint": "main-entrance-euston-road",
@@ -66254,7 +67364,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:34:37.606Z"
+   "checkedAt": "2026-12-21T02:17:35.357Z"
   },
   {
    "slug": "university-hospital-lewisham",
@@ -67114,7 +68224,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:21:04.571Z"
+   "checkedAt": "2026-12-21T02:04:36.613Z"
   },
   {
    "slug": "washington-dc-va-medical-center",
@@ -67125,7 +68235,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:25:04.011Z"
+   "checkedAt": "2026-12-11T12:54:44.944Z"
   },
   {
    "slug": "west-middlesex-university-hospital-site-map",
@@ -67314,7 +68424,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:56:11.263Z"
+   "checkedAt": "2026-12-21T02:39:39.937Z"
   },
   {
    "slug": "western-eye",
@@ -70945,7 +72055,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:47:05.873Z"
+   "checkedAt": "2026-12-21T02:30:27.300Z"
   },
   {
    "slug": "whipps-cross-hospital",
@@ -71622,7 +72732,7 @@
    "fit": null,
    "verdict": "unchecked",
    "candidates": [],
-   "checkedAt": "2026-12-18T20:28:27.686Z"
+   "checkedAt": "2026-12-21T02:11:22.144Z"
   },
   {
    "slug": "wycombe-hospital-site-map",
@@ -71864,7 +72974,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:29:34.728Z"
+   "checkedAt": "2026-12-11T13:00:36.133Z"
   },
   {
    "slug": "wythenshawe",
@@ -71963,7 +73073,7 @@
      ]
     }
    ],
-   "checkedAt": "2026-12-18T20:39:17.677Z"
+   "checkedAt": "2026-12-11T13:11:06.470Z"
   }
  ]
 }

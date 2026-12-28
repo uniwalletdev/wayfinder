@@ -5,6 +5,7 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar"
 import AppLinkListener from "@/components/AppLinkListener"
 import AiVisitBeacon from "@/components/AiVisitBeacon"
 import UsagePing from "@/components/UsagePing"
+import PushListener from "@/components/PushListener"
 import UpdatePrompt from "@/components/UpdatePrompt"
 import { siteUrl } from "@/lib/site-url"
 import { IS_APP_SHELL } from "@/lib/app-shell"
@@ -108,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AiVisitBeacon />
         <UsagePing />
         <UpdatePrompt />
+        <PushListener />
         {clerkEnabled ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>
     </html>

@@ -1,5 +1,7 @@
 import type { Coordinates, CostZone, RestrictedArea, SurveyTrail } from "../types"
 import { distanceMeters, distanceToPath, insidePolygon, areaApplies } from "../routing"
+import { isStaffOnlyPlace } from "../audience"
+import { scoreWaypoint } from "../search"
 
 // What the map has learned from being used: the loop from evidence to routing.
 //
@@ -42,6 +44,14 @@ export const OFF_NETWORK_M = 8
 export const PIN_OFF_M = 8
 // Searches that found nothing, this many times, are worth a look.
 export const MIN_MISSES = 5
+// A hidden place visitors searched for this often may not be staff only; one
+// only staff went to this often (and no visitor) may be.
+export const MIN_OPEN_MISSES = 3
+export const MIN_STAFF_ONLY_PICKS = 6
+// A search this close to a place's name is a search for it (search.ts).
+const MATCH_SCORE = 380
+// Places families always need, never suggested as staff only.
+const ALWAYS_PUBLIC_TYPES = ["exit", "reception", "canteen", "toilet", "pharmacy", "ward", "lift", "stairs"]
 const AREA_HALF_M = 5
 // The widest a learned zone gets: a stretch of corridor, not a wing.
 const MAX_ZONE_M = 20
@@ -59,7 +69,7 @@ export interface SignalRow {
   at: number
 }
 
-export type SuggestionKind = "staff-area" | "closed-area" | "open-again" | "new-corridor" | "move-pin" | "missing-place" | "ai-note"
+export type SuggestionKind = "staff-area" | "closed-area" | "open-again" | "new-corridor" | "move-pin" | "missing-place" | "ai-note" | "open-place" | "staff-place"
 
 export interface Suggestion {
   // Stable across rebuilds, so a decision on it sticks.
@@ -71,7 +81,7 @@ export interface Suggestion {
   polygon?: Coordinates[]
   // The walked line, for new-corridor.
   path?: Coordinates[]
-  // For move-pin.
+  // For move-pin, open-place and staff-place.
   waypointId?: string
   to?: Coordinates
   // For open-again: the area people are walking through.
@@ -110,7 +120,9 @@ export interface VenueContext {
   // Areas in force, for spotting ones people walk through.
   areas?: RestrictedArea[]
   // Pins, for naming a pin to move.
-  waypoints?: { id: string; name: string; coordinates: Coordinates; floor: number }[]
+  waypoints?: { id: string; name: string; coordinates: Coordinates; floor: number; type?: string; staffOnly?: boolean }[]
+  // Routes started to each place, by audience (src/lib/learning/picks.ts).
+  picks?: Map<string, { visitor: number; staff: number }>
   // Searches that found nothing here, by query.
   misses?: { query: string; count: number; lastSeen: number }[]
   // Suggestions a person has already decided on: not offered again.
@@ -495,6 +507,49 @@ export function aggregate(venueId: string, signals: SignalRow[], ctx: VenueConte
       confidence: Number(clamp(0.05 * m.count, 0, 1).toFixed(2)),
       why: `“${m.query}” was searched for ${m.count} times here and not found.`,
     })
+  }
+
+  // ---- who a place is for (Visiting / Working here, src/lib/audience.ts) ----
+  // A place hidden from visitors that visitors keep searching for and not
+  // finding: the staff-only reading of its name may be wrong ("Delivery
+  // suite"). And a place only people working here ever go to, which visitors
+  // still see: it may be staff only. Both for a person to decide.
+  for (const w of ctx.waypoints ?? []) {
+    if (isStaffOnlyPlace(w)) {
+      const asked = (ctx.misses ?? []).filter((m) => scoreWaypoint(m.query, w.name, undefined, "", { places: true }) >= MATCH_SCORE)
+      const times = asked.reduce((n, m) => n + m.count, 0)
+      if (times < MIN_OPEN_MISSES) continue
+      suggest({
+        id: `open-place:${w.id}`,
+        kind: "open-place",
+        floor: w.floor,
+        center: pt(w.coordinates),
+        waypointId: w.id,
+        query: asked[0].query,
+        devices: 0,
+        reports: times,
+        weight: times,
+        lastSeen: iso(Math.max(...asked.map((m) => m.lastSeen))),
+        confidence: Number(clamp(0.1 * times, 0, 1).toFixed(2)),
+        why: `“${w.name}” is hidden from visitors as staff only, and visitors searched for it ${times} times (“${asked[0].query}”) without finding it.`,
+      })
+    } else {
+      const t = ctx.picks?.get(w.id)
+      if (!t || t.staff < MIN_STAFF_ONLY_PICKS || t.visitor > 0 || (w.type && ALWAYS_PUBLIC_TYPES.includes(w.type))) continue
+      suggest({
+        id: `staff-place:${w.id}`,
+        kind: "staff-place",
+        floor: w.floor,
+        center: pt(w.coordinates),
+        waypointId: w.id,
+        devices: 0,
+        reports: t.staff,
+        weight: t.staff,
+        lastSeen: iso(now),
+        confidence: Number(clamp(0.05 * t.staff, 0, 0.6).toFixed(2)),
+        why: `Only people working here went to “${w.name}” (${t.staff} times, no visitors): it may be for staff only.`,
+      })
+    }
   }
 
   suggestions.sort((a, b) => b.confidence - a.confidence || b.devices - a.devices)

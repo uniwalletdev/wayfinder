@@ -11,8 +11,11 @@ import { DEFAULT_VENUE, openingFloor, createVenue, type NewVenueInput } from "@/
 import { loadVenue, loadCatalog, catalogLoaded, catalogSnapshot, summaryOf, prefetchLiveMaps } from "@/lib/venues/catalog"
 import { track } from "@/lib/usage-client"
 import { HOME_COUNTRY, detectCountry, saveCountry, countryName } from "@/lib/country"
-import { arrivalDoor, mainEntrance, resolveRouteStart, startIsReal } from "@/lib/route-start"
+import { GOOD_FIX_M, INDOOR_TRUST_M, arrivalEntrance, mainEntrance, nearbyStarts, resolveRouteStart, startIsReal, type TimedFix } from "@/lib/route-start"
 import { clearTrip, readTrip, saveTrip, type SavedTrip } from "@/lib/trip-memory"
+import { readSignPhoto } from "@/lib/sign-reader-client"
+import { placesFor, quickPlacesFor, type HospitalRole } from "@/lib/audience"
+import { recordPick } from "@/lib/pick-client"
 import { Navigation, X } from "lucide-react"
 import { IS_APP_SHELL, apiUrl } from "@/lib/app-shell"
 import { worldVenueId, type WorldHospitalRow } from "@/lib/venues/catalog"
@@ -65,6 +68,7 @@ import {
 import { loadHiddenPlaces, saveHiddenPlaces } from "@/lib/hidden-places"
 import { useDeviceHeading } from "@/lib/use-heading"
 import { usePedestrianPosition } from "@/lib/use-pedestrian-position"
+import { setGuiding } from "@/lib/guiding"
 import { useTrailRecorder } from "@/lib/use-trail-recorder"
 import { AHEAD_M, arrivalSignal, offRouteSignal, pointAlong, postSignal, type Audience, type BlockReason } from "@/lib/nav-signals"
 import { motionNeedsPermission, motionRefused } from "@/lib/motion-permission"
@@ -161,6 +165,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // "Send us a photo of the hospital's map": a visitor picks or takes photos
   // and they go to Findway's staff as they are (src/lib/photo-map-client.ts).
   const mapPhotoInputRef = useRef<HTMLInputElement>(null)
+  // "Snap a sign": a photo of the sign nearest the visitor says where they are.
+  const signInputRef = useRef<HTMLInputElement>(null)
+  const [readingSign, setReadingSign] = useState(false)
   useEffect(() => {
     trRef.current = tr
   }, [tr])
@@ -168,6 +175,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   const gpsActiveRef = useRef(false)
   // The latest GPS fix, sent with a wall-map photo as where it was taken.
   const lastFixRef = useRef<{ lat: number; lng: number; accuracy: number; at: number } | null>(null)
+  // The last GPS fix good enough to say where someone was outside, and the
+  // entrance it says they came in by once GPS went rough (they are inside).
+  const lastGoodFixRef = useRef<TimedFix | null>(null)
+  const [arrivedBy, setArrivedBy] = useState<Waypoint | null>(null)
+  const arrivedByRef = useRef<Waypoint | null>(null)
+  const allWaypointsRef = useRef<Waypoint[]>([])
 
   // Which map rendering the user is looking at: the flat Leaflet plan or the
   // rotatable three.js building model. Both read the same navigation state.
@@ -383,6 +396,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // "Feedback": the note the button springs open with, and its form.
   const [helpNudge, setHelpNudge] = useState<string | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  // True while a hospital is waiting for Visiting / Working here (below).
+  const roleGateRef = useRef(false)
 
   // "/" focuses the search field (desktop convention), unless the user is
   // already typing somewhere or another overlay is open.
@@ -392,6 +407,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       const target = e.target as HTMLElement | null
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
       if (typing) return
+      // At a hospital, nothing is searched for until the person has said
+      // whether they are visiting or working here.
+      if (!exploringRef.current && roleGateRef.current) return
       if (exploringRef.current) {
         const field = document.querySelector<HTMLInputElement>('input[aria-label="Search hospitals and places"]')
         if (field) {
@@ -507,15 +525,34 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // What this hospital's map has learned from being used (src/lib/learning):
   // preferences, closures in force, and areas and corridors people confirmed.
   // Fetched when the hospital opens; without it, routes are as shipped.
-  const [learned, setLearned] = useState<{ venueId: string; zones: CostZone[]; areas: RestrictedArea[]; trails: SurveyTrail[] } | null>(null)
+  const [learned, setLearned] = useState<{
+    venueId: string
+    zones: CostZone[]
+    areas: RestrictedArea[]
+    trails: SurveyTrail[]
+    // What each audience goes to most, and who places are for as confirmed in
+    // Map learning (src/lib/learning/store.ts layerForRouting).
+    popular: { visitor: string[]; staff: string[] }
+    staffOnly: Record<string, boolean>
+  } | null>(null)
   useEffect(() => {
     const venueId = venue.id
     let live = true
     fetch(apiUrl(`/api/learning/${encodeURIComponent(venueId)}`))
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { zones?: CostZone[]; areas?: RestrictedArea[]; trails?: SurveyTrail[] } | null) => {
+      .then((d: { zones?: CostZone[]; areas?: RestrictedArea[]; trails?: SurveyTrail[]; popular?: unknown; staffOnly?: unknown } | null) => {
         if (!live || !d) return
-        setLearned({ venueId, zones: Array.isArray(d.zones) ? d.zones : [], areas: Array.isArray(d.areas) ? d.areas : [], trails: Array.isArray(d.trails) ? d.trails : [] })
+        const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [])
+        const pop = (d.popular ?? {}) as { visitor?: unknown; staff?: unknown }
+        const so = d.staffOnly && typeof d.staffOnly === "object" ? (d.staffOnly as Record<string, unknown>) : {}
+        setLearned({
+          venueId,
+          zones: Array.isArray(d.zones) ? d.zones : [],
+          areas: Array.isArray(d.areas) ? d.areas : [],
+          trails: Array.isArray(d.trails) ? d.trails : [],
+          popular: { visitor: ids(pop.visitor), staff: ids(pop.staff) },
+          staffOnly: Object.fromEntries(Object.entries(so).filter(([, v]) => typeof v === "boolean")) as Record<string, boolean>,
+        })
       })
       .catch(() => {})
     return () => {
@@ -533,14 +570,15 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // device; on by default for the hospital's own map managers. No proof is
   // asked: a staff door has its own badge or lock, and this only decides
   // which ways the app suggests.
-  const [staffChoice, setStaffChoice] = useState<Record<string, boolean>>({})
+  // null: read from the device and nothing stored yet (not asked).
+  const [staffChoice, setStaffChoice] = useState<Record<string, boolean | null>>({})
   useEffect(() => {
     if (staffChoice[activeVenueId] !== undefined) return
     let stored: string | null = null
     try { stored = window.localStorage.getItem(STAFF_ROUTES_KEY + activeVenueId) } catch {}
     // localStorage only exists in the browser, so this cannot be initial state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (stored === "true" || stored === "false") setStaffChoice((c) => ({ ...c, [activeVenueId]: stored === "true" }))
+    setStaffChoice((c) => ({ ...c, [activeVenueId]: stored === "true" ? true : stored === "false" ? false : null }))
   }, [activeVenueId, staffChoice])
   const staffRoutesOn = staffChoice[activeVenueId] ?? !!editingOfficial
   const handleChangeStaffRoutes = useCallback((v: boolean) => {
@@ -567,6 +605,20 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
   // Who the evidence this device sends is from, so the map learns what works
   // for visitors apart from what works for staff.
   const audience: Audience = staffRoutesOn ? "staff" : "visitor"
+  // Visiting or working here (src/lib/audience.ts), the same choice in words
+  // people use. Asked once per hospital, on a hospital with an inside map.
+  const role: HospitalRole = staffRoutesOn ? "working" : "visiting"
+  const roleAsked = staffChoice[activeVenueId] !== null || !!editingOfficial
+  const handleChangeRole = useCallback((r: HospitalRole) => handleChangeStaffRoutes(r === "working"), [handleChangeStaffRoutes])
+  const roleControl = useMemo(
+    () => (venue.category === "hospital" && venue.waypoints.length > 0 ? { value: role, asked: roleAsked, onChange: handleChangeRole } : null),
+    [venue.category, venue.waypoints.length, role, roleAsked, handleChangeRole]
+  )
+  // Nothing is searched for, and no route started, until the choice is made.
+  const roleGate = !!roleControl && !roleControl.asked
+  useEffect(() => {
+    roleGateRef.current = roleGate
+  }, [roleGate])
   const staffRoutesControl = useMemo(
     () => (hasStaffWays ? { on: staffRoutesOn, onChange: handleChangeStaffRoutes } : null),
     [hasStaffWays, staffRoutesOn, handleChangeStaffRoutes]
@@ -587,10 +639,32 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         venueCenter: venue.center,
         venueName: venue.name,
         openingFloor: openingFloor(venue),
+        positionAccuracy: navState.positionAccuracy,
+        // Only a door of the hospital on screen.
+        arrivedBy: arrivedBy && allWaypoints.some((w) => w.id === arrivedBy.id) ? arrivedBy : null,
       }),
-    [navState.currentPosition, navState.currentFloor, gpsStatus, allWaypoints, venue]
+    [navState.currentPosition, navState.currentFloor, navState.positionAccuracy, gpsStatus, allWaypoints, venue, arrivedBy]
   )
   const start = useMemo(() => resolveStart(navState.origin), [resolveStart, navState.origin])
+  // What this person is offered to search and tap: visitors are not shown
+  // staff-only places (src/lib/audience.ts). Routes still use every place.
+  // Who a place is for: the hospital's word first, then what Map learning
+  // confirmed, then its name (src/lib/audience.ts).
+  const audienceWaypoints = useMemo(() => {
+    const confirmed = learnedHere?.staffOnly ?? {}
+    return allWaypoints.map((w) => (w.staffOnly === undefined && confirmed[w.id] !== undefined ? { ...w, staffOnly: confirmed[w.id] } : w))
+  }, [allWaypoints, learnedHere])
+  const shownWaypoints = useMemo(() => placesFor(role, audienceWaypoints), [role, audienceWaypoints])
+  useEffect(() => {
+    allWaypointsRef.current = allWaypoints
+  }, [allWaypoints])
+  // "Where are you now?": places around where the walker roughly is (their
+  // rough fix on site, else the guessed start) to tap when the start is a guess.
+  const nearStarts = useMemo(() => {
+    if (!start.uncertain) return []
+    const here = navState.currentPosition && distanceMeters(navState.currentPosition, venue.center) < 400 ? navState.currentPosition : start.coordinates
+    return nearbyStarts(here, start.floor, shownWaypoints)
+  }, [start, navState.currentPosition, venue.center, shownWaypoints])
   const availableFloors = useMemo(() => getAvailableFloors(allFloorPlans, allWaypoints), [allFloorPlans, allWaypoints])
   // Which building you are in decides which floors the rail offers first.
   const buildings = useMemo(() => venueBuildings(allWaypoints), [allWaypoints])
@@ -612,7 +686,26 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           const firstFix = !gpsActiveRef.current
           gpsActiveRef.current = true
           setGpsStatus("active")
-          lastFixRef.current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, at: Date.now() }
+          const now = Date.now()
+          lastFixRef.current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, at: now }
+          if (fix.accuracy <= GOOD_FIX_M) {
+            lastGoodFixRef.current = lastFixRef.current
+            // Outside again: whichever door they used is behind them.
+            if (arrivedByRef.current) {
+              arrivedByRef.current = null
+              setArrivedBy(null)
+            }
+          } else if (fix.accuracy > INDOOR_TRUST_M) {
+            // GPS has gone rough: inside. The last good fix says which door.
+            const door = arrivalEntrance(lastGoodFixRef.current, lastFixRef.current, allWaypointsRef.current, now)
+            if (door && arrivedByRef.current?.id !== door.id) {
+              arrivedByRef.current = door
+              setArrivedBy(door)
+              // Steps are counted from the door, not from the rough fix. Its
+              // accuracy stays above INDOOR_TRUST_M: still a guess to confirm.
+              setAnchor({ position: door.coordinates, accuracy: INDOOR_TRUST_M + 5, source: "entrance" })
+            }
+          }
           // Feed GPS in as an anchor; indoors it's ignored in favour of
           // dead-reckoning, outdoors it (re-)anchors the estimate.
           setAnchor({ position: { lat: fix.lat, lng: fix.lng }, accuracy: fix.accuracy, source: "gps" })
@@ -642,6 +735,12 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         : { ...s, currentPosition: fusedPosition, positionAccuracy: fusedAccuracy }
     )
   }, [fusedPosition, fusedAccuracy])
+
+  // Keeps Findway's banner off the screen during a walk.
+  useEffect(() => {
+    setGuiding(navState.isNavigating)
+    return () => setGuiding(false)
+  }, [navState.isNavigating])
 
   // Passively record the path walked while navigating and post it to the shared
   // backend as a corridor 'trail' — the map learning from being used. Purely a
@@ -691,12 +790,8 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     // Accuracy 0 means the demo/QR anchor — the user is (virtually) on site.
     if (!navState.currentPosition || navState.positionAccuracy === 0) return null
     const d = distanceMeters(navState.currentPosition, venue.center)
-    if (d <= FAR_FROM_VENUE_M) return null
-    // The phone's maps app is sent to the door best for the place, not the
-    // middle of the site (src/lib/route-start.ts arrivalDoor).
-    const door = arrivalDoor(allWaypoints, dest, openingFloor(venue))
-    return { distanceM: d, door: door ? { name: door.name, coordinates: door.coordinates } : null }
-  }, [navState.destination, navState.origin, navState.currentPosition, navState.positionAccuracy, venue, allWaypoints, farRouteOverride])
+    return d > FAR_FROM_VENUE_M ? { distanceM: d } : null
+  }, [navState.destination, navState.origin, navState.currentPosition, navState.positionAccuracy, venue.center, farRouteOverride])
 
   // "Continue to Kangaroo Ward" (src/lib/trip-memory.ts): a place picked from
   // far away is remembered on this device, so that after Apple or Google Maps
@@ -993,7 +1088,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       // entrance standing in for it.
       const position = start.coordinates
       const fromFloor = start.floor
-      const pref: RoutePreference = preferenceOverride ?? (alwaysStepFree ? "stepfree" : "fastest")
+      // Working here: the quickest way, stairs included; visiting: step-free
+      // unless they turned that off (buggies and wheelchairs).
+      const pref: RoutePreference = preferenceOverride ?? (alwaysStepFree && !staffRoutesOn ? "stepfree" : "fastest")
       setRoutePreference(pref)
       // Offline route renders instantly; outdoor destinations then upgrade to
       // real street geometry once Directions responds.
@@ -1012,7 +1109,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         void refreshOutdoorRoute(position, waypoint, navState.travelMode)
       }
     },
-    [venue, start, navState.travelMode, navState.positionAccuracy, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, alwaysStepFree]
+    [venue, start, navState.travelMode, navState.positionAccuracy, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, alwaysStepFree, staffRoutesOn]
   )
 
   // The user picked a specific place to start from (instead of their live
@@ -1034,6 +1131,51 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       }
     },
     [venue, navState.destination, navState.travelMode, allWaypoints, allTrails, routeAccess, refreshOutdoorRoute, routePreference]
+  )
+
+  // "I'm here": a place tapped in "Where are you now?" (or read off a sign).
+  // It becomes the start, and steps are counted on from it.
+  const handlePickStart = useCallback(
+    (w: Waypoint) => {
+      setAnchor({ position: w.coordinates, accuracy: 5, source: "picked" })
+      setNavState((s) => ({ ...s, currentFloor: w.floor }))
+      handleOriginSelect(w)
+    },
+    [setAnchor, handleOriginSelect]
+  )
+
+  // A photo of the nearest sign: its place names, read on the server, matched
+  // to this hospital's map (src/lib/sign-reader-client.ts).
+  const handleSignPhoto = useCallback(
+    async (file: File) => {
+      const tr = trRef.current
+      setReadingSign(true)
+      toast.info(tr("Reading the sign…"))
+      try {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader()
+          r.onload = () => resolve(String(r.result))
+          r.onerror = () => reject(r.error)
+          r.readAsDataURL(file)
+        })
+        const result = await readSignPhoto(dataUrl, venue.name, allWaypoints)
+        if (result.ok) {
+          handlePickStart(result.place)
+          toast.success(tr("You're at {place}", { place: result.place.name }))
+        } else if (result.error === "not_on_map") {
+          toast.warning(tr("“{text}” isn't on this map yet", { text: result.read ?? "" }), tr("Tap the place nearest to you instead."))
+        } else if (result.error === "unreadable") {
+          toast.warning(tr("Couldn't read the sign"), tr("Try again closer, or tap the place nearest to you."))
+        } else {
+          toast.warning(tr("Couldn't read the sign just now"), tr("Tap the place nearest to you instead."))
+        }
+      } catch {
+        toast.warning(tr("Couldn't read the sign just now"), tr("Tap the place nearest to you instead."))
+      } finally {
+        setReadingSign(false)
+      }
+    },
+    [venue.name, allWaypoints, handlePickStart]
   )
 
   // Back to the default: the walker's live position again, or the entrance
@@ -1113,11 +1255,15 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
 
   const handleStartNavigation = useCallback(() => {
     track("route_start")
+    // Counted for this hospital's quick buttons: the place and Visiting /
+    // Working here, once a day on this phone, nothing about who.
+    const dest = navState.destination
+    if (dest && !isOutdoorDestination(dest) && venue.category === "hospital") recordPick(activeVenueId, dest.id, audience)
     clearTrip()
     setSavedTrip(null)
     enableSensors()
     setNavState((s) => (s.route ? { ...s, isNavigating: true } : s))
-  }, [enableSensors])
+  }, [enableSensors, navState.destination, venue.category, activeVenueId, audience])
 
   // Advance through the route as the user moves. A step is "done" once they are
   // within a few metres of its target waypoint (or, for a lift step, once they
@@ -1930,18 +2076,20 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
     () =>
       site
         ? [site]
-        : (venue.quickAccess ?? []).map((name) => allWaypoints.find((w) => w.name === name)).filter((w): w is Waypoint => !!w),
-    [venue.quickAccess, allWaypoints, site]
+        : venue.category === "hospital"
+          ? quickPlacesFor(role, audienceWaypoints, venue.quickAccess ?? [], 8, venue.name, role === "working" ? learnedHere?.popular.staff : learnedHere?.popular.visitor)
+          : (venue.quickAccess ?? []).map((name) => allWaypoints.find((w) => w.name === name)).filter((w): w is Waypoint => !!w),
+    [venue.quickAccess, venue.category, venue.name, allWaypoints, audienceWaypoints, site, role, learnedHere]
   )
 
   const nearby = useMemo(() => {
     const pos = navState.currentPosition ?? venue.center
-    return allWaypoints
+    return shownWaypoints
       .filter((w) => w.floor === navState.currentFloor && w.id !== navState.destination?.id)
       .map((w) => ({ ...w, distanceM: distanceMeters(pos, w.coordinates) }))
       .sort((a, b) => a.distanceM - b.distanceM)
       .slice(0, 6)
-  }, [allWaypoints, navState.currentFloor, navState.destination, navState.currentPosition, venue.center])
+  }, [shownWaypoints, navState.currentFloor, navState.destination, navState.currentPosition, venue.center])
 
   // Accessibility-first routing (2b): when the destination sits on another
   // floor, compare the fastest and step-free strategies so the panel can
@@ -2034,6 +2182,18 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
       ) : (
         <>
         <input
+          ref={signInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ""
+            if (file) void handleSignPhoto(file)
+          }}
+        />
+        <input
           ref={mapPhotoInputRef}
           type="file"
           accept="image/*"
@@ -2050,7 +2210,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           onOpenVenues={openExplore}
           sharedBy={isServerVenueId(venue.id) ? (isOwnPlace(venue.id) ? "you" : "someone") : null}
           onReportPlace={() => handleReportPlace({ id: venue.id, name: venue.name })}
-          onOpenSearch={() => setOverlay("search")}
+          onOpenSearch={() => {
+            if (!roleGate) setOverlay("search")
+          }}
           quickAccess={quickAccessWaypoints}
           onSelectDestination={handleDestinationSelect}
           nearby={nearby}
@@ -2095,6 +2257,10 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
           farFromVenue={navState.isNavigating ? null : farFromVenue}
           onPreviewFromVenue={handlePreviewFromVenue}
           onRouteFromHereAnyway={() => setFarRouteOverride(true)}
+          nearStarts={nearStarts}
+          onPickStart={handlePickStart}
+          role={exploring ? null : roleControl}
+          onSnapSign={readingSign ? undefined : () => signInputRef.current?.click()}
           onEditPlace={editingOfficial && navState.destination && !navState.isNavigating ? () => setEditingPlace(navState.destination) : undefined}
           onScanQR={() => { enableSensors(); setOverlay("qr") }}
           onStepChange={handleStepChange}
@@ -2115,7 +2281,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             currentFloor={navState.currentFloor}
             currentPosition={navState.currentPosition}
             heading={heading}
-            origin={navState.origin}
+            origin={navState.origin ?? (start.kind !== "live" ? start.waypoint : null)}
             destination={navState.destination}
             route={navState.route}
             isNavigating={navState.isNavigating}
@@ -2141,7 +2307,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
             currentFloor={navState.currentFloor}
             currentPosition={navState.currentPosition}
             heading={heading}
-            origin={navState.origin}
+            origin={navState.origin ?? (start.kind !== "live" ? start.waypoint : null)}
             destination={navState.destination}
             route={navState.route}
             isNavigating={navState.isNavigating}
@@ -2233,7 +2399,7 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
         <SearchModal
           venueId={activeVenueId}
           venueName={venue.name}
-          waypoints={allWaypoints}
+          waypoints={shownWaypoints}
           quickAccess={venue.quickAccess}
           floorNaming={venue.floorNaming}
           proximity={venue.center}
@@ -2300,7 +2466,9 @@ export default function WayfinderApp({ initialMode = "navigate" }: { initialMode
                   stepIndex: navState.currentStepIndex,
                   destination: navState.destination,
                   floorNaming: venue.floorNaming,
-                  onPickDestination: () => setOverlay("search"),
+                  onPickDestination: () => {
+                    if (!roleGateRef.current) setOverlay("search")
+                  },
                   onScanQR: () => { enableSensors(); setOverlay("qr") },
                   // Offer the floor-anchored view only when the device can run it
                   // and there's a route to anchor.

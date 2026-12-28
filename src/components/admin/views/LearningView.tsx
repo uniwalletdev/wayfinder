@@ -12,7 +12,7 @@ import { toast } from "@/components/Toast"
 
 interface Item {
   id: string
-  kind: "staff-area" | "closed-area" | "open-again" | "new-corridor" | "move-pin" | "missing-place" | "ai-note"
+  kind: "staff-area" | "closed-area" | "open-again" | "new-corridor" | "move-pin" | "missing-place" | "ai-note" | "open-place" | "staff-place"
   venueId: string
   venueName: string
   floor?: number
@@ -61,6 +61,8 @@ const KIND: Record<Item["kind"], { label: string; tone: "amber" | "red" | "green
   "move-pin": { label: "Pin off", tone: "primary", effect: "Approving records it; move the pin in the map’s data" },
   "missing-place": { label: "Not on the map", tone: "neutral", effect: "Approving records it; add the place in the map’s data" },
   "ai-note": { label: "From reports", tone: "neutral", effect: "Read by AI from what people wrote; check before acting" },
+  "open-place": { label: "Visitors look for it", tone: "green", effect: "Approving shows it to visitors in search" },
+  "staff-place": { label: "Staff only?", tone: "amber", effect: "Approving hides it from visitors" },
 }
 
 export default function LearningView() {

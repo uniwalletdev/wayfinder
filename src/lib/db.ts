@@ -360,6 +360,23 @@ create index if not exists wf_photo_maps_pending_idx on public.wf_photo_maps (cr
 -- Mirrored in db/migrations/0015_photo_map_reading.sql.
 alter table public.wf_photo_maps add column if not exists reading jsonb not null default '[]';
 alter table public.wf_photo_maps add column if not exists added_places int;
+-- Staff only (true) or open to everyone (false), as the hospital says; null:
+-- read from the name (src/lib/audience.ts). Mirrored in
+-- db/migrations/0016_place_audience.sql.
+alter table public.wf_official_places add column if not exists staff_only boolean;
+-- Which places people start a route to, by Visiting / Working here and day:
+-- counts only, no device or person. Each phone counts once a place a day.
+-- Orders a hospital's quick buttons (src/lib/learning/picks.ts). Mirrored in
+-- db/migrations/0017_place_picks.sql.
+create table if not exists public.wf_place_picks (
+  venue_key   text not null,
+  waypoint_id text not null,
+  audience    text not null,
+  day         date not null default current_date,
+  n           int not null default 0,
+  primary key (venue_key, waypoint_id, audience, day),
+  constraint wf_place_picks_audience_chk check (audience in ('visitor','staff'))
+);
 create table if not exists public.wf_official_trails (
   id          uuid primary key default gen_random_uuid(),
   venue_id    text not null,
@@ -526,9 +543,8 @@ create table if not exists public.ai_counts (
   count     int not null default 0,
   primary key (day, assistant, kind)
 );
--- Funding (/admin/funding): the facts the weekly funding finder may use, and
--- the grants, accelerators and investors it found. Mirrored in
--- db/migrations/0013_funding.sql.
+-- Funding (/admin/funding): the facts about Findway used to answer funders'
+-- questions. Mirrored in db/migrations/0013_funding.sql.
 create table if not exists public.wf_funding_profile (
   key        text primary key,
   value      text not null default '',
@@ -537,26 +553,71 @@ create table if not exists public.wf_funding_profile (
   constraint wf_funding_profile_key_len   check (char_length(key) between 1 and 60),
   constraint wf_funding_profile_value_len check (char_length(value) <= 2000)
 );
-create table if not exists public.wf_funding_opportunities (
-  id         uuid primary key default gen_random_uuid(),
-  url_key    text not null unique,
-  name       text not null,
-  url        text not null,
-  kind       text not null check (kind in ('grant','accelerator','investor')),
-  amount     text,
-  next_date  date,
-  date_note  text,
-  fit        int check (fit between 1 and 5),
-  why        text,
-  draft      text,
-  status     text not null default 'new' check (status in ('new','ready','drafting','submitted','won','lost','not_a_fit')),
-  found_at   timestamptz not null default now(),
-  updated_by text,
-  updated_at timestamptz not null default now(),
-  constraint wf_funding_opportunities_name_len  check (char_length(name) between 1 and 200),
-  constraint wf_funding_opportunities_draft_len check (char_length(draft) <= 20000)
+-- Funding: every application sent, skipped or waiting. Mirrored in
+-- db/migrations/0018_funding_applications.sql.
+create table if not exists public.wf_funding_applications (
+  id         bigint generated always as identity primary key,
+  position   int not null,
+  name       text not null check (char_length(name) between 1 and 200),
+  contact    text,
+  email      text,
+  channel    text,
+  status     text not null check (char_length(status) between 1 and 200),
+  applied_on date,
+  notes      text check (char_length(notes) <= 2000),
+  loaded_by  text,
+  loaded_at  timestamptz not null default now()
 );
-create index if not exists wf_funding_opportunities_found_idx on public.wf_funding_opportunities (found_at desc);
+-- Messages to customers and app users. Mirrored in
+-- db/migrations/0019_messages.sql.
+create table if not exists public.wf_messages (
+  id           uuid primary key default gen_random_uuid(),
+  channel      text not null check (channel in ('email','banner','push')),
+  audience     text not null,
+  title        text not null,
+  body         text not null,
+  link_label   text,
+  link_url     text,
+  status       text not null default 'draft' check (status in ('draft','scheduled','sending','sent','cancelled')),
+  send_at      timestamptz,
+  ends_at      timestamptz,
+  created_by   text not null,
+  approved_by  text,
+  approved_at  timestamptz,
+  finished_at  timestamptz,
+  last_error   text,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists wf_messages_due_idx on public.wf_messages (send_at) where status in ('scheduled','sending');
+create table if not exists public.wf_message_recipients (
+  id          uuid primary key default gen_random_uuid(),
+  message_id  uuid not null references public.wf_messages(id) on delete cascade,
+  address     text not null,
+  org         text,
+  status      text not null default 'pending' check (status in ('pending','sending','sent','delivered','bounced','complained','failed','skipped')),
+  attempts    int not null default 0,
+  provider_id text,
+  error       text,
+  updated_at  timestamptz not null default now(),
+  unique (message_id, address)
+);
+create index if not exists wf_message_recipients_open_idx on public.wf_message_recipients (message_id) where status in ('pending','sending');
+create index if not exists wf_message_recipients_provider_idx on public.wf_message_recipients (provider_id) where provider_id is not null;
+create table if not exists public.wf_email_optouts (
+  email      text primary key,
+  reason     text not null check (reason in ('unsubscribe','bounce','complaint')),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.wf_push_devices (
+  id         uuid primary key default gen_random_uuid(),
+  token      text not null unique,
+  platform   text not null check (platform in ('ios','android')),
+  news       boolean not null default false,
+  updates    boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 `
 
 // Run the schema once per process. Cheap, and keeps setup zero-touch: a fresh

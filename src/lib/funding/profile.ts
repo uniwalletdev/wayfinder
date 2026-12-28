@@ -1,11 +1,8 @@
-// The facts about Findway that the weekly funding finder may use when it
-// drafts an application (docs/funding.md). Pure: no I/O, so the list is
-// unit-tested (scripts/lib-test/funding.test.mjs) and the same questions
-// drive the back office form (/admin/funding) and what the finder reads.
+// The facts about Findway used to answer funders' questions (docs/funding.md).
+// Pure: no I/O, so the list is unit-tested (scripts/lib-test/funding.test.mjs)
+// and drives the back office form (/admin/funding).
 //
-// Each answer is plain text an owner types in the back office. Drafts use
-// only these answers, so anything left empty comes out as [blank] in a draft
-// rather than as a guess.
+// Each answer is plain text an owner types in the back office.
 
 export interface ProfileField {
   key: string

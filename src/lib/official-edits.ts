@@ -18,6 +18,8 @@ export interface OfficialPlace {
   coordinates: Coordinates
   floor: number
   description: string | null
+  // Staff only / everyone, as the hospital set it; null: read from the name.
+  staffOnly?: boolean | null
 }
 
 export interface OfficialPlan {
@@ -78,11 +80,11 @@ export function applyOfficialEdits(venue: Venue, edits: OfficialEdits | null | u
     const c = changed.get(w.id)
     if (c) renamed.set(w.name, c.hidden ? null : c.name)
     if (!c) waypoints.push(w)
-    else if (!c.hidden) waypoints.push({ ...w, name: c.name, type: c.type, coordinates: c.coordinates, floor: c.floor, ...(c.description != null ? { description: c.description } : {}) })
+    else if (!c.hidden) waypoints.push({ ...w, name: c.name, type: c.type, coordinates: c.coordinates, floor: c.floor, ...(c.description != null ? { description: c.description } : {}), ...(c.staffOnly != null ? { staffOnly: c.staffOnly } : {}) })
   }
   for (const p of edits.places) {
     if (p.baseId || p.hidden) continue
-    waypoints.push({ id: p.id, name: p.name, type: p.type, coordinates: p.coordinates, floor: p.floor, ...(p.description ? { description: p.description } : {}) })
+    waypoints.push({ id: p.id, name: p.name, type: p.type, coordinates: p.coordinates, floor: p.floor, ...(p.description ? { description: p.description } : {}), ...(p.staffOnly != null ? { staffOnly: p.staffOnly } : {}) })
   }
   const byFloor = new Map<number, FloorPlan>()
   for (const fp of venue.floorPlans) byFloor.set(fp.floor, fp)
@@ -138,6 +140,7 @@ export interface PlaceInput {
   coordinates: Coordinates
   floor: number
   description: string | null
+  staffOnly?: boolean | null
 }
 
 // A place as sent by the app. Unknown types become "other", as they do for
@@ -150,7 +153,8 @@ export function parsePlace(v: unknown): PlaceInput | null {
   const floor = parseFloor(o.floor)
   if (!name || !coordinates || floor == null) return null
   const type = (PLACE_TYPES as readonly string[]).includes(o.type as string) ? (o.type as WaypointType) : "other"
-  return { name, type, coordinates, floor, description: text(o.description, DESCRIPTION_MAX) || null }
+  const staffOnly = typeof o.staffOnly === "boolean" ? o.staffOnly : null
+  return { name, type, coordinates, floor, description: text(o.description, DESCRIPTION_MAX) || null, staffOnly }
 }
 
 // A change to one place: any of these fields, or hidden to take it off.
@@ -160,6 +164,7 @@ export interface PlaceChange {
   coordinates?: Coordinates
   floor?: number
   description?: string | null
+  staffOnly?: boolean | null
   hidden?: boolean
 }
 
@@ -187,6 +192,10 @@ export function parsePlaceChange(v: unknown): PlaceChange | null {
     out.floor = f
   }
   if (o.description !== undefined) out.description = o.description === null ? null : text(o.description, DESCRIPTION_MAX) || null
+  if (o.staffOnly !== undefined) {
+    if (o.staffOnly !== null && typeof o.staffOnly !== "boolean") return null
+    out.staffOnly = o.staffOnly as boolean | null
+  }
   if (o.hidden !== undefined) {
     if (typeof o.hidden !== "boolean") return null
     out.hidden = o.hidden
@@ -202,6 +211,7 @@ export function changedPlace(current: PlaceInput, change: PlaceChange): PlaceInp
     coordinates: change.coordinates ?? current.coordinates,
     floor: change.floor ?? current.floor,
     description: change.description !== undefined ? change.description : current.description,
+    staffOnly: change.staffOnly !== undefined ? change.staffOnly : (current.staffOnly ?? null),
     hidden: change.hidden ?? false,
   }
 }

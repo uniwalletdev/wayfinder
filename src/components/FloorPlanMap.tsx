@@ -25,6 +25,17 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;")
 }
 
+
+// Screens narrower than this are phones, where the bottom panel covers about
+// SHEET_SHARE of the map's height.
+const PHONE_MAX_PX = 1024
+const SHEET_SHARE = 0.45
+// Routes are framed no closer than this zoom (a short walk otherwise fills
+// the screen with one label).
+const MAX_FRAME_ZOOM = 19
+// Places that keep a full pin at every zoom: what people steer by.
+const KEY_PLACE_TYPES: Waypoint["type"][] = ["exit", "reception", "lift", "pharmacy", "canteen", "toilet"]
+
 interface Props {
   currentFloor: number
   currentPosition: Coordinates | null
@@ -151,6 +162,7 @@ export default function FloorPlanMap({
   // and surface a re-centre button. followingRef mirrors the state so map event
   // handlers and effects can read it without re-subscribing.
   const [following, setFollowing] = useState(true)
+  const [mapZoom, setMapZoom] = useState(defaultZoom)
   const followingRef = useRef(true)
   const programmaticRef = useRef(false)
   const positionRef = useRef<Coordinates | null>(currentPosition)
@@ -188,6 +200,8 @@ export default function FloorPlanMap({
       if (!programmaticRef.current) onUserInteract()
     })
     map.on("click", (e: L.LeafletMouseEvent) => onMapClickRef.current?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
+    // The zoom decides how much detail the pins show (the waypoint layer below).
+    map.on("zoomend", () => setMapZoom(map.getZoom()))
 
     mapRef.current = map
     if (leafletMapRef) leafletMapRef.current = map
@@ -425,23 +439,42 @@ export default function FloorPlanMap({
     waypointLayersRef.current = []
 
     const floorWaypoints = waypoints.filter((w) => w.floor === currentFloor)
+    // A calm map: full pins for the places people steer by (entrances,
+    // reception, lifts, pharmacy, café, toilets) and for the route's two ends;
+    // the rest are small dots until the map is zoomed in close enough to read
+    // them. Every one can still be tapped for its name.
+    const detailed = mapZoom >= defaultZoom + 1
 
     floorWaypoints.forEach((w) => {
-      const icon = L.divIcon({
-        html: `<div style="
+      const end = destination?.id === w.id || origin?.id === w.id
+      const full = end || detailed || KEY_PLACE_TYPES.includes(w.type)
+      const icon = full
+        ? L.divIcon({
+            html: `<div style="
           background:white;
           border:2px solid #0A5DC2;
           border-radius:50%;
-          width:32px;height:32px;
+          width:${end ? 32 : 28}px;height:${end ? 32 : 28}px;
           display:flex;align-items:center;justify-content:center;
-          font-size:16px;
+          font-size:${end ? 16 : 14}px;
           box-shadow:0 2px 6px rgba(11,27,46,0.25);
           ${destination?.id === w.id ? "border-color:#0FB5AE;background:#0FB5AE;" : ""}
         ">${WAYPOINT_TYPE_ICONS[w.type]}</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
-        className: "",
-      })
+            iconSize: end ? [32, 32] : [28, 28],
+            iconAnchor: end ? [16, 16] : [14, 14],
+            className: "",
+          })
+        : L.divIcon({
+            // Drawn small, tapped big: the visible dot sits in a 24px target.
+            html: `<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center"><div style="
+          width:9px;height:9px;border-radius:50%;
+          background:#0A5DC2;border:2px solid white;
+          box-shadow:0 1px 3px rgba(11,27,46,0.3);
+        "></div></div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+            className: "",
+          })
 
       const marker = L.marker([w.coordinates.lat, w.coordinates.lng], { icon, title: w.name, alt: w.name })
         .bindPopup(`<b>${escapeHtml(w.name)}</b>${w.description ? `<br><small>${escapeHtml(w.description)}</small>` : ""}`)
@@ -449,7 +482,7 @@ export default function FloorPlanMap({
 
       waypointLayersRef.current.push(marker)
     })
-  }, [currentFloor, destination, waypoints])
+  }, [currentFloor, destination, origin, waypoints, mapZoom, defaultZoom])
 
   // Draw the facility-asset overlay (plug sockets, data points, fire equipment…)
   // for the current floor as small square chips, clearly distinct from the round
@@ -783,7 +816,17 @@ export default function FloorPlanMap({
 
     const frame = () => {
       programmaticRef.current = true
-      map.fitBounds(group.getBounds(), { padding: [70, 70] })
+      // The start, the line and the destination in view together, above the
+      // panel that covers the bottom of a phone's screen, and never zoomed in
+      // so far that a short walk fills the screen with one label.
+      const size = map.getSize()
+      const bounds = group.getBounds().extend([destination.coordinates.lat, destination.coordinates.lng])
+      if (origin) bounds.extend([origin.coordinates.lat, origin.coordinates.lng])
+      map.fitBounds(bounds, {
+        paddingTopLeft: [50, 90],
+        paddingBottomRight: [50, size.x < PHONE_MAX_PX ? Math.round(size.y * SHEET_SHARE) : 70],
+        maxZoom: Math.min(MAX_FRAME_ZOOM, defaultZoom + 1),
+      })
       map.once("moveend", () => {
         programmaticRef.current = false
       })
@@ -799,7 +842,7 @@ export default function FloorPlanMap({
       framedDestRef.current = destination.id
       setFollow(true)
     }
-  }, [isNavigating, route, destination, origin])
+  }, [isNavigating, route, destination, origin, defaultZoom])
 
   // Follow the walker while navigating: gently keep their dot centred as new
   // position fixes arrive (unless they've panned away to explore). We use
@@ -811,7 +854,14 @@ export default function FloorPlanMap({
     if (!followingRef.current) return
     const map = mapRef.current
     programmaticRef.current = true
-    map.setView([currentPosition.lat, currentPosition.lng], Math.max(map.getZoom(), defaultZoom), {
+    // Close enough to read the floor and the next turn, never closer; and on a
+    // phone, the walker's dot sits in the open part of the map above the
+    // panel, not hidden under it.
+    const zoom = Math.min(Math.max(map.getZoom(), defaultZoom), defaultZoom + 1, MAX_FRAME_ZOOM)
+    const size = map.getSize()
+    const lift = size.x < PHONE_MAX_PX ? size.y * (SHEET_SHARE / 2) : 0
+    const target = map.unproject(map.project([currentPosition.lat, currentPosition.lng], zoom).add([0, lift]), zoom)
+    map.setView(target, zoom, {
       animate: true,
       duration: 0.8,
     })
