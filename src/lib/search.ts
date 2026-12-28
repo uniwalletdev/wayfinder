@@ -1,6 +1,6 @@
 import { Waypoint } from "./types"
 import { englishFor } from "./i18n/glossary"
-import { FILLER_WORDS, PLACE_SYNONYMS } from "./place-words"
+import { FILLER_WORDS, KIND_WORDS, PLACE_SYNONYMS } from "./place-words"
 
 // Smarter on-venue search: rank a venue's own waypoints by how well they match
 // what the user typed, instead of a flat substring filter that returns hits in
@@ -62,9 +62,17 @@ function scoreField(q: string, tokens: string[], field: string, fuzzy = true, pl
     const hit = tokens.filter((t) => words.some((w) => wordMatches(t, w)))
     if (hit.length === tokens.length) return TYPO_SCORE
     if (tokens.length >= 2) {
-      // Some words land: enough when the longest (most telling) ones do.
-      const longest = Math.max(...tokens.map((t) => t.length))
-      if (longest >= 5 && tokens.filter((t) => t.length === longest).every((t) => hit.includes(t))) {
+      // Some words land: enough when the longest (most telling) ones do. A
+      // number says which one ("Entrance 4", "Ward 307"), and a word for a kind
+      // of place says nothing about which ("Green clinic" is not the Allergy
+      // Clinic), so a missed number, or a hit on that word alone, is no match.
+      const telling = tokens.filter((t) => !KIND_WORDS.has(t))
+      const longest = Math.max(0, ...telling.map((t) => t.length))
+      if (
+        longest >= 5 &&
+        !tokens.some((t) => /\d/.test(t) && !hit.includes(t)) &&
+        telling.filter((t) => t.length === longest).every((t) => hit.includes(t))
+      ) {
         return PARTIAL_SCORE + Math.round((40 * hit.length) / tokens.length)
       }
     }
@@ -255,6 +263,8 @@ function diceSimilarity(a: string, b: string): number {
 // looser than rankWaypoints — these are suggestions to tap, not results — but
 // thresholded so unrelated names don't surface as noise.
 export function rankNearMisses(query: string, waypoints: Waypoint[], limit = 3): Waypoint[] {
+  const rooms = nearestRooms(query, waypoints, limit)
+  if (rooms.length) return rooms
   const q = fuzzyKey(query)
   if (q.length < 3) return []
   return waypoints
@@ -263,4 +273,29 @@ export function rankNearMisses(query: string, waypoints: Waypoint[], limit = 3):
     .sort((a, b) => b.score - a.score || a.w.name.localeCompare(b.w.name))
     .slice(0, limit)
     .map((x) => x.w)
+}
+
+// A room number that no place has ("C452", "GD-247"): the places with the
+// nearest numbers, the same letters and all but the last digit (or two) the
+// same, are on its corridor or floor. Broomfield's map gives C450 (Writtle
+// Ward) and C453 (the Diabetes Centre), both Zone C, Level 4.
+const ROOM = /^([a-z]{1,3}) ?[-–]? ?(\d{2,4})$/
+const ROOM_IN_TEXT = /\b([a-z]{1,3}) ?[-–]? ?(\d{2,4})\b/g
+function nearestRooms(query: string, waypoints: Waypoint[], limit: number): Waypoint[] {
+  const m = ROOM.exec(normalize(query))
+  if (!m) return []
+  const [, letters, digits] = m
+  for (const keep of [digits.length - 1, digits.length - 2]) {
+    if (keep < 1) break
+    const found: { w: Waypoint; off: number }[] = []
+    for (const w of waypoints) {
+      let off = Infinity
+      for (const [, l, d] of normalize(`${w.name} ${w.description ?? ""}`).matchAll(ROOM_IN_TEXT)) {
+        if (l === letters && d.length === digits.length && d.slice(0, keep) === digits.slice(0, keep)) off = Math.min(off, Math.abs(Number(d) - Number(digits)))
+      }
+      if (off < Infinity) found.push({ w, off })
+    }
+    if (found.length) return found.sort((a, b) => a.off - b.off || a.w.name.localeCompare(b.w.name)).slice(0, limit).map((x) => x.w)
+  }
+  return []
 }

@@ -71,6 +71,23 @@ group("what visitors really typed (missed searches, December 2026)")
   check("ward numbers are not typos: Ward 307 is not Ward 304", !at("Ward 307").includes("Ward 304"))
   check("diabetes is not the disabled car park", at("diabetes").length === 0, at("diabetes"))
   check("a hospital's name alone does not empty the search", at("Stratford", "Stratford Hospital").length === 0)
+  const more = [...map, wp("Allergy Clinic"), wp("Main Entrance", "exit"), wp("Nuclear Medicine Oakley")]
+  const at2 = (q) => rankWaypoints(q, more, label).map((w) => w.name)
+  check("a word for a kind of place alone is no match: Green clinic", !at2("Green clinic").includes("Allergy Clinic"), at2("Green clinic"))
+  check("a number that matches nothing is no match: Entrance 4", !at2("Entrance 4").includes("Main Entrance"), at2("Entrance 4"))
+  check("the telling word still finds the place: Oakley ward", at2("Oakley ward")[0] === "Oakley Ward", at2("Oakley ward"))
+  check("...and a place named by it: Oakley award", at2("Oakley award").includes("Nuclear Medicine Oakley"), at2("Oakley award"))
+}
+
+group("did you mean: the nearest room numbers")
+{
+  const wp = (name, description) => ({ id: name, name, type: "ward", floor: 3, description, coordinates: { lat: 51.7, lng: 0.5 } })
+  const map = [wp("Writtle Ward", "Zone C · Level 4 (C450)"), wp("Diabetes Centre", "Zone C · Level 4 (C453)"), wp("Bardfield Ward", "Zone C · Level 3 (C350)"), wp("Level 4 lifts", "Level 4")]
+  const near = (q) => rankNearMisses(q, map).map((w) => w.name)
+  check("C452 suggests C453 and C450, nearest first", near("C452").join() === "Diabetes Centre,Writtle Ward", near("C452"))
+  check("written with a dash: c-452", near("c-452")[0] === "Diabetes Centre", near("c-452"))
+  check("no room on that floor: C470 falls back to the floor's", near("C470").includes("Writtle Ward") && !near("C470").includes("Bardfield Ward"), near("C470"))
+  check("other letters: GD-247 suggests none of these rooms", !near("GD-247").includes("Writtle Ward"), near("GD-247"))
 }
 
 report()

@@ -58,6 +58,14 @@ export const PLACE_SYNONYMS: string[][] = [
 
 // Words that say nothing about which place is meant, dropped from a search
 // before matching: "Endoscopy department" is a search for Endoscopy.
+// Words for a kind of place, not which one: in "Green clinic" or "Entrance 4"
+// the other words say which, so a name that shares only this word ("Allergy
+// Clinic", "Main Entrance") is not a match (src/lib/search.ts).
+export const KIND_WORDS = new Set([
+  "clinic", "clinics", "ward", "wards", "entrance", "entrances", "exit", "door", "gate", "lift", "lifts",
+  "floor", "level", "wing", "block", "zone", "corridor", "office", "reception", "lounge", "bay",
+])
+
 export const FILLER_WORDS = new Set([
   "the", "a", "an", "of", "and", "to", "at", "in", "for", "on", "my", "me", "is", "where", "wheres", "find", "please",
   "department", "dept", "hospital", "nhs", "trust", "unit", "centre", "center", "area", "room", "suite", "building", "service", "services",
