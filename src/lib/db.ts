@@ -568,6 +568,28 @@ create table if not exists public.wf_funding_applications (
   loaded_by  text,
   loaded_at  timestamptz not null default now()
 );
+-- Funding: the applications, copied from a Google Sheet
+-- (src/lib/funding/outreach-sync.ts). Mirrored in
+-- db/migrations/0020_funding_outreach.sql.
+create table if not exists public.funding_outreach (
+  fund         text not null,
+  channel      text not null default '',
+  contact      text not null default '',
+  email        text not null default '',
+  status       text not null default '',
+  date         date,
+  notes        text not null default '',
+  status_group text not null,
+  updated_at   timestamptz not null default now(),
+  primary key (fund, channel)
+);
+create table if not exists public.funding_outreach_sync (
+  id           int primary key default 1 check (id = 1),
+  attempted_at timestamptz,
+  synced_at    timestamptz,
+  row_count    int,
+  error        text
+);
 -- Messages to customers and app users. Mirrored in
 -- db/migrations/0019_messages.sql.
 create table if not exists public.wf_messages (

@@ -62,6 +62,8 @@ export function actionLabel(action: string, detail: Record<string, unknown> = {}
       return `Funding facts updated (${Array.isArray(detail.fields) ? detail.fields.length : 0} answer(s))`
     case "funding.applications":
       return `Funding applications loaded: ${String(detail.rows ?? 0)} rows`
+    case "funding.outreach_sync":
+      return `Funding applications synced from the sheet: ${String(detail.changed ?? 0)} of ${String(detail.rows ?? 0)} row(s) changed`
     case "funding.status":
       return `Funding: “${s("name")}” marked ${s("label") || s("status")}`
     case "funding.answers":
