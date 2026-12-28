@@ -26,6 +26,7 @@
 //      node scripts/world/grounds-local.mjs --undo --apply              (take back what it added)
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { buildCampusVenue } from "./lib/campus.mjs"
+import { createHash } from "node:crypto"
 
 const argv = process.argv.slice(2)
 const flag = (n) => argv.includes(n)
@@ -65,10 +66,81 @@ async function connect() {
   const pg = (await import("pg")).default
   const host = (() => { try { return new URL(url).hostname } catch { return "" } })()
   const local = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".railway.internal") || /sslmode=disable/.test(url)
-  const client = new pg.Client({ connectionString: url, ssl: local ? undefined : { rejectUnauthorized: false } })
+  const client = new pg.Client({ connectionString: url, ssl: local ? undefined : { rejectUnauthorized: false }, keepAlive: true })
+  // A dropped connection is an error event; without a listener it ends the
+  // whole run (the US, 1393 maps, was lost twice that way). With one, the next
+  // query fails instead, and the caller connects again.
+  client.on("error", (err) => console.warn(`  database connection lost (${String(err.message ?? err).slice(0, 80)})`))
   await client.connect()
   await client.query(readFileSync(new URL("../../db/migrations/0005_world.sql", import.meta.url), "utf8"))
   return client
+}
+
+// The database connection, made again when it drops. A country's maps go in
+// batches, each its own transaction, so a lost connection costs one batch,
+// which is then sent again, not the whole country.
+function database() {
+  let client = null
+  return {
+    async get() {
+      if (!client) client = await connect()
+      return client
+    },
+    async reset() {
+      const c = client
+      client = null
+      try {
+        await c?.end()
+      } catch {}
+    },
+    async end() {
+      await this.reset()
+    },
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const RETRIES = 5
+// An error from the connection, not from the database refusing a query. A
+// refused query carries a five-character SQLSTATE code and is not worth
+// repeating, except the codes for a lost connection (class 08) or a server
+// ending it (57P01-57P05: shut down, restarted, idle too long).
+const isDropped = (err) => {
+  const code = String(err?.code ?? "")
+  if (/^08|^57P0[1-5]$/.test(code)) return true
+  if (/^[0-9A-Z]{5}$/.test(code)) return false
+  return /terminated|ECONNRESET|ETIMEDOUT|EPIPE|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|Connection|socket|closed|not queryable/i.test(String(err?.message ?? err))
+}
+
+async function inTransaction(db, what, fn) {
+  for (let attempt = 1; ; attempt++) {
+    let client
+    try {
+      client = await db.get()
+      await client.query("begin")
+      const out = await fn(client)
+      await client.query("commit")
+      return out
+    } catch (err) {
+      if (client) {
+        try {
+          await client.query("rollback")
+        } catch {}
+      }
+      if (!isDropped(err) || attempt >= RETRIES) throw err
+      console.warn(`  database connection lost during ${what}; connecting again in ${attempt * 15}s (try ${attempt + 1} of ${RETRIES})`)
+      await db.reset()
+      await sleep(attempt * 15_000)
+    }
+  }
+}
+
+// What a built map is, leaving out when it was built: a map whose grounds did
+// not change is not sent again. The US has 1393, and sending every one of
+// them on every pass took hours.
+function buildHash(b) {
+  const { updatedAt, buildHash: _, ...venue } = b.venue
+  return createHash("sha1").update(JSON.stringify(venue)).update("\n").update(b.plan).digest("hex").slice(0, 16)
 }
 
 // Build one country's site maps. Returns null when its grounds are not in.
@@ -113,13 +185,15 @@ function rowOf(h) {
   return [h.id, h.name, h.lat, h.lng, h.city ?? null, h.street ?? null, h.postcode ?? null, h.operator ?? null, !!h.emergency]
 }
 
-async function publishCountry(client, r) {
+const BATCH = 25
+
+async function publishCountry(db, r) {
   const added = []
   let refreshed = 0
   let keptOther = 0
-  await client.query("begin")
-  try {
-    // The country and its hospitals, where missing. Nothing already there is changed.
+  let unchanged = 0
+  // The country and its hospitals, where missing. Nothing already there is changed.
+  await inTransaction(db, "the hospital list", async (client) => {
     await client.query(
       `insert into public.world_countries (country, name, hospitals, mapped, generated_at, updated_at) values ($1, $2, $3, 0, now(), now())
        on conflict (country) do nothing`,
@@ -140,43 +214,63 @@ async function publishCountry(client, r) {
         params
       )
     }
-    for (const b of r.built) {
-      const had = (await client.query("select kind, venue->>'subtitle' as subtitle from public.world_venues where id = $1", [b.venue.id])).rows[0]
-      const ours = had && had.kind === "campus" && /Site map from OpenStreetMap/.test(had.subtitle ?? "")
-      if (had && !ours) { keptOther++; continue }
-      const w = await client.query(
-        `insert into public.world_venues (id, country, kind, venue, updated_at) values ($1, $2, 'campus', $3::jsonb, now())
-         on conflict (id) do update set venue = excluded.venue, updated_at = now()
-           where public.world_venues.kind = 'campus' and public.world_venues.venue->>'subtitle' like $4`,
-        [b.venue.id, r.country, JSON.stringify(b.venue), OSM_SITE_MAP]
-      )
-      if (!w.rowCount) { keptOther++; continue }
-      await client.query(
-        `insert into public.world_plans (venue_id, plan_id, svg) values ($1, 'site', $2)
-         on conflict (venue_id, plan_id) do update set svg = excluded.svg`,
-        [b.venue.id, b.plan]
-      )
-      await client.query("update public.world_hospitals set mapped = true where country = $1 and id = $2", [r.country, b.row.id])
-      if (had) refreshed++
-      else added.push(b)
+  })
+  // What the app already holds for this country, asked once.
+  const existing = await inTransaction(db, "reading the maps already there", async (client) => {
+    const rows = (await client.query("select id, kind, venue->>'subtitle' as subtitle, venue->>'buildHash' as hash from public.world_venues where country = $1", [r.country])).rows
+    return new Map(rows.map((x) => [x.id, x]))
+  })
+  for (let i = 0; i < r.built.length; i += BATCH) {
+    const batch = r.built.slice(i, i + BATCH)
+    const res = await inTransaction(db, `maps ${i + 1}-${i + batch.length} of ${r.built.length}`, async (client) => {
+      const out = { added: [], refreshed: 0, keptOther: 0, unchanged: 0 }
+      for (const b of batch) {
+        const had = existing.get(b.venue.id)
+        const ours = had && had.kind === "campus" && /Site map from OpenStreetMap/.test(had.subtitle ?? "")
+        if (had && !ours) { out.keptOther++; continue }
+        const hash = buildHash(b)
+        if (had && had.hash === hash) { out.unchanged++; continue }
+        const w = await client.query(
+          `insert into public.world_venues (id, country, kind, venue, updated_at) values ($1, $2, 'campus', $3::jsonb, now())
+           on conflict (id) do update set venue = excluded.venue, updated_at = now()
+             where public.world_venues.kind = 'campus' and public.world_venues.venue->>'subtitle' like $4`,
+          [b.venue.id, r.country, JSON.stringify({ ...b.venue, buildHash: hash }), OSM_SITE_MAP]
+        )
+        if (!w.rowCount) { out.keptOther++; continue }
+        await client.query(
+          `insert into public.world_plans (venue_id, plan_id, svg) values ($1, 'site', $2)
+           on conflict (venue_id, plan_id) do update set svg = excluded.svg`,
+          [b.venue.id, b.plan]
+        )
+        await client.query("update public.world_hospitals set mapped = true where country = $1 and id = $2", [r.country, b.row.id])
+        if (had) out.refreshed++
+        else out.added.push(b)
+      }
+      return out
+    })
+    refreshed += res.refreshed
+    keptOther += res.keptOther
+    unchanged += res.unchanged
+    added.push(...res.added)
+    // A batch is in the app once committed, so the ledger is written then: an
+    // undo knows of every map added, even if the run stops halfway.
+    if (res.added.length) {
+      if (!existsSync(LEDGER)) writeFileSync(LEDGER, "# site maps added by scripts/world/grounds-local.mjs; --undo --apply takes them out\n")
+      const at = new Date().toISOString()
+      appendFileSync(LEDGER, res.added.map((b) => `${b.venue.id}\t${r.country}\t${b.row.id}\t${b.venue.name}\t${at}\n`).join(""))
     }
+    const done = Math.min(i + BATCH, r.built.length)
+    if (r.built.length > 200 && (done % 250 === 0 || done === r.built.length)) console.log(`  ${done} of ${r.built.length} maps checked`)
+  }
+  await inTransaction(db, "the country's totals", async (client) => {
     await client.query(
       `update public.world_countries set hospitals = (select count(*)::int from public.world_hospitals where country = $1),
          mapped = (select count(*)::int from public.world_hospitals where country = $1 and mapped), updated_at = now()
        where country = $1`,
       [r.country]
     )
-    await client.query("commit")
-  } catch (err) {
-    await client.query("rollback")
-    throw err
-  }
-  if (added.length) {
-    if (!existsSync(LEDGER)) writeFileSync(LEDGER, "# site maps added by scripts/world/grounds-local.mjs; --undo --apply takes them out\n")
-    const at = new Date().toISOString()
-    appendFileSync(LEDGER, added.map((b) => `${b.venue.id}\t${r.country}\t${b.row.id}\t${b.venue.name}\t${at}\n`).join(""))
-  }
-  return { added: added.length, refreshed, keptOther }
+  })
+  return { added: added.length, refreshed, keptOther, unchanged }
 }
 
 async function undo() {
@@ -211,7 +305,7 @@ async function undo() {
 async function main() {
   if (UNDO) return undo()
   if (!COUNTRIES.length) stop("say which countries, e.g. --countries IN,BR")
-  const client = APPLY ? await connect() : null
+  const client = APPLY ? database() : null
   let total = 0
   try {
     for (const country of COUNTRIES) {
@@ -235,7 +329,7 @@ async function main() {
       total += r.built.length
       if (client) {
         const p = await publishCountry(client, r)
-        console.log(`${country}: in the app now: ${p.added} added, ${p.refreshed} refreshed${p.keptOther ? `, ${p.keptOther} left alone (the app has another map for them)` : ""}`)
+        console.log(`${country}: in the app now: ${p.added} added, ${p.refreshed} refreshed${p.unchanged ? `, ${p.unchanged} unchanged` : ""}${p.keptOther ? `, ${p.keptOther} left alone (the app has another map for them)` : ""}`)
       }
       if (r.partial) {
         console.log(`${country}: some of its grounds are still to fetch; a later run adds the rest`)
