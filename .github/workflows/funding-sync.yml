@@ -1,0 +1,40 @@
+# Copies the investor outreach Google Sheet to /admin/funding (docs/funding.md).
+# The site does the work (/api/funding/sync); this only knocks on its door.
+#
+# GitHub starts frequent schedules late, often by hours, so the Funding page
+# also syncs when it is opened with data over 10 minutes old.
+#
+# Needs the SOCIAL_SECRET repository secret, the same value as on the host.
+# This log is public: the site answers with counts only.
+name: Funding outreach sync
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: funding-sync
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Sync the sheet
+        env:
+          SECRET: ${{ secrets.SOCIAL_SECRET }}
+          # The address the site answers on itself (a redirect would drop the
+          # secret), as in social-publish.yml.
+          SITE_URL: ${{ vars.FINDWAY_SITE_URL || 'https://www.findway.ai' }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "SOCIAL_SECRET is not set: the scheduled sync is off"; exit 0; fi
+          code=$(curl -sS --max-time 90 -X POST -H "Authorization: Bearer $SECRET" -o result.json -w "%{http_code}" "$SITE_URL/api/funding/sync")
+          cat result.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::The site answered $code instead of 200. The Funding page says what went wrong."
+            exit 1
+          fi
