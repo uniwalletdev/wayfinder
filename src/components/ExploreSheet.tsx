@@ -630,6 +630,21 @@ function RoundIcon({ kind }: { kind: "hospital" | "place" | "city" | "address" }
   )
 }
 
+// Whether the screen is wide enough for the side column (Tailwind's lg).
+function useWide(): boolean {
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)")
+    // The screen's width is outside React: read it once, then follow changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWide(mq.matches)
+    const on = () => setWide(mq.matches)
+    mq.addEventListener("change", on)
+    return () => mq.removeEventListener("change", on)
+  }, [])
+  return wide
+}
+
 // The home screen's lists (src/lib/home-sections.ts): what Findway can show
 // inside first, then, smaller, hospitals it can only give directions to.
 function HomeLeads({
@@ -668,9 +683,12 @@ function HomeLeads({
   const { tr, lang } = useT()
   const [allGroups, setAllGroups] = useState(false)
   const [moreOthers, setMoreOthers] = useState(false)
-  const groups = allGroups ? sections.groups : sections.groups.slice(0, 4)
-  const mapped = sections.mapped.slice(0, 6)
-  const others = sections.others.slice(0, moreOthers ? 8 : 3)
+  // A phone's sheet is short: fewer of each there, the rest a tap away.
+  const wide = useWide()
+  const limit = wide ? { groups: 4, mapped: 6, others: 3 } : { groups: 3, mapped: 3, others: 2 }
+  const groups = allGroups ? sections.groups : sections.groups.slice(0, limit.groups)
+  const mapped = sections.mapped.slice(0, limit.mapped)
+  const others = sections.others.slice(0, moreOthers ? 8 : limit.others)
   const more = "mt-2 flex w-full items-center justify-center gap-1 rounded-xl py-2 text-[13.5px] font-semibold text-wf-primary"
   return (
     <>
@@ -768,7 +786,7 @@ function HomeLeads({
               </li>
             ))}
           </ul>
-          {!moreOthers && sections.others.length > 3 && (
+          {!moreOthers && sections.others.length > limit.others && (
             <button type="button" onClick={() => setMoreOthers(true)} className={more} lang={lang} dir="auto">
               {tr("Show more")} <ChevronDown size={15} aria-hidden="true" />
             </button>
