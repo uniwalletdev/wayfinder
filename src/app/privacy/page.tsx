@@ -60,6 +60,11 @@ export default function PrivacyPage() {
         <li>In the apps, if you turned notifications on: which kinds you chose, and the address described below.</li>
       </ul>
       <p>All of this is in your browser’s storage and goes when you clear it.</p>
+      <p>
+        The iPhone and Android apps keep their screens up to date on their own: when they open, they ask findway.ai whether newer
+        screens are published and download them from GitHub, where Findway publishes them. They send only which app version and
+        screens they have, nothing about you.
+      </p>
 
       <h2>Your location</h2>
       <p>

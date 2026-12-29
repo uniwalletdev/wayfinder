@@ -15,7 +15,7 @@
 // FINDWAY_SITE_URL, if set, is the origin shared links are written on and
 // defaults to the API URL.
 import { existsSync, mkdirSync, renameSync, rmSync } from "fs"
-import { spawnSync } from "child_process"
+import { execFileSync, spawnSync } from "child_process"
 import { createRequire } from "module"
 
 // The production site. A build with no FINDWAY_API_URL calls this, so
@@ -86,6 +86,9 @@ try {
       ...process.env,
       APP_SHELL: "1",
       NEXT_PUBLIC_APP_SHELL: "1",
+      // The commit this bundle is built from, as its version for
+      // over-the-air updates (src/lib/live-update.ts): newer is a later commit.
+      NEXT_PUBLIC_BUNDLE_STAMP: bundleStamp(),
       NEXT_PUBLIC_API_BASE: apiUrl,
       NEXT_PUBLIC_SITE_URL: siteUrl,
       // Sign-in stays on the web for now: the proxy Clerk needs is exactly
@@ -104,3 +107,14 @@ if (!existsSync("out/index.html")) {
   process.exit(1)
 }
 console.log(`\nApp shell built in out/: calls ${apiUrl}/api, shares links on ${siteUrl}`)
+
+// Seconds since 1970 of the checked-out commit (BUNDLE_STAMP wins when set),
+// or 0 outside a git checkout: such a build never replaces a published one.
+function bundleStamp() {
+  if (process.env.BUNDLE_STAMP) return String(Number(process.env.BUNDLE_STAMP) || 0)
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%ct"], { encoding: "utf8" }).trim() || "0"
+  } catch {
+    return "0"
+  }
+}

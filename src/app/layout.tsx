@@ -7,6 +7,7 @@ import AiVisitBeacon from "@/components/AiVisitBeacon"
 import UsagePing from "@/components/UsagePing"
 import PushListener from "@/components/PushListener"
 import UpdatePrompt from "@/components/UpdatePrompt"
+import LiveUpdate from "@/components/LiveUpdate"
 import { siteUrl } from "@/lib/site-url"
 import { IS_APP_SHELL } from "@/lib/app-shell"
 import { APP_STORE_ID } from "@/lib/store-links"
@@ -109,6 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AiVisitBeacon />
         <UsagePing />
         <UpdatePrompt />
+        <LiveUpdate />
         <PushListener />
         {clerkEnabled ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>

@@ -1,0 +1,100 @@
+# Over-the-air updates of the apps' screens (docs/live-updates.md).
+#
+# On every merge to main that changes what the apps show, build the app's
+# screens for iPhone and Android, as the store builds do (npm run
+# mobile:build), and publish them as a GitHub release tagged
+# app-bundle-<commit time>: every file once, named by its sha256, and
+# manifest.json listing each platform's files. Phones ask
+# /api/app-bundle for the newest one their app can run (mobile/
+# bundle-min-native.txt), download it in the background and use it from their
+# next start. The newest 8 releases are kept.
+name: App screens (over the air)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/app-shell-build.mjs"
+      - "capacitor.config.ts"
+      - "mobile/bundle-min-native.txt"
+      - ".github/workflows/app-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-bundle
+  cancel-in-progress: true
+
+env:
+  FINDWAY_API_URL: ${{ vars.FINDWAY_API_URL || 'https://findway.ai' }}
+  NEXT_PUBLIC_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the apps can reach their API
+        run: node scripts/check-app-api.mjs --strict
+
+      - name: When this was committed
+        run: echo "BUNDLE_STAMP=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+      # The two builds differ only in whether notifications are built in, as
+      # the store builds do (.github/workflows/mobile.yml). Each file is
+      # published once under its sha256 (scripts/app-bundle-files.mjs), so a
+      # phone fetches only what changed.
+      - name: Build the Android screens
+        env:
+          NEXT_PUBLIC_PUSH: ${{ secrets.GOOGLE_SERVICES_JSON != '' && '1' || '' }}
+        run: |
+          npm run mobile:build
+          node scripts/app-bundle-files.mjs out "$RUNNER_TEMP/files" > "$RUNNER_TEMP/android.json"
+      - name: Build the iPhone screens
+        env:
+          NEXT_PUBLIC_PUSH: ${{ vars.IOS_PUSH == '1' && '1' || '' }}
+        run: |
+          rm -rf out
+          npm run mobile:build
+          node scripts/app-bundle-files.mjs out "$RUNNER_TEMP/files" > "$RUNNER_TEMP/ios.json"
+
+      - name: Publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          MIN=$(tr -d '[:space:]' < "$GITHUB_WORKSPACE/mobile/bundle-min-native.txt")
+          node -e '
+            const fs = require("fs")
+            const [stamp, min, commit] = process.argv.slice(1)
+            const files = (p) => JSON.parse(fs.readFileSync(p + ".json", "utf8"))
+            fs.writeFileSync("manifest.json", JSON.stringify({ stamp: Number(stamp), minNative: min, commit, bundles: { ios: { files: files("ios") }, android: { files: files("android") } } }))
+          ' "$BUNDLE_STAMP" "$MIN" "$GITHUB_SHA"
+          TAG="app-bundle-$BUNDLE_STAMP"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "Already published: $TAG"; exit 0; }
+          # Created as a draft, so no phone is offered it before every file is up.
+          gh release create "$TAG" manifest.json -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --draft \
+            --title "App screens $(date -u -d @"$BUNDLE_STAMP" '+%Y-%m-%d %H:%M') UTC" \
+            --notes "The apps' screens for over-the-air updates, from ${GITHUB_SHA::7}. Needs app $MIN or later (docs/live-updates.md)."
+          echo "$(ls files | wc -l) files"
+          (cd files && ls | xargs -n 50 gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber)
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Keep the newest 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name | startswith("app-bundle-"))] | sort_by(.tag_name) | reverse | .[8:] | .[].tag_name' |
+            while read -r tag; do gh release delete "$tag" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes; done
