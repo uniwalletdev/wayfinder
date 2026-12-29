@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { Search, Mic, QrCode, ChevronRight, X, Phone, LocateFixed, MapPin, Clock3, Star, Navigation } from "lucide-react"
+import { Search, Mic, QrCode, ChevronRight, ChevronDown, X, Phone, LocateFixed, MapPin, Clock3, Star, Navigation } from "lucide-react"
 import type { Coordinates, VenueSummary } from "@/lib/types"
 import { apiUrl } from "@/lib/app-shell"
 import { scoreWaypoint } from "@/lib/search"
@@ -17,6 +17,7 @@ import { LanguageSheet } from "./LanguagePicker"
 import { useT } from "@/lib/i18n/strings"
 import { langInfo } from "@/lib/i18n/languages"
 import { GroupCard, GroupedNearby, HospitalBadge } from "./HospitalGroups"
+import { homeSections, type HomeSections } from "@/lib/home-sections"
 import { groupMembers, groupNearby, groupOf, indexGroups, keysOf, matchGroups, type HospitalGroup } from "@/lib/hospital-groups"
 
 // The map's home sheet, before a hospital is open: one search for hospitals
@@ -221,6 +222,13 @@ export default function ExploreSheet({
     const mapped = local.filter((v) => v.mapped)
     return { mapped: mapped.length > 0, list: (mapped.length ? mapped : local).slice(0, 10) }
   }, [venues, country])
+
+  // The home screen leads with inside maps: groups, then single hospitals,
+  // then the other hospitals near the person (src/lib/home-sections.ts).
+  const home = useMemo(
+    () => homeSections({ venues, groups: groupData?.groups ?? [], venueByKey, ref, country, skip: groupData?.skip }),
+    [venues, groupData, venueByKey, ref, country]
+  )
 
   function pickChip(c: Chip) {
     if (chip === c) {
@@ -489,74 +497,94 @@ export default function ExploreSheet({
                   </>
                 )}
 
-                {ref ? (
-                  <>
-                    <h2 className={sectionTitle} lang={lang} dir="auto">
-                      <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
-                        {chip === "emergency"
-                          ? tr("Nearest hospitals")
-                          : focus
-                            ? tr("Hospitals near {place}", { place: focus.label })
-                            : tr("Hospitals near you")}
-                        <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
-                      </button>
-                      {focus && (
-                        <button type="button" onClick={() => onFocus(null)} className="ml-auto text-[13px] font-medium text-wf-primary">
-                          {tr("Near me")}
+                {chip === "emergency" ? (
+                  ref ? (
+                    <>
+                      <h2 className={sectionTitle} lang={lang} dir="auto">
+                        <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
+                          {chip === "emergency"
+                            ? tr("Nearest hospitals")
+                            : focus
+                              ? tr("Hospitals near {place}", { place: focus.label })
+                              : tr("Hospitals near you")}
+                          <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
                         </button>
-                      )}
-                    </h2>
-                    {nearby.length > 0 ? (
-                      chip === "emergency" ? (
-                        <HospitalList items={nearby.slice(0, 6)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
-                      ) : showGroups ? (
-                        <GroupedNearby entries={nearbyEntries} openId={openGroup} onOpen={setOpenGroup} distanceOf={distanceOf} onPick={chooseHospital} />
-                      ) : (
-                        <HospitalList items={nearby.slice(0, 8)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
-                      )
-                    ) : (
-                      catalogFailed && !catalogReady ? (
-                        <p className="flex items-center gap-3 px-1 text-[14px] text-wf-muted" role="status" lang={lang} dir="auto">
-                          <span className="min-w-0 flex-1">{tr("Couldn't load hospitals. Check your connection.")}</span>
-                          {onRetryCatalog && (
-                            <button
-                              type="button"
-                              onClick={onRetryCatalog}
-                              className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-[13px] font-semibold text-white"
-                            >
-                              {tr("Try again")}
-                            </button>
-                          )}
-                        </p>
-                      ) : (
-                        <p className="px-1 text-[14px] text-wf-muted" lang={lang} dir="auto">
-                          {catalogReady ? tr("No hospitals on the map near here yet.") : tr("Finding hospitals…")}
-                        </p>
-                      )
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <div className="wf-glass-row mt-4 flex items-center gap-3 rounded-2xl px-3.5 py-3">
-                      <LocateFixed size={20} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
-                      <p className="flex-1 text-[14px] leading-snug text-wf-body" lang={lang} dir="auto">
-                        {gpsStatus === "requesting"
-                          ? tr("Finding where you are…")
-                          : tr("Turn on location to see hospitals near you, or search for a city or hospital.")}
-                      </p>
-                    </div>
-                    {inCountry.list.length > 0 && (
-                      <>
-                        <h2 className={sectionTitle} lang={lang} dir="auto">
-                          <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
-                            {inCountry.mapped ? tr("Hospitals with inside maps") : tr("Hospitals in {country}", { country: countryName(country) })}
-                            <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
+                        {focus && (
+                          <button type="button" onClick={() => onFocus(null)} className="ml-auto text-[13px] font-medium text-wf-primary">
+                            {tr("Near me")}
                           </button>
-                        </h2>
-                        <HospitalList items={inCountry.list.map((venue) => ({ venue, distanceM: NaN }))} distanceOf={() => ""} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
-                      </>
-                    )}
-                  </>
+                        )}
+                      </h2>
+                      {nearby.length > 0 ? (
+                        chip === "emergency" ? (
+                          <HospitalList items={nearby.slice(0, 6)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
+                        ) : showGroups ? (
+                          <GroupedNearby entries={nearbyEntries} openId={openGroup} onOpen={setOpenGroup} distanceOf={distanceOf} onPick={chooseHospital} />
+                        ) : (
+                          <HospitalList items={nearby.slice(0, 8)} distanceOf={distanceOf} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
+                        )
+                      ) : (
+                        catalogFailed && !catalogReady ? (
+                          <p className="flex items-center gap-3 px-1 text-[14px] text-wf-muted" role="status" lang={lang} dir="auto">
+                            <span className="min-w-0 flex-1">{tr("Couldn't load hospitals. Check your connection.")}</span>
+                            {onRetryCatalog && (
+                              <button
+                                type="button"
+                                onClick={onRetryCatalog}
+                                className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-[13px] font-semibold text-white"
+                              >
+                                {tr("Try again")}
+                              </button>
+                            )}
+                          </p>
+                        ) : (
+                          <p className="px-1 text-[14px] text-wf-muted" lang={lang} dir="auto">
+                            {catalogReady ? tr("No hospitals on the map near here yet.") : tr("Finding hospitals…")}
+                          </p>
+                        )
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="wf-glass-row mt-4 flex items-center gap-3 rounded-2xl px-3.5 py-3">
+                        <LocateFixed size={20} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+                        <p className="flex-1 text-[14px] leading-snug text-wf-body" lang={lang} dir="auto">
+                          {gpsStatus === "requesting"
+                            ? tr("Finding where you are…")
+                            : tr("Turn on location to see hospitals near you, or search for a city or hospital.")}
+                        </p>
+                      </div>
+                      {inCountry.list.length > 0 && (
+                        <>
+                          <h2 className={sectionTitle} lang={lang} dir="auto">
+                            <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
+                              {inCountry.mapped ? tr("Hospitals with inside maps") : tr("Hospitals in {country}", { country: countryName(country) })}
+                              <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
+                            </button>
+                          </h2>
+                          <HospitalList items={inCountry.list.map((venue) => ({ venue, distanceM: NaN }))} distanceOf={() => ""} onPick={chooseHospital} groupFor={(v) => groupOf(v, groupIndex)} />
+                        </>
+                      )}
+                    </>
+                  )
+                ) : (
+                  <HomeLeads
+                    sections={home}
+                    hasPosition={!!ref}
+                    gpsStatus={gpsStatus}
+                    catalogReady={catalogReady}
+                    catalogFailed={catalogFailed}
+                    onRetryCatalog={onRetryCatalog}
+                    focusLabel={focus?.label ?? null}
+                    onClearFocus={() => onFocus(null)}
+                    openGroup={openGroup}
+                    onOpenGroup={setOpenGroup}
+                    distanceOf={distanceOf}
+                    onPick={chooseHospital}
+                    onSeeAll={onSeeAll}
+                    sectionTitle={sectionTitle}
+                    groupFor={(v) => groupOf(v, groupIndex)}
+                  />
                 )}
 
                 <nav aria-label={tr("About Findway")} className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-wf-muted">
@@ -599,6 +627,155 @@ function RoundIcon({ kind }: { kind: "hospital" | "place" | "city" | "address" }
     <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${style} text-[15px] font-bold text-white`}>
       {kind === "hospital" ? "H" : kind === "place" ? <Clock3 size={16} aria-hidden="true" /> : kind === "city" ? <MapPin size={16} aria-hidden="true" /> : <MapPin size={16} className="text-wf-muted" aria-hidden="true" />}
     </span>
+  )
+}
+
+// The home screen's lists (src/lib/home-sections.ts): what Findway can show
+// inside first, then, smaller, hospitals it can only give directions to.
+function HomeLeads({
+  sections,
+  hasPosition,
+  gpsStatus,
+  catalogReady,
+  catalogFailed,
+  onRetryCatalog,
+  focusLabel,
+  onClearFocus,
+  openGroup,
+  onOpenGroup,
+  distanceOf,
+  onPick,
+  onSeeAll,
+  sectionTitle,
+  groupFor,
+}: {
+  sections: HomeSections
+  hasPosition: boolean
+  gpsStatus: "requesting" | "active" | "denied"
+  catalogReady: boolean
+  catalogFailed: boolean
+  onRetryCatalog?: () => void
+  focusLabel: string | null
+  onClearFocus: () => void
+  openGroup: string | null
+  onOpenGroup: (id: string | null) => void
+  distanceOf: (d: number) => string
+  onPick: (v: VenueSummary, place?: string) => void
+  onSeeAll: () => void
+  sectionTitle: string
+  groupFor: (v: VenueSummary) => HospitalGroup | null
+}) {
+  const { tr, lang } = useT()
+  const [allGroups, setAllGroups] = useState(false)
+  const [moreOthers, setMoreOthers] = useState(false)
+  const groups = allGroups ? sections.groups : sections.groups.slice(0, 4)
+  const mapped = sections.mapped.slice(0, 6)
+  const others = sections.others.slice(0, moreOthers ? 8 : 3)
+  const more = "mt-2 flex w-full items-center justify-center gap-1 rounded-xl py-2 text-[13.5px] font-semibold text-wf-primary"
+  return (
+    <>
+      {sections.mappedTotal > 0 && (
+        <p className="mt-4 flex items-center gap-2 px-1 text-[13.5px] text-wf-muted" lang={lang} dir="auto">
+          <span className="h-2 w-2 flex-shrink-0 rounded-full bg-wf-teal" aria-hidden="true" />
+          {tr("Inside maps for {n} hospitals", { n: sections.mappedTotal })}
+          {focusLabel && (
+            <button type="button" onClick={onClearFocus} className="ml-auto text-[13px] font-medium text-wf-primary">
+              {tr("Near me")}
+            </button>
+          )}
+        </p>
+      )}
+      {!hasPosition && (
+        <div className="wf-glass-row mt-3 flex items-center gap-3 rounded-2xl px-3.5 py-3">
+          <LocateFixed size={20} className="flex-shrink-0 text-wf-primary" aria-hidden="true" />
+          <p className="flex-1 text-[14px] leading-snug text-wf-body" lang={lang} dir="auto">
+            {gpsStatus === "requesting" ? tr("Finding where you are…") : tr("Turn on location to see hospitals near you, or search for a city or hospital.")}
+          </p>
+        </div>
+      )}
+
+      {groups.length > 0 && (
+        <>
+          <h2 className={sectionTitle} lang={lang} dir="auto">{tr("Hospital groups")}</h2>
+          <div className="space-y-2.5">
+            {groups.map((g) => (
+              <GroupCard
+                key={g.group.id}
+                group={g.group}
+                members={g.members}
+                nearestM={g.nearestM}
+                open={openGroup === g.group.id}
+                onToggle={() => onOpenGroup(openGroup === g.group.id ? null : g.group.id)}
+                distanceOf={distanceOf}
+                onPick={onPick}
+              />
+            ))}
+          </div>
+          {sections.groups.length > groups.length && (
+            <button type="button" onClick={() => setAllGroups(true)} className={more} lang={lang} dir="auto">
+              {tr("Show {n} more groups", { n: sections.groups.length - groups.length })} <ChevronDown size={15} aria-hidden="true" />
+            </button>
+          )}
+        </>
+      )}
+
+      {mapped.length > 0 ? (
+        <>
+          <h2 className={sectionTitle} lang={lang} dir="auto">
+            <button type="button" onClick={onSeeAll} className="flex items-center gap-1">
+              {tr("Hospitals with inside maps")}
+              <ChevronRight size={20} className="text-wf-faint" aria-hidden="true" />
+            </button>
+          </h2>
+          <HospitalList items={mapped} distanceOf={distanceOf} onPick={onPick} groupFor={groupFor} />
+          {sections.mapped.length > mapped.length && (
+            <button type="button" onClick={onSeeAll} className={more} lang={lang} dir="auto">
+              {tr("See all {n}", { n: sections.mappedTotal })} <ChevronRight size={15} aria-hidden="true" />
+            </button>
+          )}
+        </>
+      ) : !catalogReady && !groups.length ? (
+        catalogFailed ? (
+          <p className="mt-5 flex items-center gap-3 px-1 text-[14px] text-wf-muted" role="status" lang={lang} dir="auto">
+            <span className="min-w-0 flex-1">{tr("Couldn't load hospitals. Check your connection.")}</span>
+            {onRetryCatalog && (
+              <button type="button" onClick={onRetryCatalog} className="flex-shrink-0 rounded-full bg-wf-primary px-3.5 py-1.5 text-[13px] font-semibold text-white">
+                {tr("Try again")}
+              </button>
+            )}
+          </p>
+        ) : (
+          <p className="mt-5 px-1 text-[14px] text-wf-muted" lang={lang} dir="auto">{tr("Finding hospitals…")}</p>
+        )
+      ) : null}
+
+      {others.length > 0 && (
+        <>
+          <h2 className="mb-1.5 mt-6 px-1 text-[15px] font-semibold text-wf-ink" lang={lang} dir="auto">
+            {focusLabel ? tr("Other hospitals near {place}", { place: focusLabel }) : tr("Other hospitals near you")}
+          </h2>
+          <p className="mb-2 px-1 text-[12.5px] text-wf-muted" lang={lang} dir="auto">{tr("No inside map yet: directions to the hospital")}</p>
+          <ul className="divide-y divide-wf-ink/10 overflow-hidden rounded-2xl border border-wf-ink/10 bg-white/60">
+            {others.map(({ venue, distanceM }) => (
+              <li key={venue.id}>
+                <button type="button" onClick={() => onPick(venue)} className="flex w-full items-center gap-3 px-3 py-2 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-medium text-wf-body">{venue.name}</span>
+                    <span className="block truncate text-[12px] text-wf-muted">{placeLine(venue) || tr("Hospital")}</span>
+                  </span>
+                  <span className="flex-shrink-0 text-[12.5px] text-wf-muted">{distanceOf(distanceM)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!moreOthers && sections.others.length > 3 && (
+            <button type="button" onClick={() => setMoreOthers(true)} className={more} lang={lang} dir="auto">
+              {tr("Show more")} <ChevronDown size={15} aria-hidden="true" />
+            </button>
+          )}
+        </>
+      )}
+    </>
   )
 }
 
