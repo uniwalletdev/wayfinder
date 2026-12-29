@@ -25,6 +25,22 @@ const config: CapacitorConfig = {
     // A notification that arrives while Findway is open waits quietly in the
     // phone's list rather than dropping over the map mid-walk.
     PushNotifications: { presentationOptions: [] },
+    // Over-the-air updates of the app's screens (src/lib/live-update.ts,
+    // docs/live-updates.md). Findway decides when: the plugin checks nothing
+    // and sends nothing on its own (no Capgo servers, no statistics). A new
+    // bundle that does not start within appReadyTimeout is rolled back, and a
+    // store update of the app itself drops the downloaded ones.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      statsUrl: "",
+      updateUrl: "",
+      channelUrl: "",
+      appReadyTimeout: 15000,
+      resetWhenUpdate: true,
+      autoDeleteFailed: true,
+      autoDeletePrevious: true,
+      disableJSLogging: true,
+    },
   },
   ios: {
     contentInset: "never",
