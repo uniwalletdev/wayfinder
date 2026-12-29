@@ -85,6 +85,13 @@ export const EXPLORE: Dict = {
     "কাছের হাসপাতাল দেখতে লোকেশন চালু করুন, অথবা কোনো শহর বা হাসপাতাল খুঁজুন।",
     "شغّل خدمة الموقع لترى المستشفيات القريبة منك، أو ابحث عن مدينة أو مستشفى."
   ),
+  "Inside maps for {n} hospitals": w("Mapy wnętrz {n} szpitali", "Hărți interioare pentru {n} spitale", "{n} ਹਸਪਤਾਲਾਂ ਦੇ ਅੰਦਰਲੇ ਨਕਸ਼ੇ", "{n} ہسپتالوں کے اندرونی نقشے", "{n}টি হাসপাতালের ভেতরের মানচিত্র", "خرائط داخلية لـ {n} مستشفى"),
+  "Show {n} more groups": w("Pokaż jeszcze {n} grup", "Afișați încă {n} grupuri", "{n} ਹੋਰ ਸਮੂਹ ਦਿਖਾਓ", "مزید {n} گروپ دکھائیں", "আরও {n}টি গোষ্ঠী দেখান", "اعرض {n} مجموعات أخرى"),
+  "See all {n}": w("Zobacz wszystkie ({n})", "Vedeți toate ({n})", "ਸਾਰੇ {n} ਵੇਖੋ", "تمام {n} دیکھیں", "সব {n}টি দেখুন", "اعرض الكل ({n})"),
+  "Other hospitals near {place}": w("Inne szpitale w pobliżu: {place}", "Alte spitale lângă {place}", "{place} ਦੇ ਨੇੜੇ ਹੋਰ ਹਸਪਤਾਲ", "{place} کے قریب دوسرے ہسپتال", "{place}-এর কাছে অন্যান্য হাসপাতাল", "مستشفيات أخرى قرب {place}"),
+  "Other hospitals near you": w("Inne szpitale w pobliżu", "Alte spitale în apropiere", "ਤੁਹਾਡੇ ਨੇੜੇ ਹੋਰ ਹਸਪਤਾਲ", "آپ کے قریب دوسرے ہسپتال", "আপনার কাছে অন্যান্য হাসপাতাল", "مستشفيات أخرى بالقرب منك"),
+  "No inside map yet: directions to the hospital": w("Jeszcze bez mapy wnętrza: wskazówki dojazdu do szpitala", "Încă fără hartă interioară: indicații până la spital", "ਅਜੇ ਅੰਦਰਲਾ ਨਕਸ਼ਾ ਨਹੀਂ: ਹਸਪਤਾਲ ਤੱਕ ਦੇ ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼", "ابھی اندرونی نقشہ نہیں: ہسپتال تک ہدایات", "এখনও ভেতরের মানচিত্র নেই: হাসপাতাল পর্যন্ত দিকনির্দেশনা", "لا توجد خريطة داخلية بعد: اتجاهات إلى المستشفى"),
+  "Show more": w("Pokaż więcej", "Afișați mai multe", "ਹੋਰ ਦਿਖਾਓ", "مزید دکھائیں", "আরও দেখান", "اعرض المزيد"),
   "Hospitals with inside maps": w("Szpitale z mapami wnętrz", "Spitale cu hărți ale interiorului", "ਅੰਦਰੂਨੀ ਨਕਸ਼ਿਆਂ ਵਾਲੇ ਹਸਪਤਾਲ", "اندرونی نقشوں والے ہسپتال", "ভেতরের মানচিত্রসহ হাসপাতাল", "مستشفيات لها خرائط داخلية"),
   "Hospitals in {country}": w("Szpitale – {country}", "Spitale din {country}", "{country} ਦੇ ਹਸਪਤਾਲ", "{country} کے ہسپتال", "{country} এর হাসপাতাল", "مستشفيات في {country}"),
 
